@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.3.0
+
+- Reach: `Requirement Display` has a new choice, `Available`. Every requirement row shows what you have (carried plus the containers in reach) against what it needs, such as `200/1` (GitHub #43).
+
 ## 5.2.1
 
 - Updated for Valheim 1.0.32: the game's patches since 1.0.30 changed parts of the game OpenKeep uses.

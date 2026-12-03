@@ -9,5 +9,10 @@ namespace OpenKeep.Reach
         Total,
         /// <summary>The game's text; only the colour changes (never red when the total covers it).</summary>
         Vanilla,
+        /// <summary>
+        /// "200/1" on every row, as the Recipe Tracker counts: what the player carries plus what the reachable
+        /// containers hold (carried only while Reach does not apply), against the amount needed.
+        /// </summary>
+        Available,
     }
 }

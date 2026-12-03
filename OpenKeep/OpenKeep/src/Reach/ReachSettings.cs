@@ -66,7 +66,7 @@ namespace OpenKeep.Reach
             LinkSeconds = synced.Bind(Section, "Link Seconds", 5f,
                 "How long the lines stay.", false);
             Display = synced.Bind(Section, "Requirement Display", RequirementDisplay.Split,
-                "How a requirement amount is shown when containers hold some: Split \"3 + 12\", Total \"15\", Vanilla inventory only.", false);
+                "How the crafting and building panels show a requirement amount. Split \"3 + 12\" and Total \"15\" when containers pay part of it, Vanilla the game's number only. Available \"200/1\" on every row: what you carry plus what the containers in reach hold, against the amount needed.", false);
             StorageColour = synced.Bind(Section, "Storage Colour", DefaultColour,
                 "Colour (hex, #rrggbb) of the amount from containers in the crafting and building panels and of the link lines.", false);
             FlashOnPull = synced.Bind(Section, "Flash On Pull", true,

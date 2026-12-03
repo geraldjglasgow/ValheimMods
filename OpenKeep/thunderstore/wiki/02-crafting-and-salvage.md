@@ -2,7 +2,7 @@
 
 ## Crafting from chests
 
-Containers near you count as part of your inventory for crafting, building, upgrading and feeding stations (section `1. Reach`). Your inventory pays first, then the nearest containers. Requirement rows show `3 + 12`: what you carry, plus what the containers add.
+Containers near you count as part of your inventory for crafting, building, upgrading and feeding stations (section `1. Reach`). Your inventory pays first, then the nearest containers. Requirement rows show `3 + 12`: what you carry, plus what the containers add. With `Requirement Display` set to `Available` they show everything you have against what is needed instead, such as `200/1`.
 
 | Setting | Default | Who | Meaning |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Containers near you count as part of your inventory for crafting, building, upgr
 | `Upgrading` | on | Server | Item upgrades use containers. |
 | `Feed Stations` | on | Server | Using a station takes what it needs from containers. |
 | `Toggle Key` | Left Alt + R | Player | Turns this off or on for your character. |
-| `Requirement Display` | Split | Player | `Split` (`3 + 12`), `Total` (`15`) or `Vanilla`. |
+| `Requirement Display` | Split | Player | `Split` (`3 + 12`), `Total` (`15`), `Vanilla`, or `Available` (`200/1`: carried plus containers, against the need, on every row). |
 | `Storage Colour` | #6fc3ff | Player | Colour of the container amounts and link lines. |
 | `Flash On Pull` | on | Player | Rows paid from containers flash after crafting. |
 | `Show Links` | on | Player | Placing a container draws lines to the stations it reaches; needed for `Link Key`. |

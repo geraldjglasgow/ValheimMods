@@ -410,7 +410,7 @@ Startup order in `Plugin.Awake`: `Synced.BindLocking` (General / Lock Configurat
 `CoreModule.Initialize`, `ReachModule.Initialize`, `StoreModule.Initialize`, `SalvageModule.Initialize`,
 `StacksModule.Initialize`, `CapacityModule.Initialize`, `CartsModule.Initialize`, `SignsModule.Initialize`,
 `HomesteadModule.Initialize`, `SharedModule.Initialize` (the spec's order), `BatchModule.Initialize`,
-`CameraModule.Initialize`, `RecipeListModule.Initialize`, `TrackerModule.Initialize` (each binds its settings and registers its YAML set), every patch class on its own, `Synced.Finish`, the `Loading [OpenKeep 5.2.1]` line, `Guard.Install` last.
+`CameraModule.Initialize`, `RecipeListModule.Initialize`, `TrackerModule.Initialize` (each binds its settings and registers its YAML set), every patch class on its own, `Synced.Finish`, the `Loading [OpenKeep 5.3.0]` line, `Guard.Install` last.
   Blueprints/               section 14 (moved from EarthWright 2026-10-05; design in ../SPEC-Blueprints.md), off by default
     BlueprintsModule.cs     binds the settings, the Sites, Planner and Copy modules, adds BlueprintRunner
     BlueprintSettings.cs    14. Blueprints / Enabled and Build Without Materials, and BlueprintRules (numbers, fixed keys)
@@ -906,6 +906,13 @@ default and sync flag; the one addition is `2. Store / Enabled` (synced, true), 
 - Rows: Split shows `min(have, need) + storage part`, Total shows the need in the storage colour, rows stay red
   when inventory plus storage is short. The flash after a pull is a 0.6 s sine pulse read by the row postfix,
   because the game rebuilds the rows every frame.
+- Available (GitHub #43, a player asking to see the total on hand without tracking the recipe): `available/need` on
+  every row, even when the inventory covers it, in the Recipe Tracker's have/need order (`200/1`). Available is the
+  carried count plus the storage index's count (any quality); the count is in the storage colour only when the
+  containers pay part of it, the row keeps the game's red blink when short. It is a display preference, not a Reach
+  feature: while Reach does not apply (toggled off, its switch for the panel off, the module off) the rows still
+  show `carried/need`. A fourth value of the existing enum rather than a switch of its own, so it never combines
+  with Split into `3 + 12/215`.
 - Stations: a prefix on each add entry point borrows one unit from the nearest container into the inventory when
   the hand is empty and nothing acceptable is carried; the game's own method consumes it (caps, messages, RPCs);
   the postfix returns the unit to a container if the game did not consume it. Fill claims the station's ZDO and
@@ -2353,7 +2360,7 @@ Mímir's Chest (2026-10-06, never run in game yet):
 Launch through the r2modman profile `LocalTesting` (the build copies the DLL there). Never start or kill the game
 from a script.
 
-1. Log shows `Loading [OpenKeep 5.2.1]` without failed patches; `milkyteam.openkeep.cfg` and the seven YAML files
+1. Log shows `Loading [OpenKeep 5.3.0]` without failed patches; `milkyteam.openkeep.cfg` and the seven YAML files
    appear in `BepInEx/config`; after a world loads `OpenKeep.Items.txt` is written and `OpenKeep.Containers.yml`
    lists every container prefab commented out (chests, `VikingShip`, `Cart`); with an edited file, a container of a
    mod installed afterwards is appended at its end on the next world load, and nothing else in the file changes.
@@ -2361,7 +2368,10 @@ from a script.
    storage colour and lets you place it; the wood leaves the chest. Craft a club the same way. Park a Karve with
    wood in its hold next to a workbench: the wood counts and is taken from the hold; with `Ships` off it is not;
    `openkeep containers` lists `VikingShip`. Toggle key turns it off and the requirement goes red. A chest 30 m
-   away is not counted. A chest inside a stranger's ward is not counted. Requirement Display Total and Vanilla,
+   away is not counted. A chest inside a stranger's ward is not counted. Requirement Display Total and Vanilla;
+   Available: carrying 50 wood with 150 in a chest, the wood floor shows `200/1` in white and, with no wood carried,
+   `150/1` with the count in the storage colour; Alt + R then shows `0/1` blinking red; a long count (`1450/10`) fits
+   the build panel's row and the crafting panel's;
    the flash after crafting, Alt + L draws lines from chests to stations, placing a chest draws them too.
 3. Stations: interact with a smelter holding no ore; one ore leaves the chest; hold Fill (Shift) and it fills;
    hold Pull (Alt) and the ore lands in the inventory. Same with a campfire's wood (plain E and Shift + E), a
