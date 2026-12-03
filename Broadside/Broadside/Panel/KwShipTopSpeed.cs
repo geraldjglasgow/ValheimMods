@@ -29,8 +29,9 @@ namespace Broadside
         // Under oars: the oars' push a physics step (their force by the step) against the drag's share of the speed squared.
         private static float Rowing(Ship ship)
         {
-            float drag = Mathf.Max(KwShipTrim.Of(ship).ForwardDrag(ship) * KwShipDrive.DragShare, 1e-9f);
-            return Mathf.Sqrt(Mathf.Max(0f, ship.m_backwardForce) * Time.fixedDeltaTime / drag);
+            KwShipTrim trim = KwShipTrim.Of(ship);
+            float drag = Mathf.Max(trim.ForwardDrag(ship) * KwShipDrive.DragShare, 1e-9f);
+            return Mathf.Sqrt(Mathf.Max(0f, trim.RowForce(ship)) * Time.fixedDeltaTime / drag);
         }
 
         // Under sail: the speed where the sails' push ahead (by the apparent wind at that speed) meets the drag, halved to it.

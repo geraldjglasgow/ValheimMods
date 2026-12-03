@@ -5,7 +5,9 @@ namespace Broadside
 {
     /// <summary>
     /// The game's cart without its own storage (2026-11-03, the user's decision: the cart loses its storage and carries
-    /// crates; a cart that already holds items keeps them reachable until emptied, so nothing is lost). Its Container stays
+    /// crates; a cart that already holds items keeps them reachable until emptied, so nothing is lost), only while the .cfg's
+    /// <c>KeepCartStorage</c> is off (<see cref="KwSettings.CartStorage"/>; on by default since 2026-12-03, after players found
+    /// the cart useless without a cargo crane: then the storage and its hover are the game's, and crates still ride on top). Its Container stays
     /// on it (the game's, its items in the cart's ZDO), but nothing goes in any more, by any way the game puts an item in
     /// (<see cref="KwCartBed.Refuses"/>, asked by <see cref="KwPileFilter"/>'s inventory patches, never while the Container
     /// loads from its ZDO): while it holds goods, E opens it to take them out, its hover saying so; once empty, E on its load

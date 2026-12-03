@@ -101,6 +101,9 @@ undo, the dock waterline), and these are land pieces.
   hooked or falling); it leaves the cart. A cart destroyed or removed lets its crates go where they are and they come
   down; a cart floats on water as the game's does, its crates with it. Its mass, every 5 s as the game sets it, counts
   what its crates hold at the game's factor (base 50 plus a tenth of the weight), as it counted its storage.
+- Since 2026-12-03 the cart keeps its own storage by default (the .cfg's `Cart` / `KeepCartStorage`, synced; players found
+  the cart useless without a cargo crane, "revert the cart back to vanilla or allow options to do so"): then its storage is
+  the game's and crates still ride on top, its mass counting both. With `KeepCartStorage` off, as below.
 - The cart's own storage takes nothing in any more, by any route (drag, shift-click, stack all, another mod's quick
   stack; "The cart carries crates now: nothing more goes in here"). A cart that holds goods keeps them: E opens it to take
   them out, its hover saying so. Once empty, E on its load space takes hold of the cart, as on its frame, and the hover is

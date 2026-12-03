@@ -14,8 +14,9 @@ namespace Broadside
     /// on the cursor. Refused in the window, the game's own words say so ("$msg_wrongitem" in the middle of the screen, at
     /// most twice a second). Loading the pile's inventory from its ZDO is never refused (the Container's own load), so
     /// nothing already in it is lost. Each patch costs one count read while no pile is loaded, one dictionary look-up
-    /// otherwise; nothing runs per frame. The game's cart's own storage takes nothing at all since carts carry crates
-    /// (2026-11-03, <see cref="KwCartBed.Refuses"/>, <c>Cart/</c>): the same patches ask it, with the cart's own words.
+    /// otherwise; nothing runs per frame. The game's cart's own storage takes nothing at all while the .cfg turns it off for
+    /// carts that carry only crates (2026-11-03, <see cref="KwCartBed.Refuses"/>, <c>Cart/</c>): the same patches ask it, with
+    /// the cart's own words.
     /// </summary>
     [HarmonyPatch]
     public static class KwPileFilter

@@ -19,7 +19,7 @@ namespace Broadside
     {
         public const string PluginGuid = "milkyteam.broadside";
         public const string PluginName = "Broadside";
-        public const string PluginVersion = "0.7.3";
+        public const string PluginVersion = "0.8.0";
 
         private void Awake()
         {

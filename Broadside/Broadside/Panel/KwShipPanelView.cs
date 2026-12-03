@@ -151,7 +151,10 @@ namespace Broadside
             return y + 2f * DividerSpace + 1f;
         }
 
-        /// <summary>Under the wind indicator while the ship HUD shows, else under the minimap; as wide as the minimap.</summary>
+        /// <summary>
+        /// Under the wind indicator while the ship HUD shows, else under the minimap; as wide as the minimap; moved from there
+        /// by the player's own offset (<see cref="KwSettings.PanelOffset"/>, in the HUD's units, so it scales with the HUD).
+        /// </summary>
         public void Place()
         {
             Minimap? map = Minimap.instance;
@@ -159,8 +162,9 @@ namespace Broadside
             if (small == null)
                 return;
             small.GetWorldCorners(corners);
-            float top = Mathf.Min(corners[0].y, WindIndicatorBottom()) - Gap * root.lossyScale.y;
-            Vector3 at = new Vector3((corners[0].x + corners[3].x) * 0.5f, top, root.position.z);
+            Vector2 offset = KwSettings.PanelOffset;
+            float top = Mathf.Min(corners[0].y, WindIndicatorBottom()) - Gap * root.lossyScale.y + offset.y * root.lossyScale.y;
+            Vector3 at = new Vector3((corners[0].x + corners[3].x) * 0.5f + offset.x * root.lossyScale.x, top, root.position.z);
             if (root.position != at)
                 root.position = at;
             float width = (corners[3].x - corners[0].x) / root.lossyScale.x;

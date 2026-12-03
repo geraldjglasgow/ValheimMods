@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- `SpeedMultiplier` (1): every Broadside ship sails and rows that many times as fast. The ship panel and the blueprint table count it.
+- The game's cart keeps its own storage again, and still carries crates lowered onto it with a cargo crane. `KeepCartStorage` off makes it carry crates only.
+- `PanelOffsetX` and `PanelOffsetY` move the ship panel on your own screen.
+
 ## 0.7.3
 
 - Updated for Valheim 1.0.32: the game's patches since 1.0.30 changed parts of the game Broadside uses.

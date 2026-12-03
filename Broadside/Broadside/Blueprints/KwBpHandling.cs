@@ -73,15 +73,18 @@ namespace Broadside
 
         public float Relative => KarveSpeed > 0f ? TopSpeed / KarveSpeed : 0f;
 
+        /// <summary>The figures of a ship of these stats, at the .cfg's speed (<see cref="KwSettings.Speed"/>: its pushes times it
+        /// and its drag over it, as <see cref="KwShipTrim"/> has them in the step), against a karve of the game's own speed.</summary>
         public static KwBpHandling Of(KwShipStats stats, KwBpHull hull, KwBpShipRef ship)
         {
-            float drag = KwShipStats.KarveDrag / (stats.Speed * stats.Speed) * KwShipDrive.DragShare;
-            (float top, float angle) = KwSailSpeeds.Best(stats.Mix, stats.SailFactor, drag);
+            float pace = KwSettings.Speed, sail = stats.SailFactor * pace;
+            float drag = KwShipStats.KarveDrag / (stats.Speed * stats.Speed) * KwShipDrive.DragShare / pace;
+            (float top, float angle) = KwSailSpeeds.Best(stats.Mix, sail, drag);
             float push = drag * top * top;
             KwBpHandling handling = new KwBpHandling
             {
-                TopSpeed = top, BestAngle = angle, Closest = KwSailSpeeds.Closest(stats.Mix, stats.SailFactor, drag, top), KarveSpeed = Karve,
-                RowSpeed = Mathf.Sqrt(ship.Rowing * ship.Step / drag),
+                TopSpeed = top, BestAngle = angle, Closest = KwSailSpeeds.Closest(stats.Mix, sail, drag, top), KarveSpeed = Karve,
+                RowSpeed = Mathf.Sqrt(ship.Rowing * pace * ship.Step / drag),
             };
             float rudder = KwShipStats.KarveSteer * stats.Steering;
             handling.Circle = push > 0f ? Turn(push, drag, rudder, hull, ship) : 0f;

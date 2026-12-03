@@ -6,8 +6,16 @@ design in the hammer, built on the water as a real ship that floats on its own h
 helmsman at its rudder's tiller or at its captain's wheel; and ship cannons, the only pieces built on a launched ship's
 deck unless the .cfg allows any, manned, fired, hauled about the deck and fired as a broadside from the helm (`Cannons/`, "Cannons" below). Version 0.1.0, unreleased, never run in game as its own mod. GUID
 `milkyteam.broadside`, namespace `Broadside`. The .cfg (`milkyteam.broadside.cfg`, `KwSettings`, SyncedConfig: the
-server's values bind every player while `Lock Configuration` is on) has one synced setting, `Ships` / `AllowBuildingOnShips`
-(false), and one each player's own, `Ship panel` / `ShowShipPanel` (true, never synced). Required on the server and every client: the
+server's values bind every player while `Lock Configuration` is on) has three synced settings, `Ships` / `AllowBuildingOnShips`
+(false), `Ships` / `SpeedMultiplier` (1, 0.5 to 3: every launched ship's pushes along it times this and its drag along it over
+this, in `KwShipTrim`, so it sails and rows that many times as fast and gathers way as much sooner; the panel's top speeds and
+the table's figures count it, the karve they are measured against stays the game's; 2026-12-03, players: "a config for
+speed, it's a bit annoying having to stack sails" and "the boats feel very slow") and `Cart` / `KeepCartStorage` (true:
+the game's cart keeps its own storage and carries crates as well; off, the cart carries only crates, `Cart/`; on by default
+since 2026-12-03, after players found the cart useless without a cargo crane), and three each player's own, never synced:
+`Ship panel` / `ShowShipPanel` (true), `PanelOffsetX` and `PanelOffsetY` (0, the panel moved from its place under the
+minimap in the HUD's units, right and up; 2026-12-03, a player: "the inability to disable or move the speedometer hud
+with the config"). Every value is read where it is used, so an edit applies at once. Required on the server and every client: the
 pieces and the ship are networked prefabs and the server keeps the shared ships.
 
 Built as the Broadside prototype ("fit kit") inside the dev-only AssetLab mod and moved out on 2026-10-24 with the
@@ -1066,7 +1074,7 @@ All in `Broadside/Broadside/`, one namespace. `Broadside.cs` is the plugin (patc
   `KwCartUnload` (Shift+E: the spot beside the cart found by the asking game, `KWC_Unload` to the owner, `Apply`; `Off`
   for a crate whose place was taken; `Spot` also for a crate let go over a full cart), `KwCartHover` (a crate on a cart
   hovered through the cart's body and storage box, from `KwShipRiderHover`'s postfix), `KwCartStore` (the cart's own
-  storage: `Container.GetHoverText` postfix, a crate's unload line too; `Forward`, E on the empty storage the cart's own
+  storage, closed only while the .cfg's `KeepCartStorage` is off, `KwCartBed.Refuses` reading it at each call: `Container.GetHoverText` postfix, a crate's unload line too; `Forward`, E on the empty storage the cart's own
   use, from `KwCratePatches`' `Container.Interact` prefix), `KwCartScene` (`Vagon.Awake` postfix: the bed; `Vagon.UpdateMass`
   postfix: the crates' contents in the mass; `ZNetScene.Destroy`/`OnZDODestroyed` prefixes and `RemoveObjects` postfix:
   the crates let go first), `KwCartText` (the words). The refusals of the cart's storage ride `KwPileFilter`'s inventory
@@ -1499,7 +1507,8 @@ All in `Broadside/Broadside/`, one namespace. `Broadside.cs` is the plugin (patc
 - `Panel/`: the ship panel (2026-10-26, the user's words: "the speed, speed multiplier, explore radius, ship health, the
   cannon load/reload stuff ... all of that stuff needs to be in the new mod"), on the HUD while the local player is aboard
   a launched ship, in ShipConfig's panel's place and look (the minimap's frame and font, the game's tooltip box), local
-  only, off with the player's own `Ship panel` / `ShowShipPanel` (2026-11-09), refreshed four times a second, writing only what changed. `KwShipPanelHud` (on the HUD from `Hud.Awake`, run in
+  only, off with the player's own `Ship panel` / `ShowShipPanel` (2026-11-09) and moved by their `PanelOffsetX` / `PanelOffsetY`
+  (2026-12-03, applied in `KwShipPanelView.Place`), refreshed four times a second, writing only what changed. `KwShipPanelHud` (on the HUD from `Hud.Awake`, run in
   LateUpdate: shown, hover each frame, refresh), `KwShipPanelView` (the `Broadside_ShipPanel` object under the HUD root,
   its rows, layout, place under the wind indicator or the minimap), `KwShipPanelLines` (what they say: speed,
   `KwSpeedometer`; speed multiplier, `KwShipPace`: the ship's top speed against a karve's as the table's figures work it
@@ -1612,6 +1621,14 @@ its preview, panel and wheel; `ZInput.Internal_GetMouseScrollWheel` postfix (the
 `Player.UpdateWearNTearHover`, `Menu.Update`).
 
 ## Not checked yet
+
+The three settings of 2026-12-03 (`SpeedMultiplier`, `KeepCartStorage`, `PanelOffsetX` / `PanelOffsetY`) are compiled only
+(no warnings), built on a machine with no game profile to run them in. To check: a ship at 1.5 sails and rows half again as
+fast (the panel's top speeds and the table's figures say so, the karve line counts it) and a live .cfg edit takes on a ship
+already sailing, also on a server's client; at 3 the hull still floats and steers sanely and the trawl still slows it; with
+`KeepCartStorage` on, the cart's storage takes items by every route (drag, shift-click, another mod's quick stack), crates
+still load, ride, unload and weigh, and E on a crate opens the crate, E beside it the storage; turned off live, the
+storage refuses again and drains; the panel offsets move it live and it stays the minimap's width.
 
 The Dock tool and its docks (2026-11-03, `Docks/`) were first tried by the user on 2026-11-03 (docks and branches
 build; the curb across a branch and the preview ignoring the wheel on a dock were fixed the same day, compiled only:

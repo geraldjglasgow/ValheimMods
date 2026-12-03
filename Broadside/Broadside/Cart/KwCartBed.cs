@@ -12,8 +12,9 @@ namespace Broadside
     /// (its turning follows the game's own, from its colliders and the mass the game sets). A rider finds its cart by the
     /// cart's own id (<see cref="KwCargoCart.IdHash"/>, a random long the cart's owner writes once into its ZDO). Before the game
     /// lets go of the cart (unloaded, removed, broken) its riders are let go first (<see cref="KwCartScene"/>), never
-    /// destroyed with it. Its own storage (the game's Container on it) takes nothing in any more (<see cref="Refuses"/>, read
-    /// by <see cref="KwPileFilter"/>); what it held stays until taken out (<see cref="KwCartStore"/>).
+    /// destroyed with it. Its own storage (the game's Container on it) is the game's while the .cfg keeps it (the default since
+    /// 2026-12-03, <see cref="KwSettings.CartStorage"/>); turned off, it takes nothing in any more (<see cref="Refuses"/>, read
+    /// by <see cref="KwPileFilter"/>) and what it held stays until taken out (<see cref="KwCartStore"/>).
     /// </summary>
     public sealed class KwCartBed : MonoBehaviour
     {
@@ -118,9 +119,14 @@ namespace Broadside
                 gone.Add(id);
         }
 
-        /// <summary>Whether an inventory is a cart's storage, which takes nothing in (never while it loads from its ZDO).</summary>
+        /// <summary>
+        /// Whether an inventory is a cart's storage, which takes nothing in (never while it loads from its ZDO); never while the
+        /// .cfg keeps the cart's storage (<see cref="KwSettings.CartStorage"/>, the server's value), when the cart is the game's
+        /// own again but for the crates it may carry as well. Read at each call, so a change applies at once.
+        /// </summary>
         public static bool Refuses(Inventory inventory) =>
-            stores.Count > 0 && stores.TryGetValue(inventory, out KwCartBed bed) && bed != null && bed.Store != null && !bed.Store.m_loading;
+            stores.Count > 0 && !KwSettings.CartStorage && stores.TryGetValue(inventory, out KwCartBed bed) && bed != null && bed.Store != null
+            && !bed.Store.m_loading;
 
         /// <summary>A crate made this cart's child where it is drawn now (it eases onto its place itself), the body's centre of mass as it was.</summary>
         public void Take(KwCartRider rider)

@@ -37,8 +37,11 @@ namespace Broadside
 
         private void Awake() => wear = GetComponent<WearNTear>();
 
-        public float SailForce(Ship ship) => ship.m_sailForceFactor * Sail;
-        public float ForwardDrag(Ship ship) => ship.m_dampingForward * Drag * Cargo;
+        // The .cfg's speed (KwSettings.Speed, s): the pushes along the ship times s and the drag along it over s, so the top
+        // speed under sail and under oars is s times as built (push = drag × v²) and the ship gathers way s times as fast.
+        public float SailForce(Ship ship) => ship.m_sailForceFactor * Sail * KwSettings.Speed;
+        public float ForwardDrag(Ship ship) => ship.m_dampingForward * Drag * Cargo / KwSettings.Speed;
+        public float RowForce(Ship ship) => ship.m_backwardForce * KwSettings.Speed;
         public float SteerPush(Ship ship) => ship.m_stearVelForceFactor * Steer * Rig;
         public float RowTurn(Ship ship) => ship.m_stearForce * Steer * Rig;
 

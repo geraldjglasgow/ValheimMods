@@ -108,7 +108,7 @@ namespace Broadside
             if (ship.m_speed != Ship.Speed.Slow && ship.m_speed != Ship.Speed.Back)
                 return Vector3.zero;
             float way = ship.m_speed == Ship.Speed.Back ? -1f : 1f;
-            return forward * (way * ship.m_backwardForce * (1f - Mathf.Abs(ship.m_rudderValue))) + right * (trim.RowTurn(ship) * -ship.m_rudderValue * way);
+            return forward * (way * trim.RowForce(ship) * (1f - Mathf.Abs(ship.m_rudderValue))) + right * (trim.RowTurn(ship) * -ship.m_rudderValue * way);
         }
     }
 }
