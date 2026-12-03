@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.2.1
+
+- Updated for Valheim 1.0.32: the game's patches since 1.0.30 changed parts of the game OpenKeep uses.
+- Fixed: an error in the log every frame (`ConnectPanel.m_root`), which also kept F2's connection panel from opening.
+- Fixed: the Blueprints tab's entries could be marked as favourites.
+
 ## 5.2.0
 
 - Store: `Move Messages` off hides the messages saying what moved; messages saying why nothing moved still show.

@@ -40,16 +40,24 @@ namespace Broadside
 
         public static List<KwBpValue> Capture(ZDO zdo)
         {
-            ZDOExtraData.GetData(zdo.m_uid, out List<KeyValuePair<int, float>> floats, out _, out _, out List<KeyValuePair<int, int>> ints, out _,
-                out List<KeyValuePair<int, string>> strings, out _, out _);
+            // Valheim 1.0.30 hands the values out as FastIterableKeyValues (a count and an indexer) instead of lists.
+            ZDOExtraData.GetData(zdo.m_uid, out FastIterableKeyValues<int, float> floats, out _, out _, out FastIterableKeyValues<int, int> ints,
+                out _, out FastIterableKeyValues<int, string> strings, out _, out _);
             List<KwBpValue> values = new List<KwBpValue>();
-            foreach (KeyValuePair<int, string> pair in strings)
-                Keep(values, pair.Key, pair.Value);
-            foreach (KeyValuePair<int, int> pair in ints)
-                Keep(values, pair.Key, pair.Value);
-            foreach (KeyValuePair<int, float> pair in floats)
-                Keep(values, pair.Key, pair.Value);
+            KeepAll(values, strings);
+            KeepAll(values, ints);
+            KeepAll(values, floats);
             return values;
+        }
+
+        private static void KeepAll<T>(List<KwBpValue> values, FastIterableKeyValues<int, T> pairs)
+        {
+            for (int i = 0; i < pairs.Count; i++)
+            {
+                KeyValuePair<int, T> pair = pairs[i];
+                if (pair.Value is object value)
+                    Keep(values, pair.Key, value);
+            }
         }
 
         public static void Apply(ZDO zdo, List<KwBpValue> values)

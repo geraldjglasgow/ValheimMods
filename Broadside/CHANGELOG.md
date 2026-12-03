@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.3
+
+- Updated for Valheim 1.0.32: the game's patches since 1.0.30 changed parts of the game Broadside uses.
+- Fixed: an error in the log every frame (`ConnectPanel.m_root`), which also kept F2's connection panel from opening (GitHub #46).
+- Fixed: saving a ship at the blueprint table, undo on the dry dock, and the dock's rope ties, anchor lead and steering gear failing with errors.
+
 ## 0.7.2
 
 - Fixed: multiplayer frame drops near a launched ship, worst while it rocked, sailed or a creature pushed it.

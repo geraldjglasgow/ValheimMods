@@ -138,8 +138,11 @@ Shared libraries for Valheim BepInEx mods, extracted from Elite Creatures Reborn
 - `BlueprintShelf/`: a mod's blueprints in a window in the game's own panel look (OpenKeep's Blueprint Bench window,
   moved here on 2026-10-23). `Shelf.Create(settings, harmony)` on every machine (once per shelf; the patches go in once
   per merged copy, by hand: a postfix on the private `ZNet.Awake` registers each shelf's RPCs on every new network's
-  table, and now when one is up; a prefix and postfix on the private `ConnectPanel.Update` keep the connection panel as
-  it was while a window is open; WindowInput's), then `shelf.Open(station)` after the host's own checks; `IsOpen`,
+  table, and now when one is up; a prefix and postfix on the private `ConnectPanel.Update` keep the F2 panels as they
+  were while a window is open, through `ConnectPanelHold` (public, OpenKeep's F2 rename uses it too: every
+  `ConnectPanel` field holding a GameObject or component named `*root`, found once by reflection; Valheim 1.0.30
+  replaced `m_root` with `m_connectRoot` and `m_performanceRoot`, and the direct read threw every frame, GitHub #46;
+  with none found the method is not patched); WindowInput's), then `shelf.Open(station)` after the host's own checks; `IsOpen`,
   `Close`, `Station`, `Folder` and `PickedFiles` (the player's side), `Confirm` (the game's yes / no box), `Say` (top
   left). A hidden `ShelfTicker` ticks every shelf each frame (off on a dedicated server). The host gives everything of
   its own in `ShelfSettings`: `Name` (log), `CanvasName`, `RpcPrefix` (+ `List`, `Listing`, `Put`, `PutDone`, `Get`,

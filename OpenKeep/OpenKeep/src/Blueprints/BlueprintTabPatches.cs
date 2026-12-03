@@ -111,8 +111,11 @@ namespace OpenKeep.Blueprints
         }
     }
 
-    /// <summary>BuildUi.PressedFavoriteButton prefix: the Blueprints tab's entries are never made favourites (middle click).</summary>
-    [HarmonyPatch(typeof(BuildUi), nameof(BuildUi.PressedFavoriteButton))]
+    /// <summary>
+    /// BuildUi.FavoritePiece prefix (PressedFavoriteButton up to Valheim 1.0.29): the Blueprints tab's entries are never
+    /// made favourites (middle click, the button's star, a long press on touch).
+    /// </summary>
+    [HarmonyPatch(typeof(BuildUi), nameof(BuildUi.FavoritePiece))]
     public static class BlueprintNoFavouritePatch
     {
         [HarmonyPrefix]

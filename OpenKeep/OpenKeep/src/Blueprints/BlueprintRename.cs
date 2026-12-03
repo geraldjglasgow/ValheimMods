@@ -1,3 +1,4 @@
+using BlueprintShelf;
 using HarmonyLib;
 using OpenKeep.Core;
 using Translations;
@@ -80,23 +81,24 @@ namespace OpenKeep.Blueprints
     }
 
     /// <summary>
-    /// ConnectPanel.Update prefix and postfix (private): the game opens or shuts its connection panel on F2; a press that
-    /// renames a blueprint puts the panel back as it was.
+    /// ConnectPanel.Update prefix and postfix (private): the game cycles its F2 panels (connection, performance); a press
+    /// that renames a blueprint puts them back as they were. The panels are BlueprintShelf's <see cref="ConnectPanelHold"/>,
+    /// found by name, so a game update renaming them (1.0.30 replaced m_root) never throws here; with none found the
+    /// patch is not applied.
     /// </summary>
     [HarmonyPatch(typeof(ConnectPanel), nameof(ConnectPanel.Update))]
     public static class BlueprintRenameKeyPatch
     {
+        public static bool Prepare() => ConnectPanelHold.Found;
+
         [HarmonyPrefix]
-        public static void Prefix(ConnectPanel __instance, out bool __state)
+        public static void Prefix(ConnectPanel __instance, out bool[] __state)
         {
-            __state = __instance.m_root != null && __instance.m_root.gameObject.activeSelf;
+            bool holds = BlueprintSafe.Call("OpenKeep rename key", () => BlueprintRename.Claimed() != null || Bench.BenchWindow.IsOpen, false);
+            __state = holds ? ConnectPanelHold.Remember(__instance) : null;
         }
 
         [HarmonyPostfix]
-        public static void Postfix(ConnectPanel __instance, bool __state)
-        {
-            if (__instance.m_root != null && BlueprintSafe.Call("OpenKeep rename key", () => BlueprintRename.Claimed() != null || Bench.BenchWindow.IsOpen, false))
-                __instance.m_root.gameObject.SetActive(__state);
-        }
+        public static void Postfix(ConnectPanel __instance, bool[] __state) => ConnectPanelHold.Restore(__instance, __state);
     }
 }

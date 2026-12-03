@@ -410,7 +410,7 @@ Startup order in `Plugin.Awake`: `Synced.BindLocking` (General / Lock Configurat
 `CoreModule.Initialize`, `ReachModule.Initialize`, `StoreModule.Initialize`, `SalvageModule.Initialize`,
 `StacksModule.Initialize`, `CapacityModule.Initialize`, `CartsModule.Initialize`, `SignsModule.Initialize`,
 `HomesteadModule.Initialize`, `SharedModule.Initialize` (the spec's order), `BatchModule.Initialize`,
-`CameraModule.Initialize`, `RecipeListModule.Initialize`, `TrackerModule.Initialize` (each binds its settings and registers its YAML set), every patch class on its own, `Synced.Finish`, the `Loading [OpenKeep 5.2.0]` line, `Guard.Install` last.
+`CameraModule.Initialize`, `RecipeListModule.Initialize`, `TrackerModule.Initialize` (each binds its settings and registers its YAML set), every patch class on its own, `Synced.Finish`, the `Loading [OpenKeep 5.2.1]` line, `Guard.Install` last.
   Blueprints/               section 14 (moved from EarthWright 2026-10-05; design in ../SPEC-Blueprints.md), off by default
     BlueprintsModule.cs     binds the settings, the Sites, Planner and Copy modules, adds BlueprintRunner
     BlueprintSettings.cs    14. Blueprints / Enabled and Build Without Materials, and BlueprintRules (numbers, fixed keys)
@@ -637,7 +637,7 @@ prefix `BuildUi.OnSelectPiece(Piece)` (Ctrl / Shift + click picks and the menu s
 is up), `BuildUi.Update()` (private: skipped while a name box is up over the menu;
 otherwise a right click on a blueprint of the grid or a folder of the panel or the breadcrumb renames it and skips that
 frame of the menu), `TabHandler.Update()` (private: the build menu's own tab keys held while a name box is up) and
-`BuildUi.PressedFavoriteButton(BuildUiPieceButton)` (no favourites for the entries); postfix
+`BuildUi.FavoritePiece(BuildUiPieceButton)` (no favourites for the entries; `PressedFavoriteButton` up to Valheim 1.0.29); postfix
 `BuildUi.UpdateTagButtons(bool)` (private: the folder panel and breadcrumb follow the game's tag column); postfix
 `BuildUiPieceButton.Setup(Piece, BuildUi)` (name band, pick mark and drag handle follow the piece); prefix
 `Player.SetControls(...)` (`TabCtrlPatch`: a Ctrl + click in the Blueprints tab does not toggle sneaking); postfix
@@ -2353,7 +2353,7 @@ Mímir's Chest (2026-10-06, never run in game yet):
 Launch through the r2modman profile `LocalTesting` (the build copies the DLL there). Never start or kill the game
 from a script.
 
-1. Log shows `Loading [OpenKeep 5.2.0]` without failed patches; `milkyteam.openkeep.cfg` and the seven YAML files
+1. Log shows `Loading [OpenKeep 5.2.1]` without failed patches; `milkyteam.openkeep.cfg` and the seven YAML files
    appear in `BepInEx/config`; after a world loads `OpenKeep.Items.txt` is written and `OpenKeep.Containers.yml`
    lists every container prefab commented out (chests, `VikingShip`, `Cart`); with an edited file, a container of a
    mod installed afterwards is appended at its end on the next world load, and nothing else in the file changes.

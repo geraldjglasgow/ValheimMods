@@ -33,5 +33,8 @@ shelf.Open(this);
 ```
 
 Create the shelf on every machine (a dedicated server keeps the pool). The patches (`ZNet.Awake` for the RPCs,
-`ConnectPanel.Update` for F2, WindowInput's) go in once per merged copy, by hand. Consumers: OpenKeep (the Blueprint
-Bench), AssetLab (Broadside's ship blueprint table).
+`ConnectPanel.Update` for F2, WindowInput's) go in once per merged copy, by hand. The F2 panels are held by
+`ConnectPanelHold` (public, for a host's own F2 key): the panel's roots found by name and type, so a game update that
+renames them (1.0.30 replaced `m_root` with `m_connectRoot` and `m_performanceRoot`) never throws; with none found
+`ConnectPanel.Update` is not patched. Consumers: OpenKeep (the Blueprint Bench, and its F2 rename through
+`ConnectPanelHold`), Broadside (its ship blueprint table).

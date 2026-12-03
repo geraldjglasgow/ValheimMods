@@ -8,8 +8,9 @@ namespace BlueprintShelf;
 /// <summary>
 /// The library's ties to the game, once per merged copy, by hand (no attributes, so a host's <c>PatchAll</c> never picks
 /// them up): a postfix on the private <c>ZNet.Awake</c> registers every shelf's RPCs on each new network's table; a prefix
-/// and postfix on the private <c>ConnectPanel.Update</c> keep the game's connection panel as it was while a shelf window
-/// is open (its F2 renames there); the windows join WindowInput; and a hidden object kept across scenes ticks every shelf
+/// and postfix on the private <c>ConnectPanel.Update</c> keep the game's F2 panels as they were while a shelf window is
+/// open (its F2 renames there; <see cref="ConnectPanelHold"/>, not patched when the game's panel has no roots to hold);
+/// the windows join WindowInput; and a hidden object kept across scenes ticks every shelf
 /// each frame (<see cref="ShelfTicker"/>, idle on a dedicated server).
 /// </summary>
 internal static class ShelfHooks
@@ -38,8 +39,11 @@ internal static class ShelfHooks
 		patched = true;
 		GameWindow.Install(harmony);
 		harmony.Patch(AccessTools.Method(typeof(ZNet), "Awake"), postfix: new HarmonyMethod(typeof(ShelfHooks), nameof(NetworkAwake)));
-		harmony.Patch(AccessTools.Method(typeof(ConnectPanel), "Update"),
-			prefix: new HarmonyMethod(typeof(ShelfHooks), nameof(PanelBefore)), postfix: new HarmonyMethod(typeof(ShelfHooks), nameof(PanelAfter)));
+		if (ConnectPanelHold.Found)
+		{
+			harmony.Patch(AccessTools.Method(typeof(ConnectPanel), "Update"),
+				prefix: new HarmonyMethod(typeof(ShelfHooks), nameof(PanelBefore)), postfix: new HarmonyMethod(typeof(ShelfHooks), nameof(PanelAfter)));
+		}
 	}
 
 	/// <summary>The routed RPC table is new with every network, so the RPCs are registered on it each time.</summary>
@@ -55,16 +59,11 @@ internal static class ShelfHooks
 		}
 	}
 
-	private static void PanelBefore(ConnectPanel __instance, out bool __state) =>
-		__state = __instance.m_root != null && __instance.m_root.gameObject.activeSelf;
+	/// <summary>The F2 panels' state, remembered only while a shelf window is open (nothing is read otherwise).</summary>
+	private static void PanelBefore(ConnectPanel __instance, out bool[]? __state) =>
+		__state = AnyOpen() ? ConnectPanelHold.Remember(__instance) : null;
 
-	private static void PanelAfter(ConnectPanel __instance, bool __state)
-	{
-		if (__instance.m_root != null && AnyOpen())
-		{
-			__instance.m_root.gameObject.SetActive(__state);
-		}
-	}
+	private static void PanelAfter(ConnectPanel __instance, bool[]? __state) => ConnectPanelHold.Restore(__instance, __state);
 
 	private static bool AnyOpen()
 	{
