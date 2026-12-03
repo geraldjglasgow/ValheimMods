@@ -8,7 +8,8 @@ namespace EliteCreaturesReborn.Taming
     /// What `15 - Tamed` takes from a creature, as bits: its stars (<see cref="Stars"/>) and its mutations
     /// (<see cref="Mutations"/>). The owner decides from the settings and writes the bits to the ZDO
     /// (<see cref="TameSettle"/>); every machine reads the bits, never its own settings, so every player loads the
-    /// creature alike. The rolled stars and mask wait beside them (<see cref="TameHold"/>) until the bits clear.
+    /// creature alike. The rolled stars and mask wait beside them (<see cref="TameHold"/>) until the bits clear. A
+    /// summon's stars are always taken, whatever the setting: its level is its summoner's skill (<see cref="Summons"/>).
     /// </summary>
     internal static class TameStrip
     {
@@ -17,14 +18,16 @@ namespace EliteCreaturesReborn.Taming
 
         private static readonly int Hash = TraitKeys.TameStrip.GetStableHashCode();
 
-        /// <summary>What the settings take from this creature now: nothing unless it is tamed, and never from a boss.</summary>
+        /// <summary>What the settings take from this creature now: nothing unless it is tamed, and never from a boss; a
+        /// summon's stars always.</summary>
         public static int Wanted(Character creature)
         {
             if (!creature.IsTamed() || PrefabBoss.Is(creature))
             {
                 return 0;
             }
-            return (TamedSettings.StarsKept ? 0 : Stars) | (TamedSettings.MutationsKept ? 0 : Mutations);
+            bool starsKept = TamedSettings.StarsKept && !Summons.Is(creature);
+            return (starsKept ? 0 : Stars) | (TamedSettings.MutationsKept ? 0 : Mutations);
         }
 
         /// <summary>What the owner has taken, from the ZDO; 0 on every creature it takes nothing from.</summary>

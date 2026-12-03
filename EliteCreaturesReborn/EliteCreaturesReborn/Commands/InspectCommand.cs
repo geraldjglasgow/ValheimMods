@@ -67,7 +67,7 @@ namespace EliteCreaturesReborn.Commands
             EliteCommands.Reply(args, "  " + GameStarsLine(controller));
             if (controller.Creature.IsTamed())
             {
-                EliteCommands.Reply(args, "  " + TakenLine(controller.View.GetZDO()));
+                EliteCommands.Reply(args, "  " + TakenLine(controller.Creature, controller.View.GetZDO()));
             }
         }
 
@@ -84,11 +84,14 @@ namespace EliteCreaturesReborn.Commands
             return $"game stars {level - 1} (level {level}), kept aside: a tame has them while '{TamedSettings.Section}' Stars is false";
         }
 
-        // What the owner has taken, from the ZDO every machine follows, and the stars it rolled, which stay stored.
-        private static string TakenLine(ZDO zdo)
+        // What the owner has taken, from the ZDO every machine follows, and the stars it rolled, which stay stored. A
+        // summon's stars are always taken: its level is its summoner's skill.
+        private static string TakenLine(Character creature, ZDO zdo)
         {
             int strip = TameStrip.Of(zdo);
-            string stars = (strip & TameStrip.Stars) != 0 ? $"taken ({TameHold.Rolled(zdo).Stars} rolled, stored)" : "kept";
+            string stars = (strip & TameStrip.Stars) == 0 ? "kept"
+                : Summons.Is(creature) ? "taken: a summon's level is its summoner's skill"
+                : $"taken ({TameHold.Rolled(zdo).Stars} rolled, stored)";
             string mutations = (strip & TameStrip.Mutations) != 0 ? "taken" : "kept";
             return $"tamed: this mod's stars {stars}, mutations {mutations}";
         }

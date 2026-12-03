@@ -28,7 +28,9 @@ namespace EliteCreaturesReborn.Config
                 "Tamed creatures keep this mod's stars. With false a tamed creature has the game's own stars only: the "
                 + "level the game gave it before this mod's roll (one that appeared before this setting existed has none "
                 + "kept and counts as plain), with the game's health, damage, look and loot for it, and its young take their parent's "
-                + "level the game's way. Its stars from this mod come back when this is true again. Set on the server: "
+                + "level the game's way. Its stars from this mod come back when this is true again. A summon (the Dead "
+                + "Raiser's skeletons) always has the game's stars, whatever this says: its level comes from its "
+                + "summoner's Blood Magic. Set on the server: "
                 + "while it binds its players ('Lock to server' in 1 - General), the server's value holds for everyone.");
             Mutations = config.Bind(Section, "Mutations", true,
                 "Tamed creatures keep their mutations. With false a tamed creature carries none (a Thieving one drops "

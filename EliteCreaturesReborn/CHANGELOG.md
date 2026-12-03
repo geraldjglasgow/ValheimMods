@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.36.2
+
+- Fixed: summons (the Dead Raiser's skeletons) keep the stars, damage and health their summoner's Blood Magic gives them.
+
 ## 3.36.1
 
 - Fixed: Epic Loot bounty bosses and minions keep Epic Loot's extra health and roll stars as their kind, not as bosses.

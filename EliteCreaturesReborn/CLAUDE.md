@@ -108,6 +108,12 @@ says when creature stars are off, and `elite inspect` shows the game's stars: th
   parent's level on, and GrindstoneSkills' better-offspring star is declined.
 - **Mutations** false: a tame carries no mutation - no name word, star colour, behaviour or stat, Devouring's eaten
   health included; a Thieving one drops what it stole at its feet. Its young inherit none.
+- **A summon** always has the game's stars, whatever Stars says (`Taming/Summons.cs`: a Tameable that unsummons by
+  distance or owner logout, or trains its owner's skill; read from the prefab, so every machine agrees). The Dead
+  Raiser sets its skeleton's level from the caster's Blood Magic as it appears, a frame before this mod's roll parked
+  it at 1, so up to 3.36.1 summons hit and lasted like level 1 creatures whatever the caster's skill (Discord,
+  2026-12-02). Now the roll parks it, the owner's settle in the same `Decide` takes the stars and gives the level back
+  (`GameLevel.Restore`), and every machine loads it with neutral star power. Its mutations still follow Mutations.
 
 The creature's owner decides, as it loads (`EliteController.Decide`) and once a second (`Taming/TameWatch.cs`, on the
 plugin's `TameTicker`), so the moment it is tamed or a setting changes: it writes what is taken to the ZDO

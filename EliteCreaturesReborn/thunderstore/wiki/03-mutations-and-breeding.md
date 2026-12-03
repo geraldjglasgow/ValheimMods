@@ -58,7 +58,8 @@ Relentless and are never eaten.
 
 ## Tamed creatures
 
-Tamed creatures keep their stars and mutation. Differences once tamed:
+Tamed creatures keep their stars and mutation. Summons, like the Dead Raiser's skeletons, are the exception: they
+never take this mod's stars and keep the stars their summoner's Blood Magic gives them. Differences once tamed:
 
 | Mutation | Tamed |
 | --- | --- |
