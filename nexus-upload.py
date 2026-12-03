@@ -28,6 +28,10 @@ API_V1 = "https://api.nexusmods.com/v1"
 API_V3 = "https://api.nexusmods.com/v3"
 GAME = "valheim"
 INTERNAL = {"DevBridge", "AssetLab"}  # internal tools, never uploaded to a store
+# A file version's description: Nexus took 873 characters in November 2026 and refused 289 (422, "longer than max
+# length", no number given) on 2026-12-03; 255 is a guess at the new limit. The whole changelog still goes to the
+# page's changelog, which has its own call.
+DESCRIPTION_MAX = 255
 
 
 def api_key():
@@ -55,7 +59,22 @@ def request(method, url, key, body=None, content_type="application/json", raw=Fa
             text = resp.read().decode()
             return resp.status, (json.loads(text) if text else {}), resp.headers
     except urllib.error.HTTPError as e:
-        sys.exit(f"{method} {url} failed: {e.code} {e.read().decode()[:500]}")
+        sys.exit(f"{method} {url} failed: {e.code} {e.read().decode()[:2000]}")
+
+
+def short_description(changelog, fallback):
+    """The changelog's first whole lines that fit in DESCRIPTION_MAX (the full text goes to the page's changelog)."""
+    kept = ""
+    for line in changelog.splitlines():
+        joined = f"{kept}\n{line}" if kept else line
+        if len(joined) > DESCRIPTION_MAX:
+            break
+        kept = joined
+    if kept:
+        return kept
+    if changelog:
+        return changelog[:DESCRIPTION_MAX - 1].rsplit(" ", 1)[0] + "…"
+    return fallback
 
 
 def top_changelog(path):
@@ -137,7 +156,7 @@ def upload(mod_dir, mod, ids, key, dry_run):
     _, result, _ = request("POST", f"{API_V3}/mod-files/{v3_file_id}/versions", key, {
         "upload_id": upload_id,
         "name": f"{mod} {version}",
-        "description": changelog[:1000] or f"{mod} {version}",
+        "description": short_description(changelog, f"{mod} {version}"),
         "version": version,
         "file_category": "main",
         "archive_existing_file": True,
