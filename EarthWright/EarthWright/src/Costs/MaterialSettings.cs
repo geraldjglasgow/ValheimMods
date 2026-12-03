@@ -61,10 +61,10 @@ namespace EarthWright.Costs
 
         private static void BindVolume(SyncedConfiguration synced)
         {
-            StonePerCubicMetre = synced.Bind(Sections.Costs, "Stone Per Cubic Metre Raised", 0f,
-                "Volume Cost Item charged per cubic metre of ground raised, for example 0.25. Fractions carry over to the next swing. Lowering is free. 0: off.",
+            StonePerCubicMetre = synced.Bind(Sections.Costs, "Stone Per Cubic Metre Raised", 0.25f,
+                "Volume Cost Item charged per cubic metre of ground raised, so a big brush, ramp or road pays for the ground it adds. Fractions carry over to the next swing. Lowering is free. 0: off.",
                 acceptableValues: new AcceptableValueRange<float>(0f, 10f));
-            StonePerSquareMetre = synced.Bind(Sections.Costs, "Stone Per Square Metre Paved", 0f,
+            StonePerSquareMetre = synced.Bind(Sections.Costs, "Stone Per Square Metre Paved", 0.1f,
                 "Volume Cost Item charged per square metre of ground newly paved. Fractions carry over to the next swing. 0: off.",
                 acceptableValues: new AcceptableValueRange<float>(0f, 10f));
             VolumeItem = synced.Bind(Sections.Costs, "Volume Cost Item", "Stone",

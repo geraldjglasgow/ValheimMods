@@ -2,7 +2,7 @@
 
 Terraforming for Valheim's hoe and cultivator: brush size, shapes and edges, exact target heights,
 level/raise/lower/smooth/paint/reset, ramps and curved roads, undo, costs, height limits, protection, new menu
-entries. The log line `Loading [EarthWright 0.5.2]` confirms the version. Built on 2026-09-27 from the user's
+entries. The log line `Loading [EarthWright 0.6.0]` confirms the version. Built on 2026-09-27 from the user's
 feature list (`SPEC.md`, gitignored) and the game's own code, by a main session and ten module agents following
 `PLAN.md`, which holds the design, the feature map and the judgement calls. This file is the code map, the patched
 methods, the network names and the in-game test checklist.
@@ -165,7 +165,7 @@ checked against the decompiled game only.
 
 Single player first, then a dedicated server with an admin (A) and a player (B). Nothing below has been run in game.
 
-1. Load: `Loading [EarthWright 0.5.2]`, no failed patches, no exceptions; `ew help` lists the subcommands.
+1. Load: `Loading [EarthWright 0.6.0]`, no failed patches, no exceptions; `ew help` lists the subcommands.
 2. Hoe menu: the game's four entries, then Lower, Smooth, Paint, Reset, Ramp, Road, Groundbreaker (Clear only with
    Clearing Enabled; Terraform only for admins); icons; search finds "lower"; cultivator shows Till and Uproot.
 3. Brush: Alt+wheel and `[`/`]` resize without zooming; B cycles values; N shapes; arrows rotate; I grid; O edge;
@@ -176,7 +176,8 @@ Single player first, then a dedicated server with an admin (A) and a player (B).
 6. Clicking a rock next to flat ground levels the ground behind it; hold-to-repeat applies and charges per repeat.
 7. Undo/redo (Ctrl+Z/Y while walking), a dragged stroke is one step, ramp points first, snapshots.
 8. Ramp (3 clicks, N profiles, Ctrl one side, Alt blend ends), J quick ramp, road (waypoints, H, Shift+H), colours.
-9. Costs at defaults equal the game's; each cost setting; free build F7 for admins; cooldown without message spam.
+9. Costs at defaults: the game's own, plus volume stone (0.25 per m³ raised, 0.1 per m² paved; ramps and roads pay
+   only that and stamina and wear); each cost setting; free build F7 for admins; cooldown without message spam.
 10. Limits: raise stops at the Raise Limit; Dig Limit 12 lets the pickaxe dig to 12 m; per-biome YAML; `ew limits`;
     admin Right Alt past the limits; gentle slopes; strict dig exceptions near copper and in tar.
 11. Protection: wards over the brush edge (sender and owner), no-build, dungeon, tools switch, lock (pickaxe too),

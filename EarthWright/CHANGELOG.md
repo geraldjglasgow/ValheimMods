@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- Ramps, roads and big brushes now cost stone by default: 0.25 per cubic metre raised and 0.1 per square metre paved (they were free at 0). An existing config keeps its values; set them in section 8. Costs.
+
 ## 0.5.2
 
 - Fixed: translated text no longer turns back to English with OdinHorse or similar mods installed.

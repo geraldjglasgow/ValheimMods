@@ -174,8 +174,8 @@ The YAML files are described in [YAML Files](wiki:YAML Files).
 | Modded Entries Need Stations | true | | Server | Other mods' terrain entries need their station nearby. |
 | Paved Road Needs Stonecutter | true | | Server | Paving with any entry needs a stonecutter nearby (Groundbreaker excepted). |
 | Groundbreaker Needs Stonecutter | false | | Server | Groundbreaker needs a stonecutter when it paves. |
-| Stone Per Cubic Metre Raised | 0 | 0 to 10 | Server | Volume Cost Item per cubic metre raised; fractions carry over. Lowering is free. 0: off. |
-| Stone Per Square Metre Paved | 0 | 0 to 10 | Server | Volume Cost Item per square metre newly paved. 0: off. |
+| Stone Per Cubic Metre Raised | 0.25 | 0 to 10 | Server | Volume Cost Item per cubic metre raised; fractions carry over. Lowering is free. 0: off. |
+| Stone Per Square Metre Paved | 0.1 | 0 to 10 | Server | Volume Cost Item per square metre newly paved. 0: off. |
 | Volume Cost Item | Stone | | Server | The item volume costs are paid in. |
 
 ## 9. Preview and HUD
