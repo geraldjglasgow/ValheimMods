@@ -1168,8 +1168,8 @@ defaults:
     Splintering: { damage: 0.6, max generations: 0, max descendants: 0 }
     Leeching:    { regen: 0.5, lifesteal: 10, regen cap: 20, combat cooldown: 5 }
     Warding:     { reflect: 30, knockback: 4, max reflect: 7.5 }
-    Plated:      { armour: 40, damage: 60, max reduction: 55 }
-    Miasmic:     { cloud life: 6, cloud damage: 5, clouds per second: 1, cloud radius: 4, cloud effect: vfx_blob_death, body effect: vfx_blob_death }
+    Plated:      { armour: 40, armour per biome: 2, damage: 60, max reduction: 55 }
+    Miasmic:     { cloud life: 6, cloud damage: 5, cloud damage per biome: 5, clouds per second: 1, cloud radius: 4, cloud effect: vfx_blob_death, body effect: vfx_blob_death }
     Devouring:   { move: 1, absorb health: 50, absorb damage: 25, slow per 100 health: 2, player threshold: 0.333, devour cooldown: 60, max prey health: 125, min meals: 1 }
     Thieving:    { max items: 1 }
     Gilded:      { loot: 3, bonus item: Coins, bonus amount: 20, flee distance: 30, glitter effect: vfx_Potion_stamina_medium }
@@ -1351,10 +1351,12 @@ The implementation must repeat this table as comments inside the generated file.
 | Warding | `max reflect` | Ceiling on everything Warding reflects to one attacker in any one second (a sliding window), as a percent of the attacker's maximum health, applied before the attacker's own armour. It covers every hit and every Warding creature together, so many projectiles, chains or an explosion cost no more than one sword swing. Kept on each creature's owner, so creatures owned by different players each keep their own count. `7.5` by default; `0` = no cap. Never enhanced: it is a ceiling. |
 | Warding | `knockback` | Force applied to whoever lands a melee hit on it. |
 | Plated | `armour` | Percent of incoming damage cut at full health, falling to zero as it is hurt. |
+| Plated | `armour per biome` | Added to `armour` once for each biome past the Meadows, 2 by default (40 Meadows to 54 Deep North); the Ocean and modded biomes count as the world tier the creature was rolled at. |
 | Plated | `max reduction` | Hard ceiling on that percent, so a large star's enhancement cannot approach invulnerability. |
 | Plated | `damage` | Percent damage bonus at zero health, rising as it is hurt. |
 | Miasmic | `cloud life` | Seconds a dropped cloud lasts before fading. |
 | Miasmic | `cloud damage` | Strength of the Poison applied to a player standing in one. |
+| Miasmic | `cloud damage per biome` | Added to `cloud damage` once for each biome past the Meadows, 5 by default (5 Meadows, 15 Swamp, 40 Deep North), so the poison keeps up with the player's health; the Ocean and modded biomes count as the world tier. |
 | Miasmic | `clouds per second` | How often it drops one while moving. |
 | Miasmic | `cloud radius` | Metres. The visible cloud must match this exactly. |
 | Miasmic | `cloud effect` | Name of the vanilla prefab cloned for the cloud. |

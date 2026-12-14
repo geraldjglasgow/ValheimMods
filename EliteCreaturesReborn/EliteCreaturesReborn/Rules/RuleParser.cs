@@ -204,7 +204,12 @@ namespace EliteCreaturesReborn.Rules
             }
             BiomeRules rules = set.Defaults.Clone();
             RuleOverlay.Apply(rules, block, result.Errors, result.Warnings);
+            rules.Rank = RankOf(name!);
             set.Biomes[name!] = rules;
         }
+
+        // Meadows 0 to Deep North 7 for a game biome's name; -1 for the Ocean and any other name (a modded biome).
+        private static int RankOf(string name) =>
+            Enum.TryParse(name, true, out Heightmap.Biome biome) ? Math.Max(-1, PresetTables.Rank(biome)) : -1;
     }
 }

@@ -6,7 +6,8 @@ never mutate (see [Boss Aspects](wiki:Boss Aspects)).
 ## The twenty-three
 
 Settings are under `mutation power:` in `creature_rules.yml`. **E** marks those that `large star power` boosts on
-creatures with five or more stars. Piercing, Howling and Binding are off by default: set them to `true` under
+creatures with five or more stars. A `per biome` setting is added once for each biome past the Meadows (Deep North 7
+times; the Ocean counts as the world tier). Piercing, Howling and Binding are off by default: set them to `true` under
 `mutations enabled:` (a rule file from before them has no line for them; add it).
 
 | Mutation | Colour | What it does | Settings (defaults) |
@@ -17,8 +18,8 @@ creatures with five or more stars. Piercing, Howling and Binding are off by defa
 | Splintering | White `#FFFFFF` | Deals less damage and splits into two weaker copies on death. | `damage` 0.6, `max generations` 0, `max descendants` 0 (0 = no limit) |
 | Leeching | Green `#33CC33` | Heals from damage it deals, and regenerates after 5 s unhit. | `lifesteal` 10% E, `regen` 0.5%/s, `regen cap` 20/s, `combat cooldown` 5 s |
 | Warding | Navy `#101C50` | Reflects part of each hit back at you (at most 7.5% of your max health per second) and knocks you back. | `reflect` 30% E, `max reflect` 7.5, `knockback` 4 E |
-| Plated | Yellow `#F2C40C` | Tough at full health, hits harder as it is hurt. | `armour` 40% E, `max reduction` 55%, `damage` +60% E |
-| Miasmic | Dark green `#1E6B2E` | Leaves poison clouds that hurt players, never creatures. | `cloud life` 6 s, `cloud damage` 5 E, `clouds per second` 1 E, `cloud radius` 4 m |
+| Plated | Yellow `#F2C40C` | Tough at full health, hits harder as it is hurt. | `armour` 40% E, `armour per biome` 2 (54% in the Deep North), `max reduction` 55%, `damage` +60% E |
+| Miasmic | Dark green `#1E6B2E` | Leaves poison clouds that hurt players, never creatures. | `cloud life` 6 s, `cloud damage` 5 E, `cloud damage per biome` 5 (15 in the Swamp, 40 in the Deep North), `clouds per second` 1 E, `cloud radius` 4 m |
 | Devouring | Dark red `#7A0F0F` | Eats weaker creatures to grow, then hunts players. | see below |
 | Thieving | Violet `#A64BE0` | Each melee hit steals one unequipped item (never the Wishbone); kill it to get everything back. | `max items` 1 E (at least one per star, at most 8) |
 | Gilded | Pale gold `#FFE066` | Never attacks, runs from players; pays 3x loot plus coins. The rarest. | `loot` 3 E, `bonus item` Coins, `bonus amount` 20 per star+1 E (max 100), `flee distance` 30 m |

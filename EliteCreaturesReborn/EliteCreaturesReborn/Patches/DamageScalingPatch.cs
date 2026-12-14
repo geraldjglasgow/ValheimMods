@@ -46,10 +46,11 @@ namespace EliteCreaturesReborn.Patches
             }
             if (controller.Traits.Has(Mutation.Miasmic) && victim.IsPlayer())
             {
-                // Its attacks poison players with the game's own Poison, strength = cloud damage. RPC_Damage converts a
-                // hit's poison portion into the SE_Poison itself, exactly as a blob does; creatures/tames are never hit.
+                // Its attacks poison players with the game's own Poison, strength = cloud damage grown by its biome.
+                // RPC_Damage converts a hit's poison portion into the SE_Poison itself, exactly as a blob does;
+                // creatures/tames are never hit.
                 hit.m_damage.m_poison +=
-                    Enhance.Magnitude(controller.Rules, controller.Traits, Mutation.Miasmic, Fields.CloudDamage);
+                    Enhance.Grown(controller.Rules, controller.Traits, Mutation.Miasmic, Fields.CloudDamage);
             }
         }
 

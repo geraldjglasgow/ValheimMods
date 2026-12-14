@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.37.0
+
+- Miasmic's poison grows with the creature's biome: 5 in the Meadows, 15 in the Swamp, 40 in the Deep North (new `cloud damage per biome`).
+- Plated's armour grows with the biome too: 40% in the Meadows to 54% in the Deep North, under its 55% cap (new `armour per biome`).
+- Ocean creatures count as the world tier. Existing rule files get both without an edit.
+
 ## 3.36.2
 
 - Fixed: summons (the Dead Raiser's skeletons) keep the stars, damage and health their summoner's Blood Magic gives them.

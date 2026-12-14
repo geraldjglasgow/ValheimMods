@@ -37,15 +37,15 @@ namespace EliteCreaturesReborn.Scaling
             return TraitStore.GetDevouredDamage(zdo);
         }
 
-        /// <summary>Plated's damage-cut percent at full health: the configured value, large-star enhanced, hard-capped
-        /// by `max reduction` so the enhancement cannot approach invulnerability. 0 when not Plated.</summary>
+        /// <summary>Plated's damage-cut percent at full health: the configured value grown by biome, large-star
+        /// enhanced, hard-capped by `max reduction` so neither can approach invulnerability. 0 when not Plated.</summary>
         public static float PlatedPercent(BiomeRules rules, CreatureTraits traits)
         {
             if (!traits.Has(Mutation.Plated))
             {
                 return 0f;
             }
-            float percent = Enhance.Magnitude(rules, traits, Mutation.Plated, Fields.Armour);
+            float percent = Enhance.Grown(rules, traits, Mutation.Plated, Fields.Armour);
             return Mathf.Min(percent, rules.PowerOf(Mutation.Plated, Fields.MaxReduction));
         }
 

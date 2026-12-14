@@ -150,10 +150,10 @@ namespace EliteCreaturesReborn.Rules
         private static void AddLaterMutations(Dictionary<Mutation, Dictionary<string, float>> table)
         {
             table[Mutation.Plated] = new Dictionary<string, float>
-                { [Fields.Armour] = 40f, [Fields.Damage] = 60f, [Fields.MaxReduction] = 55f };
+                { [Fields.Armour] = 40f, [Fields.ArmourPerBiome] = 2f, [Fields.Damage] = 60f, [Fields.MaxReduction] = 55f };
             table[Mutation.Miasmic] = new Dictionary<string, float>
-                { [Fields.CloudLife] = 6f, [Fields.CloudDamage] = 5f, [Fields.CloudsPerSecond] = 1f,
-                  [Fields.CloudRadius] = 4f };
+                { [Fields.CloudLife] = 6f, [Fields.CloudDamage] = 5f, [Fields.CloudDamagePerBiome] = 5f,
+                  [Fields.CloudsPerSecond] = 1f, [Fields.CloudRadius] = 4f };
             table[Mutation.Devouring] = new Dictionary<string, float>
                 { [Fields.Move] = 1f, [Fields.AbsorbHealth] = 50f, [Fields.AbsorbDamage] = 25f,
                   [Fields.SlowPer100Health] = 2f, [Fields.PlayerThreshold] = 0.333f, [Fields.DevourCooldown] = 60f,

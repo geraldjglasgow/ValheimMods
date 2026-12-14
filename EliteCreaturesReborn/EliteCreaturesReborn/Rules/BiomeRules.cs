@@ -16,6 +16,10 @@ namespace EliteCreaturesReborn.Rules
         public float[] StarChances = { 100f };
         public StarPower Star = new StarPower();
         public float LargeStarPower = 2f;
+
+        /// <summary>The biome's rank, Meadows 0 to Deep North 7, from its block's name; -1 for the defaults, the Ocean
+        /// and a modded biome, whose creatures count as the world tier they were rolled at (<see cref="Scaling.BiomeGrowth"/>).</summary>
+        public int Rank = -1;
         public float[] MutationChance = { 0f };
         public readonly Dictionary<Mutation, float[]> MutationChances = new Dictionary<Mutation, float[]>();
         public readonly Dictionary<Mutation, Dictionary<string, float>> MutationPower =
@@ -69,7 +73,7 @@ namespace EliteCreaturesReborn.Rules
             BiomeRules copy = new BiomeRules
             {
                 StarChances = (float[])StarChances.Clone(), Star = Star.Clone(),
-                LargeStarPower = LargeStarPower, MutationChance = (float[])MutationChance.Clone(),
+                LargeStarPower = LargeStarPower, Rank = Rank, MutationChance = (float[])MutationChance.Clone(),
             };
             foreach (KeyValuePair<Mutation, float[]> pair in MutationChances)
             {

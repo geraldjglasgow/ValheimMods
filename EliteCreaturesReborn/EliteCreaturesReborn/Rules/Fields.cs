@@ -50,10 +50,18 @@ namespace EliteCreaturesReborn.Rules
         // Plated
         public const string Armour = "armour";
         public const string MaxReduction = "max reduction";
+        public const string ArmourPerBiome = Armour + PerBiomeSuffix;
 
         // Miasmic
         public const string CloudLife = "cloud life";
         public const string CloudDamage = "cloud damage";
+        public const string CloudDamagePerBiome = CloudDamage + PerBiomeSuffix;
+
+        /// <summary>A field that grows by biome has a companion named after it, such as <c>armour per biome</c>.</summary>
+        private const string PerBiomeSuffix = " per biome";
+
+        /// <summary>The name of a field's biome growth (<see cref="Scaling.BiomeGrowth"/>).</summary>
+        public static string PerBiome(string field) => field + PerBiomeSuffix;
         public const string CloudsPerSecond = "clouds per second";
         public const string CloudRadius = "cloud radius";
         public const string CloudEffect = "cloud effect";

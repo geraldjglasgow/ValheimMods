@@ -22,6 +22,7 @@ namespace EliteCreaturesReborn.Rules
                 Star = unstarred ? new StarPower() : boss.Star,
                 MutationChance = new[] { 0f },
                 LargeStarPower = mutations?.LargeStarPower ?? 1f, // a plain boss has no mutations to enhance
+                Rank = mutations?.Rank ?? -1, // its fixed mutations grow with the biome it was rolled in
             };
             if (mutations != null)
             {

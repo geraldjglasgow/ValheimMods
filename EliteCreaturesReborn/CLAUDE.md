@@ -177,7 +177,11 @@ trolls, bears, lox, golems, Fuling berserkers, Seeker soldiers, Morgen, Gjall an
 ## Mutation power fields
 
 `mutation power` in the rule file sets how strong each mutation is, in named fields rather than positional
-numbers. A field marked (enhanced) is multiplied by `large star power` on a large star; a cost field never is.
+numbers. A field marked (enhanced) is multiplied by `large star power` on a large star; a cost field never is. A
+`per biome` field grows the field it is named after once for each biome past the Meadows (Black Forest once, Deep North
+7 times), from the biome the creature was rolled in; a creature of the Ocean or a modded biome counts as the biome being
+entered, the world tier it was rolled at (0-7). It is added before the large-star enhancement. Only Plated's armour and
+Miasmic's poison grow: the other mutations' numbers are shares of health or damage, which grow with the creature.
 Any mutation can also be switched off entirely in the .cfg's `2 - Mutations`, regardless of its chance curves.
 
 - **Mad** - `move`/`attack speed` multipliers (enhanced); `health` multiplier, its cost
@@ -200,11 +204,13 @@ Any mutation can also be switched off entirely in the .cfg's `2 - Mutations`, re
   that percent of the attacker's maximum health, however many hits land and however many Warding creatures they land
   on, before the attacker's own armour (never enhanced; 0 removes the cap); `knockback` force on a melee
   attacker (enhanced)
-- **Plated** - `armour` percent of incoming damage cut at full health, to 0 hurt (enhanced); `max reduction` hard
+- **Plated** - `armour` percent of incoming damage cut at full health, to 0 hurt (enhanced), plus `armour per biome`
+  for each biome past the Meadows (2: 40 in the Meadows, 54 in the Deep North); `max reduction` hard
   ceiling on that percent, so enhancement cannot approach invulnerability; `damage` percent bonus at zero health,
   to 0 full (enhanced)
 - **Miasmic** - `cloud life` seconds a dropped cloud lasts; `cloud damage` strength of the vanilla Poison a cloud
-  or hit applies, not direct damage (enhanced); `clouds per second` while moving (enhanced); `cloud radius` metres;
+  or hit applies, not direct damage (enhanced), plus `cloud damage per biome` for each biome past the Meadows (5: 5 in
+  the Meadows, 15 in the Swamp, 40 in the Deep North); `clouds per second` while moving (enhanced); `cloud radius` metres;
   `cloud effect`/`body effect` vanilla prefabs for the trail cloud and the permanent worn poison look (cosmetic)
 - **Devouring** - `absorb health`/`absorb damage` percent kept permanently from a victim (enhanced; an instant
   kill always lands the killing blow, so the full amount is kept); `slow per 100 health`, its cost;

@@ -20,7 +20,7 @@ namespace EliteCreaturesReborn.Compendium
         public static string Text(RuleSet set, Heightmap.Biome here)
         {
             BiomeRules rules = set.For(here);
-            CreatureTraits plain = new CreatureTraits(0, 0);
+            CreatureTraits plain = new CreatureTraits(0, 0) { Tier = Runtime.WorldTier.Current() }; // the Ocean grows by tier
             StringBuilder text = new StringBuilder(6144);
             Intro(text, rules, here);
             List<string> off = new List<string>();

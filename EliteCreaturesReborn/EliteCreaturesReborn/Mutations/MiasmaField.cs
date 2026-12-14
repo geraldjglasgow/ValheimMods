@@ -51,7 +51,7 @@ namespace EliteCreaturesReborn.Mutations
             float perSecond = Scaling.Enhance.Magnitude(_controller.Rules, traits, Mutation.Miasmic, Fields.CloudsPerSecond);
             _interval = perSecond > 0f ? 1f / perSecond : float.MaxValue;
             _life = _controller.Rules.PowerOf(Mutation.Miasmic, Fields.CloudLife);
-            _damage = Scaling.Enhance.Magnitude(_controller.Rules, traits, Mutation.Miasmic, Fields.CloudDamage);
+            _damage = Scaling.Enhance.Grown(_controller.Rules, traits, Mutation.Miasmic, Fields.CloudDamage);
             _radius = _controller.Rules.PowerOf(Mutation.Miasmic, Fields.CloudRadius);
             _effect = _controller.Rules.PrefabOf(Mutation.Miasmic, Fields.CloudEffect);
         }

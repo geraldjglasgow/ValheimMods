@@ -1,5 +1,6 @@
 using EliteCreaturesReborn.Mutations;
 using EliteCreaturesReborn.Rules;
+using EliteCreaturesReborn.Scaling;
 using EliteCreaturesReborn.Traits;
 using Translations;
 using UnityEngine;
@@ -24,7 +25,7 @@ namespace EliteCreaturesReborn.Compendium
             Mutation.Leeching => Says(m, N(r, m, Fields.Regen), N(r, m, Fields.RegenCap), S(r, m, Fields.CombatCooldown),
                 N(r, m, Fields.Lifesteal)),
             Mutation.Warding => Says(m, N(r, m, Fields.Reflect), N(r, m, Fields.MaxReflect)),
-            Mutation.Plated => Says(m, Mathf.Min(r.PowerOf(m, Fields.Armour), r.PowerOf(m, Fields.MaxReduction)).ToString("0"),
+            Mutation.Plated => Says(m, Mathf.Min(BiomeGrowth.Value(r, t, m, Fields.Armour), r.PowerOf(m, Fields.MaxReduction)).ToString("0"),
                 N(r, m, Fields.Damage)),
             Mutation.Miasmic => Says(m, N(r, m, Fields.CloudRadius), S(r, m, Fields.CloudLife)),
             Mutation.Devouring => Says(m, N(r, m, Fields.AbsorbHealth), N(r, m, Fields.AbsorbDamage), N(r, m, Fields.MinMeals),

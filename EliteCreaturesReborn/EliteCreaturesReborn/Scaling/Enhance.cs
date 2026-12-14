@@ -25,5 +25,12 @@ namespace EliteCreaturesReborn.Scaling
             float value = rules.PowerOf(mutation, field);
             return traits.OnLargeStar(mutation) ? value * rules.LargeStarPower : value;
         }
+
+        /// <summary>A raw magnitude that grows by biome (<see cref="BiomeGrowth"/>): grown first, then enhanced whole.</summary>
+        public static float Grown(BiomeRules rules, CreatureTraits traits, Mutation mutation, string field)
+        {
+            float value = BiomeGrowth.Value(rules, traits, mutation, field);
+            return traits.OnLargeStar(mutation) ? value * rules.LargeStarPower : value;
+        }
     }
 }
