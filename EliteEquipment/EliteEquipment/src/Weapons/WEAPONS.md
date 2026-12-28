@@ -106,3 +106,79 @@ axes Iron 60/50, Black Metal 100/60, Jotun Bane 80/70 + poison 40, Gold 176/90; 
   matrices (position (0, 0.00105, 0.0003), scale 0.01, rotation (-0.5, -0.5, 0.5, 0.5) / (0.5, 0.5, 0.5, 0.5)). Dropped:
   right at (0.0591, 0.0066, 0.1622) rot (-0.0364, -0.9718, 0.0410, 0.2292), left at (-0.2084, -0.0119, 0.1941) rot
   (0.9676, 0.1477, 0.2044, 0.0116). Trail kept (heads a little lower than Berzerkr's: check in game).
+
+## Crossbows and throwing knives (`Ranged/`)
+
+Asked 2026-12-25: "make crossbow for each biome we can, throwing knifes too for all metals in the game. For the crossbows, do
+not use the same model or copy vanilla, create a brand new model from scratch per one created. also work on the animations and
+make them very nice". Under the same `Weapons` switch. Tested in the game on 2026-12-25 ("Checks"). Workshop: `ValheimAssets/assets/ee_ranged` (`crossbows.py`, `knives.py`, `reloads.py`, `throws.py`,
+`build.py`); bundles `ee_ranged` (models, icons) and `ee_rangedanim` (clips). Made without Unity or Blender, with
+`bundlekit`.
+
+### Numbers (a start, to be checked with the valheim-weapon-dps skill)
+
+| Crossbow | Prefab | Damage | Reload s | Spanned | Bolt m/s | Kick | Beside | Cost (+ a level) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wooden Crossbow | `EE_CrossbowWood` | Pierce 45 | 2.2 | by hand | 80 | 0 | Bow | Wood 12 (+6), Deer hide 4 (+2), Flint 4 (+2), Leather scraps 6 (+3) |
+| Bronze Crossbow | `EE_CrossbowBronze` | Pierce 62 | 2.2 | by hand | 90 | 0 | SwordBronze | Core wood 12 (+6), Bronze 10 (+5), Troll hide 3 (+2), Greydwarf eye 3 |
+| Iron Crossbow | `EE_CrossbowIron` | Pierce 90 | 2.7 | lever | 105 | 10 | SwordIron | Ancient bark 15 (+8), Iron 20 (+10), Chain 1, Ooze 4 (+2) |
+| Silver Crossbow | `EE_CrossbowSilver` | Pierce 112, spirit 20 | 2.7 | lever | 115 | 10 | SwordSilver | Fine wood 10 (+5), Silver 30 (+15), Wolf pelt 3 (+2), Freeze gland 4 |
+| Black Metal Crossbow | `EE_CrossbowBlackMetal` | Pierce 145 | 3.2 | crank | 135 | 20 | SwordBlackmetal | Fine wood 10 (+5), Black metal 25 (+12), Linen thread 10 (+5), Needle 4 |
+| Carapace Crossbow | `EE_CrossbowCarapace` | Pierce 165 | 2.8 | crank | 150 | 20 | CrossbowArbalest | Yggdrasil wood 8 (+4), Carapace 12 (+6), Mandible 2 (+1), Refined eitr 8 (+4) |
+| Flametal Crossbow | `EE_CrossbowFlametal` | Pierce 155, fire 15 | 2.4 | lever | 160 | 15 | CrossbowRipper | Blackwood 10 (+5), Flametal 15 (+8), Charred bone 8 (+4), Asksvin hide 3 (+1) |
+| Antlered Crossbow | `EE_CrossbowAntler` | Pierce 205, frost 20 | 2.8 | crank | 170 | 20 | CrossbowGold | Frostwood 12 (+6), Bloodgold 20 (+10), Moose hide 3 (+2), Norn thread 2 (+1) |
+
+The game's: Arbalest 200, Ripper 220, Nord (`CrossbowGold`) 264, all 3.5 s, 200 m/s, kick 40; +3 pierce a level, which ours
+have too. The three late ones of ours are weaker and quicker than the game's of their biome. All of the game's bolts need the
+black forge: hence Flint 27, Bronze 32 and Silver 52 + 20 spirit (`EE_Bolt*`), and forge recipes for the game's own Iron and
+Black Metal Bolts. Knives: `EE_ThrowingKnife<Metal>`, stacks of 20, made in fives, no levels, no wear, backstab x4:
+
+| Knives | Damage | Stamina | Cost of five |
+| --- | --- | --- | --- |
+| Tin | Pierce 14 | 4 | Tin 2, Leather scraps 1 |
+| Copper | Pierce 18 | 4 | Copper 2, Leather scraps 1 |
+| Bronze | Pierce 24 | 5 | Bronze 2, Leather scraps 1 |
+| Iron | Pierce 34 | 6 | Iron 2, Leather scraps 2 |
+| Silver | Pierce 40, spirit 10 | 7 | Silver 3, Leather scraps 2 |
+| Black Metal | Pierce 56 | 8 | Black metal 3, Linen thread 2 |
+| Flametal | Pierce 74, fire 8 | 9 | Flametal 3, Asksvin hide 1 |
+| Bloodgold | Pierce 105 | 10 | Bloodgold 3, Norn thread 1 |
+
+### How it works
+
+- `CrossbowSets`, `KnifeSets`, `BoltSets`: the tables. `RangedItems` makes everything (from `WeaponItems`), `CrossbowItem`,
+  `KnifeItem`, `BoltItem` one each, `RangedLook` the material (the club's, with our metal mask), `RangedRecipes` the recipes.
+- `RangedHolds` looks at every player's hand items each frame and keeps a `CrossbowHold` or a `KnifeHold` for them.
+- **A crossbow's moving parts** (`CrossbowModel`, measures in `CrossbowShape` from marker nodes in the prefab): limbs in two
+  pieces whose bend was solved so the string never stretches, the string in two halves, lever or crank, claw, two rods, bolt.
+- **A reload** is a `ReloadPlan`: the same numbers the clip was made from (`reloads.py`), so hand and parts agree. Change both
+  together; the workshop's `parity.py` compares them. `CrossbowReload` puts the clips in the player's own slots
+  (`PlayerControllers`) and paces them to the skill's reload time by setting the state's time each physics step; the reload's
+  length goes to the others through the player's ZDO (`ee_reload_seconds`). `CrossbowHand` keeps the right hand on it.
+- **Throws** are one clip of four (`KnifeThrows`), played like the wand's moves; `KnifeAttack` sends which. `TorsoAim` turns the
+  chest to the aim, since the game's stances stand turned by different amounts. The knife is hidden from the release until the
+  hand comes off the belt. A fan is the game's throw plus two more in the same moment.
+- `KnifeFlight`: each knife in the air carries one knife of its own, not the stack in the hand (EliteCrafting lets an item ride
+  one projectile only, and the stack is marked as worn). `KnifeHold.Still`: the last knife's throw is played out before the
+  clip is put away. A hold ends as the game changes the hand items (`VisEquipment.CustomUpdate`), before another mod's weapon
+  swaps the controller.
+- `BoneKeeper`: the animator steps with the physics, so a bone turned by hand is given back before it is turned again.
+
+### Checks
+
+- Offline, 2026-12-25: hands within 0.9 cm of what they hold through every reload; the code's plans equal to the clips' at 400
+  moments each; the models put together again from the finished bundles.
+- In the game, 2026-12-25 (single player, with EliteCrafting): all
+  eight fired and reloaded, at skill 0 and 100, running, and after a dodge, a switch and being put away; damage of all eight,
+  the bolts and all eight knives; the three throws and the fan with 3, 2 and 1 left; the last knife; picking up; the item
+  timing out in the air; all 21 recipes crafted; back, ground, item stand; the switch; a save and a restart; 0.04 ms a frame.
+- Found there and mended: fire weapons drew all three of the game's burning looks at once (`m_hitVariant` -1, now 0); pale
+  paint blew out to white in the sun and dark metal drew black (`build.py`, `outdoors`); every crossbow had the Arbalest's
+  knockback of 210 (now 60 to 200 by biome); the spear's trail was too thick for a knife.
+- Run again on 2026-12-28 with the user watching: all of it, and one more fault. A thrown knife was dropped where the
+  projectile was, up to 0.6 m past the ground, and 8 of 43 fell 11 to 20 m under it until the game's own check brought them
+  back. `KnifeFlight.HitPatch` drops it 0.3 m off the point it hit: 0 of 63, level and steep, and picking up by walking over.
+- The one throw that never came on 2026-12-25 was most likely the test's own: moving the real mouse cancels a click sent by
+  DevBridge (0 of 8 with the game's club, 8 of 8 with the mouse still).
+- Still open: a second player's view, a dedicated server, the Bone Crossbow (EliteCreaturesPack) before and after ours, PvP
+  and shield generators, and whether the numbers feel right in a real fight.

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace EliteEquipment.Casters
 {
     /// <summary>
@@ -7,28 +9,45 @@ namespace EliteEquipment.Casters
     /// </summary>
     public static class CasterSounds
     {
-        public static string For(string effect)
+        private static readonly Dictionary<string, string> sounds = new Dictionary<string, string>
         {
-            switch (effect)
-            {
-                case CasterFx.Cast: return "sfx_staffspiritcaller_cast";
-                case CasterFx.Mend: return "sfx_Potion_health_Start";
-                case CasterFx.Chant: return "sfx_Potion_stamina_Start";
-                // The chants' own releases keep the shared ring's sound.
-                case SpellFx.CastHearth: return "sfx_Potion_stamina_Start";
-                case SpellFx.CastSwift: return "sfx_Potion_stamina_Start";
-                // Cleanse's splash: the frost resistance mead's cool pour (no water splash among the game's sounds).
-                case SpellFx.CastCleanse: return "sfx_Potion_frostresist_Start";
-                // Ward's bubble and Sanctuary's dome: the frost staff's shield as it forms.
-                case SpellFx.CastWard: return "sfx_stafffrostorbs_shield_spawn";
-                case SpellFx.CastSanctuary: return "sfx_stafffrostorbs_shield_spawn";
-                case SpellFx.CastWarchant: return "sfx_Potion_stamina_Start";
-                case SpellFx.CastFeatherfall: return "sfx_Potion_stamina_Start";
-                case CasterFx.BoltHit: return "sfx_stafffrostorbs_cast";
-                // Full charge (user, 2026-10-11: the spell "making that noise when fully charged was cool").
-                case CasterFx.ChargeReady: return "sfx_stafffrostorbs_shield_spawn";
-                default: return "";
-            }
-        }
+            { CasterFx.Cast, "sfx_staffspiritcaller_cast" },
+            { CasterFx.Mend, "sfx_Potion_health_Start" },
+            { CasterFx.Chant, "sfx_Potion_stamina_Start" },
+            // The chants' own releases keep the shared ring's sound.
+            { SpellFx.CastHearth, "sfx_Potion_stamina_Start" },
+            { SpellFx.CastSwift, "sfx_Potion_stamina_Start" },
+            // Cleanse's splash: the frost resistance mead's cool pour (no water splash among the game's sounds).
+            { SpellFx.CastCleanse, "sfx_Potion_frostresist_Start" },
+            // Ward's bubble and Sanctuary's dome: the frost staff's shield as it forms.
+            { SpellFx.CastWard, "sfx_stafffrostorbs_shield_spawn" },
+            { SpellFx.CastSanctuary, "sfx_stafffrostorbs_shield_spawn" },
+            { SpellFx.CastWarchant, "sfx_Potion_stamina_Start" },
+            { SpellFx.CastFeatherfall, "sfx_Potion_stamina_Start" },
+            // The stage spells' (picked 2026-12-25, each checked in the running game's
+            // prefabs: not every sound in its files is among them): roots growing, the resistance meads, an offering
+            // taken, a valkyrie's wing beat, a secret found for a life saved, Kall's frozen whip and storm, the blood thunder staff's thunder.
+            { StageFx.CastBark, "sfx_staff_elder_grow" },
+            { StageFx.CastPurity, "sfx_Potion_frostresist_Start" },
+            { StageFx.CastAsh, "sfx_Potion_fireresist_Start" },
+            { StageFx.CastHymn, "sfx_offering" },
+            { StageFx.CastRenewal, "sfx_Potion_health_large" },
+            { StageFx.CastGrace, "sfx_fallenvalkyrie_wingflap" },
+            { StageFx.GraceSave, "sfx_secretfound" },
+            { StageFx.CastLash, "sfx_frozenking_frozenspark_whip" },
+            { StageFx.CastThunder, "sfx_staffthunderblood_thunder" },
+            { StageFx.CastWinter, "sfx_frozenking_frozentwirl_wind" },
+            // Roots bursting out, a blob's gurgle, the Gjall's call (named for the horn), Fader's fire breaking out.
+            { StageFx.CastRootbind, "sfx_staff_elder_burst" },
+            { StageFx.CastMire, "sfx_blob_attack" },
+            { StageFx.CastHorn, "sfx_gjall_alerted" },
+            { StageFx.CastSurtr, "sfx_fader_firewall_fireburst" },
+            { CasterFx.BoltHit, "sfx_stafffrostorbs_cast" },
+            // Full charge (user, 2026-10-11: the spell "making that noise when fully charged was cool").
+            { CasterFx.ChargeReady, "sfx_stafffrostorbs_shield_spawn" },
+        };
+
+        /// <summary>The sound prefab's name, or an empty one for an effect without a sound.</summary>
+        public static string For(string effect) => sounds.TryGetValue(effect, out string sound) ? sound : "";
     }
 }

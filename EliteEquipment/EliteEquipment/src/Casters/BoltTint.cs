@@ -11,7 +11,8 @@ namespace EliteEquipment.Casters
     /// rock"): <c>ee_fx_charge_rock</c>, a mossy green glow with tiny stone chips round it, the pale blue tint while the
     /// bundle lacks it. The Blackmetal Wand has no stone colour of its own and keeps the white, as does any wand
     /// while the bundle lacks its tint. Read on every machine from the wand the game shows in the caster's hand. The full
-    /// charge's glow and flash and the hand's stream stay white, but for the Frostsilver Wand's own ice (Full, Ready, Stream).
+    /// charge's glow and flash and the hand's stream stay white, but for the Frostsilver Wand's own ice and the
+    /// Rimeheart Wand's northern lights (Full, Ready, Stream).
     /// </summary>
     public static class BoltTint
     {
@@ -52,15 +53,19 @@ namespace EliteEquipment.Casters
             { CasterGear.Greywood.Prefab.GetStableHashCode(), new[] { "ee_fx_charge_rock", "ee_fx_charge_tint_paleblue" } },
             { CasterGear.Frostsilver.Prefab.GetStableHashCode(), new[] { "ee_fx_charge_frost", "ee_fx_charge_tint_ice" } },
             { CasterGear.Rootbound.Prefab.GetStableHashCode(), new[] { "ee_fx_charge_tint_earth" } },
+            { CasterGear.Rimeheart.Prefab.GetStableHashCode(), new[] { "ee_fx_charge_aurora", "ee_fx_charge_tint_ice" } },
         });
 
-        private static Dictionary<int, string[]> Fulls() => fulls ?? (fulls = Frost("ee_fx_charge_frost_full"));
+        private static Dictionary<int, string[]> Fulls() => fulls ?? (fulls = Ice("ee_fx_charge_frost_full", "ee_fx_charge_aurora_full"));
 
-        private static Dictionary<int, string[]> Readies() => readies ?? (readies = Frost("ee_fx_charge_frost_ready"));
+        private static Dictionary<int, string[]> Readies() => readies ?? (readies = Ice("ee_fx_charge_frost_ready", "ee_fx_charge_aurora_ready"));
 
-        private static Dictionary<int, string[]> Streams() => streams ?? (streams = Frost("ee_fx_frost_stream"));
+        private static Dictionary<int, string[]> Streams() => streams ?? (streams = Ice("ee_fx_frost_stream", "ee_fx_aurora_stream"));
 
-        private static Dictionary<int, string[]> Frost(string name) =>
-            new Dictionary<int, string[]> { { CasterGear.Frostsilver.Prefab.GetStableHashCode(), new[] { name } } };
+        private static Dictionary<int, string[]> Ice(string frostsilver, string rimeheart) => new Dictionary<int, string[]>
+        {
+            { CasterGear.Frostsilver.Prefab.GetStableHashCode(), new[] { frostsilver } },
+            { CasterGear.Rimeheart.Prefab.GetStableHashCode(), new[] { rimeheart, frostsilver } },
+        };
     }
 }

@@ -11,8 +11,8 @@ namespace EliteEquipment.Casters
     /// A spell page (<see cref="Spell.Item"/>, "Page: &lt;spell&gt;"): a copy of the game's raspberries (a Consumable, so
     /// using it from the inventory or the hotbar goes to <c>Player.ConsumeItem</c>, where <see cref="PageUse"/> puts it in
     /// the held spellbook instead of eating), with no food in it, wearing the workshop's one page model on the ground
-    /// (<see cref="PageModel"/>; the old scroll until the new bundle has it) and its own icon (Hearthsong's until Mend's
-    /// is in the bundle).
+    /// (<see cref="PageModel"/>; the old scroll until the new bundle has it) and its own icon (<see cref="SpellIcons"/>); it shines where it lies
+    /// (<see cref="PageGlow"/>).
     /// </summary>
     public static class SpellItems
     {
@@ -28,8 +28,9 @@ namespace EliteEquipment.Casters
             shared.m_name = spell.ItemToken;
             shared.m_description = Lang.Token("ee_spellitem_desc") + "\n\n" + spell.DescriptionToken;
             shared.m_variants = 0;
-            CasterItemLook.Icon(shared, CasterBundles.SpriteOr(CasterBundles.Spells, spell.ItemIcon, Spells.Hearthsong.ItemIcon));
+            CasterItemLook.Icon(shared, SpellIcons.Page(spell));
             NoFood(shared);
+            item.AddComponent<PageGlow>();
             return item;
         }
 

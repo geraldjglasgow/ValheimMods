@@ -6,11 +6,10 @@ healer and caster class.
 ## Features
 - Boots: each of the game's 20 leggings becomes trousers and matching boots, stats and cost split 80/20; boots add 5%
   movement speed and stay part of their set.
-- Fitted leggings: Iron, Bronze, Wolf, Carapace, Flametal, Protector and Vanguard trousers fitted to the wearer, so no
-  skin shows through when you run.
+- Fitted leggings: seven of the armoured trousers fitted to the wearer, so no skin shows through when you run.
 - Shields: bucklers for the biomes that had none, a Bronze round shield and two tower shields.
-- Weapons: 22 new weapons filling the gaps in the game's lines, crafted beside the game's own of the same tier.
-- New icons for the game's own shields and for the weapons in these lines, drawn to match.
+- Weapons: 22 filling the gaps in the game's lines, a crossbow for every biome and throwing knives of every metal.
+- New icons for the game's own shields and weapons of these lines.
 - Casters (off by default): wands that heal friends and fire a charged bolt, a spellbook of spell pages found on
   bosses, elite creatures and in dungeons, seer's robes for every biome and eitr foods.
 - PackPanel: a Feet slot under Legs. EliteCrafting: inscriptions on worn boots count.
@@ -32,14 +31,20 @@ Carapace, Eitr-weave, Ask, Flametal, Embla, Protector, Caller and Vanguard boots
 - Fists: Flint Knuckles, Iron and Flametal Claws.
 - Daggers: Iron, Flametal. Atgeirs: Silver, Flametal. Axes: Silver, Flametal.
 - Flametal Greataxe, Black Metal Bow, Black Metal Spear.
+- Crossbows: Wooden, Bronze (loaded by hand), Iron, Silver, Flametal (a lever), Black Metal, Carapace, Antlered (a crank).
+- Bolts: Flint, Bronze, Silver; iron and black metal bolts at the forge.
+- Throwing knives of all eight metals: three throws in a row or a fan of three, on the move; pick them up again.
 
 ## Casters
-- Wands: Gnarled Wand, Greywood Wand (throws stones), Rootbound Wand (raises roots), Frostsilver Wand (ice shards), Blackmetal Wand, Yggdrasil Wand, Ashwood Wand (firebolts). Left mouse fires a bolt (hold to charge), hold right mouse to pick a spell from
-  your spellbook on a ring (a tap casts the last one again), dodging blinks.
-- Spellbooks: Leatherbound Spellbook (2 pages), Barkbound Grimoire (4) and Cinderbound Tome (8), held in the left hand; their pages are the spells a wand casts, and they strengthen heals.
-- Seer's robes: Deerhide, Mossweave, Rootweave, Wolfwool, Sunweave, Mistweave, Emberweave and Rimegild, each with eitr.
-- Spells: Mend (heal a friend or yourself), Hearthsong and Stag's Swiftness (buffs for everyone near), Elder's Volley (six of the
-  Elder's seeds at the aim), Cleanse (lift every harmful effect from a friend or yourself), Moder's Breath (a frost cone at the aim), Eir's Spring (a healing circle where you aim), Second Wind (stamina for everyone near), Chain Mend (a heal that jumps from friend to friend), Revive (a friend who just fell brought back to their grave; its page only in dungeon chests), Ward (a shield on a friend or yourself), Sanctuary (a dome where friends take less damage), War Chant and Feather Fall (more damage, slow falling for everyone near). Pages drop from bosses (Eikthyr: Swiftness, the Elder: Volley, Moder: Breath, The Queen: Sanctuary), elite creatures, dungeon chests and rarely any kill.
+- Wands: Gnarled, Greywood (throws stones), Rootbound (raises roots), Frostsilver (ice shards), Blackmetal, Yggdrasil,
+  Ashwood (firebolts) and Rimeheart (ice shards). Left mouse attacks (hold to charge), right mouse picks a spell, dodging
+  blinks.
+- Spellbooks: Leatherbound Spellbook (2 pages), Barkbound Grimoire (4), Cinderbound Tome (8); one more page an upgrade.
+- Seer's robes, each with eitr: Deerhide, Mossweave, Rootweave, Wolfwool, Sunweave, Mistweave, Emberweave, Rimegild.
+- Spells are pages, found on every boss and in every biome: Mend, Hearthsong, Stag's Swiftness, Bark Skin, Spirit Lash,
+  Rootbind, Elder's Volley, Cleanse, Hel's Mire, Eir's Spring, Purity Chant, Ward, Feather Fall, Moder's Breath, Second
+  Wind, War Chant, Thor's Wrath, Valkyrie's Grace, Chain Mend, Gjallarhorn, Sanctuary, Ashward, Surtr's Wake,
+  Allfather's Hymn, Renewal, Fimbulwinter, Revive. The same page again raises a spell's rank.
 - Eitr foods: Dandelion Mash, Candied Thistle, Glowcap Broth, Seer's Porridge, Turnip Crisps, Blood Draught, Mire Stew,
   Glacier Tea, Wolfheart Stew, Candied Cloudberries, Lox Marrow Broth, Sunbarley Porridge.
 

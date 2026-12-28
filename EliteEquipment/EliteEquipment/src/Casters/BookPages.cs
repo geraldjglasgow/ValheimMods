@@ -16,7 +16,8 @@ namespace EliteEquipment.Casters
     /// data <see cref="Key"/>: spell keys separated by commas; the game saves it with the item in an inventory, a chest or
     /// on the ground), so a book dropped, traded or left in a chest carries its pages. A new book is empty: every spell,
     /// Mend included, is a page found in the world (user, 2026-11-02: "spellbook should not automatically come with the
-    /// heal"). Each spell once per book, at most the book's <see cref="GearPiece.Pages"/> (2, 4, 8 by tier). A book
+    /// heal"). Each spell once per book, at most the book's <see cref="GearPiece.Pages"/> (2, 4, 8 by tier) and one
+    /// more for each quality above the first. A book
     /// holding more than its room (a Meadows book filled while it held 4) keeps every page, all of them castable, and
     /// takes no more until pages taken out bring it under its room: nothing here ever removes a page on its own. A wand
     /// casts only what the book in the caster's left hand holds (<see cref="Castable"/>).
@@ -45,7 +46,14 @@ namespace EliteEquipment.Casters
         }
 
         /// <summary>How many pages the book takes at most (one it already holds beyond that stays).</summary>
-        public static int Room(ItemDrop.ItemData book) => CasterGearWorn.BookPiece(book)?.Pages ?? 0;
+        public static int Room(ItemDrop.ItemData book) => book != null ? Room(book, book.m_quality) : 0;
+
+        /// <summary>Its room at a quality: one page more for each above the first.</summary>
+        public static int Room(ItemDrop.ItemData book, int quality)
+        {
+            GearPiece piece = CasterGearWorn.BookPiece(book);
+            return piece != null ? piece.Pages + quality - 1 : 0;
+        }
 
         public static bool Holds(ItemDrop.ItemData book, Spell spell) => book != null && spell != null && Listed(Text(book), spell.Key);
 

@@ -9,7 +9,7 @@ namespace EliteEquipment.Casters
     /// <summary>
     /// The Spellbook's right column, laid out as the crafting panel shows an item: the picked page's spell with a large
     /// icon (a copy of the recipe icon), its name in the item name's font beside it, a line under the name with its kind
-    /// and eitr cost, its description wrapped inside the column (shrunk when long), and a Take out button (a copy of the
+    /// and eitr cost, its description and rank wrapped inside the column (shrunk when long), and a Take out button (a copy of the
     /// craft button) along the column's bottom. All hidden when there is no page to show.
     /// </summary>
     public static class SpellbookDetail
@@ -56,12 +56,17 @@ namespace EliteEquipment.Casters
             takeOut.gameObject.SetActive(any);
             if (!any)
                 return;
-            icon.sprite = CasterBundles.Sprite(CasterBundles.Spells, spell.Icon);
-            name.text = Lang.Get(spell.Token);
+            icon.sprite = SpellIcons.Of(spell);
+            ItemDrop.ItemData book = CasterGearWorn.Book(player);
+            name.text = PageRanks.Title(book, spell);
             kind.text = Lang.Get(spell.KindWord)
                 + "    <color=orange>" + Cost(player, spell) + "</color>";
-            description.text = Lang.Get(spell.DescriptionToken);
+            description.text = Lang.Get(spell.DescriptionToken) + "\n\n" + Rank(PageRanks.Of(book, spell));
         }
+
+        /// <summary>The page's rank and what the next one gives, or that it is the highest.</summary>
+        private static string Rank(int rank) => "<color=#A8A8A8>"
+            + Lang.Format(rank < PageRanks.Most ? "ee_spellbook_rank" : "ee_spellbook_rank_most", rank, PageRanks.Most) + "</color>";
 
         /// <summary>A spell's eitr cost for this player, in words ("8 eitr").</summary>
         public static string Cost(Player player, Spell spell) =>

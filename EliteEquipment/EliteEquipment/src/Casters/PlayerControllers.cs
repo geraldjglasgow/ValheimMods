@@ -9,7 +9,8 @@ namespace EliteEquipment.Casters
     /// slot can hold one player's spell motion (<see cref="SpellMotion"/>) while another player's casts and bolts play on:
     /// a copy made as the player wakes, on every machine that draws, and destroyed with them. Changing the slot keeps every
     /// layer where it was (the workshop's check found the animator keeps its states; a layer that has reset all the same is
-    /// played back at its state and time).
+    /// played back at its state and time). The crossbows' reloads and the throwing knives' throws
+    /// (<see cref="Weapons.Ranged"/>) go into their own slots the same way, for as long as the weapon is held.
     /// </summary>
     public static class PlayerControllers
     {
@@ -19,7 +20,7 @@ namespace EliteEquipment.Casters
         private sealed class Own
         {
             public AnimatorOverrideController Controller;
-            public AnimationClip Casts;
+            public readonly Dictionary<string, AnimationClip> Firsts = new Dictionary<string, AnimationClip>();
         }
 
         private static readonly Dictionary<Player, Own> copies = new Dictionary<Player, Own>();
@@ -35,7 +36,7 @@ namespace EliteEquipment.Casters
             swapped.GetOverrides(pairs);
             own.ApplyOverrides(pairs);
             pairs.Clear();
-            copies[player] = new Own { Controller = own, Casts = own[CastSlot] };
+            copies[player] = new Own { Controller = own };
             return own;
         }
 
@@ -44,24 +45,39 @@ namespace EliteEquipment.Casters
             controller != null && copies.TryGetValue(player, out Own own) && own.Controller == controller;
 
         /// <summary>A clip in the player's cast slot; false when their animator does not play their own copy.</summary>
-        public static bool Put(Player player, AnimationClip clip)
+        public static bool Put(Player player, AnimationClip clip) => Put(player, CastSlot, clip);
+
+        /// <summary>A clip in any slot, named by the game clip it replaces; what was there first is kept for <see cref="Reset(Player, string)"/>.</summary>
+        public static bool Put(Player player, string slot, AnimationClip clip)
         {
             Animator animator = player != null ? player.m_animator : null;
             if (clip == null || animator == null || !copies.TryGetValue(player, out Own own) || own.Controller != animator.runtimeAnimatorController)
                 return false;
-            if (own.Controller[CastSlot] == clip)
+            AnimationClip now = own.Controller[slot];
+            if (now == clip)
                 return true;
+            if (!own.Firsts.ContainsKey(slot))
+                own.Firsts[slot] = now;
             int layers = Save(animator);
-            own.Controller[CastSlot] = clip;
+            own.Controller[slot] = clip;
             Restore(animator, layers);
             return true;
         }
 
         /// <summary>The wand's casts back in the player's cast slot, for the next bolt or combo move.</summary>
-        public static void Reset(Player player)
+        public static void Reset(Player player) => Reset(player, CastSlot);
+
+        /// <summary>
+        /// The slot's first clip back in, also while another mod's controller plays (its weapon was drawn first): the player's
+        /// own copy comes back later, and must not come back with ours in it.
+        /// </summary>
+        public static void Reset(Player player, string slot)
         {
-            if (player != null && copies.TryGetValue(player, out Own own))
-                Put(player, own.Casts);
+            if (player != null && copies.TryGetValue(player, out Own own) && own.Firsts.TryGetValue(slot, out AnimationClip first))
+            {
+                if (!Put(player, slot, first))
+                    own.Controller[slot] = first;
+            }
         }
 
         private static int Save(Animator animator)

@@ -90,7 +90,7 @@ namespace EliteEquipment.Casters
 
         private static bool Changed(ItemDrop.ItemData book)
         {
-            string pages = BookPages.Text(book);
+            string pages = PageRanks.Stamp(book);
             if (!dirty && book == shownBook && pages == shownPages && Lang.Version == shownWords)
                 return false;
             if (pages != shownPages)

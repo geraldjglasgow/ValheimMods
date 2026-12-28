@@ -18,7 +18,7 @@ namespace EliteEquipment.Casters
     /// a small heal (<see cref="Cleanse"/>); Ward shields the same target (<see cref="Ward"/>) and Sanctuary raises its dome
     /// at the caster's feet, not while its cooldown is on (<see cref="Sanctuary"/>); a chant puts its status effect on every friend within
     /// <see cref="Spell.ChantRange"/> (<c>SEMan.AddStatusEffect</c>, sent to each owner the same way); a strike fires at
-    /// the aim (<see cref="VolleyCast"/>, its hits raising Elemental Magic). Each heal and chant raises Blood Magic;
+    /// the aim (<see cref="StrikeSpells"/>, its hits raising Elemental Magic). Each heal and chant raises Blood Magic;
     /// every cast shows its effects to the players near (<see cref="CasterFx"/>). A spell with its own motion
     /// (<see cref="SpellMotion"/>) lands at its clip's <c>Hit</c> (<see cref="SpellHits"/>), else at the game cast's.
     /// </summary>
@@ -56,7 +56,7 @@ namespace EliteEquipment.Casters
                     return Refuse(Lang.Get("ee_spell_sanctuary_cooling"), ref __result);
                 if (!HealSpells.Ready(Player.m_localPlayer, Casting, out string why))
                     return Refuse(why, ref __result);
-                locked = (Casting.Kind == SpellKind.Heal && !HealSpells.Unmarked(Casting)) || Casting == Spells.Ward ? HealTarget.Current : null;
+                locked = HealSpells.Marked(Casting) ? HealTarget.Current : null;
                 SpellMotion.Choose(Player.m_localPlayer, CasterGearWorn.Wand(__instance), Casting);
                 return true;
             }
@@ -110,10 +110,8 @@ namespace EliteEquipment.Casters
                 HealSpells.Cast(caster, wand, spell, locked, tip);
             else if (spell.Kind == SpellKind.Heal)
                 Mend(caster, wand, spell, tip);
-            else if (spell == Spells.Breath)
-                BreathCast.Fire(caster, wand, spell);
             else if (spell.Kind == SpellKind.Strike)
-                VolleyCast.Fire(caster, wand, spell);
+                StrikeSpells.Cast(caster, wand, spell);
             else
                 Chant(caster, spell);
             if (spell.Kind != SpellKind.Strike)

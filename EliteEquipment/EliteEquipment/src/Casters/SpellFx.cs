@@ -12,7 +12,7 @@ namespace EliteEquipment.Casters
     /// authored (<see cref="Charge"/>, from <see cref="SpellMotion"/>); the release where the cast lands, the ground ones at
     /// the caster's feet turned to the caster's facing and the ring scaled to the chant's reach (<see cref="Draw"/>, from
     /// <see cref="CasterFx"/>'s message). A spell with its own effects no longer shows the shared cast flash (its sound
-    /// stays); the shared white charge, flash and chant ring stay as the fallback when the bundle lacks an effect.
+    /// stays); the stage spells' are <see cref="StageFx"/>'s; the shared white charge, flash and chant ring stay as the fallback when the bundle lacks an effect.
     /// </summary>
     public static class SpellFx
     {
@@ -56,6 +56,8 @@ namespace EliteEquipment.Casters
             }
             if (ReleaseDraws.Draw(effect, at, caster, out string shared))
                 return shared;
+            if (StageFx.Draw(effect, at, caster, out string stage))
+                return stage;
             if (PointRelease(effect, at, caster))
                 return null;
             if (effect != CastHearth && effect != CastSwift)
@@ -121,6 +123,6 @@ namespace EliteEquipment.Casters
         }
 
         private static bool AtFeet(string effect) =>
-            effect == ChargeHearth || effect == ChargeSwift || effect == ChargeWar || effect == ChargeFeather;
+            effect == ChargeHearth || effect == ChargeSwift || effect == ChargeWar || effect == ChargeFeather || StageFx.AtFeet(effect);
     }
 }

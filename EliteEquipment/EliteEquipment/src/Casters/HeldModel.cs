@@ -75,7 +75,7 @@ namespace EliteEquipment.Casters
             return model != null ? GameMaterials.Find(model, "tip") : null;
         }
 
-        private static void Clear(Transform holder)
+        internal static void Clear(Transform holder)
         {
             for (int i = holder.childCount - 1; i >= 0; i--)
             {
@@ -85,7 +85,8 @@ namespace EliteEquipment.Casters
             }
         }
 
-        internal static void Dress(GameObject model, Material game)
+        /// <summary>The game's material with the model's own bake on every part; its metal shines when a gloss is given.</summary>
+        internal static void Dress(GameObject model, Material game, float metalGloss = 0f)
         {
             var dressed = new Dictionary<Material, Material>();
             foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>(true))
@@ -96,6 +97,8 @@ namespace EliteEquipment.Casters
                 if (!dressed.TryGetValue(placeholder, out Material material))
                 {
                     material = Look(renderer, placeholder, game);
+                    if (metalGloss > 0f && !renderer.name.StartsWith("glow"))
+                        material = GameMaterials.Metal(material, placeholder, metalGloss);
                     dressed[placeholder] = material;
                 }
                 renderer.sharedMaterial = material;
@@ -125,7 +128,7 @@ namespace EliteEquipment.Casters
             model.localPosition = at - (grip != null ? hold * grip.localPosition : Vector3.zero);
         }
 
-        private static void Collide(Transform holder, Bounds bounds)
+        internal static void Collide(Transform holder, Bounds bounds)
         {
             var go = new GameObject("collider");
             go.transform.SetParent(holder, false);
@@ -135,7 +138,7 @@ namespace EliteEquipment.Casters
             box.size = Vector3.Max(bounds.size, Vector3.one * 0.05f);
         }
 
-        private static void Glow(Transform holder, Bounds bounds)
+        internal static void Glow(Transform holder, Bounds bounds)
         {
             Transform glow = holder.Find("UpgraderGlow");
             if (glow == null)

@@ -88,6 +88,7 @@ mod, later (user, 2026-10-09), not part of this feature.
 | 5 | Blackmetal Wand | Forge | Black metal 4, Fine wood 4, Needle 5 | 60 |
 | 6 | Yggdrasil Wand | Galdr table | Yggdrasil wood 6, Refined eitr 4, Royal jelly 3 | 75 |
 | 7 | Ashwood Wand | Galdr table | Blackwood 6, Flametal 3, Celestial feather 2 | 90 |
+| 8 | Rimeheart Wand | Galdr table, level 3 | Frostwood 6, Norn thread 4, Gold 3 | 105 |
 
 Every wand holds 2 spells beside its bolt; a better wand makes them stronger, never more.
 
@@ -118,6 +119,8 @@ Every wand holds 2 spells beside its bolt; a better wand makes them stronger, ne
   bigger, up to the staff's own size at full charge (3 s), with the charge's +30%, and from 90% of a full charge it
   explodes where it lands (2 m, the same hit, the caster's enemies only, the staff's own explosion). +30 eitr and +40%
   eitr regen while wielded; heal power 90.
+- **Rimeheart Wand** (2026-12-25, mine: the Deep North had no wand): the Frostsilver's ice shards, up to 7 in a closer fan (6
+  degrees apart), frost 31 + spirit 31 each; +30 eitr and +55% eitr regen while wielded; its charge the northern lights.
 - Upgrades like a game weapon (4 qualities); each quality adds a tenth of the heal power.
 - **Spellbook** (left hand, a shield-slot item; replaced the focus on 2026-11-02, see "The spellbook"): little block,
   + eitr regen and + heal power, and the spell pages. Three so far: the Meadows' Leatherbound Spellbook (2 pages), the
@@ -153,9 +156,9 @@ The game's mage sets give no max eitr at all, only eitr regen (Eitr-weave hood +
 | 3 | Rootweave | Root, ancient bark, bloodbag | Poison resistant |
 | 4 | Wolfwool | Wolf pelt, silver, wolf fang | Frost resistant |
 | 5 | Sunweave | Linen, lox pelt, black metal | Your heals also restore 10 stamina |
-| 6 | Mistweave | Linen, jotun puffs, carapace | Blood Magic +15 |
-| 7 | Emberweave | Asksvin hide, flametal, celestial feather | Fire resistant, Blood Magic +20 |
-| 8 | Rimegild | Norn thread, seal hide, moose sinew | Frost resistant, Blood Magic +25 |
+| 6 | Mistweave | Linen, jotun puffs, carapace | Blood Magic +15, eitr regen +25% (2026-12-25) |
+| 7 | Emberweave | Asksvin hide, flametal, celestial feather | Fire resistant, Blood Magic +20, Elemental Magic damage +15% (2026-12-25) |
+| 8 | Rimegild | Norn thread, seal hide, moose sinew | Frost resistant, Blood Magic +25, eitr regen +50% (2026-12-25) |
 
 Rimegild (2026-11-02): the user asked for "a brand new set created for the deep north", "really cool", in the colours of
 a reference picture (a RuneScape mage outfit; colours and style only): an ice-white robe with cobalt side panels, a
@@ -181,24 +184,30 @@ from" column below says "crafted" for those (the plan before pages).
 | 2 | Hearthsong | 1 | chant | Health regen x1.5 | 15 | crafted |
 | 3 | Stag's Swiftness | 1 | chant | +10% movement, running costs 20% less stamina | 15 | Eikthyr |
 | 4 | Wisplight | 2 | utility | A wisp follows you for 5 min and lights crypts and caves | 10 | crafted |
-| 5 | Spirit Lash | 2 | strike | Fast spirit bolt, strong against the undead | 10 | crafted |
-| 6 | Bark Skin | 2 | chant | +armour | 20 | crafted |
+| 5 | Spirit Lash | 2 | strike | A 12 m whip of light through every enemy in line, 1.5 x the bolt, its spirit 1.7 x that (was: a fast spirit bolt, which the wands' own bolts are) | 15 | loot page (Black Forest) |
+| 6 | Bark Skin | 2 | chant | +10 armour (a fixed amount, so it means most early) | 20 | loot page (Black Forest) |
 | 7 | Elder's Volley | 2 | strike | 6 fast seed projectiles from the wand toward the aim over ~0.6 s, the Elder's own shot (user, 2026-11-02: "the elder's attack where things shoot fast out of his hand"); each about 60% of the wand's bolt | 20 | The Elder (replaced Rootbind) |
 | 8 | Cleanse | 3 | heal | Removes every harmful status effect (poison, burning, frost, wet, smoke, tar and any other the game marks harmful) from the marked friend or yourself, and a small heal (user, 2026-11-02: "removes all debuffs from ally or self"); Mend's reach motion, its own pale water-blue charge and a washing splash. Built 2026-11-02 (`Cleanse`, `CleanseEffect`, `CleanseList`; src/Casters/CASTERS.md, "Cleanse"): the game's harmful effects by name (Burning, Spirit, Poison, Frost, Lightning, Smoked, Tared, Wet, Slimed, Cold, Freezing, Harpooned, the three Immobilized), our mods' published ones and any `SE_Burning`/`SE_Poison`/`SE_Frost`/`SE_Smoke`/`SE_Harpooned`; nothing good touched; heal 0.2 of the wand's heal power; lands at once (no flight), carried to the target's owner by a status effect the game routes there | 12 | loot page (Swamp) |
 | 9 | Eir's Spring | 3 | heal | A 4 m circle that heals everyone inside every second for 8 s | 25 | crafted |
-| 10 | Purity Chant | 3 | chant | Poison resistant | 20 | Bonemass |
+| 10 | Purity Chant | 3 | chant | Poison resistant | 20 | Bonemass (page) |
 | 11 | Hearthfire Chant | 4 | chant | Frost resistant, no Freezing, for 120 s | 20 | crafted |
 | 12 | Ward | 4 | ward | Absorbs damage on one friend for 20 s (2x heal power) | 20 | crafted |
 | 13 | Moder's Breath | 4 | strike | Frost cone that damages and slows | 25 | Moder |
 | 14 | War Chant | 5 | chant | +10% damage | 25 | crafted |
 | 15 | Second Wind | 5 | heal | Restores 50 stamina to everyone within 10 m | 20 | crafted |
-| 16 | Valkyrie's Grace | 5 | ward | The next lethal blow within 60 s leaves the friend at 1 health; once per 5 min per friend | 40 | Yagluth |
+| 16 | Valkyrie's Grace | 5 | ward | The next lethal blow within 60 s leaves the friend at 1 health, and nothing kills them for 2 s after; once per 5 min per friend | 40 | Yagluth (page) |
 | 17 | Chain Mend | 6 | heal | Mend that jumps to up to 4 friends, 20% less each jump | 20 | crafted |
 | 18 | Eitr Font | 6 | chant | Eitr regen +50%, and 20 eitr at once to each friend | 20 | crafted |
 | 19 | Sanctuary | 6 | ward | A 6 m dome for 10 s; friends inside take 30% less damage; 2 min cooldown | 40 | The Queen |
-| 20 | Ashward | 7 | chant | Fire resistant; puts out Burning | 20 | crafted |
-| 21 | Renewal | 7 | heal | Heals everyone within 15 m over 10 s (3x heal power each) | 35 | crafted |
-| 22 | Allfather's Hymn | 7 | heal | Everyone within 20 m: half their health back, cleansed, chants refreshed; 5 min cooldown | 50 | Fader |
+| 20 | Ashward | 7 | chant | Fire resistant; puts out Burning | 20 | loot page (Ashlands) |
+| 21 | Renewal | 8 (was 7) | heal | Heals everyone within 15 m over 10 s (1.5x heal power each; 3x until 2026-12-25) | 35 | loot page (Deep North) |
+| 22 | Allfather's Hymn | 7 | heal | Everyone within 20 m: half their health back, cleansed, chants refreshed; 5 min cooldown | 50 | Fader (page) |
+| 23 | Thor's Wrath | 5 | strike | Lightning from the sky where aimed within 40 m: 2.2 x the bolt as lightning to every enemy within 3 m | 30 | loot page (Plains) |
+| 24 | Fimbulwinter | 8 | strike | A blizzard round the caster for 8 s: 60% of the bolt as frost each second to every enemy within 8 m | 60 | Kall (page) |
+| 25 | Rootbind | 2 | strike | Roots where aimed within 25 m: 0.5 x the bolt and no step for 3 s to every enemy standing within 3.5 m | 15 | loot page (Black Forest) |
+| 26 | Hel's Mire | 3 | strike | A 5 m bog where aimed, 8 s: half speed and 0.25 x the bolt a second to every enemy in it | 20 | loot page (Swamp) |
+| 27 | Gjallarhorn | 6 | strike | 7 m round the caster: 0.5 x the bolt and the game's stagger | 25 | loot page (Mistlands) |
+| 28 | Surtr's Wake | 7 | strike | Five bursts of fire in a line 15 m long: 1.6 x the bolt as fire, once to each enemy | 40 | loot page (Ashlands) |
 
 Built so far (2026-11-02): Mend, Hearthsong, Stag's Swiftness and Elder's Volley (src/Casters/CASTERS.md, "Elder's
 Volley": the Elder's `gd_king_shoot` seed `gdking_root_projectile` copied as `EE_VolleySeed`; 6 seeds 0.1 s apart from
@@ -218,7 +227,7 @@ wand fires its bolt only; pages can be taken out again; pages drop from all four
 - **The book.** Leatherbound Spellbook, `EE_Book_Meadows` (bundle `ee_book_meadows`), a copy of `ShieldWood` like the
   focus was: left hand, beside any one-handed weapon. Workbench 1: Deer hide 3 (+1), Leather scraps 4 (+2), Resin 2
   (+1), Feathers 2 (+1). The focus's stats: block 2 (+1 a level), parry bonus 1.5x, eitr regen +10%, wand heal power +3;
-  weight 1, durability 100. Holds 2 pages (4 until the user's tiers below; quality adds none).
+  weight 1, durability 100. Holds 2 pages (4 until the user's tiers below), one more for each quality above the first (2026-12-25).
 - **More books, 2, 4, 8** (user, 2026-11-02: "give me two more books, one for swamp and another for ashlands, first book
   holds 2 spells, then 4, then 8"). Each a copy of `ShieldWood` with its own model (`ee_book_<tier>` closed,
   `ee_book_<tier>_open` open; the wood shield's look until its bundle is in):
@@ -253,14 +262,13 @@ wand fires its bolt only; pages can be taken out again; pages drop from all four
   spell. Mend gets a page item too (`EE_Spell_Mend`).
 - **Where pages come from** (only while `Wands and Spells` is on; each source decided where the game decides its own
   drops, so every player sees the same items):
-  - Bosses: each boss drops its own page, one per player present (Eikthyr: Stag's Swiftness, as before). Bosses whose
-    spells are not built yet drop none.
+  - Bosses: each boss drops its own page, one per player within 100 m of it (Eikthyr to Kall, whose last form `FrozenKing_p3` carries his loot).
   - Elite creatures: a creature with two stars or more, 5% to drop one page.
-  - Dungeon chests: a chest in a dungeon, 10% when its loot is first made.
-  - Random: any other creature a player kills, 0.5%.
-  - The page is picked from the spells of the creature's or chest's biome and the biomes before it (weighted toward its
-    own biome), excluding boss pages. So far the Meadows' Mend and Hearthsong drop this way; Black Forest
-    dungeons give Meadows pages until the Black Forest's spells exist.
+  - Chests: a chest in a dungeon, 10% when its loot is first made; any other world chest (ruins, camps, buried treasure)
+    5% (2026-12-25: the Meadows and the Plains have no dungeon).
+  - Random: any other creature a player kills, 0.5%, 2% in the Meadows (2026-12-25).
+  - The page is picked from the spells of the creature's or chest's biome and the biomes before it, excluding boss pages:
+    60% of the time one of its own biome's, at every stage (2026-12-25).
 - **Gone.** The Raven Fetish (`EE_Focus_Meadows`, bundle `ee_focus_meadows`), the Hearthsong recipe, learning into the
   character. A character who had learned spells gets one page of each (Mend excepted) into the inventory once, and the
   old record is removed.
@@ -319,6 +327,70 @@ the tip or the feet and a release effect (ee_casterfx_meadows). The main session
 | sanctuary | Sanctuary | 6, boss: The Queen (SeekerQueen) | ward | 40 | a 6 m dome at the caster's feet for 10 s; friends inside take 30% less damage; 2 min cooldown per caster | raise | ee_fx_charge_ward | ee_fx_cast_sanctuary (dome, loops; the code ends it at 10 s) |
 | revive | Revive | dungeon chests only, rare (2%) | heal | 50 | aimed at a friend's tombstone whose owner died within the last 3 min and is online: that player is brought back to the tombstone with half health (the game's own teleport on their machine); 5 min cooldown per caster (mine: no prompt, a message to both) | reach | ee_fx_charge_mend | ee_fx_cast_revive (golden pillar at the grave, and on the revived player) |
 | featherfall | Feather Fall | 4, loot | chant | 15 | everyone within 10 m, the caster too: no fall damage and slow falling for 30 s (the game's feather cape effect) | sweep | ee_fx_charge_feather | ee_fx_cast_featherfall (feathers swirling round each body, one shot) |
+
+## Six more spells, one for every stage (2026-12-25)
+
+The user: "make sure that there are spells and magic gear for every stage of the game", and pages should be "kind of
+rare". Looked at stage by stage, the Black Forest, the Ashlands and the Deep North had no loot page and Bonemass, Yagluth
+and Fader dropped none, so these six of the plan above were built: Bark Skin, Purity Chant, Valkyrie's Grace, Ashward,
+Allfather's Hymn and Renewal (moved from the Ashlands to the Deep North, which had nothing planned).
+
+| Stage | Loot pages | Boss page | Wand | Book | Robes | Eitr food |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 Meadows | Mend, Hearthsong | Stag's Swiftness | Gnarled | Leatherbound (2) | Deerhide | 1 |
+| 2 Black Forest | Bark Skin, Spirit Lash, Rootbind | Elder's Volley | Greywood | | Mossweave | 3 |
+| 3 Swamp | Cleanse, Eir's Spring, Hel's Mire | Purity Chant | Rootbound | Barkbound (4) | Rootweave | 3 |
+| 4 Mountains | Ward, Feather Fall | Moder's Breath | Frostsilver | | Wolfwool | 2 |
+| 5 Plains | Second Wind, War Chant, Thor's Wrath | Valkyrie's Grace | Blackmetal | | Sunweave | 3 |
+| 6 Mistlands | Chain Mend, Gjallarhorn | Sanctuary | Yggdrasil | | Mistweave | the game's |
+| 7 Ashlands | Ashward, Surtr's Wake | Allfather's Hymn | Ashwood | Cinderbound (8) | Emberweave | the game's |
+| 8 Deep North | Renewal | Fimbulwinter | Rimeheart | | Rimegild | the game's |
+
+Judgement calls (mine): Bark Skin's 10 armour (the plan gave no number); Valkyrie's Grace holds for 2 s after it saves
+(at 1 health the next poison tick undid it) and its 5 minutes run from the save, not the cast; the drop changes under
+"Where pages come from". Not yet seen in game.
+
+## Spells for every stage: the second round (2026-12-25)
+
+The user: "I need you to make all models I can't do anything All models all animations all particle effects", and of the
+open questions "just do what you would recommend". So these are my calls, to be tuned in game:
+
+- **The Deep North's wand**, the Rimeheart Wand (see "Wands").
+- **Its own look for every stage spell**: nine body motions, nine charges and their releases, nine icons and page icons
+  (see `src/Casters/CASTERS.md`, "Spell motions and effects"). Until then the six spells above borrowed other spells'.
+- **Three strikes**, since most pages heal or buff and a caster alone had two attacks: Spirit Lash (the Black Forest), Thor's
+  Wrath (the Plains) and Fimbulwinter (Kall, who had no page).
+- **Two chants at most** on one character, the newest (the rule under "Spells", never built until there were seven chants).
+- **Renewal** heals 1.5x heal power, not 3x: 3x to everyone near was six Mends each for the price of four.
+- **Ranks**: a page found again is worth something. Used on a book that holds the spell it raises the spell a rank, to 3,
+  each 15% off its eitr; taking the spell out gives back every page. Kept on the book, so it is traded with it.
+- **Better books hold more**: one page for each quality above the first, so upgrading a book matters (this changes the
+  2026-11-02 note that quality adds none; 2, 4 and 8 are still what each book starts with).
+- **Late robes** gain what the game's own mage sets give there: Mistweave +25% eitr regen, Emberweave +15% Elemental Magic
+  damage, Rimegild +50% eitr regen.
+- **A page lying in the world shines** and chimes as it lands: they are rare, and small.
+
+Checked in the running game without playing it (2026-12-25): the three bundles load, the nine motions are humanoid clips with their
+`Hit`s where the code expects them, the 26 effects dress in the game's shaders, the wand, its recipe, the pages, icons, sounds,
+status effects and robe bonuses are there. Casting itself is not yet seen.
+
+The workshop's sources are in `ValheimAssets` (restored from this repository's history, `6784070c~1:AssetWorkshop`; the folder
+of October to December is on no server): `assets/ee_wand_deepnorth`, `assets/ee_casteranim_stages`, `assets/ee_spells_stages`,
+`vfx/effects/ee_casterfx_stages`, written without the Unity editor by `bundlekit`.
+
+## Holding, slowing, stunning (2026-12-25)
+
+The user asked what was there: "weaker spells that stun or slow?" There was no stun and only bosses' frost slowed, and the
+Swamp, Mistlands and Ashlands had no attack of their own; offered four, the user said "yeah". So: **Rootbind** (hold),
+**Hel's Mire** (slow), **Gjallarhorn** (stun) and **Surtr's Wake** (fire, an area). The names, numbers and looks are mine:
+
+- They hurt little (0.5, 0.25 a second, 0.5 of the bolt); what they do is give the caster room.
+- Nothing can be held or stunned without end: after a hold 5 s of rest, after a stun 8 s, however often they are cast.
+- Bosses are never held or stunned; the bog slows them half as much.
+- Roots, bog and fire are on the ground: flyers are out of reach. The horn reaches them.
+- Boss pages stay certain, one per player (asked at the same time; the answer did not say otherwise).
+
+Not yet seen in game.
 
 ## How spells are chosen
 
@@ -411,7 +483,7 @@ Built in AssetLab, moved into EliteEquipment on 2026-10-12.
 
 ## Open decisions
 
-None.
+- Every number of 2026-12-25 (the two sections "for every stage" and "Holding, slowing, stunning"), to be tuned in game.
 
 Decided (user, 2026-11-02): the spell is picked in the moment on a HaloMenu-style ring (right mouse held, from a shared
 library, every page of the held book), a right mouse tap casts the last one again, no second slot and no right mouse +
@@ -487,4 +559,4 @@ Set bonus (all three pieces): Mend costs 25% less. (Mend was known by every char
 | Hearthsong | 15 | everyone within 10 m: health regen x1.5 for 60 s | `EE_SE_Hearthsong` |
 | Stag's Swiftness | 15 | everyone within 10 m: +10% movement, running costs 20% less stamina, 60 s | `EE_SE_Swiftness` |
 
-The two-chant limit has nothing to limit in the Meadows (two chants exist) and is left for the Black Forest.
+The two-chant limit has nothing to limit in the Meadows (two chants exist); built 2026-12-25 (`ChantEffect`).

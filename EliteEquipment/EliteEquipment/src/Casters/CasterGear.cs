@@ -151,12 +151,25 @@ namespace EliteEquipment.Casters
             Cost = new[] { new GearCost("Blackwood", 6, 3), new GearCost("FlametalNew", 3, 1), new GearCost("CelestialFeather", 2, 1) },
         };
 
-        public static readonly IReadOnlyList<GearPiece> Wands = new[] { Wand, Greywood, Rootbound, Frostsilver, Blackmetal, Yggdrasil, Ashwood };
+        /// <summary>
+        /// The Deep North's wand (features/casters.md, "Wands": beside the Caller's hood, as the Rimegild robes; frostwood, Norn
+        /// thread and gold; heal power 105, +30 eitr and +55% eitr regen, a step above the Ashwood's): it fires the Frostsilver's
+        /// ice shards, up to seven (<see cref="IceShards"/>), frost and spirit 31 each, a step above the Ashwood's 27.
+        /// </summary>
+        public static readonly GearPiece Rimeheart = new GearPiece
+        {
+            Prefab = "EE_Wand_DeepNorth", Base = "Club", Bundle = "ee_wand_deepnorth", Asset = "ee_wand_deepnorth",
+            Word = "ee_wand_deepnorth", Eitr = 30f, EitrRegen = 0.55f, HealPower = 105f, Bolt = 31f, RecipeBeside = "HelmetDNMage",
+            Cost = new[] { new GearCost("Frostwood", 6, 3), new GearCost("NornThread", 4, 2), new GearCost("Gold", 3, 1) },
+        };
+
+        public static readonly IReadOnlyList<GearPiece> Wands =
+            new[] { Wand, Greywood, Rootbound, Frostsilver, Blackmetal, Yggdrasil, Ashwood, Rimeheart };
 
         /// <summary>
         /// The Meadows' spellbook (features/casters.md, "The spellbook"; it replaced the Raven Fetish on 2026-11-02, with the
         /// fetish's stats): the left hand's item whose pages are the spells a wand can cast, 2 of them (the user's tiers,
-        /// 2026-11-02: 2, then 4, then 8; quality adds none). Workbench 1, beside the wood shield it copies.
+        /// 2026-11-02: 2, then 4, then 8), one more a quality (<see cref="BookPages.Room(ItemDrop.ItemData)"/>). Workbench 1, beside the wood shield it copies.
         /// </summary>
         public static readonly GearPiece Book = new GearPiece
         {

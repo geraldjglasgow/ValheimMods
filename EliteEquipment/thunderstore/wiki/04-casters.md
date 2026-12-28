@@ -35,26 +35,41 @@ Anyone holding a wand is a caster. A wand is one-handed; spells need a spellbook
 ## Spell pages
 
 - A wand casts only the spells whose pages are in the spellbook in your left hand. A new book is empty: every spell, Mend too, is a page you find.
-- Use a page from the inventory while holding a book to put it in. It is refused when the book is full (the Leatherbound Spellbook holds 2 pages, the Barkbound Grimoire 4, the Cinderbound Tome 8) or already has that page.
+- Use a page from the inventory while holding a book to put it in. It is refused when the book is full: the Leatherbound Spellbook holds 2 pages, the Barkbound Grimoire 4 and the Cinderbound Tome 8, each one more for every upgrade.
+- A page the book already holds raises that spell's rank instead, up to rank 3. Each rank takes 15% off the spell's eitr, and its name shows the rank (Mend II, Mend III). Taking the spell out gives back every page that went in.
 - Each page in the Spellbook window has a Take out button that puts it back in your inventory, so a page can be handed to a friend.
 - The pages are kept in the book itself: a book dropped, traded or left in a chest keeps them.
+- A page lying in the world shines, so you will not walk past one.
 - Pages are found, never crafted:
 
 | Source | Chance |
 | --- | --- |
-| Bosses | Each drops its own page, one for each player present (Eikthyr: Page: Stag's Swiftness; The Elder: Page: Elder's Volley; Moder: Page: Moder's Breath; The Queen: Page: Sanctuary) |
+| Bosses | Each drops its own page, one for each player within 100 m (Eikthyr: Stag's Swiftness; The Elder: Elder's Volley; Bonemass: Purity Chant; Moder: Moder's Breath; Yagluth: Valkyrie's Grace; The Queen: Sanctuary; Fader: Allfather's Hymn; Kall: Fimbulwinter, from his last form) |
 | Creatures with two stars or more, killed by a player | 5% |
 | Dungeon chests, when their loot is first made | 10% |
+| Other chests found in the world (ruins, camps, buried treasure) | 5% |
 | Dungeon chests (any dungeon), Page: Revive only | 2% |
-| Any other creature a player kills | 0.5% |
+| Any other creature a player kills in the Meadows | 2% |
+| Any other creature a player kills elsewhere | 0.5% |
 
-Creatures and chests give a page from their own biome or an earlier one, never a boss's page. So far that is Page: Mend or Page: Hearthsong, and from the Swamp on Page: Cleanse and Page: Eir's Spring too, from the Mountains on Page: Ward and Page: Feather Fall, from the Plains on Page: Second Wind and Page: War Chant, from the Mistlands on Page: Chain Mend. Page: Revive comes only from dungeon chests, never from a creature. Tames and players drop none.
+Creatures and chests give a page of their own biome 60% of the time, else one of an earlier biome, never a boss's page. Page: Revive comes only from dungeon chests. Tames and players drop none. Chests in places you explored before the pages were there hold none.
+
+| Biome | Pages |
+| --- | --- |
+| Meadows | Mend, Hearthsong |
+| Black Forest | Bark Skin, Spirit Lash, Rootbind |
+| Swamp | Cleanse, Eir's Spring, Hel's Mire |
+| Mountains, Ocean | Ward, Feather Fall |
+| Plains | Second Wind, War Chant, Thor's Wrath |
+| Mistlands | Chain Mend, Gjallarhorn |
+| Ashlands | Ashward, Surtr's Wake |
+| Deep North | Renewal |
 
 A character who learned spells before the spellbook gets one page of each of them in the inventory once.
 
 ## Spells
 
-Spell costs are cut by up to a third with Blood Magic (the strikes', Elder's Volley and Moder's Breath, with Elemental Magic). Heals go to the friend you aim near within 30 m (other players and your tames); a gold marker shows who. Your character turns to them as you cast.
+Spell costs are cut by up to a third with Blood Magic (the strikes' with Elemental Magic) and by 15% for each rank. Heals go to the friend you aim near within 30 m (other players and your tames); a gold marker shows who. Your character turns to them as you cast. Nobody carries more than two chants at once: a third ends the oldest.
 
 | Spell | Eitr | Effect |
 | --- | --- | --- |
@@ -72,10 +87,23 @@ Spell costs are cut by up to a third with Blood Magic (the strikes', Elder's Vol
 | Second Wind | 20 | Everyone within 10 m, you too, gets 50 stamina back at once |
 | Chain Mend | 20 | Mends the marked friend, or yourself if none is marked, then jumps to the nearest hurt friend within 8 m not healed yet, up to 4 in all, each heal 20% less than the one before |
 | Revive | 50 | Aim at the grave of a friend who fell within the last 3 minutes and is still in the game: they are brought back to it with half their health, and both of you are told. Refused, with a message, when no such grave is aimed at. Once every 5 minutes (a status effect shows the wait) |
+| Bark Skin | 20 | Chant: everyone within 10 m, you too, has 10 more armour for 60 seconds |
+| Purity Chant | 20 | Chant: everyone within 10 m, you too, resists poison for 60 seconds |
+| Valkyrie's Grace | 40 | On the marked friend, or yourself if none is marked, for 60 seconds: a blow that would kill leaves them at 1 health instead, and nothing kills them for 2 seconds after. Each friend can be saved once every 5 minutes |
+| Ashward | 20 | Chant: puts out the fire on everyone within 10 m, you too, and they resist fire for 60 seconds |
+| Allfather's Hymn | 50 | Everyone within 20 m, you too, gets half their health back, loses every harmful effect and has their chants start again. Ready again 5 minutes after each cast |
+| Renewal | 35 | Everyone within 15 m, you too, heals one and a half times the wand's heal power over 10 seconds |
+| Spirit Lash | 15 | Strike: a whip of light 12 m long from the wand's tip toward where you aim, through every enemy in its way, each taking 1.5 times the wand's bolt damage with the spirit part 1.7 times over (hardest on the undead) |
+| Thor's Wrath | 30 | Strike: lightning from the sky onto where you aim within 40 m; every enemy within 3 m takes 2.2 times the wand's bolt damage (both its types together), all as lightning |
+| Fimbulwinter | 60 | Strike: a blizzard round you for 8 seconds that goes where you go; every enemy within 8 m takes 60% of the wand's bolt damage (both its types together) as frost each second. It ends if you put the wand or the book away, die or swim |
+| Rootbind | 15 | Strike: roots burst out of the ground where you aim within 25 m; every enemy standing within 3.5 m takes half the wand's bolt damage and cannot move for 3 seconds, though it can still strike what is beside it. It can be held again 5 seconds after. Bosses are hurt but not held |
+| Hel's Mire | 20 | Strike: a bog 5 m round on the ground where you aim within 25 m, for 8 seconds; every enemy in it moves at half speed (bosses at three quarters) and takes a quarter of the wand's bolt damage each second |
+| Gjallarhorn | 25 | Strike: every enemy within 7 m of you, in the air too, takes half the wand's bolt damage and is stunned (the game's stagger, in which it is hurt twice as much). It can be stunned by the horn again after 8 seconds. Bosses are hurt but not stunned |
+| Surtr's Wake | 40 | Strike: fire breaks out of the ground in a line 15 m long toward where you aim; every enemy in its way takes 1.6 times the wand's bolt damage (both its types together) as fire. Walls and steep banks stop it |
 
 ## Wands
 
-Heal power rises by 1.5 a quality. Bolt damage is the pierce (blunt for the Greywood and Rootbound Wands, frost for the Frostsilver Wand, fire for the Ashwood Wand) and the spirit amount each, and spirit hurts skeletons, draugr and ghosts more. Both weigh 1 and have 100 durability. The eitr is gained while the wand is wielded.
+Heal power rises by 1.5 a quality. Bolt damage is the pierce (blunt for the Greywood and Rootbound Wands, frost for the Frostsilver and Rimeheart Wands, fire for the Ashwood Wand) and the spirit amount each, and spirit hurts skeletons, draugr and ghosts more. Both weigh 1 and have 100 durability. The eitr is gained while the wand is wielded.
 
 | Wand | Station | Heal power | Eitr | Bolt | Cost |
 | --- | --- | --- | --- | --- | --- |
@@ -86,14 +114,15 @@ Heal power rises by 1.5 a quality. Bolt damage is the pierce (blunt for the Grey
 | Blackmetal Wand | Forge | 60 | +30 | Pierce 19, spirit 19 | Black metal 4 (+2), Fine wood 4 (+2), Needle 5 (+2) |
 | Yggdrasil Wand | Galdr table | 75 | +30, eitr regen +25% | Pierce 22, spirit 22 | Yggdrasil wood 6 (+3), Refined eitr 4 (+2), Royal jelly 3 (+1) |
 | Ashwood Wand | Galdr table | 90 | +30, eitr regen +40% | No bolt: a firebolt, fire 27, spirit 27 (sets what it hits burning); a tap throws a small one, charged it is bigger, and at full charge it explodes where it lands (2 m, enemies only) | Blackwood 6 (+3), Flametal 3 (+1), Celestial feather 2 (+1) |
+| Rimeheart Wand | Galdr table, level 3 | 105 | +30, eitr regen +55% | No bolt: ice shards in a close fan toward where you aim (1 tapped, up to 7 at full charge), each frost 31, spirit 31 (frost slows) | Frostwood 6 (+3), Norn thread 4 (+2), Gold 3 (+1) |
 
 ## Spellbooks
 
 | Book | Station | Pages | Stats | Cost |
 | --- | --- | --- | --- | --- |
-| Leatherbound Spellbook | Workbench | 2 | Block 2 (+1 a level), eitr regen +10%, wand heal power +3 | Deer hide 3 (+1), Leather scraps 4 (+2), Resin 2 (+1), Feathers 2 (+1) |
-| Barkbound Grimoire | Forge, level 2 | 4 | Block 4 (+1 a level), eitr regen +15%, wand heal power +6 | Ancient bark 4 (+2), Root 3 (+1), Iron 2 (+1) |
-| Cinderbound Tome | Galdr table, level 2 | 8 | Block 8 (+1 a level), eitr regen +25%, wand heal power +12 | Asksvin hide 4 (+2), Flametal 3 (+1), Charred bone 4 (+2) |
+| Leatherbound Spellbook | Workbench | 2 (+1 a level) | Block 2 (+1 a level), eitr regen +10%, wand heal power +3 | Deer hide 3 (+1), Leather scraps 4 (+2), Resin 2 (+1), Feathers 2 (+1) |
+| Barkbound Grimoire | Forge, level 2 | 4 (+1 a level) | Block 4 (+1 a level), eitr regen +15%, wand heal power +6 | Ancient bark 4 (+2), Root 3 (+1), Iron 2 (+1) |
+| Cinderbound Tome | Galdr table, level 2 | 8 (+1 a level) | Block 8 (+1 a level), eitr regen +25%, wand heal power +12 | Asksvin hide 4 (+2), Flametal 3 (+1), Charred bone 4 (+2) |
 
 Worn in the left hand like a shield, each with parry bonus 1.5x, weight 1 and durability 100. Its tooltip lists its pages. A book that already holds more pages than it has room for keeps them all, and they all still cast, but it takes no new page until you take enough out.
 
@@ -108,9 +137,9 @@ Eight sets of hood (or hat, circlet, crown), robe (or tunic, coat) and trousers.
 | Rootweave (Swamp) | 7 | +10 | Poison resistant |
 | Wolfwool (Mountains) | 10 | +12 | Frost resistant |
 | Sunweave (Plains) | 13 | +15 | Your heals also restore 10 stamina |
-| Mistweave (Mistlands) | 16 | +15 | Blood Magic +15 |
-| Emberweave (Ashlands) | 19 | +15 | Fire resistant, Blood Magic +20 |
-| Rimegild (Deep North) | 22 | +15 | Frost resistant, Blood Magic +25 |
+| Mistweave (Mistlands) | 16 | +15 | Blood Magic +15, eitr regen +25% |
+| Emberweave (Ashlands) | 19 | +15 | Fire resistant, Blood Magic +20, Elemental Magic damage +15% |
+| Rimegild (Deep North) | 22 | +15 | Frost resistant, Blood Magic +25, eitr regen +50% |
 
 | Piece | Crafted beside | Cost |
 | --- | --- | --- |

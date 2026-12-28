@@ -3,7 +3,7 @@
 More from the game's own equipment. Four sections: 1 Boots (the game's 20 player leggings split into trousers and boots
 worn on the feet, 80/20 stats and cost; built as OpenKeep's section 16 on 2026-10-07, moved here on 2026-10-08, see "Why
 its own mod"), 2 Shields (new bucklers, round and tower shields, the game's shield icons remade), 3 Weapons (22 new
-weapons filling the game's gaps, the game's weapon icons remade) and 4 Casters (wands, spellbooks, seer's robes, spells and
+weapons filling the game's gaps, a crossbow a biome, throwing knives of every metal, the game's weapon icons remade) and 4 Casters (wands, spellbooks, seer's robes, spells and
 eitr foods; off by default). Shields, Weapons and Casters were tried and balanced as AssetLab benches and moved in on
 2026-10-12; each keeps its own notes beside its code (`src/Shields/SHIELDS.md`, `src/Weapons/WEAPONS.md`,
 `src/Casters/CASTERS.md`, the casters' design in `features/casters.md`): numbers, recipes, models, holds and checklists. This file is the code map, the patched methods, the
@@ -22,7 +22,7 @@ Rules that still apply to every change:
   `Lock Configuration`.
 - Nullable is off. Zero compiler warnings. Build from the workspace root with
   `"/c/Program Files/dotnet/dotnet" build EliteEquipment/EliteEquipment/EliteEquipment.csproj -c Release`; the build
-  copies the merged DLL to `dist/` and to the r2modman profile `LocalTesting`. Never launch or kill the game from a script.
+  copies the merged DLL to `dist/` and to the r2modman profile `LocalTesting`. Launch or kill the game only when the user says you can.
 
 ## Layout
 
@@ -109,12 +109,16 @@ EliteEquipment/EliteEquipment/src/
                             axes, a greataxe, a bow, a spear); copies of a game weapon wearing a workshop model (bundle
                             ee_weapons; dual axes and claws skinned to the hand at runtime, HandSkin), recipes beside a
                             same-tier game weapon, the game's weapon icons of these lines remade
+  Weapons/Ranged/           the crossbows, throwing knives and bolts (WEAPONS.md, "Crossbows and throwing knives"): own
+                            models with moving parts, own reloads and throws (bundles ee_ranged, ee_rangedanim)
   Casters/                  section 4, Casters (CASTERS.md, features/casters.md): wands (bolt, spell ring, blink),
                             spellbooks, seer's robes per biome (RobeSets: Deerhide to Emberweave, then the Deep North's
                             Rimegild, tier 8; trousers split by Boots' AddOwn, CasterBoots), spell pages
-                            kept in the held book (from bosses, elite creatures, dungeon chests, rare drops), the Spellbook,
+                            kept in the held book (from bosses, elite creatures, chests, rare drops), the Spellbook,
                             heals and party buffs sent to the players near (NearbyCast), eitr foods; bundles ee_wand_*,
-                            ee_book_*, ee_seer_*, ee_spells_meadows, ee_casterfx_meadows, ee_casteranim, ee_food_*
+                            ee_book_*, ee_seer_*, ee_spells_meadows, ee_casterfx_meadows, ee_casteranim,
+                            ee_casterfx_stages and ee_casteranim_stages (the stage spells'), ee_food_*; the stage spells'
+                            icons are assets/spells/*.png
 EliteEquipment/EliteEquipment/assets/boots/
                             native_split.txt: where the game's leggings are cut into trousers and boots (ValheimAssets
                             Assets/Gear/SeparatedLegArmor/NativeSplit_v001, coordinates only); the trousers' and boots'
@@ -209,13 +213,14 @@ and key), `2. Shields` (`Shields` true), `3. Weapons` (`Weapons` true), `4. Cast
   `attach_skin(Clone)`, the capsules `EE_RobeClothLeg` under the leg bones; per client, nothing networked or saved.
 
 - Shields `EE_Buckler<Tier>`, `EE_ShieldBronze`, `EE_Tower<Tier>`; weapons `EE_` + the asset name without `ee_`
-  (`EE_greatsword_bronze`; WEAPONS.md lists every asset), a thrown spear's projectile `EE_projectile_` + the same; casters `EE_Wand_<Biome>`, `EE_Book_<Biome>`, `EE_Seer_<Biome>_<Piece>`, `EE_Spell_<Name>` (the pages), `EE_Food_<Name>`,
+  (`EE_greatsword_bronze`; WEAPONS.md lists every asset), a thrown spear's projectile `EE_projectile_` + the same; crossbows `EE_Crossbow<Name>`, throwing knives `EE_ThrowingKnife<Metal>`, bolts `EE_Bolt<Metal>`, what flies `EE_projectile_tknife_*` and `EE_projectile_bolt_*`, a player's ZDO key `ee_reload_seconds`; casters `EE_Wand_<Biome>`, `EE_Book_<Biome>`, `EE_Seer_<Biome>_<Piece>`, `EE_Spell_<Name>` (the pages), `EE_Food_<Name>`,
   `EE_WandBolt`, the Rootbound Wand's root spawner `EE_WandRoots` (not networked) and root `EE_WandRoot` (networked, not
   saved), Elder's Volley's seed `EE_VolleySeed` (networked), the Ashwood Wand's firebolt `EE_WandFirebolt` (networked), status effects `EE_SE_*`. Words `$ee_<asset>` and `_desc`, `$ee_wand_*`, `$ee_book_*`, `$ee_seer_*`,
-  `$ee_spell*`, `$ee_page_*`. Item custom data `EliteEquipment.pages` (a spellbook's pages) and `EliteEquipment.lastSpell` (the
+  `$ee_spell*`, `$ee_page_*`. Item custom data `EliteEquipment.pages` (a spellbook's pages), `EliteEquipment.ranks` (their ranks above 1) and `EliteEquipment.lastSpell` (the
   spell last picked on a wand's spell ring; a wand with only the old two-slot `EliteEquipment.loadout` takes its first
   slot, the old key removed at the next pick); player custom data `EliteEquipment.spells` (spells learned before the spellbook) is read once, turned
-  into pages and removed; routed RPC `EliteEquipment_CasterFx` (effects, to the players near). Every item is a networked
+  into pages and removed; ZDO key `EliteEquipment.graceWait` (long, network ticks) on a player or tame Valkyrie's Grace
+  saved; routed RPC `EliteEquipment_CasterFx` (effects, to the players near). Every item is a networked
   prefab registered on every peer.
 
 ## Decisions
@@ -452,7 +457,7 @@ and key), `2. Shields` (`Shields` true), `3. Weapons` (`Weapons` true), `4. Cast
 
 Never run in game as EliteEquipment (the boots ran in game as OpenKeep's section 16). With PackPanel for the Feet slot:
 
-1. Log shows `Loading [EliteEquipment 0.4.5]` without failed patches; `milkyteam.eliteequipment.cfg` has `1. Boots /
+1. Log shows `Loading [EliteEquipment 0.5.0]` without failed patches; `milkyteam.eliteequipment.cfg` has `1. Boots /
    Separate Boots = true`. With OpenKeep too, neither log mentions the other's boots.
 2. At a workbench Leather Boots sit beside Leather Trousers; Iron Greaves cost 16 iron and Iron Boots 4 at the forge (the
    game: 20); upgrades split the same. Iron Greaves show 80% of their armour, the boots 20%.

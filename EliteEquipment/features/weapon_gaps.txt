@@ -6,13 +6,14 @@ A gap is a biome with no dedicated item. Material names are proposals.
 
 
 CROSSBOWS
-  Add:  1 Wooden crossbow
-        2 Bronze crossbow (beside the Bone Crossbow)
-        3 Iron crossbow
-        4 Silver crossbow
-        5 Blackmetal crossbow
+  Test: 1 Wooden, 2 Bronze, 3 Iron, 4 Silver, 5 Black Metal, 6 Carapace, 7 Flametal, 8 Antlered crossbow, with flint, bronze
+        and silver bolts (tested in single player 2026-12-25, multiplayer open)
   Have: 2 Bone Crossbow, 6 Arbalest, 7 Ripper, 8 Nord
   Note: Gravebranch is art only, not a playable item.
+
+THROWING KNIVES
+  Test: Tin, Copper, Bronze, Iron, Silver, Black Metal, Flametal, Bloodgold (tested in single player 2026-12-25, multiplayer open)
+  Have: none in vanilla
 
 FLETCHING TABLE
   New crafting station for bows, crossbows, arrows, bolts and ballista missiles.

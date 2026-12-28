@@ -7,7 +7,8 @@ namespace EliteEquipment.Casters
     /// harmful ones by name (checked against the game's item database, 2026-11-02: burning, spirit fire, poison, frost,
     /// lightning, smoke, tar, wet, slime, cold, freezing, the harpoon's pull and the three holds), our own mods' published
     /// harmful ones (Elite Creatures Pack's mire, bleeding and kraken ink, Elite Creatures Reborn's bat fiend screech and
-    /// chill, EliteCrafting's hamstring and paralysis; nothing when those mods are absent), and any effect of the game's
+    /// chill, EliteCrafting's hamstring and paralysis; nothing when those mods are absent), our own Rootbind and Hel's Mire from
+    /// another player, and any effect of the game's
     /// harm-only classes (<c>SE_Burning</c>, <c>SE_Poison</c>, <c>SE_Frost</c>, <c>SE_Smoke</c>, <c>SE_Harpooned</c>), so a
     /// mod's own fire or poison over time goes too. Nothing else is touched: rested, shelter, resting, the campfire, warmth,
     /// food, every mead and potion, the chants, set bonuses, the Guardian powers, the corpse run and soft death stay. Cold,
@@ -19,7 +20,7 @@ namespace EliteEquipment.Casters
             "Burning", "Spirit", "Poison", "Frost", "Lightning", "Smoked", "Tared", "Wet", "Slimed", "Cold", "Freezing",
             "Harpooned", "Immobilized", "ImmobilizedLong", "ImmobilizedAshlands",
             "ECP_Mired", "ECP_Bleeding", "ECP_KrakenInk", "ecr_batfiend_screech", "ecr_batfiend_chill",
-            "ECF_Hamstring", "ECF_Paralyze");
+            "ECF_Hamstring", "ECF_Paralyze", RootedEffect.PrefabName, MiredEffect.PrefabName);
 
         private static readonly List<int> found = new List<int>();
 

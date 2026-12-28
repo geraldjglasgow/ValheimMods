@@ -54,6 +54,16 @@ namespace EliteEquipment.Casters
                 effect.m_mods.Add(new HitData.DamageModPair { m_type = type, m_modifier = HitData.DamageModifier.Resistant });
         };
 
+        /// <summary>Eitr back faster as the set's bonus (0.25 is +25%).</summary>
+        public static void EitrRegen(SE_Stats effect, float more) => effect.m_eitrRegenMultiplier = 1f + more;
+
+        /// <summary>Wands and staves hit harder as the set's bonus (the game's own damage modifier for one skill).</summary>
+        public static void ElementalDamage(SE_Stats effect, float more)
+        {
+            effect.m_modifyAttackSkill = Skills.SkillType.ElementalMagic;
+            effect.m_damageModifier = 1f + more;
+        }
+
         /// <summary>Blood Magic raised as the set's bonus.</summary>
         public static void BloodMagic(SE_Stats effect, float levels)
         {

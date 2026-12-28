@@ -4,7 +4,7 @@ using UnityEngine;
 namespace EliteEquipment.Casters
 {
     /// <summary>
-    /// The Frostsilver Wand's attack in place of the bolt (user, 2026-11-02: a fan of sharp ice shards): a copy of the game's
+    /// The Frostsilver and Rimeheart Wands' attack in place of the bolt (user, 2026-11-02: a fan of sharp ice shards): a copy of the game's
     /// Staff of Frost shard (<c>staff_iceshard_projectile</c>, the bolt's base too), keeping what the bolt strips: its own
     /// look (a long thin ice sliver along its flight, cold flames, sparks and a light) and its own networked hit effect
     /// (<c>fx_iceshard_hit</c>). Read live 2026-11-02, the game's shard carries no damage of its own, no area, no status
@@ -25,8 +25,8 @@ namespace EliteEquipment.Casters
 
         public static GameObject Shard { get; private set; }
 
-        /// <summary>The wand that fires the ice shards instead of the bolt: the Mountains'.</summary>
-        public static bool Fires(GearPiece wand) => wand == CasterGear.Frostsilver;
+        /// <summary>The wands that fire the ice shards instead of the bolt: the Mountains' and the Deep North's.</summary>
+        public static bool Fires(GearPiece wand) => wand == CasterGear.Frostsilver || wand == CasterGear.Rimeheart;
 
         /// <summary>One of the shards (a copy of <see cref="Prefab"/> in the world).</summary>
         public static bool Is(Projectile projectile) => projectile != null && projectile.name.StartsWith(Prefab);

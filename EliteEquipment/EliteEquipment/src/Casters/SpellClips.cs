@@ -8,7 +8,8 @@ namespace EliteEquipment.Casters
     /// The spells' own motions (features/casters.md, "Spell animations"): one humanoid upper-body clip a spell in the
     /// <c>ee_casteranim</c> bundle, played in the charged staff's cast slot (<see cref="SpellMotion"/>), each with the game's
     /// <c>Hit</c> event where the spell is cast (Elder's Volley six, one a seed). The times are the workshop's
-    /// (<c>Assets/Animations/ee_casteranim/out/spells.json</c>, 2026-11-02), clip seconds: where the motion ends and the
+    /// (<c>Assets/Animations/ee_casteranim/out/spells.json</c>, 2026-11-02; the stage spells' thirteen in
+    /// <c>ee_casteranim_stages</c>, <c>motions.py</c>, 2026-12-25), clip seconds: where the motion ends and the
     /// still idle it holds after begins (<c>motionEnd</c>), and its first <c>Hit</c>. Loaded once; none where nothing is
     /// drawn or the bundle lacks the clip.
     /// </summary>
@@ -19,7 +20,21 @@ namespace EliteEquipment.Casters
         public const string Sweep = "ee_spell_sweep";
         public const string Thrust = "ee_spell_thrust";
 
-        private const string Bundle = "ee_casteranim";
+        public const string Plant = "ee_spell_plant";
+        public const string Circle = "ee_spell_circle";
+        public const string Heart = "ee_spell_heart";
+        public const string Fling = "ee_spell_fling";
+        public const string Skyward = "ee_spell_skyward";
+        public const string Lift = "ee_spell_lift";
+        public const string Whip = "ee_spell_whip";
+        public const string Smite = "ee_spell_smite";
+        public const string Whirl = "ee_spell_whirl";
+        public const string Pull = "ee_spell_pull";
+        public const string Stir = "ee_spell_stir";
+        public const string Blow = "ee_spell_blow";
+        public const string Bowl = "ee_spell_bowl";
+
+        private static readonly string[] Bundles = { "ee_casteranim", "ee_casteranim_stages" };
 
         private sealed class Timing
         {
@@ -33,6 +48,19 @@ namespace EliteEquipment.Casters
             { Raise, new Timing { End = 1.30f, Hit = 0.92f } },
             { Sweep, new Timing { End = 0.80f, Hit = 0.42f } },
             { Thrust, new Timing { End = 1.30f, Hit = 0.30f } },
+            { Plant, new Timing { End = 1.15f, Hit = 0.62f } },
+            { Circle, new Timing { End = 1.30f, Hit = 0.84f } },
+            { Heart, new Timing { End = 1.15f, Hit = 0.66f } },
+            { Fling, new Timing { End = 0.98f, Hit = 0.46f } },
+            { Skyward, new Timing { End = 1.75f, Hit = 1.02f } },
+            { Lift, new Timing { End = 1.50f, Hit = 0.88f } },
+            { Whip, new Timing { End = 0.86f, Hit = 0.40f } },
+            { Smite, new Timing { End = 1.32f, Hit = 0.80f } },
+            { Whirl, new Timing { End = 1.60f, Hit = 0.98f } },
+            { Pull, new Timing { End = 1.12f, Hit = 0.56f } },
+            { Stir, new Timing { End = 1.36f, Hit = 0.84f } },
+            { Blow, new Timing { End = 1.34f, Hit = 0.66f } },
+            { Bowl, new Timing { End = 1.10f, Hit = 0.54f } },
         };
 
         private static readonly Dictionary<string, AnimationClip> loaded = new Dictionary<string, AnimationClip>();
@@ -44,12 +72,22 @@ namespace EliteEquipment.Casters
                 return null;
             if (loaded.TryGetValue(name, out AnimationClip clip))
                 return clip;
-            AssetBundle bundle = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null ? null : CasterBundles.Get(Bundle);
-            clip = bundle != null ? bundle.LoadAsset<AnimationClip>(name) : null;
-            if (bundle != null && clip == null)
-                Plugin.Log.LogWarning($"EliteEquipment: {Bundle} has no {name}, that spell keeps the game's cast");
+            clip = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null ? null : Load(name);
             loaded[name] = clip;
             return clip;
+        }
+
+        private static AnimationClip Load(string name)
+        {
+            foreach (string from in Bundles)
+            {
+                AssetBundle bundle = CasterBundles.Get(from);
+                AnimationClip clip = bundle != null ? bundle.LoadAsset<AnimationClip>(name) : null;
+                if (clip != null)
+                    return clip;
+            }
+            Plugin.Log.LogWarning($"EliteEquipment: there is no motion {name}, that spell keeps the game's cast");
+            return null;
         }
 
         /// <summary>Clip seconds where the motion ends (its own exit follows on the still idle); the clip's end if unknown.</summary>

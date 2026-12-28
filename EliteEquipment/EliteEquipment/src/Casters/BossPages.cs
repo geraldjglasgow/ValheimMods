@@ -1,45 +1,46 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace EliteEquipment.Casters
 {
     /// <summary>
-    /// Each boss drops its own spell's page (<see cref="Spell.Boss"/>; Eikthyr: Stag's Swiftness, the Elder: Elder's Volley), one per player present
-    /// (the game's own <c>m_onePerPlayer</c> drop), while the switch is on: added to the boss's prefab once the scene has
-    /// woken and whenever the switch turns on, taken off when it turns off, on every peer (the boss's owner decides the
-    /// drop). Not scaled by level. A boss already summoned keeps the drops it was made with; bosses whose spells are not
-    /// built yet drop none.
+    /// Each boss drops its own spell's page (<see cref="Spell.Boss"/>; Eikthyr: Stag's Swiftness, the Elder: Elder's
+    /// Volley), one for each player within <see cref="Range"/> of it as it falls, at least one, while the switch is on. Put
+    /// in the boss's drop list as it dies (<see cref="CreaturePages"/>, on the boss's owner), not in the boss's own drop
+    /// table: the game's one-per-player rows count everybody online wherever they are, and Elite Creatures Reborn multiplies
+    /// a boss's own rows by its aspects and loot settings but leaves what another mod put in the list alone. The players are
+    /// the server's list and their character ZDOs' positions, which the owner has for everybody near, a dedicated server
+    /// included.
     /// </summary>
     public static class BossPages
     {
-        /// <summary>Follows the switch; nothing to do before a world's scene exists (a server's value arriving at the menu).</summary>
-        public static void Refresh(ZNetScene scene)
+        public const float Range = 100f;
+
+        public static void Add(Character boss, List<KeyValuePair<GameObject, int>> drops)
         {
-            if (scene == null)
-                return;
+            string prefab = Utils.GetPrefabName(boss.gameObject);
             foreach (Spell spell in Spells.All)
             {
-                if (spell.Boss != null)
-                    Refresh(scene, spell);
+                if (spell.Boss != prefab)
+                    continue;
+                GameObject page = PageDrops.Page(spell);
+                if (page != null)
+                    drops.Add(new KeyValuePair<GameObject, int>(page, Mathf.Max(1, PlayersNear(boss.transform.position))));
             }
         }
 
-        private static void Refresh(ZNetScene scene, Spell spell)
+        private static int PlayersNear(Vector3 at)
         {
-            GameObject item = scene.GetPrefab(spell.Item);
-            CharacterDrop drops = scene.GetPrefab(spell.Boss)?.GetComponent<CharacterDrop>();
-            if (item == null || drops == null)
+            if (ZNet.instance == null || ZDOMan.instance == null)
+                return 1;
+            int count = 0;
+            foreach (ZNet.PlayerInfo info in ZNet.instance.GetPlayerList())
             {
-                Plugin.Log.LogWarning($"EliteEquipment: {spell.Boss} drops no {spell.Item} (boss or item missing)");
-                return;
+                ZDO zdo = info.m_characterID.IsNone() ? null : ZDOMan.instance.GetZDO(info.m_characterID);
+                if (zdo != null && (zdo.GetPosition() - at).sqrMagnitude <= Range * Range)
+                    count++;
             }
-            drops.m_drops.RemoveAll(d => d.m_prefab == item);
-            if (!CastersSettings.On)
-                return;
-            drops.m_drops.Add(new CharacterDrop.Drop
-            {
-                m_prefab = item, m_amountMin = 1, m_amountMax = 1, m_chance = 1f, m_onePerPlayer = true,
-                m_levelMultiplier = false, m_dontScale = true,
-            });
+            return count;
         }
     }
 }

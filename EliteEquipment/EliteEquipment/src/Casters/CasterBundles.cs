@@ -14,6 +14,7 @@ namespace EliteEquipment.Casters
     {
         public const string Spells = "ee_spells_meadows";
         public const string Effects = "ee_casterfx_meadows";
+        public const string StageEffects = "ee_casterfx_stages";
 
         private static readonly Dictionary<string, AssetBundle> loaded = new Dictionary<string, AssetBundle>();
 
@@ -27,11 +28,18 @@ namespace EliteEquipment.Casters
             }
             catch (Exception e)
             {
-                Plugin.Log.LogWarning($"EliteEquipment: the casters' bundle {name} is missing: {e.Message}");
+                Plugin.Log.LogWarning($"EliteEquipment: the bundle {name} is missing: {e.Message}");
                 bundle = null;
             }
             loaded[name] = bundle;
             return bundle;
+        }
+
+        /// <summary>The bundle with this effect: the stage spells' own, else the first one.</summary>
+        public static AssetBundle EffectsWith(string effect)
+        {
+            AssetBundle stages = Get(StageEffects);
+            return stages != null && stages.LoadAsset<GameObject>(effect) != null ? stages : Get(Effects);
         }
 
         public static GameObject Prefab(string bundle, string asset)
@@ -54,15 +62,11 @@ namespace EliteEquipment.Casters
             return Prefab(bundle, fallback);
         }
 
-        /// <summary>The sprite, or the fallback while the bundle does not have it yet (a warning).</summary>
-        public static Sprite SpriteOr(string bundle, string asset, string fallback)
+        /// <summary>The sprite, or null without a word in the log when the bundle does not have it (<see cref="SpellIcons"/>).</summary>
+        public static Sprite Find(string bundle, string asset)
         {
             AssetBundle source = Get(bundle);
-            Sprite sprite = source != null ? source.LoadAsset<Sprite>(asset) : null;
-            if (source == null || sprite != null)
-                return sprite;
-            Plugin.Log.LogWarning($"EliteEquipment: the bundle {bundle} has no sprite {asset} yet; {fallback} instead");
-            return Sprite(bundle, fallback);
+            return source != null ? source.LoadAsset<Sprite>(asset) : null;
         }
 
         public static Texture2D Texture(string bundle, string asset)

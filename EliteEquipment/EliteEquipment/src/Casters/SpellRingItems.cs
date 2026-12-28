@@ -6,7 +6,7 @@ using UnityEngine;
 namespace EliteEquipment.Casters
 {
     /// <summary>
-    /// The spell ring's choices: every page in the held spellbook, each with its spell's icon, name and eitr cost (the
+    /// The spell ring's choices: every page in the held spellbook, each with its spell's icon, name with its rank and eitr cost (the
     /// cost as the cast would take it, worked out as the ring opens), disabled while the caster's eitr is short of it.
     /// The first page sits at twelve o'clock and the rest follow clockwise.
     /// </summary>
@@ -27,8 +27,7 @@ namespace EliteEquipment.Casters
         private static HaloRingItem Item(Player player, Spell spell)
         {
             float cost = SpellCost.Of(player, spell);
-            Sprite icon = CasterBundles.Sprite(CasterBundles.Spells, spell.Icon);
-            return new HaloRingItem(spell.Key, Lang.Get(spell.Token), icon)
+            return new HaloRingItem(spell.Key, PageRanks.Title(CasterGearWorn.Book(player), spell), SpellIcons.Of(spell))
             {
                 Sublabel = Lang.Format("ee_spellbook_cost", Mathf.CeilToInt(cost)),
                 IsEnabled = () => player != null && player.HaveEitr(cost),

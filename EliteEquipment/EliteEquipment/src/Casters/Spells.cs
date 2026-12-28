@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace EliteEquipment.Casters
 {
-    /// <summary>The spells built so far (the Meadows', Elder's Volley, Cleanse and the nine more of 2026-11-02; features/casters.md has them all), in Spellbook order.</summary>
+    /// <summary>The spells built so far, a loot page for every biome and a page for every boss (features/casters.md has them all), in Spellbook order.</summary>
     public static class Spells
     {
         public const string MendKey = "mend";
@@ -136,10 +136,124 @@ namespace EliteEquipment.Casters
             Motion = SpellClips.Reach, ChargeEffect = SpellFx.ChargeMend, ReleaseEffect = HealReleases.Revive,
         };
 
+        /// <summary>A chant of more armour, a fixed amount, so it means most early (<see cref="CasterStatus"/>): the Black Forest's loot page.</summary>
+        public static readonly Spell BarkSkin = new Spell
+        {
+            Key = "barkskin", Icon = "ee_spellicon_barkskin", Eitr = 20f, Kind = SpellKind.Chant,
+            Effect = "EE_SE_BarkSkin", Item = "EE_Spell_BarkSkin", ItemIcon = "ee_spell_barkskin_icon",
+            HueShift = 0.2f, Saturation = 0.75f, Tier = 2,
+            Motion = SpellClips.Plant, ChargeEffect = StageFx.ChargeBark, ReleaseEffect = StageFx.CastBark,
+        };
+
+        /// <summary>A chant that resists poison: Bonemass's page.</summary>
+        public static readonly Spell Purity = new Spell
+        {
+            Key = "purity", Icon = "ee_spellicon_purity", Eitr = 20f, Kind = SpellKind.Chant,
+            Effect = "EE_SE_Purity", Item = "EE_Spell_Purity", ItemIcon = "ee_spell_purity_icon",
+            HueShift = 0.25f, Tier = 3, Boss = "Bonemass",
+            Motion = SpellClips.Circle, ChargeEffect = StageFx.ChargePurity, ReleaseEffect = StageFx.CastPurity,
+        };
+
+        /// <summary>The next killing blow leaves the friend marked, or the caster, at 1 health (<see cref="Casters.Grace"/>): Yagluth's page.</summary>
+        public static readonly Spell Grace = new Spell
+        {
+            Key = "grace", Icon = "ee_spellicon_grace", Eitr = 40f, Kind = SpellKind.Ward,
+            Item = "EE_Spell_Grace", ItemIcon = "ee_spell_grace_icon",
+            HueShift = 0.47f, Saturation = 0.6f, Tier = 5, Boss = "GoblinKing",
+            Motion = SpellClips.Heart, ChargeEffect = StageFx.ChargeGrace, ReleaseEffect = StageFx.CastGrace,
+        };
+
+        /// <summary>A chant that resists fire and puts it out (<see cref="AshwardEffect"/>): the Ashlands' loot page.</summary>
+        public static readonly Spell Ashward = new Spell
+        {
+            Key = "ashward", Icon = "ee_spellicon_ashward", Eitr = 20f, Kind = SpellKind.Chant,
+            Effect = "EE_SE_Ashward", Item = "EE_Spell_Ashward", ItemIcon = "ee_spell_ashward_icon",
+            HueShift = 0.93f, Tier = 7,
+            Motion = SpellClips.Fling, ChargeEffect = StageFx.ChargeAsh, ReleaseEffect = StageFx.CastAsh,
+        };
+
+        /// <summary>Half their health, no harmful effect and fresh chants for everyone near (<see cref="Casters.Hymn"/>): Fader's page.</summary>
+        public static readonly Spell Hymn = new Spell
+        {
+            Key = "hymn", Icon = "ee_spellicon_hymn", Eitr = 50f, Kind = SpellKind.Heal, Reach = Casters.Hymn.Reach,
+            Item = "EE_Spell_Hymn", ItemIcon = "ee_spell_hymn_icon",
+            HueShift = 0.65f, Saturation = 0.8f, Tier = 7, Boss = "Fader",
+            Motion = SpellClips.Skyward, ChargeEffect = StageFx.ChargeHymn, ReleaseEffect = StageFx.CastHymn,
+        };
+
+        /// <summary>A strong heal over 10 s for everyone near (<see cref="Casters.Renewal"/>): the Deep North's loot page.</summary>
+        public static readonly Spell Renewal = new Spell
+        {
+            Key = "renewal", Icon = "ee_spellicon_renewal", Eitr = 35f, Kind = SpellKind.Heal, Reach = Casters.Renewal.Reach,
+            Item = "EE_Spell_Renewal", ItemIcon = "ee_spell_renewal_icon",
+            HueShift = 0.4f, Saturation = 0.8f, Tier = 8,
+            Motion = SpellClips.Lift, ChargeEffect = StageFx.ChargeRenewal, ReleaseEffect = StageFx.CastRenewal,
+        };
+
+        /// <summary>A whip of light through every enemy in a line, hardest on the undead (<see cref="Casters.Lash"/>): a Black Forest loot page.</summary>
+        public static readonly Spell Lash = new Spell
+        {
+            Key = "lash", Icon = "ee_spellicon_lash", Eitr = 15f, Kind = SpellKind.Strike,
+            Item = "EE_Spell_Lash", ItemIcon = "ee_spell_lash_icon",
+            HueShift = 0.6f, Saturation = 0.6f, Tier = 2,
+            Motion = SpellClips.Whip, ChargeEffect = StageFx.ChargeLash, ReleaseEffect = StageFx.CastLash,
+        };
+
+        /// <summary>Lightning from the sky onto where the caster aims (<see cref="Casters.Thunder"/>): a Plains loot page.</summary>
+        public static readonly Spell Thunder = new Spell
+        {
+            Key = "thunder", Icon = "ee_spellicon_thunder", Eitr = 30f, Kind = SpellKind.Strike,
+            Item = "EE_Spell_Thunder", ItemIcon = "ee_spell_thunder_icon",
+            HueShift = 0.48f, Saturation = 0.7f, Tier = 5,
+            Motion = SpellClips.Smite, ChargeEffect = StageFx.ChargeThunder, ReleaseEffect = StageFx.CastThunder,
+        };
+
+        /// <summary>A frost storm round the caster for 8 s (<see cref="Casters.Winter"/>): the page of Kall, whose last form drops his loot.</summary>
+        public static readonly Spell Winter = new Spell
+        {
+            Key = "winter", Icon = "ee_spellicon_winter", Eitr = 60f, Kind = SpellKind.Strike,
+            Item = "EE_Spell_Winter", ItemIcon = "ee_spell_winter_icon",
+            HueShift = 0.45f, Saturation = 0.5f, Tier = 8, Boss = "FrozenKing_p3",
+            Motion = SpellClips.Whirl, ChargeEffect = StageFx.ChargeWinter, ReleaseEffect = StageFx.CastWinter,
+        };
+
+        /// <summary>Roots that hold every enemy where aimed for 3 s (<see cref="Casters.Rootbind"/>): a Black Forest loot page.</summary>
+        public static readonly Spell Rootbind = new Spell
+        {
+            Key = "rootbind", Icon = "ee_spellicon_rootbind", Eitr = 15f, Kind = SpellKind.Strike,
+            Item = "EE_Spell_Rootbind", ItemIcon = "ee_spell_rootbind_icon", HueShift = 0.2f, Saturation = 0.75f, Tier = 2,
+            Motion = SpellClips.Pull, ChargeEffect = StageFx.ChargeRootbind, ReleaseEffect = StageFx.CastRootbind,
+        };
+
+        /// <summary>A bog that slows every enemy in it for 8 s (<see cref="Casters.Mire"/>): a Swamp loot page.</summary>
+        public static readonly Spell Mire = new Spell
+        {
+            Key = "mire", Icon = "ee_spellicon_mire", Eitr = 20f, Kind = SpellKind.Strike,
+            Item = "EE_Spell_Mire", ItemIcon = "ee_spell_mire_icon", HueShift = 0.12f, Saturation = 0.8f, Tier = 3,
+            Motion = SpellClips.Stir, ChargeEffect = StageFx.ChargeMire, ReleaseEffect = StageFx.CastMire,
+        };
+
+        /// <summary>A blast that stuns every enemy within 7 m (<see cref="Casters.Horn"/>): a Mistlands loot page.</summary>
+        public static readonly Spell Horn = new Spell
+        {
+            Key = "horn", Icon = "ee_spellicon_horn", Eitr = 25f, Kind = SpellKind.Strike,
+            Item = "EE_Spell_Horn", ItemIcon = "ee_spell_horn_icon", Tier = 6,
+            Motion = SpellClips.Blow, ChargeEffect = StageFx.ChargeHorn, ReleaseEffect = StageFx.CastHorn,
+        };
+
+        /// <summary>Fire breaking out of the ground in a line 15 m long (<see cref="Casters.Surtr"/>): an Ashlands loot page.</summary>
+        public static readonly Spell Surtr = new Spell
+        {
+            Key = "surtr", Icon = "ee_spellicon_surtr", Eitr = 40f, Kind = SpellKind.Strike,
+            Item = "EE_Spell_Surtr", ItemIcon = "ee_spell_surtr_icon", HueShift = 0.93f, Tier = 7,
+            Motion = SpellClips.Bowl, ChargeEffect = StageFx.ChargeSurtr, ReleaseEffect = StageFx.CastSurtr,
+        };
+
         public static readonly IReadOnlyList<Spell> All = new[]
         {
             Mend, Hearthsong, Swiftness, Volley, Cleanse, Breath, Ward, Sanctuary, WarChant, FeatherFall,
-            Spring, SecondWind, ChainMend, Revive,
+            Spring, SecondWind, ChainMend, Revive, BarkSkin, Purity, Grace, Ashward, Hymn, Renewal,
+            Lash, Thunder, Winter, Rootbind, Mire, Horn, Surtr,
         };
 
         public static Spell Find(string key)

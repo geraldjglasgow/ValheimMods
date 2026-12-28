@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+- Crossbows: one for every biome, each reloaded in its own way, by hand, lever or crank (`Weapons`).
+- Bolts: Flint, Bronze and Silver; iron and black metal bolts can be made at the forge.
+- Throwing knives of all eight metals: three throws in a row or a fan of three; pick them up again.
+- Six new wands, up to the Deep North's Rimeheart Wand (`Wands and Spells`, off by default).
+- Spellbooks replace the Raven Fetish, which is gone. Spells are pages found on bosses, creatures and in chests; spells already learned become pages.
+- 24 new spells, picked on a ring with the right mouse button. The same page again raises a spell's rank.
+- Rimegild robes for the Deep North; stronger Mistweave and Emberweave sets.
+
 ## 0.4.5
 
 - Fixed: a crowd of players no longer stalls a frame the first time a fitted look appears.

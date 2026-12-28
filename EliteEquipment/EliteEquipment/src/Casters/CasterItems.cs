@@ -15,7 +15,7 @@ namespace EliteEquipment.Casters
     /// indexes it (<c>ZNetScene.Awake</c>, <c>ObjectDB.Awake</c>, <c>ObjectDB.CopyOtherDB</c>), with the casters' status
     /// effects (<see cref="CasterStatus"/>). They exist whether the switch is on or not, so items already made always load.
     /// A piece that cannot be made is logged and left out; nothing ever throws out of an Awake (a throw there stops the
-    /// world loading). After the scene wakes, the bolt gets its look and the bosses their page drops (<see cref="BossPages"/>).
+    /// world loading). After the scene wakes, the bolt gets its look.
     /// </summary>
     public static class CasterItems
     {
@@ -34,11 +34,7 @@ namespace EliteEquipment.Casters
             private static void Prefix(ZNetScene __instance) => Prepare(__instance.m_prefabs, scene: true);
 
             [HarmonyPostfix]
-            private static void Postfix(ZNetScene __instance) => Safe("scene", () =>
-            {
-                WandBolt.Dress(bolt);
-                BossPages.Refresh(__instance);
-            });
+            private static void Postfix() => Safe("scene", () => WandBolt.Dress(bolt));
         }
 
         [HarmonyPatch(typeof(ObjectDB), nameof(ObjectDB.Awake))]

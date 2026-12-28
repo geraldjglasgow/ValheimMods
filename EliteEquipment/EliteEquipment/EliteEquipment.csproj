@@ -6,7 +6,7 @@
     <RootNamespace>EliteEquipment</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <Version>0.4.5</Version>
+    <Version>0.5.0</Version>
     <Product>EliteEquipment</Product>
     <Description>EliteEquipment: boots split from the leggings, new shields and weapons, and a caster class</Description>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
@@ -153,6 +153,11 @@
          and WeaponIcons (ee_weapons). Casters: Assets/Weapons/Wands, Assets/Gear/Foci and SeerRobes, the spells, effects,
          wand clips and eitr foods (ee_wand_*, ee_focus_*, ee_seer_*, ee_spells_*, ee_casterfx_*, ee_casteranim, ee_food_*) -->
     <EmbeddedResource Include="assets\bundles\ee_*.windows;assets\bundles\ee_*.linux" LogicalName="EliteEquipment.assets.%(Filename)%(Extension)" WithCulture="false" Type="Non-Resx" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The stage spells' icons and their pages' (ValheimAssets assets/ee_spells_stages): EliteEquipment.assets.spells.<name>.png -->
+    <EmbeddedResource Include="assets\spells\*.png" LogicalName="EliteEquipment.assets.spells.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- ILRepack.targets in this directory is imported automatically by ILRepack.Lib.MSBuild.Task -->

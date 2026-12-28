@@ -7,7 +7,8 @@ namespace EliteEquipment.Casters
     /// (<c>Attack.GetAttackEitr</c> reads <c>m_shared.m_attack.m_attackEitr</c>, read 2026-10-09), so the two attacks cannot
     /// cost differently on their own: the bolt (the projectile attack) costs <see cref="BoltEitr"/>, up to a third less from
     /// Elemental Magic (user, 2026-10-11: eitr, not stamina), the cast costs the spell being cast
-    /// (<see cref="SpellCast.Casting"/>): its eitr, a quarter less for Mend with the whole Deerhide Vestments on, then up
+    /// (<see cref="SpellCast.Casting"/>): its eitr, less at a higher rank
+    /// (<see cref="PageRanks"/>), a quarter less for Mend with the whole Deerhide Vestments on, then up
     /// to a third less from Blood Magic (a strike's from Elemental Magic, <see cref="Spell.Skill"/>), the game's own
     /// reduction for staves (0.33 times the skill factor).
     /// </summary>
@@ -39,7 +40,7 @@ namespace EliteEquipment.Casters
 
         public static float Of(Character caster, Spell spell)
         {
-            float eitr = spell.Eitr;
+            float eitr = spell.Eitr * PageRanks.CostLeft(caster as Humanoid, spell);
             if (spell == Spells.Mend && caster.GetSEMan().HaveStatusEffect(RobeSets.Meadows.BonusHash))
                 eitr *= 1f - SetSaving;
             return eitr * (1f - SkillSaving * caster.GetSkillFactor(spell.Skill));

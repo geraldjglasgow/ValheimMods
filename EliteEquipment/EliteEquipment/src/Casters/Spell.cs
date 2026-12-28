@@ -11,12 +11,12 @@ namespace EliteEquipment.Casters
         /// <summary>A status effect on everyone friendly within <see cref="Spell.ChantRange"/>, the caster included.</summary>
         Chant,
 
-        /// <summary>Damage cast where the caster aims, never at a friend (Elder's Volley: <see cref="VolleyCast"/>; Moder's Breath: <see cref="BreathCast"/>).</summary>
+        /// <summary>Damage cast where the caster aims, never at a friend (<see cref="StrikeSpells"/>).</summary>
         Strike,
 
         /// <summary>
-        /// A protection: Ward on one friend, aimed like a heal (<see cref="Casters.Ward"/>); Sanctuary's dome at the
-        /// caster's feet (<see cref="Casters.Sanctuary"/>).
+        /// A protection: Ward and Valkyrie's Grace on one friend, aimed like a heal (<see cref="Casters.Ward"/>,
+        /// <see cref="Casters.Grace"/>); Sanctuary's dome at the caster's feet (<see cref="Casters.Sanctuary"/>).
         /// </summary>
         Ward,
     }
@@ -24,7 +24,7 @@ namespace EliteEquipment.Casters
     /// <summary>
     /// One spell (features/casters.md): its key (saved on spellbooks and wands, never renamed; its words in
     /// translations/English.yml are <c>ee_spell_&lt;key&gt;</c>, <c>_desc</c> and its page's
-    /// <c>ee_spellitem_&lt;key&gt;</c>), icon in the <c>ee_spells_meadows</c> bundle, eitr cost, kind, a chant's status
+    /// <c>ee_spellitem_&lt;key&gt;</c>), icon (<see cref="SpellIcons"/>), eitr cost, kind, a chant's status
     /// effect, the colour of its effects, its tier and the boss that drops it. A wand casts it only while its page is in
     /// the spellbook in the left hand (<see cref="BookPages"/>).
     /// </summary>
@@ -51,11 +51,14 @@ namespace EliteEquipment.Casters
         /// <summary>The chant's status effect prefab name (<c>EE_SE_*</c>); none for a heal.</summary>
         public string Effect;
 
-        /// <summary>Its page item (<c>EE_Spell_*</c>) and the page's icon in the bundle.</summary>
+        /// <summary>Its page item (<c>EE_Spell_*</c>) and the page's icon (<see cref="SpellIcons"/>).</summary>
         public string Item;
         public string ItemIcon;
 
-        /// <summary>Its biome's place in the game's order, 1 the Meadows to 7 the Ashlands (<see cref="PageDrops"/>).</summary>
+        /// <summary>How far round the caster its shared ring rolls out, in metres (<see cref="CasterFx"/>).</summary>
+        public float Reach = ChantRange;
+
+        /// <summary>Its biome's place in the game's order, 1 the Meadows to 8 the Deep North (<see cref="PageDrops"/>).</summary>
         public int Tier = 1;
 
         /// <summary>The boss whose death drops its page, one per player present (<see cref="BossPages"/>); null for the rest.</summary>
@@ -69,9 +72,9 @@ namespace EliteEquipment.Casters
 
         /// <summary>
         /// The spell's own motion and effects (features/casters.md, "Spell animations"): its upper-body clip in
-        /// <c>ee_casteranim</c> (<see cref="SpellClips"/>, played by <see cref="SpellMotion"/>, the cast at its <c>Hit</c>), its
+        /// <c>ee_casteranim</c> or <c>ee_casteranim_stages</c> (<see cref="SpellClips"/>, played by <see cref="SpellMotion"/>, the cast at its <c>Hit</c>), its
         /// charge from the cast's start to that <c>Hit</c> and its release where the cast lands, both in
-        /// <c>ee_casterfx_meadows</c> (<see cref="SpellFx"/>; a volley's release at the tip with every seed,
+        /// <c>ee_casterfx_meadows</c> or <c>ee_casterfx_stages</c> (<see cref="SpellFx"/>, <see cref="StageFx"/>; a volley's release at the tip with every seed,
         /// <see cref="VolleyCast"/>). Null, or missing from the bundle, means the shared ones: the game staff's cast motion
         /// (<see cref="WandItem"/>), the white charge, the cast flash <see cref="CasterFx.Cast"/> and the chant ring. Mend has
         /// no release of its own: its mend bolt and motes are its release.
@@ -92,7 +95,7 @@ namespace EliteEquipment.Casters
         public string DescriptionToken => Lang.Token("ee_spell_" + Key + "_desc");
         public string ItemToken => Lang.Token("ee_spellitem_" + Key);
 
-        /// <summary>Found on creatures and in dungeon chests: every page but a boss's and a chest-only one (Mend's too since 2026-11-02).</summary>
+        /// <summary>Found on creatures and in chests: every page but a boss's and a chest-only one (Mend's too since 2026-11-02).</summary>
         public bool Loot => Boss == null && ChestOnly <= 0f;
     }
 }

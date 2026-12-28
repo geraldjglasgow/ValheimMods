@@ -10,7 +10,7 @@ namespace EliteEquipment.Casters
     /// <summary>
     /// The casters' effects, seen by every player near: the caster's machine sends one routed RPC
     /// (<see cref="Rpc"/>, through <see cref="NearbyCast"/>) and each machine draws a local copy of the workshop effect
-    /// (<c>ee_casterfx_meadows</c>, dressed by <see cref="BundleEffects"/>) and plays a game sound with it. Nothing is
+    /// (<c>ee_casterfx_meadows</c> and <c>ee_casterfx_stages</c>, dressed by <see cref="BundleEffects"/>) and plays a game sound with it. Nothing is
     /// networked but the message; a dedicated server draws nothing. The cast flash and the chant ring are authored in
     /// Hearthsong's gold and turned to each spell's colour once (<see cref="Tinted"/>). A spell's own release effects are
     /// drawn by <see cref="SpellFx"/> (as authored, the ground ones turned to the caster's facing), which also drops the
@@ -71,7 +71,7 @@ namespace EliteEquipment.Casters
         {
             if (prepared.TryGetValue(name, out GameObject effect))
                 return effect;
-            AssetBundle bundle = Headless ? null : CasterBundles.Get(CasterBundles.Effects);
+            AssetBundle bundle = Headless ? null : CasterBundles.EffectsWith(name);
             effect = bundle != null ? CasterSafe.Run("caster effect " + name, () => BundleEffects.Prepare(bundle, name)) : null;
             prepared[name] = effect;
             return effect;
@@ -90,7 +90,7 @@ namespace EliteEquipment.Casters
             string tinted = name + "_" + spell.Key;
             if (prepared.TryGetValue(tinted, out GameObject effect))
                 return effect;
-            AssetBundle bundle = Headless ? null : CasterBundles.Get(CasterBundles.Effects);
+            AssetBundle bundle = Headless ? null : CasterBundles.EffectsWith(name);
             effect = bundle != null ? CasterSafe.Run("caster effect " + tinted, () => BundleEffects.Prepare(bundle, name, tinted)) : null;
             if (effect != null)
                 EffectTint.Shift(effect, spell.HueShift, spell.Saturation);
@@ -120,9 +120,12 @@ namespace EliteEquipment.Casters
             effect = SpellFx.Draw(effect, at, character, spell);
             if (effect == null)
                 return;
-            LocalEffect.Flash(Tinted(effect, spell), at, AsAuthored);
+            LocalEffect.Flash(Tinted(effect, spell), at, effect == Chant ? Ring(spell) : AsAuthored);
             LocalEffect.Sound(ZNetScene.instance?.GetPrefab(CasterSounds.For(effect)), at);
         }
+
+        /// <summary>The shared ring's flash radius for a spell: authored to a chant's reach, longer or shorter with the spell's own.</summary>
+        private static float Ring(Spell spell) => spell != null ? AsAuthored * spell.Reach / Spell.ChantRange : AsAuthored;
 
         /// <summary>The character with this id on this machine, or null (none, or not loaded here).</summary>
         private static Character Find(ZDOID id)

@@ -43,9 +43,9 @@ namespace EliteEquipment.Casters
             return wand != null && !InventoryGui.IsVisible() && Marks(CasterGearWorn.Book(player));
         }
 
-        /// <summary>The book holds a page aimed at a friend: a heal, or Ward.</summary>
+        /// <summary>The book holds a page aimed at a friend: a heal, Ward or Valkyrie's Grace.</summary>
         private static bool Marks(ItemDrop.ItemData book) =>
-            BookPages.HasKind(book, SpellKind.Heal) || BookPages.Holds(book, Spells.Ward);
+            BookPages.HasKind(book, SpellKind.Heal) || BookPages.Holds(book, Spells.Ward) || BookPages.Holds(book, Spells.Grace);
 
         private static void Mark(Character target)
         {

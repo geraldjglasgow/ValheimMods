@@ -12,7 +12,7 @@ namespace EliteEquipment.Casters
     /// (<see cref="WandBolt"/>), pierce and spirit, paid in eitr (<see cref="SpellCost"/>), charged by holding
     /// (<see cref="CasterControls"/>, <see cref="WindUp"/>) and thrown with the charged staff's release (<see cref="Release"/>);
     /// the Rootbound Wand raises the Elder's roots instead (<see cref="WandRoots"/>), blunt and spirit, and the Frostsilver
-    /// Wand fires a fan of the Staff of Frost's ice shards (<see cref="IceShards"/>), frost and spirit; the Greywood Wand throws a
+    /// and Rimeheart Wands fire a fan of the Staff of Frost's ice shards (<see cref="IceShards"/>), frost and spirit; the Greywood Wand throws a
     /// Greydwarf's stone (<see cref="WandRock"/>), blunt and spirit, that a charge makes bigger and breaks apart; the Ashwood
     /// Wand fires the Staff of Embers' fireball, smaller (<see cref="Firebolt"/>), fire and spirit, exploding at full charge. Secondary (right mouse through
     /// <see cref="CasterControls"/>, and middle mouse): a cast that hits nothing (<c>AttackType.None</c>):
@@ -22,6 +22,11 @@ namespace EliteEquipment.Casters
     public static class WandItem
     {
         private const string Cast = "staff_fireball";
+        /// <summary>
+        /// Which of the game's looks a burning or frozen target gets: 0 the plain one, 1 and 2 blue and green. The club has none
+        /// (-1), which draws all of them at once (seen in game 2026-12-25: a burning troll in a rainbow).
+        /// </summary>
+        public const short PlainHit = 0;
         /// <summary>
         /// The bolt's motion: the game's charged staff letting go (<c>staff_charge_attack</c>, its upper body only, the
         /// state of the workshop's casts, <see cref="WandMoves"/>), after <see cref="WindUp"/>'s hold (<c>staff_charging</c>).
@@ -66,19 +71,20 @@ namespace EliteEquipment.Casters
             shared.m_useDurabilityDrain = 1f;
             shared.m_attackForce = 10f;
             shared.m_eitrRegenModifier = wand.EitrRegen;
+            shared.m_hitVariant = PlainHit;
         }
 
         /// <summary>
         /// The bolt's pierce and spirit, each this much; the Rootbound Wand's roots hit blunt, as the Elder's do, the Greywood
         /// Wand's rock blunt, as a stone does (user, 2026-11-02: "should be like a rock"), and the
-        /// Frostsilver Wand's ice shards are frost (they slow by the game's own frost rule; user, 2026-11-02: "an ice wand"), the
+        /// Frostsilver and Rimeheart Wands' ice shards are frost (they slow by the game's own frost rule; user, 2026-11-02: "an ice wand"), the
         /// Ashwood Wand's firebolt fire (it sets burning by the game's own fire rule; user, 2026-11-02: "firebolt").
         /// </summary>
         private static HitData.DamageTypes Damage(GearPiece wand, float each)
         {
             if (WandRoots.Raises(wand) || WandRock.Fires(wand))
                 return new HitData.DamageTypes { m_blunt = each, m_spirit = each };
-            if (wand == CasterGear.Frostsilver)
+            if (IceShards.Fires(wand))
                 return new HitData.DamageTypes { m_frost = each, m_spirit = each };
             if (Firebolt.Fires(wand))
                 return new HitData.DamageTypes { m_fire = each, m_spirit = each };

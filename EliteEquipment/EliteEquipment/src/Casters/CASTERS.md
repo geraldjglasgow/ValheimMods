@@ -16,12 +16,13 @@ start with medows first completely". Built as an AssetLab bench (section 3 there
 | Blackmetal Wand (Plains; heal power 60, +30 eitr, bolt pierce 19 + spirit 19 (40% of the black metal sword's 95); forge beside the Porcupine: Black metal 4, Fine wood 4, Needle 5; modelled from scratch 2026-11-02) | `EE_Wand_Plains` | `Club` | `ee_wand_plains` |
 | Yggdrasil Wand (Mistlands; heal power 75, +30 eitr and +25% eitr regen while wielded (GearPiece.EitrRegen), bolt pierce 22 + spirit 22; galdr table beside the Staff of Embers: Yggdrasil wood 6, Refined eitr 4, Royal jelly 3; modelled from scratch 2026-11-02) | `EE_Wand_Mistlands` | `Club` | `ee_wand_mistlands` |
 | Ashwood Wand (Ashlands; heal power 90, +30 eitr and +40% eitr regen while wielded, a firebolt fire 27 + spirit 27 instead of a bolt (40% of the Nidhogg sword's 135; fire burns by the game's rule; see "The Ashwood Wand's firebolt"); galdr table beside the Staff of Embers: Blackwood 6, Flametal 3, Celestial feather 2; 2026-11-02, its model being built: the club's look until its bundle is in) | `EE_Wand_Ashlands` | `Club` | `ee_wand_ashlands` |
-| Leatherbound Spellbook (Meadows; 2 pages (4 until 2026-11-02), block 2, eitr regen +10%, wand heal power +3; workbench 1 beside the wood shield: Deer hide 3, Leather scraps 4, Resin 2, Feathers 2; the Raven Fetish's stats, weight 1; replaced the fetish `EE_Focus_Meadows` on 2026-11-02) | `EE_Book_Meadows` | `ShieldWood` | `ee_book_meadows` (prefab `ee_book_meadows`: `model`, `grip` at the middle of the back; open `ee_book_meadows_open`; icon `ee_book_meadows_icon`) |
+| Rimeheart Wand (Deep North; heal power 105, +30 eitr and +55% eitr regen while wielded, up to 7 ice shards instead of a bolt, each frost 31 + spirit 31; beside `HelmetDNMage`: Frostwood 6, Norn thread 4, Gold 3; 2026-12-25) | `EE_Wand_DeepNorth` | `Club` | `ee_wand_deepnorth` |
+| Leatherbound Spellbook (Meadows; 2 pages and one a quality above 1, as the other two (4 until 2026-11-02), block 2, eitr regen +10%, wand heal power +3; workbench 1 beside the wood shield: Deer hide 3, Leather scraps 4, Resin 2, Feathers 2; the Raven Fetish's stats, weight 1; replaced the fetish `EE_Focus_Meadows` on 2026-11-02) | `EE_Book_Meadows` | `ShieldWood` | `ee_book_meadows` (prefab `ee_book_meadows`: `model`, `grip` at the middle of the back; open `ee_book_meadows_open`; icon `ee_book_meadows_icon`) |
 | Barkbound Grimoire (Swamp; 4 pages, block 4, eitr regen +15%, wand heal power +6; forge beside the banded shield (level 2): Ancient bark 4, Root 3, Iron 2; 2026-11-02, its model being built: the wood shield's look until its bundle is in) | `EE_Book_Swamp` | `ShieldWood` | `ee_book_swamp` (`ee_book_swamp`, `ee_book_swamp_open`, `ee_book_swamp_icon`: the Meadows pair's contracts) |
 | Cinderbound Tome (Ashlands; 8 pages, block 8, eitr regen +25%, wand heal power +12; galdr table beside Dundr `StaffLightning` (level 2): Asksvin hide 4, Flametal 3, Charred bone 4; 2026-11-02, its model being built) | `EE_Book_Ashlands` | `ShieldWood` | `ee_book_ashlands` (`ee_book_ashlands`, `ee_book_ashlands_open`, `ee_book_ashlands_icon`) |
 | Deerhide Hood, Robe, Trousers | `EE_Seer_Meadows_Hood`, `_Robe`, `_Trousers` | `HelmetMage`, `ArmorMageChest`, `ArmorLeatherLegs` (recipes beside the leather set's) | `ee_seer_meadows` v2, the long seer's robes (`RobeLook`, `RobeBody`) |
 | Rimegild Hat, Robe, Trousers (Deep North, tier 8, 2026-11-02; armour 22 (+2 a level), +15 eitr a piece, -2% movement on robe and trousers; set bonus frost resistant and Blood Magic +25 (`EE_SE_SeerDeepNorthSet`); beside the game's Deep North mage set `HelmetDNMage`, `ArmorDeepNorthMageChest`, `ArmorDeepNorthMagelegs` at its station and level: hat Norn thread 6 (+3), Seal hide 4 (+2), Moose sinew 2 (+1); robe 12 (+6), 6 (+3), 3 (+1); trousers 9 (+4), 5 (+2), 2 (+1); hat HiddenHat, beards shown; boots `EE_Boots_SeerDeepNorth` "Rimegild Boots") | `EE_Seer_DeepNorth_Hood`, `_Robe`, `_Trousers` | `HelmetMage`, `ArmorMageChest`, `ArmorLeatherLegs` | `ee_seer_deepnorth` (the robe's skirt as cloth like every set's) |
-| Page: Mend, Page: Hearthsong, Page: Stag's Swiftness, Page: Elder's Volley, Page: Cleanse, Page: Eir's Spring, Page: Second Wind, Page: Chain Mend, Page: Revive, Page: Ward, Page: Sanctuary, Page: War Chant, Page: Feather Fall (found, never crafted; the Volley from the Elder only, Sanctuary from The Queen only, Revive from dungeon chests only) | `EE_Spell_Mend`, `EE_Spell_Hearthsong`, `EE_Spell_Swiftness`, `EE_Spell_Volley`, `EE_Spell_Cleanse`, `EE_Spell_Spring`, `EE_Spell_SecondWind`, `EE_Spell_ChainMend`, `EE_Spell_Revive`, `EE_Spell_Ward`, `EE_Spell_Sanctuary`, `EE_Spell_WarChant`, `EE_Spell_FeatherFall` | `Raspberry` | `ee_spells_meadows` (`ee_spell_page`, the old `ee_spell_scroll` while the bundle has no page; icons `ee_spell_<key>_icon`, Mend's Hearthsong's until it is built) |
+| Page: Mend, Page: Hearthsong, Page: Stag's Swiftness, Page: Elder's Volley, Page: Cleanse, Page: Eir's Spring, Page: Second Wind, Page: Chain Mend, Page: Revive, Page: Ward, Page: Sanctuary, Page: War Chant, Page: Feather Fall, Page: Bark Skin, Page: Purity Chant, Page: Valkyrie's Grace, Page: Ashward, Page: Allfather's Hymn, Page: Renewal, Page: Spirit Lash, Page: Thor's Wrath, Page: Fimbulwinter, Page: Rootbind, Page: Hel's Mire, Page: Gjallarhorn, Page: Surtr's Wake (found, never crafted; a boss's from that boss only, Revive from dungeon chests only) | `EE_Spell_Mend`, `EE_Spell_Hearthsong`, `EE_Spell_Swiftness`, `EE_Spell_Volley`, `EE_Spell_Cleanse`, `EE_Spell_Spring`, `EE_Spell_SecondWind`, `EE_Spell_ChainMend`, `EE_Spell_Revive`, `EE_Spell_Ward`, `EE_Spell_Sanctuary`, `EE_Spell_WarChant`, `EE_Spell_FeatherFall`, `EE_Spell_BarkSkin`, `EE_Spell_Purity`, `EE_Spell_Grace`, `EE_Spell_Ashward`, `EE_Spell_Hymn`, `EE_Spell_Renewal`, `EE_Spell_Lash`, `EE_Spell_Thunder`, `EE_Spell_Winter`, `EE_Spell_Rootbind`, `EE_Spell_Mire`, `EE_Spell_Horn`, `EE_Spell_Surtr` | `Raspberry` | `ee_spells_meadows` (`ee_spell_page`, the old `ee_spell_scroll` while the bundle has no page; icons `ee_spell_<key>_icon`; the last thirteen spells' are PNGs in `assets/spells`, `SpellIcons`) |
 | The wand's bolt | `EE_WandBolt` | `staff_iceshard_projectile` | `ee_casterfx_meadows` (`ee_fx_bolt`) |
 | The Rootbound Wand's roots: the spawner (not networked) and a root | `EE_WandRoots`, `EE_WandRoot`, `EE_fx_wandroot_spawn` (the rising effect, no camera shake) | the Elder's `spawn_roots` (from `gd_king`'s `gd_king_rootspawn`), `TentaRoot`, `fx_gdking_rootspawn` (a `CamShaker`, range 50, removed in the copy) | the game's own (no bundle) |
 | Elder's Volley's seed (networked) | `EE_VolleySeed` | the Elder's `gdking_root_projectile` (from `gd_king`'s `gd_king_shoot`) | the game's own (no bundle) |
@@ -35,7 +36,8 @@ start with medows first completely". Built as an AssetLab bench (section 3 there
 
 Status effects `EE_SE_Hearthsong`, `EE_SE_Swiftness`, `EE_SE_SeerMeadowsSet`. Words `$ee_wand_*`, `$ee_book_*`,
 `$ee_seer_*`, `$ee_spell*`, `$ee_page_*`, `$ee_food_*`, all in `translations/English.yml` (the mod's CLAUDE.md, "Words").
-Item custom data `EliteEquipment.pages` on each spellbook (its pages; a book without it is new and empty) and
+Item custom data `EliteEquipment.pages` on each spellbook (its pages; a book without it is new and empty),
+`EliteEquipment.ranks` beside it (`mend=2,volley=3`: spells above rank 1) and
 `EliteEquipment.lastSpell` on each wand (the spell last picked on the spell ring; a wand from before keeps the first of
 its two `EliteEquipment.loadout` slots, the old key removed at its next pick); player custom data `EliteEquipment.spells` (spells learned before the
 spellbook) is turned into pages once and removed. Routed RPC `EliteEquipment_CasterFx` (effects to
@@ -50,21 +52,21 @@ ring, spell bar, Spellbook, highlight or tooltip lines; items already made stay.
 - Data: `Spell`, `Spells` (Mend, Hearthsong, Stag's Swiftness, Elder's Volley, Cleanse, Ward, Sanctuary, War Chant, Feather Fall, Eir's Spring, Second Wind, Chain Mend, Revive and the rest; each with its tier and the boss that drops it),
   `CasterGear` (items, numbers, recipes; the books with their page counts).
 - Food: `CasterFood` (data), `FoodItems` (the dish copy).
-- Prefabs: `CasterItems` (ZNetScene.Awake / ObjectDB.Awake / CopyOtherDB prefixes; scene postfix: bolt look, boss
-  pages), `CasterBundles` (a missing bundle or asset a warning, the fallbacks `PrefabOr`, `SpriteOr`), `HeldModel` (the
+- Prefabs: `CasterItems` (ZNetScene.Awake / ObjectDB.Awake / CopyOtherDB prefixes; scene postfix: bolt look),
+  `CasterBundles` (a missing bundle or asset a warning, the fallback `PrefabOr`), `SpellIcons` (a spell's and its page's icon, from the bundle or the embedded PNGs), `HeldModel` (the
   wand in the fist: model length +Y turned 90 degrees about X onto the attach's +Z; the book on the hand as a buckler;
   grip on the attach point), `WandItem` (both attacks on the Staff of Embers' `staff_fireball` cast, the
   one cast motion that plays on a one-handed weapon), `BookItem` + `BookOpen` (the hidden open book beside the closed
   one), `RobeItems` + `RobeLook`, `RobeCloth` + `RobeClothFixed` + `RobeClothColliders` + `RobeClothBuild` +
   `RobeClothPose` (the skirts as cloth, see "The robes' skirts as cloth"), `SpellItems` (the pages),
   `WandBolt`, `WandRoots` (the Rootbound Wand's spawner and root), `IceShards` (the Frostsilver Wand's shard), `WandRock` (the Greywood Wand's rock), `Firebolt` (the Ashwood Wand's firebolt), `VolleySeeds` (Elder's Volley's seed), `BreathLook` (Moder's Breath's breath), `CasterItemLook`, `CasterStatus`, `CasterRecipes`.
-- Pages (see "The spellbook and its pages"): `BookPages`, `PageUse`, `PageDrops`, `BossPages`, `CreaturePages`,
+- Pages (see "The spellbook and its pages"): `BookPages`, `PageRanks`, `PageGlow` (the shine on one in the world), `PageUse`, `PageDrops`, `BossPages`, `CreaturePages`,
   `ChestPages`, `PageMigration`.
 - Casting: `SpellCast` (StartAttack prefix fixes the spell; `Attack.DoNonAttack` postfix casts it), `SpellCost`
   (`Attack.GetAttackEitr` postfix: the bolt costs no eitr, the cast its spell's), `FriendTarget`, `HealPower`,
   `HealTarget` (the highlight and the lock), `HealFlight` (the heal homing on the friend), `VolleyCast` + `VolleyHit`
   (Elder's Volley's seeds and their hit, fired from `SpellCast`'s cast; no patch of their own), `BreathCast` + `BreathCone` + `BreathHit` (Moder's Breath's bursts, who they hit and the hit, from `SpellCast` and `SpellHits`; no patch of their own), `Cleanse` + `CleanseEffect` +
-  `CleanseList` (Cleanse's cast and release, its carrier status effect, the harmful effects it takes; no patch), `Ward` + `WardEffect` + `WardBubble` (Ward's cast, its `SE_Shield` and its bubble; no patch), `Sanctuary` + `SanctuaryEffect` (the dome, its shelter and cooldown; no patch), `WarChant`, `FeatherFall` (their chants' stats; Feather Fall's feathers), `ReleaseDraws` (these four releases, from `SpellFx.Draw`), `GameBorrow` (the game's shield and feather cape values), `HealSpells` + `HealReleases` (where Eir's Spring, Chain Mend, Second Wind and Revive join `SpellCast`, `SpellFx` and `CasterStatus`), `Spring` + `SpringPool` + `GroundPoint`, `ChainMend` + `ChainMendRun`, `SecondWind`, `Revive` + `ReviveGrave` + `ReviveArrival` + `ReviveCooldown` (see "Eir's Spring, Chain Mend, Second Wind and Revive"; one patch, Revive's message), `SpellMotion` + `SpellClips`
+  `CleanseList` (Cleanse's cast and release, its carrier status effect, the harmful effects it takes; no patch), `Ward` + `WardEffect` + `WardBubble` (Ward's cast, its `SE_Shield` and its bubble; no patch), `Sanctuary` + `SanctuaryEffect` (the dome, its shelter and cooldown; no patch), `WarChant`, `FeatherFall` (their chants' stats; Feather Fall's feathers), `ReleaseDraws` (these four releases, from `SpellFx.Draw`), `GameBorrow` (the game's shield and feather cape values), `HealSpells` + `HealReleases` (where Eir's Spring, Chain Mend, Second Wind and Revive join `SpellCast`, `SpellFx` and `CasterStatus`), `Spring` + `SpringPool` + `GroundPoint`, `ChainMend` + `ChainMendRun`, `SecondWind`, `Revive` + `ReviveGrave` + `ReviveArrival` + `ReviveCooldown` (see "Eir's Spring, Chain Mend, Second Wind and Revive"; one patch, Revive's message), `Renewal` + `RenewalEffect`, `Hymn` + `HymnEffect`, `Grace` + `GraceEffect` + `GraceHold`, `AshwardEffect` (see "Six more spells"), `StrikeSpells` + `StrikeHit` + `Lash`, `Thunder`, `Winter` (see "Three more strikes"), `Rootbind` + `RootedEffect`, `Mire` + `MirePool` + `MiredEffect`, `Horn` + `StunnedEffect`, `Surtr`, `GroundTargets` (see "Hold, slow, stun and a line of fire"), `ChantEffect` (two chants at most), `StageFx` + `StageStay` (the stage spells' effects), `SpellMotion` + `SpellClips`
   + `SpellHits` + `PlayerControllers` (each spell's own motion, see "Spell motions and effects"), `CasterGearWorn` (wand, book,
   robes worn), `GearEitr` (`Player.GetTotalFoodValue` postfix), `LastSpell` (the wand's last picked spell; it casts
   only while its page is in the held book).
@@ -105,22 +107,22 @@ the wood shield. Each `GearPiece` carries its own numbers: `Pages`, `Block` (blo
 wand's while the book is held, `CasterGearWorn.HeldBook`; the tooltip's "+N"). Parry bonus 1.5x, weight 1 and durability
 100 (+50 a level) are the same for all three. `BookPose` finds every one of them by `CasterGear.Books`.
 
-**Room** (`BookPages.Room`, the book's `Pages`): a page goes in only while the book holds fewer than its room. A book
+**Room** (`BookPages.Room`: the book's `Pages` and one more for each quality above 1, since 2026-12-25): a page goes in only while the book holds fewer than its room. A book
 already holding more (a Meadows book filled to 3 or 4 before its room became 2) keeps every page, and every one of them
 still casts; it takes no new page until pages taken out bring it under its room. Nothing removes a page on its own. The
 window says so honestly ("4 / 2 pages"), the tooltip too ("Pages (4/2)"), and a refused page says "full (4 / 2 pages)".
 
 | Code | Game method | What it does |
 | --- | --- | --- |
-| `PageUse` | `Player.ConsumeItem` prefix | a page item used while holding a book goes in it (refused: no book, full, already in); never eaten; `TakeOut` for the Spellbook's button |
-| `CreaturePages` | `CharacterDrop.GenerateDropList` postfix | on the creature's owner, once per death (dropped at once or kept in the ragdoll): a kill by a player (the last hit's attacker), 5% with 2+ stars (the game's level, or ECR's `ecr_stars` ZDO int when higher), 0.5% otherwise; no boss, tame or player |
-| `ChestPages` | `Container.AddDefaultItems` postfix | on the chest's owner when its loot is first made: a chest with default loot above y 3000 (a dungeon), 10%, if it has room |
-| `BossPages` | (prefab, from the `ZNetScene.Awake` postfix and the switch) | each `Spell.Boss` gets its page as a one-per-player drop (Eikthyr: Swiftness, the Elder `gd_king`: Elder's Volley, Moder `Dragon`: Moder's Breath) |
+| `PageUse` | `Player.ConsumeItem` prefix | a page item used while holding a book goes in it (refused: no book, full); one the book already holds raises the spell's rank (`PageRanks`: to 3, 15% off its eitr each, `SpellCost`; refused at 3); never eaten; `TakeOut` for the Spellbook's button gives back every page that went in |
+| `CreaturePages` | `CharacterDrop.GenerateDropList` postfix | on the creature's owner, once per death (dropped at once or kept in the ragdoll): a kill by a player (the last hit's attacker, or fire, spirit or poison finishing what a player had hurt: those ticks name no attacker, `ZDOVars.s_attackers` counts who did), 5% with 2+ stars (the game's level, or ECR's `ecr_stars` ZDO int when higher), else 0.5%, 2% in the Meadows; a boss goes to `BossPages`; no tame or player |
+| `ChestPages` | `Container.AddDefaultItems` postfix | on the chest's owner when its loot is first made: a chest with default loot, 10% above y 3000 (a dungeon), 5% elsewhere, if it has room; Revive's 2% in dungeons only |
+| `BossPages` | (from `CreaturePages`) | each `Spell.Boss` gives its page, one per player within 100 m, at least one, put in the drop list and not in the boss's table (until 2026-12-25): there the game counted everybody online, and ECR multiplied it by the boss's aspects and loot settings. Both of a Tethered pair give one |
 | `PageMigration` | (HUD tick, local player once) | player custom data `EliteEquipment.spells` becomes one page each (Mend never was one) in the inventory or at the feet, then is removed |
 
 `PageDrops` picks the page: loot pages (`Spell.Loot`: no boss page; Mend is a loot page since 2026-11-02) of the source's tier and below, its own
-tier's three times as likely; the tier from `WorldGenerator.GetBiome` at the source's x and z (Meadows 1, Black Forest
-2, Swamp 3, Mountains and Ocean 4, Plains 5, Mistlands 6, Ashlands and Deep North 7). Judgement calls beyond the spec:
+tier's 60% of the time (until 2026-12-25 three times as likely each: 23% by the Ashlands); the tier from `WorldGenerator.GetBiome` at the source's x and z (Meadows 1, Black Forest
+2, Swamp 3, Mountains and Ocean 4, Plains 5, Mistlands 6, Ashlands 7, Deep North 8). Judgement calls beyond the spec:
 the elite chance also needs a player's kill; the sea counts as tier 4; a full chest gets no page; the old record's
 pages go to the feet when the inventory is full, with one message; a page taken out leaves a wand's last spell naming it
 (greyed on the spell bar, a tap refused); the book's tooltip lists its pages.
@@ -329,7 +331,7 @@ caster's machine owns the firebolt and decides its hit and explosion; every play
 explosion by the game's own sync. A fireball that cannot be made leaves the wand firing the bolt. Its charge at the tip
 stays white (`BoltTint` has no tint for it: none built yet). Known: the light keeps the staff's 4 m range at any size;
 the explosion looks like the staff's 3 m one over a 2 m hit; the area hits other world objects (trees, rocks) as a direct
-hit would. Not yet seen in game.
+hit would. Shot at a troll in game 2026-12-25 (it burns with one flame), single player only.
 
 ### Elder's Volley (user, 2026-11-02)
 
@@ -365,7 +367,7 @@ Its own motion and effects (see "Spell motions and effects": the wand thrust for
 seeds spiralling into the tip; `ee_fx_cast_volley` at the tip with every seed) pace the seeds by the clip's six `Hit`s
 (0.30 to 0.80 s, one a recoil) instead of the 0.1 s timer, which stays for a machine without the clip. `BoltSize`'s
 `Projectile.Setup` postfix leaves the seeds their size (a spell is never charged).
-Not yet seen in game.
+Cast in game 2026-12-25, single player only.
 
 ### Cleanse (user, 2026-11-02)
 
@@ -395,7 +397,7 @@ are absent); and any effect of the game's harm-only classes `SE_Burning`, `SE_Po
 `SE_Harpooned` (another mod's fire or poison over time). Everything else stays: `Rested`, `Resting`, `Shelter`,
 `CampFire`, `Warm`, food, every mead and potion, the chants, set bonuses, the Guardian powers, `CorpseRun`, `SoftDeath`,
 `Encumbered` (a state, not an ailment) and the bukeberries' `Puke` (the player's own choice). Cold, freezing, wet and smoke
-come straight back while their cause lasts. Not yet seen in game.
+come straight back while their cause lasts. Cast in game 2026-12-28: took off tar and wet; single player only.
 
 ### Moder's Breath (user, 2026-11-02)
 
@@ -427,7 +429,7 @@ and spirit (its spirit stays spirit, every other type's amount becomes frost), t
 and the caster's random Elemental Magic factor, then the caster's status effects; no push. The frost slows by the game's
 own rule (the target's owner adds the Frost status, `SE_Frost`, for any frost damage). A burst that hits anyone raises
 Elemental Magic by the bolt's amount and gives 1 adrenaline, once. A caster who can no longer cast breathes no more.
-Not yet seen in game.
+Cast in game 2026-12-25, single player only.
 
 ### Eir's Spring, Chain Mend, Second Wind and Revive (user, 2026-11-02)
 
@@ -491,7 +493,8 @@ effects are local copies on each machine near (`CasterFx`'s routed message, as e
   `SE_Stats.Setup`, `Character.Heal`/`RPC_Heal`/`SetHealth`, `ZRoutedRpc.InvokeRoutedRPC` (target 0: every peer, the
   sender too), `ZNet.PlayerInfo`.
 
-Not yet seen in game.
+Spring, Chain Mend and Second Wind cast in game 2026-12-25 on the caster and a tame wolf; Revive only refused
+(nobody had fallen).
 
 ### Ward (features/casters.md, "Nine more spells")
 
@@ -513,7 +516,7 @@ every player near with the target's id (`CasterFx.Send`; `SpellFx.Draw` hands it
 drawn on the target at its feet, sized to the body, following it, for 20 s at most; as the ward ends on the owner (broken,
 run out, removed, its wearer dead: `WardEffect.Stop`) the owner sends `ee_ward_end` the same way and every machine takes
 the bubble off. Without `ee_fx_cast_ward` in the bundle the bubble is a local copy of the game's `vfx_StaffShield`. Sound:
-the frost staff's shield forming (`sfx_stafffrostorbs_shield_spawn`). Not yet seen in game.
+the frost staff's shield forming (`sfx_stafffrostorbs_shield_spawn`). Cast in game 2026-12-25, single player only.
 
 ### Sanctuary (features/casters.md, "Nine more spells")
 
@@ -529,7 +532,7 @@ sphere, as `Character.GetCharactersInRange` measures) `EE_SE_Sanctuary` (`Sanctu
 `Character.RPC_Damage` on the owner before the hit is applied; read 2026-11-03) leaves 0.7 of every hit. It ends within
 1 s of stepping out or of the dome's end; the dome ends early should the caster die or leave (the coroutine is the
 caster's). `ee_fx_cast_sanctuary` goes to every player near and is drawn where it stands for 10 s (`Sanctuary.Show`; the
-shared chant ring in its colour without it). Charge `ee_fx_charge_ward` at the tip; sound as Ward's. Not yet seen in game.
+shared chant ring in its colour without it). Charge `ee_fx_charge_ward` at the tip; sound as Ward's. Cast in game 2026-12-25, single player only.
 
 ### War Chant (features/casters.md, "Nine more spells")
 
@@ -539,8 +542,7 @@ Hearthsong (`SpellCast`: every friend within 10 m, the caster too, by `SEMan.Add
 and `m_damageModifier` 1.1 (`WarChant.Stats`; `SE_Stats.ModifyAttack` multiplies the hit's damage for any skill when the
 skill is All, run by `SEMan.ModifyAttack` on the attacker's machine; read 2026-11-03): 10% more damage of every kind for
 60 s (90 s). Charge `ee_fx_charge_war` under the feet; release `ee_fx_cast_warchant` at the feet, turned to the caster's
-facing and scaled to the chant's reach as Hearthsong's (`ReleaseDraws`, `SpellFx.Ground`). The two-chant limit is still
-not built. Not yet seen in game.
+facing and scaled to the chant's reach as Hearthsong's (`ReleaseDraws`, `SpellFx.Ground`). Cast in game 2026-12-25, single player only.
 
 ### Feather Fall (features/casters.md, "Nine more spells")
 
@@ -551,7 +553,62 @@ Fall"). Cast as Hearthsong; its status effect `EE_SE_FeatherFall` (and `_Long`) 
 (constants), `GameBorrow` copies the cape's own out of each item database as it is prepared (and its icon while ours is
 missing); 30 s (45 s for a Mossweave wearer: the chant's 60 and 90 halved). Charge `ee_fx_charge_feather` under the feet;
 release `ee_fx_cast_featherfall`, one shot, on every friend of the caster within 10 m of where it was cast, on each
-machine that draws (`FeatherFall.Show`; the shared chant ring without it). Not yet seen in game.
+machine that draws (`FeatherFall.Show`; the shared chant ring without it). Cast in game 2026-12-25, single player only.
+
+### Six more spells (2026-12-25; features/casters.md, "Six more spells, one for every stage")
+
+- **Bark Skin**, **Purity Chant**, **Ashward**: chants cast as Hearthsong; the game's `SE_Stats` with `m_addArmor` 10,
+  poison and fire Resistant. `AshwardEffect` also takes `Burning` off in `Setup` and `ResetTime`, on the wearer's owner.
+- **Renewal**: `RenewalEffect` on every friend within 15 m, 1.5 x `HealPower.Of` as its skill level (as Ward's amount), a
+  tenth healed each second for 10 s; cast again it starts over. No Sunweave stamina, as the spring.
+- **Allfather's Hymn**: the carrier `HymnEffect` on every friend within 20 m: on the owner half the most health,
+  `CleanseList.Strip`, then every chant (`CasterStatus.IsChant`) `ResetTime`. `EE_SE_HymnWait` on the caster, 300 s.
+- **Valkyrie's Grace**: `GraceEffect` for 60 s on the marked friend or the caster. `GraceHold` (prefix
+  `Character.SetHealth`, where `Character.ApplyDamage` ends for every damage) turns no health left into 1 while it is on;
+  the first time starts a 2 s hold, writes the friend's ZDO `EliteEquipment.graceWait` (network ticks, 300 s on: a caster on
+  another machine reads it to refuse) and puts `EE_SE_GraceWait` on them. It ends by its time and is never removed from
+  there: a burn tick runs inside `SEMan.Update`'s walk, which counted the effects before.
+- **Two chants at most** (`ChantEffect`, the class of every chant's effect, 2026-12-25): as one goes on, on its owner, right
+  after the game added it, the oldest others past one more are taken off quietly; the same chant in its other length (a
+  Mossweave wearer's) gives way to the new one. A chant started again counts as new.
+
+Cast in game 2026-12-25, single player only.
+
+### Three more strikes (2026-12-25; features/casters.md, "Spells for every stage: the second round")
+
+All on the caster's machine from `StrikeSpells.Cast`: enemies by `BreathCone.Hits` (never a friend, a tame or a player without
+PvP), nothing through a wall (`BreathCone.Blocked`), the hit by `StrikeHit` (the bolt's, as the volley's and the breath's),
+sent to each target's owner by `Character.Damage`; Elemental Magic and adrenaline once a strike that hits.
+
+- **Spirit Lash** (`Lash`, tier 2, 15 eitr): a line of 12 m, 0.9 m each side, from the tip to the aim; 1.5 x the wand's damage
+  in its own types, spirit 1.7 x that. The message carries the far end, so each machine draws it from the tip it sees.
+- **Thor's Wrath** (`Thunder`, tier 5, 30 eitr): the ground under the aim within 40 m; every enemy within 3 m of it and up to
+  9 m above it (one flying low is aimed at, the lightning lands under it) takes 2.2 x the wand's whole damage as lightning.
+- **Fimbulwinter** (`Winter`, tier 8, Kall's page from `FrozenKing_p3`, 60 eitr): a coroutine, eight strikes a second apart, 8 m
+  round the caster, 0.6 x the wand's whole damage as frost. One at a time (`Winter.Refusal`); over when the caster can no
+  longer cast (`VolleyCast.CanCast`), which `StageFx.WinterOver` tells the machines near.
+
+Cast in game 2026-12-25, single player only.
+
+### Hold, slow, stun and a line of fire (2026-12-25; features/casters.md, "Holding, slowing, stunning")
+
+Strikes like the three above. Three of them find their enemies with `GroundTargets` (standing on the patch, 2.5 m up or down,
+not flying, nothing solid between). What they leave on an enemy is a status effect of our own, sent to its owner by the game:
+
+- **Rootbind** (tier 2, 15 eitr): `RootedEffect`, 3 s in which `ModifySpeed` and `ModifyJump` give nothing, then 5 s more on the
+  enemy that only keep a new cast from holding it (added with `resetTime: false`). Its owner sends `ee_fx_rootbind_on` from
+  `Setup`, so roots show only on what is held; they grow with the body (`LocalEffect.AttachScaled`, up to 3 times).
+- **Hel's Mire** (tier 3, 20 eitr): `MirePool`, an object on the caster's machine: each half second `MiredEffect` (1.1 s, half
+  speed, a boss three quarters) on everyone in 5 m, each second 0.25 x the bolt. Drawn for its 8 s from one message.
+- **Gjallarhorn** (tier 6, 25 eitr): everyone within 7 m, flyers too; `StunnedEffect` calls the game's `Character.Stagger` on
+  the owner as it goes on, then 8 s in which it cannot again. Reach here and for Fimbulwinter is to the body's edge
+  (`BreathCone.Within`; by the feet a troll half inside the ring was missed, 2026-12-28). Not bosses, nor what the game never staggers
+  (`m_staggerDamageFactor` 0). The blow lands before the stun, so it is not doubled.
+- **Surtr's Wake** (tier 7, 40 eitr): a coroutine, five bursts 3 m and 0.13 s apart over the ground (`GroundPoint.Step`: stopped
+  by a wall, 2 m up or 5 m down), 2.5 m round each, one hit an enemy a cast.
+
+Cleanse takes off another player's hold and mire (`CleanseList`). Rootbind, the Mire, the Horn and Surtr's Wake cast in game 2026-12-25, single player only; Cleanse taking a hold off is
+not yet seen.
 
 ## Spell motions and effects (user, 2026-11-02)
 
@@ -576,6 +633,23 @@ make sense." Each spell has its own upper-body clip in `ee_casteranim` (`Spell.M
 | Second Wind | `ee_spell_sweep`, 0.80 s, 0.42 s | `ee_fx_charge_swift` under the feet | `ee_fx_cast_secondwind` at the feet, to 10 m, the caster's facing (the gold chant ring without it) |
 | Chain Mend | `ee_spell_reach`, 0.90 s, 0.40 s | `ee_fx_charge_mend` at the tip | `ee_fx_chainmend_arc` stretched between each pair and `ee_fx_mend` on each |
 | Revive | `ee_spell_reach`, 0.90 s, 0.40 s | `ee_fx_charge_mend` at the tip | `ee_fx_cast_revive` at the grave, and on the revived player as they arrive (Mend's motes without it) |
+| Bark Skin | `ee_spell_plant`, 1.15 s, 0.62 s | `ee_fx_charge_bark` under the feet | `ee_fx_cast_bark` at the feet, to 10 m |
+| Purity Chant | `ee_spell_circle`, 1.30 s, 0.84 s | `ee_fx_charge_purity` at the tip | `ee_fx_cast_purity` at the feet, to 10 m |
+| Valkyrie's Grace | `ee_spell_heart`, 1.15 s, 0.66 s | `ee_fx_charge_grace` at the tip | `ee_fx_cast_grace` on the friend; `ee_fx_grace_save` on them as it saves |
+| Ashward | `ee_spell_fling`, 0.98 s, 0.46 s | `ee_fx_charge_ash` under the feet | `ee_fx_cast_ash` at the feet, to 10 m |
+| Allfather's Hymn | `ee_spell_skyward`, 1.75 s, 1.02 s | `ee_fx_charge_hymn` under the feet | `ee_fx_cast_hymn` at the feet, to 20 m, Mend's motes on each friend |
+| Renewal | `ee_spell_lift`, 1.50 s, 0.88 s | `ee_fx_charge_renewal` at the tip | `ee_fx_cast_renewal` at the feet, to 15 m; `ee_fx_renewal_on` over each friend for the 10 s |
+| Spirit Lash | `ee_spell_whip`, 0.86 s, 0.40 s | `ee_fx_charge_lash` at the tip | `ee_fx_cast_lash` along its 12 m, `ee_fx_lash_hit` on each one hit |
+| Thor's Wrath | `ee_spell_smite`, 1.32 s, 0.80 s | `ee_fx_charge_thunder` at the tip | `ee_fx_cast_thunder` where it lands |
+| Fimbulwinter | `ee_spell_whirl`, 1.60 s, 0.98 s | `ee_fx_charge_winter` under the feet | `ee_fx_cast_winter` round the caster, looping, ended at 8 s or with the storm |
+| Rootbind | `ee_spell_pull`, 1.12 s, 0.56 s | `ee_fx_charge_rootbind` at the tip | `ee_fx_cast_rootbind` where aimed, `ee_fx_rootbind_on` round each one held for 3 s |
+| Hel's Mire | `ee_spell_stir`, 1.36 s, 0.84 s | `ee_fx_charge_mire` at the tip | `ee_fx_cast_mire` where aimed, looping, ended at 8 s |
+| Gjallarhorn | `ee_spell_blow`, 1.34 s, 0.66 s | `ee_fx_charge_horn` at the tip | `ee_fx_cast_horn` at the feet, to 7 m; `ee_fx_horn_hit` over the head of each one stunned |
+| Surtr's Wake | `ee_spell_bowl`, 1.10 s, 0.54 s | `ee_fx_charge_surtr` at the tip | `ee_fx_cast_surtr` at each of the five bursts |
+
+The last thirteen (2026-12-25) are in bundles of their own, `ee_casteranim_stages` and `ee_casterfx_stages` (`SpellClips` and
+`CasterBundles.EffectsWith` look in both), drawn at the size they were made (`StageFx`); one missing falls back as below.
+
 
 - **How a motion plays.** On the caster's machine, before the game clones the wand's secondary attack, `SpellMotion.Choose`
   names the charged staff's cast state (`staff_charge_attack`, whose trigger `WandAnimations` holds back) when the
@@ -600,7 +674,8 @@ make sense." Each spell has its own upper-body clip in `ee_casteranim` (`Spell.M
   tip), flash and chant ring are the fallback when the bundle lacks an effect.
 - **The bolt's charge in the stone** (`BoltTint`, read from the wand the game shows in the hand, so on every machine):
   Gnarled `ee_fx_charge_tint_amber`, Greywood its own `ee_fx_charge_rock` with a stone growing in it (`_paleblue` while
-  the bundle lacks it; see "The Greywood Wand's rock"), Frostsilver `_ice`, Rootbound `_earth`; the Blackmetal Wand
+  the bundle lacks it; see "The Greywood Wand's rock"), Frostsilver `_ice`, Rootbound `_earth`, Rimeheart its own northern
+  lights (`ee_fx_charge_aurora`, `_full`, `_ready`, `ee_fx_aurora_stream`); the Blackmetal Wand
   keeps the white `ee_fx_charge` (no stone colour of its own). `ee_fx_charge_full`, `_ready` and `_stream` stay white.
 - **The book.** The open-palm pose (`BookPose`/`BookHold`) runs after the animator and yields only to layer 0's tags, so
   it holds the left arm through every spell motion. With a book open on the palm the charge stream leaves the middle of
@@ -612,7 +687,7 @@ make sense." Each spell has its own upper-body clip in `ee_casteranim` (`Spell.M
   by `m_attackAnimation`; `Attack.Update` starts and stops on `InAttack`, which counts any layer's `attack` tag;
   `Humanoid.OnAttackTrigger` runs only on the owner; `VisEquipment.m_rightItem` is the prefab name's hash.
 
-Not yet seen in game.
+Seen in game 2026-12-25 on the caster's own screen only.
 
 ## The spell ring (user, 2026-11-02)
 
@@ -816,7 +891,6 @@ wraps.
   toward the target no matter the players actual looking position"): any friend in the aim bubble can be picked; the
   cast turns the body to the locked friend at 720 degrees a second until the cast is over (`CastTurn`), the camera left
   alone, the cast's own rotation speed 0 so the game does not turn it back meanwhile.
-- The two-chant limit is not built: the Meadows have two chants.
 - Ward and Sanctuary are a new kind, Ward ("ward" in features/casters.md): Ward is aimed like a heal (the marker, the lock, the turn), Sanctuary is not.
 - Ward: cast again on a warded friend it starts whole (the game's shield keeps the damage it took); no Blood Magic raised as it breaks (the game's raises the wearer's); nothing per world level.
 - Sanctuary shelters tames as well as players (the casters' friends), measures 6 m as a sphere, ends when its caster dies or leaves, and its cooldown is a status effect a death clears.
@@ -861,6 +935,17 @@ are to become shared libraries.
 - [ ] Without a book: the bolt fires, holding right mouse opens no ring and says so once; a last spell whose page was taken out shows greyed and a tap refuses with a message. A wand saved with the old two slots shows its first slot's spell.
 - [ ] Using Page: Hearthsong while holding the book puts it in (message), again says already in; a fifth page says full; without a book it says to hold one.
 - [ ] Eikthyr drops Page: Stag's Swiftness and the Elder Page: Elder's Volley per player; a 2-star creature, a dungeon chest and plain kills sometimes give Page: Hearthsong (a second player sees the same drop).
+- [ ] Drops: a skeleton killed by a wand whose last health goes to spirit can still drop a page; a chest in a Meadows ruin sometimes holds one; a boss drops one page per player near it, not more with Elite Creatures Reborn's aspects.
+- [ ] Rootbind: greydwarfs in the ring stand still 3 s with roots round them (a troll's bigger), still strike beside them, cannot be held again for 5 s; Elder hurt, not held. Hel's Mire: half speed in it, full speed just outside, hurt each second, gone at 8 s. Gjallarhorn: seekers and a flying gjall stagger with stars over them, once in 8 s. Surtr's Wake: runs over uneven ground, stops at a wall, burns each enemy once. A second player and a dedicated server (HighSeat too) see and feel the same.
+- [ ] The thirteen stage spells' own icons (ring, Spellbook, page), motions, charges and releases, each as "Spell motions and effects" lists it, seen by a second player too.
+- [ ] Spirit Lash: every enemy in a line hit once, spirit hardest on skeletons, none behind a wall; Thor's Wrath: lands under the crosshair on the ground and on a low drake, 3 m round, thunder heard; Fimbulwinter: follows the caster, a strike a second, a second cast refused without eitr, dies down at once when the wand is put away; Kall's last form drops its page.
+- [ ] Rimeheart Wand: crafted beside the Caller's hood; the model held, sheathed, on the ground and its icon; the northern lights charge; 1 to 7 shards; the eitr regen in the tooltip.
+- [ ] A third chant ends the oldest; the same chant again starts over; a Mossweave wearer's replaces the shorter one.
+- [ ] Ranks: a second page of a held spell shows "Mend II" and 15% less eitr on the ring, the bar and in the Spellbook, a fourth is refused; Take out gives back every page; the book traded keeps them; a book upgraded holds one page more.
+- [ ] A dropped page shines (one glow each, gone when picked up, none with the switch off) and chimes once as it lands.
+- [ ] Mistweave, Emberweave and Rimegild sets: their new bonus in the tooltip and in effect.
+- [ ] The six spells of 2026-12-25: Bark Skin +10 armour in the inventory; Purity and Ashward's resistances, Ashward putting out a burning friend; Renewal's ten heals; the Hymn's half health, cleanse, restarted chants and 5 min wait.
+- [ ] Valkyrie's Grace: a killing blow, a fall and a poison tick each leave 1 health; alive for 2 s, then mortal; the wings and the wait's icon; a second cast on them (by another player too) refused for 5 min with no eitr spent.
 - [ ] A character with the old `EliteEquipment.spells` record gets its pages once.
 - [ ] Effects seen by a second player: cast flash, mend motes, chant ring, bolt and its hit.
 - [ ] Robe skirts as cloth (each of the 8 robes, a man and a woman): the log's `as cloth:` and `leg colliders` lines

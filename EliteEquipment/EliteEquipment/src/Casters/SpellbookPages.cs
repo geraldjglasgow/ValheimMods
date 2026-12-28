@@ -93,10 +93,10 @@ namespace EliteEquipment.Casters
         {
             Image icon = row.Find("icon")?.GetComponent<Image>();
             if (icon != null)
-                icon.sprite = CasterBundles.Sprite(CasterBundles.Spells, spell.Icon);
+                icon.sprite = SpellIcons.Of(spell);
             TMP_Text name = row.Find("name")?.GetComponent<TMP_Text>();
             if (name != null)
-                (name.text, name.color) = (Lang.Get(spell.Token), Color.white);
+                (name.text, name.color) = (PageRanks.Title(CasterGearWorn.Book(player), spell), Color.white);
             TMP_Text cost = row.Find(CostName)?.GetComponent<TMP_Text>();
             if (cost != null)
                 cost.text = SpellbookDetail.Cost(player, spell);

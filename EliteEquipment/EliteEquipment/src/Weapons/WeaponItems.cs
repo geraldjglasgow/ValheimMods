@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BundlePrefabs;
+using EliteEquipment.Weapons.Ranged;
 using HarmonyLib;
 using UnityEngine;
 
@@ -11,7 +12,7 @@ namespace EliteEquipment.Weapons
     /// item database wakes with the game's weapons in its list; then adds them (and the thrown projectiles, to the scene)
     /// to every scene's and database's list before the game indexes it. They exist whether the switch is on or not, so
     /// weapons already made always load. The models come from the embedded bundle <c>ee_weapons</c>; without it none is
-    /// made. Nothing ever throws out of an Awake (a throw there stops the world from loading).
+    /// made. The crossbows, throwing knives and bolts come along (<see cref="RangedItems"/>). Nothing ever throws out of an Awake (a throw there stops the world from loading).
     /// </summary>
     public static class WeaponItems
     {
@@ -51,6 +52,7 @@ namespace EliteEquipment.Weapons
                     if (scene)
                         AddOnce(prefabs, set.Projectile);
                 }
+                RangedItems.Prepare(prefabs, scene);
             }
             catch (Exception e)
             {

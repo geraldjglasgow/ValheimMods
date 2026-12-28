@@ -35,10 +35,7 @@ namespace EliteEquipment.Casters
             if (spell.Kind == SpellKind.Strike && shots < VolleyCast.Shots && CastersSettings.On)
             {
                 shots++;
-                if (spell == Spells.Breath)
-                    CasterSafe.Run("breath burst", () => BreathCast.Burst(player, __instance.m_weapon, spell));
-                else
-                    CasterSafe.Run("volley seed", () => VolleyCast.Seed(player, __instance.m_weapon, spell));
+                StrikeSpells.Again(player, __instance.m_weapon, spell);
             }
             return false;
         }

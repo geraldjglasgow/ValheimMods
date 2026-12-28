@@ -48,7 +48,7 @@ namespace EliteEquipment.Casters
         {
             string spell = LastSpell.KeyOf(wand);
             ItemDrop.ItemData book = CasterGearWorn.Book(player);
-            string pages = book != null ? BookPages.Text(book) : null;
+            string pages = book != null ? PageRanks.Stamp(book) : null;
             if (wand == shownWand && spell == shownSpell && pages == shownPages && Lang.Version == shownWords)
                 return false;
             (shownWand, shownSpell, shownPages, shownWords) = (wand, spell, pages, Lang.Version);
@@ -73,7 +73,7 @@ namespace EliteEquipment.Casters
             if (icon == null)
                 return;
             icon.gameObject.SetActive(saved != null);
-            icon.sprite = saved != null ? CasterBundles.Sprite(CasterBundles.Spells, saved.Icon) : null;
+            icon.sprite = saved != null ? SpellIcons.Of(saved) : null;
             icon.color = ready ? Color.white : Unavailable;
         }
 

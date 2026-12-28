@@ -106,7 +106,7 @@ namespace EliteEquipment.Casters
         {
             var set = new RobeSet { Tier = "mistlands", Title = "Mistlands",
                 Hair = HairType.HiddenHood, Armour = 16f, Movement = -0.02f, Eitr = 15f,
-                Bonus = effect => RobeSet.BloodMagic(effect, 15f) };
+                Bonus = effect => { RobeSet.BloodMagic(effect, 15f); RobeSet.EitrRegen(effect, 0.25f); } };
             set.Head = set.Piece("hood", "HelmetMage", "HelmetMage",
                 C("LinenThread", 10, 5), C("MushroomJotunPuffs", 5, 2), C("Carapace", 6, 3));
             set.Robe = set.Piece("robe", "ArmorMageChest", "ArmorMageChest",
@@ -121,7 +121,7 @@ namespace EliteEquipment.Casters
             var set = new RobeSet { Tier = "ashlands", Title = "Ashlands",
                 // HiddenScarf, not HiddenHat: HiddenHat's long hairs go through the tall collar
                 Hair = HairType.HiddenScarf, Armour = 19f, Movement = -0.02f, Eitr = 15f,
-                Bonus = effect => { RobeSet.Resist(HitData.DamageType.Fire)(effect); RobeSet.BloodMagic(effect, 20f); } };
+                Bonus = effect => { RobeSet.Resist(HitData.DamageType.Fire)(effect); RobeSet.BloodMagic(effect, 20f); RobeSet.ElementalDamage(effect, 0.15f); } };
             set.Head = set.Piece("hood", "HelmetMage", "HelmetMage_Ashlands",
                 C("AskHide", 4, 2), C("FlametalNew", 4, 2), C("CelestialFeather", 2, 1));
             set.Robe = set.Piece("robe", "ArmorMageChest", "ArmorMageChest_Ashlands",
@@ -132,15 +132,15 @@ namespace EliteEquipment.Casters
         }
 
         /// <summary>
-        /// Tier 8, a step above the Emberweave: half the Deep North's heavy armour (44), frost resistant (the cold biome)
-        /// and Blood Magic +25; beside the game's Deep North mage set (the Caller's) with the Deep North's Norn thread,
+        /// Tier 8, a step above the Emberweave: half the Deep North's heavy armour (44), frost resistant (the cold biome),
+        /// Blood Magic +25 and eitr regen +50%; beside the game's Deep North mage set (the Caller's) with the Deep North's Norn thread,
         /// seal hide and moose sinew.
         /// </summary>
         private static RobeSet Rimegild()
         {
             var set = new RobeSet { Tier = "deepnorth", Title = "DeepNorth",
                 Hair = HairType.HiddenHat, Armour = 22f, Movement = -0.02f, Eitr = 15f,
-                Bonus = effect => { RobeSet.Resist(HitData.DamageType.Frost)(effect); RobeSet.BloodMagic(effect, 25f); } };
+                Bonus = effect => { RobeSet.Resist(HitData.DamageType.Frost)(effect); RobeSet.BloodMagic(effect, 25f); RobeSet.EitrRegen(effect, 0.5f); } };
             set.Head = set.Piece("hood", "HelmetMage", "HelmetDNMage",
                 C("NornThread", 6, 3), C("SealHide", 4, 2), C("MooseSinew", 2, 1));
             set.Robe = set.Piece("robe", "ArmorMageChest", "ArmorDeepNorthMageChest",
