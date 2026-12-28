@@ -147,3 +147,15 @@ out what stops being true. Working in the running game has its own file: `DevBri
   -1, which draws all of them: fire on a copied club or crossbow burns orange, blue and green at once. Set 0 (2026-12-25).
 - Alpha-blended particles need the renderer's "Apply Active Color Space" on, or brown draws almost white.
 - A lot of one picture looks stamped. Roots needed three shapes and a random tilt before they looked grown (2026-12-25).
+
+## Testing in the running game (Broadside, 2026-12-28)
+
+- **Unity's Destroy switches off every component under an object at once**, not at the frame's end. Take children out before
+  the call, or they stay in the scene dead. Offline checks and two code reviews missed this; the game showed it in minutes.
+- Test what players do between features: leave and come back, save and reload. Those found the worst faults, not the features.
+- DevBridge's /light takes the wind as angle,strength (310,0.2). The other way round is a full storm.
+- DevBridge's keys reach the game's own input only. Code that reads Unity's Input.GetKeyDown (Ctrl + Z, Alt + wheel) must be
+  called through /eval, or tried by hand. Never send real Windows keys: the user is often in another window.
+- Name ships and pieces by their ZDO id, never by their place in a list; ids change on a reload. Moving a ship over about 100 m
+  unloads it: go there first.
+- Something odd in one spot may be the test's own doing: two ships moved into each other looked like three bugs.
