@@ -15,7 +15,7 @@ namespace EliteCrafting.Stones
 
     /// <summary>
     /// The fixed verb set of the runes, dispatched by the rune's <c>verb</c>: <c>promote</c> (Awakening, Ascension),
-    /// <c>reroll</c> (Recasting), <c>strip</c> (Cleansing), <c>corrupt</c> (Serpent),
+    /// <c>reroll</c> (Recasting), <c>temper</c> (Tempering), <c>corrupt</c> (Serpent),
     /// <c>socket</c> (the Dvergr Chisel), <c>gem</c> (the gems).
     /// A new verb is one class and one line in <see cref="Implemented"/>. A stone whose verb this build cannot perform
     /// refuses as disabled (<c>stone_disabled</c>), with one log warning for the server owner, rather than failing (IMP-60).
@@ -25,7 +25,7 @@ namespace EliteCrafting.Stones
         private static readonly Dictionary<StoneVerb, IStoneVerb> Implemented = new Dictionary<StoneVerb, IStoneVerb>
         {
             { StoneVerb.Promote, new PromoteVerb() },
-            { StoneVerb.Strip, new StripVerb() },
+            { StoneVerb.Temper, new TemperVerb() },
             { StoneVerb.Corrupt, new CorruptVerb() },
             { StoneVerb.Reroll, new RerollVerb() },
             { StoneVerb.Socket, new SocketVerb() },

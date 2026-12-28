@@ -7,15 +7,17 @@ inscriptions or sockets.
 
 ## Features
 - Rarities: Normal, Magic and Rare, named and coloured (below).
-- Inscriptions: 197 magic properties; each kind of item rolls its own (below).
+- Inscriptions: 174 magic properties; each kind of item rolls its own.
 - Tiers: later biomes roll stronger inscriptions; T1 is the strongest.
-- Runes: six, clicked onto an item from your inventory or an open chest (below).
-- Rune Table: stores runes and turns trophies into essence, which chooses what Ascension adds.
+- Runes: five, clicked onto an item from your inventory or an open chest (below).
+- Essences: added to a rune at the Rune Table, one guarantees an inscription of its kind (below).
+- Rune Table: holds runes and essences, trades trophies for essence.
+- Inheriting: destroy an old magic item to hand one inscription on to a new one of its kind.
 - Sockets: up to three, cut by the Dvergr Chisel, filled with gems that only bosses drop (below).
-- Drops: creatures, bosses and chests drop runes, more with stars; magic gear never drops.
+- Drops: creatures, bosses and chests drop runes; starred creatures and bosses also essence. Magic gear never drops.
+- Elite Creatures Reborn: elites pay more, and a mutation decides the essence (`Elite rewards`).
 - Salvage: with OpenKeep, salvaged Magic or Rare gear may give a rune back.
 - Magic items on the ground glow under a beam of light.
-- Elite Creatures Reborn: `Synergy` lets elite stars raise drops.
 - An API for other mods: PackPanel and Elite Creatures Pack join in.
 - Every rune, inscription, command and file:
   [CLAUDE.md](https://github.com/geraldjglasgow/ValheimMods/blob/main/EliteCrafting/CLAUDE.md#player-reference).
@@ -27,10 +29,18 @@ inscriptions or sockets.
 
 ## Runes
 - Awakening: makes a Normal item Magic with two inscriptions.
-- Recasting: replaces both inscriptions on a Magic item with two new ones.
+- Recasting: replaces every inscription on a Magic or Rare item with new ones.
 - Ascension: makes a Magic item Rare, keeping both and adding a third.
-- Cleansing: strips a Magic or Rare item back to Normal.
+- Tempering: rolls one inscription's tier and value again and keeps the better.
 - Sealed: a gamble (nothing, one more inscription, or a wild reroll), then sealed for good.
+
+## Essences
+Each guarantees one new inscription of its kind; which one, and how strong, is chance.
+- Might: damage, critical hits, stagger, summons.
+- Elements: fire, frost, lightning, poison and spirit damage; resistances.
+- Guard: armour, health, blocking, life leech.
+- Swiftness: attack speed, stamina, eitr, movement.
+- Fortune: skills, gathering, food and meads, loot, durability.
 
 ## Gems
 A gem's stat depends on the item (weapon, staff, or armour and shield); a full item's gem can be replaced.
@@ -40,28 +50,9 @@ A gem's stat depends on the item (weapon, staff, or armour and shield); a full i
 - Heimdall's: critical hits, cast speed, avoiding hits.
 - Sleipnir's: movement speed, armour, shields and backpacks only.
 
-## Inscriptions
-A prefix is the item's core power; a suffix is everything else.
-- Weapon damage (18): more damage, critical hits, slayers.
-- Elemental brands (6): flat fire, frost, lightning, poison or spirit damage.
-- On hit (10): chain lightning, paralysis, stagger, hamstring.
-- Attack speed and cost (9): faster, cheaper swings.
-- Leech (5): health, eitr or stamina from hits and kills.
-- Ranged and magic (12): draw speed, Volley, Twincast, summons.
-- Throwing (3): throw a melee weapon, recall it, leap to it.
-- Blocking and parry (11): stronger blocks and parries, avoiding hits, thorns.
-- Health, stamina and eitr (10): more of each, faster regeneration.
-- Armour and resistances (24): armour, less damage by type, less stagger.
-- Movement (22): run, sprint and swim faster, double jump, glide, sail.
-- Weather, food and meads (16): never Cold or Wet, longer food, a light.
-- Fortune and insight (14): carry more; more runes, coins and trophies.
-- Gathering and building (15): extra ore, wood and harvest; free builds.
-- Skill masteries (18): extra skill levels.
-- Item properties (4): durability, weight.
-
 ## Install
 Needed on the server and every client, same version. Install with r2modman or the Thunderstore app, or put
-`EliteCrafting.dll` in `BepInEx/plugins`. Uninstalling deletes runes and gems; magic gear turns plain until reinstalled.
+`EliteCrafting.dll` in `BepInEx/plugins`. Uninstalling deletes runes, essences and gems; magic gear turns plain until reinstalled.
 Mods that make weapons or armor stackable can merge magic items and lose inscriptions.
 
 ## Configuration

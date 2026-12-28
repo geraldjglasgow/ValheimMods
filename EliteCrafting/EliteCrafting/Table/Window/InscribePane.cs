@@ -1,15 +1,17 @@
+using System;
 using EliteCrafting.Affixes;
 using EliteCrafting.Display;
+using EliteCrafting.Items;
 using EliteCrafting.Rules;
 using EliteCrafting.Stones;
 using EliteCrafting.Text;
 
 namespace EliteCrafting.Tables.Window
 {
-    /// <summary>The Inscribe tab's right side: the chosen gear, the rune and essence rows, the cost and the button.</summary>
+    /// <summary>The Inscribe tab's right side: the chosen gear, the rune and essence rows, the pills, the cost and the button.</summary>
     internal static class InscribePane
     {
-        public static void Fill(TableView view, InscribeChoice choice)
+        public static void Fill(TableView view, InscribeChoice choice, Action<string> pickLine)
         {
             PanelParts parts = view.Parts;
             PaneText.Header(parts, choice.Item?.GetIcon(), choice.Item != null ? NameOf(choice.Item) : Words.Localize("$ecf_table_no_gear"),
@@ -17,32 +19,35 @@ namespace EliteCrafting.Tables.Window
             PaneText.Body(parts, choice.Item != null ? InscribeText.Describe(choice) : Words.Localize("$ecf_table_no_gear_desc"));
             PaneText.Labels(parts, "$ecf_table_label_rune", "$ecf_table_label_essence");
             FillRunes(view, choice);
-            FillEssences(view, choice);
-            FillPills(parts, choice);
+            EssenceRow.Fill(view, choice.Steering, choice.EssenceCost, choice.Offers);
+            FillPills(parts, choice, pickLine);
             bool ready = FillCost(view, choice);
-            PaneText.Button(parts, "$ecf_table_inscribe", ready && TableUse.Works(view, choice.Item, choice.Rune, choice.Steering));
+            PaneText.Button(parts, "$ecf_table_inscribe", ready && !choice.NeedsPick && TableUse.Works(view, choice));
             PaneText.Extra(parts, "$ecf_table_store_all", RuneStash.Carried(view.Inventory) > 0 && view.Store.Writable);
         }
 
-        // The inscriptions the chosen essence can give with the Ascension Rune, as pills under the text.
-        private static void FillPills(PanelParts parts, InscribeChoice choice)
+        // Under the text: the item's own inscriptions to pick one to temper, or what the chosen essence can give.
+        private static void FillPills(PanelParts parts, InscribeChoice choice, Action<string> pickLine)
         {
-            Essence? essence = choice.Essence;
-            if (choice.Item == null || essence == null || choice.Def == null || !TableIcons.Steers(choice.Def))
+            if (choice.Item == null || choice.Def == null)
             {
                 return;
             }
-            PaneText.Pills(parts, EssencePills.Of(choice.Item, essence, choice.Def), essence.Color);
+            if (choice.Tempers)
+            {
+                PaneText.Pills(parts, LinePills.ToTemper(choice.Item, choice.Line), StoneVisuals.Tint(choice.Rune), pickLine);
+            }
+            else if (choice.Steering is { } essence)
+            {
+                PaneText.Pills(parts, EssencePills.Of(choice.Item, essence, choice.Def), essence.Color);
+            }
         }
 
         /// <summary>
         /// A slot's number: what the table holds, none shown at 0 (user 2026-10-07: the rows "should not show your
-        /// inventory quantity"; what you carry still pays and keeps the slot lit).
+        /// inventory quantity").
         /// </summary>
         public static string Held(int stored) => stored > 0 ? stored.ToString() : "";
-
-        /// <summary>Essence the table can spend: its pool (carried Essence is stored first, Ctrl + click or Store all).</summary>
-        public static int Have(TableView view) => view.Store.Essence;
 
         /// <summary>The item's localized name in its rarity's colour (plain for Normal).</summary>
         public static string NameOf(ItemDrop.ItemData item)
@@ -64,34 +69,9 @@ namespace EliteCrafting.Tables.Window
             {
                 string id = StoneCatalog.BuiltInIds[i];
                 int stored = view.Store.Runes(id);
-                StoneDef? def = TableIcons.Def(id);
-                bool usable = StoneVerbs.IsUsable(def);
+                bool usable = StoneVerbs.IsUsable(TableIcons.Def(id));
                 row[i].Show(TableIcons.Rune(id), null, Held(stored), true, dim: !usable || stored == 0);
-                row[i].Choose(id == choice.Rune, Items.StoneVisuals.Tint(id));
-            }
-        }
-
-        private static void FillEssences(TableView view, InscribeChoice choice)
-        {
-            SlotRow? row = view.Parts.Essences;
-            if (row == null)
-            {
-                return;
-            }
-            row.Show(true);
-            int have = Have(view);
-            row[0].Show(TableIcons.EssenceItem(), null, Held(view.Store.Essence), true, dim: have == 0);
-            row[0].Choose(false);
-            bool steers = TableIcons.Steers(choice.Def);
-            bool short_ = choice.Item != null && have < choice.EssenceCost;
-            for (int i = 1; i < row.Count && i <= Essences.All.Length; i++)
-            {
-                Essence essence = Essences.All[i - 1];
-                // Greyscale until the Ascension Rune is picked; dimmed in colour when it is but the essence falls short.
-                UnityEngine.Sprite? grey = steers ? null : TableIcons.EssenceGrey(essence);
-                bool greyed = grey != null;
-                row[i].Show(greyed ? grey : TableIcons.Essence(essence), null, "", true, dim: (!steers && !greyed) || short_);
-                row[i].Choose(essence == choice.Essence && steers, essence.Color);
+                row[i].Choose(id == choice.Rune, StoneVisuals.Tint(id));
             }
         }
 
@@ -107,14 +87,15 @@ namespace EliteCrafting.Tables.Window
             int runes = view.Store.Runes(choice.Rune);
             bool enough = runes >= choice.RuneCost && StoneVerbs.IsUsable(choice.Def);
             cost.Add(TableIcons.Rune(choice.Rune), Words.Localize(choice.Def?.Name ?? ""), choice.RuneCost, runes >= choice.RuneCost);
-            Essence? essence = choice.Steering;
-            if (essence != null)
-            {
-                bool paid = Have(view) >= choice.EssenceCost;
-                cost.Add(TableIcons.EssenceItem(), Words.Localize("$ecf_essence_item"), choice.EssenceCost, paid);
-                enough &= paid;
-            }
-            return enough;
+            return choice.Steering is { } essence ? AddEssence(view, cost, essence, choice.EssenceCost) && enough : enough;
+        }
+
+        /// <summary>The essence's cost slot; true when the table holds enough.</summary>
+        public static bool AddEssence(TableView view, CostRow cost, Essence essence, int amount)
+        {
+            bool paid = view.Store.Essence(essence.Id) >= amount;
+            cost.Add(EssenceIcons.Of(essence), Words.Localize(essence.ItemKey), amount, paid);
+            return paid;
         }
     }
 }

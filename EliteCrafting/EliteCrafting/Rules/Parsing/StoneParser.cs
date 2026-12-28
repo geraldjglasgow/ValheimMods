@@ -5,7 +5,7 @@ using YamlDotNet.RepresentationModel;
 namespace EliteCrafting.Rules
 {
     /// <summary>
-    /// Reads <c>runes:</c> (economy-yaml.md section 4), the seven runes, the Dvergr Chisel and the gems: the common
+    /// Reads <c>runes:</c> (economy-yaml.md section 4), the five runes, the Dvergr Chisel and the gems: the common
     /// fields here, the Serpent Rune's in <see cref="StoneVerbParser"/>. Only the built-in ids exist; each uses its own prefab.
     /// </summary>
     internal static class StoneParser

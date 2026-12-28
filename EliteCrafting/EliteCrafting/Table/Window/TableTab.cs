@@ -1,8 +1,6 @@
-using UnityEngine;
-
 namespace EliteCrafting.Tables.Window
 {
-    /// <summary>What a tab fills and does in the Rune Table's window: one each for Inscribe, Sacrifice and Sockets.</summary>
+    /// <summary>What a tab fills and does in the Rune Table's window: one each for Inscribe, Sockets, Inherit and Trade.</summary>
     internal abstract class TableTab
     {
         /// <summary>The tab button's word.</summary>
@@ -32,7 +30,7 @@ namespace EliteCrafting.Tables.Window
         {
         }
 
-        /// <summary>Store all: every rune, chisel, gem and Essence the player carries goes into the table.</summary>
+        /// <summary>Store all: every rune, chisel, gem and essence the player carries goes into the table.</summary>
         protected static void StoreAll(TableView view)
         {
             int stored = RuneStash.StoreAll(view.Store, view.Inventory);
@@ -53,15 +51,16 @@ namespace EliteCrafting.Tables.Window
             });
         }
 
-        /// <summary>Shift + click on the Essence slot: how many, then that much of the pool as Essence items.</summary>
-        protected static void TakeEssence()
+        /// <summary>Shift + click on an essence: how many, then those into the inventory.</summary>
+        protected static void TakeEssence(string id)
         {
-            TableWindow.Run(view =>
+            Essence? essence = Essences.Get(id);
+            if (essence == null)
             {
-                Sprite? icon = TableIcons.EssenceItem();
-                TableSplit.Ask(icon, Text.Words.Localize("$ecf_essence_item"), view.Store.Essence,
-                    amount => TableWindow.Run(v => Took(v, RuneStash.TakeEssence(v.Store, v.Inventory, amount))));
-            });
+                return;
+            }
+            TableWindow.Run(view => TableSplit.Ask(EssenceIcons.Of(essence), Text.Words.Localize(essence.ItemKey), view.Store.Essence(id),
+                amount => TableWindow.Run(v => Took(v, RuneStash.TakeEssence(v.Store, v.Inventory, id, amount)))));
         }
 
         private static void Took(TableView view, int moved)

@@ -30,19 +30,13 @@ namespace EliteCrafting.Tables.Window
 
         public override void Fill(TableView view)
         {
-            Gather(view.Inventory);
+            GearList.Gather(view.Inventory, _gear, TakesSockets);
             if (_item == null || !_gear.Contains(_item))
             {
                 _item = _gear.Count > 0 ? _gear[0] : null;
                 _socket = -1;
             }
-            _rows.Clear();
-            foreach (ItemDrop.ItemData item in _gear)
-            {
-                ItemDrop.ItemData chosen = item;
-                _rows.Add(new ListRow(item.GetIcon(), InscribePane.NameOf(item), item.m_quality.ToString(), null,
-                    item == _item, dim: false, () => Choose(chosen), item));
-            }
+            GearList.Rows(_gear, _item, _rows, Choose);
             view.Parts.List?.Fill(_rows);
             SocketPane.Stones(view.Store, view.Inventory, view.Parts.Runes?.Count ?? 0, _stones);
             _stone = _stones.Contains(_stone) ? _stone : _stones[0];
@@ -62,7 +56,7 @@ namespace EliteCrafting.Tables.Window
             }
         }
 
-        /// <summary>Store all, as on the Inscribe tab: every rune, chisel, gem and Essence you carry.</summary>
+        /// <summary>Store all, as on the Inscribe tab: every rune, chisel, gem and essence you carry.</summary>
         public override void Extra(TableView view) => StoreAll(view);
 
         public override void PickEssence(int index)
@@ -116,19 +110,8 @@ namespace EliteCrafting.Tables.Window
             TableWindow.MarkDirty();
         }
 
-        // Gear that takes sockets, in the inventory's own order: top row first, left to right.
-        private void Gather(Inventory inventory)
-        {
-            _gear.Clear();
-            foreach (ItemDrop.ItemData item in inventory.GetAllItems())
-            {
-                if (ItemClasses.IsMagicBase(item) && GemCatalog.BaseOf(ItemClasses.Classify(item)) != SocketBase.None)
-                {
-                    _gear.Add(item);
-                }
-            }
-            _gear.Sort((a, b) => a.m_gridPos.y != b.m_gridPos.y ? a.m_gridPos.y.CompareTo(b.m_gridPos.y) : a.m_gridPos.x.CompareTo(b.m_gridPos.x));
-        }
+        private static bool TakesSockets(ItemDrop.ItemData item) =>
+            ItemClasses.IsMagicBase(item) && GemCatalog.BaseOf(ItemClasses.Classify(item)) != SocketBase.None;
     }
 
     /// <summary>What the Sockets tab has chosen: the gear, the stone (chisel or gem), the filled socket to replace (-1 none).</summary>

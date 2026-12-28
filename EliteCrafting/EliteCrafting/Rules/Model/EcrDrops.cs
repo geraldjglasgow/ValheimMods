@@ -6,7 +6,7 @@ namespace EliteCrafting.Rules
     /// <summary>
     /// <c>drops.ecr</c> (ecr-integration.md section 10): the Elite Creatures Reborn terms of the drop roll. Read only on a
     /// peer where ECR is installed; the defaults are DECISIONS ECR-4 to ECR-7. The tier lists are indexed by ECR's world
-    /// tier (0-7), which ECR does not record yet (ECR-6), so they are inert until it does.
+    /// tier (0-7), which it writes on each creature it rolls (absent at tier 0).
     /// </summary>
     public sealed class EcrDrops
     {

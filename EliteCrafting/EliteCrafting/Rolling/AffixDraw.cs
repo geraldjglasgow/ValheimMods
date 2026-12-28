@@ -14,6 +14,10 @@ namespace EliteCrafting.Rolling
     /// Occupancy: every affix on the item holds its id (dormant ones too); its exclusion group and kind are known when
     /// the id is still defined (enabled or not); an orphaned id has neither and blocks nothing else.
     /// </para>
+    /// <para>
+    /// An essence (<see cref="RollContext.Essence"/>) is owed one inscription: the first one drawn comes from its own, and
+    /// the rest from the whole pool.
+    /// </para>
     /// </summary>
     internal sealed class AffixDraw
     {
@@ -24,11 +28,13 @@ namespace EliteCrafting.Rolling
         private readonly List<PoolEntry> _candidates = new List<PoolEntry>();
         private readonly List<AffixTierDef> _tiers = new List<AffixTierDef>();
         private readonly List<float> _weights = new List<float>();
+        private string? _owed;
 
         public AffixDraw(ItemStateBuilder builder, RollContext context)
         {
             Builder = builder;
             _context = context;
+            _owed = context.Essence;
             _limits = AffixLimits.For(builder, context);
             foreach (AffixRoll roll in builder.Affixes)
             {
@@ -48,6 +54,7 @@ namespace EliteCrafting.Rolling
             Builder.AddAffix(roll);
             Occupy(roll.Id);
             _limits.Count(def);
+            _owed = null;
             return true;
         }
 
@@ -65,7 +72,7 @@ namespace EliteCrafting.Rolling
             def = entry.Def;
             TierEligibility.Eligible(def, entry.Fit, _context, _tiers);
             AffixTierDef tier = TierEligibility.Pick(_tiers, _context, _weights);
-            roll = new AffixRoll(def.Id, tier.Grade, ValueOf(def, tier));
+            roll = TierValues.Roll(def, tier, _context);
             return true;
         }
 
@@ -78,18 +85,6 @@ namespace EliteCrafting.Rolling
             {
                 _groups.Add(group);
             }
-        }
-
-        // Uniform in the tier's range at its decimals; a scaled affix is then multiplied by the class's damage_scale
-        // and rounded again (what is stored is final); flags store 1.
-        private float ValueOf(AffixDef def, AffixTierDef tier)
-        {
-            if (def.Value == AffixValueType.Flag)
-            {
-                return 1f;
-            }
-            float value = RollMath.RollValue(tier.Min, tier.Max, tier.Decimals, _context.Random);
-            return def.Scaled ? RollMath.Scale(value, _context.Class.DamageScale, tier.Decimals) : value;
         }
 
         /// <summary>Every inscription the next draw could take, in pool order; draws nothing (the Rune Table shows them).</summary>
@@ -116,7 +111,7 @@ namespace EliteCrafting.Rolling
         private bool IsCandidate(PoolEntry entry)
         {
             AffixDef def = entry.Def;
-            if (!def.Enabled || def.Weight <= 0f || _ids.Contains(def.Id) || !_limits.Allows(def.Kind) || !Favoured(def.Id))
+            if (!def.Enabled || def.Weight <= 0f || _ids.Contains(def.Id) || !_limits.Allows(def.Kind) || (_owed != null && def.Essence != _owed))
             {
                 return false;
             }
@@ -141,8 +136,5 @@ namespace EliteCrafting.Rolling
             }
             return RollMath.PickWeighted(_weights, _context.Random);
         }
-
-        // With an essence (the Rune Table's Ascension) only its own inscriptions may be drawn.
-        private bool Favoured(string id) => _context.Favoured == null || _context.Favoured.Contains(id);
     }
 }

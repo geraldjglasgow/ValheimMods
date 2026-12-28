@@ -13,8 +13,9 @@ namespace EliteCrafting.Rules
     {
         public const string PrefabPrefix = "ECF_";
 
-        /// <summary>The five runes, in the order a player meets them: Normal to Magic, Magic rerolled, Magic to Rare,
-        /// back to Normal, sealed. The Shaping and Consecrated Runes were removed on 2026-10-07 (user decision): Magic
+        /// <summary>The five runes, in the order a player meets them: Normal to Magic, every inscription rerolled, Magic to
+        /// Rare, one inscription tempered, sealed. <c>cleansing</c> is the Tempering Rune: it took the Cleansing Rune's place
+        /// on 2026-12-25 (user decision) and kept its id, prefab and tablet, so held stacks carry over. The Shaping and Consecrated Runes were removed on 2026-10-07 (user decision): Magic
         /// holds two inscriptions, Rare three, the Serpent's gamble a fourth. The Rune Table holds these only.</summary>
         public static readonly string[] BuiltInIds =
         {

@@ -23,7 +23,7 @@ namespace EliteCrafting.Loot
             EcrFacts keys = EcrFacts.Read(creature.m_nview.GetZDO(), full: true);
             string tier = keys.HasTier ? keys.Tier.ToString(CultureInfo.InvariantCulture) : "-";
             return $"hovered: {name}  ecr_resolved={Bool(keys.Resolved)}  ecr_stars={keys.Stars}  "
-                + $"worthless={(keys.Worthless ? "yes" : "no")}  ecr_tier={tier}\n" + Terms(name, facts);
+                + $"ecr_mask={keys.Mutations}  worthless={(keys.Worthless ? "yes" : "no")}  ecr_tier={tier}\n" + Terms(name, facts);
         }
 
         private static string Terms(string prefab, DeathFacts facts)

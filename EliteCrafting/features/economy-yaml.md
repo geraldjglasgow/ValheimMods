@@ -102,21 +102,21 @@ rolling:
 
 # 4. `runes`
 
-A list of the seven runes (`stones.md`). The ids are fixed in code: an entry tunes or disables a rune, it never adds
+A list of the five runes, the chisel and the gems (`stones.md`, `sockets.md`). Format 4 since 2026-12-25. The ids are fixed in code: an entry tunes or disables a rune, it never adds
 one. Fields:
 
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `id` | id | yes | - | one of `awakening`, `shaping`, `recasting`, `ascension`, `consecrated`, `cleansing`, `serpent`; any other id is an error |
+| `id` | id | yes | - | one of `awakening`, `recasting`, `ascension`, `cleansing` (the Tempering Rune), `serpent`, `dvergr_chisel`, `gem_<god>`; any other id is an error |
 | `name` | loc key or literal text | no | `$ecf_stone_<id>` | the item name (`localization.md` section 4); literal text shows as written in every language |
 | `description` | loc key or literal text | no | `$ecf_stone_<id>_desc` | the item description in the vanilla tooltip |
 | `prefab` | name | no | `ECF_` + PascalCase id | the code-registered prefab this entry defines; if given it must be the rune's own |
-| `verb` | enum | yes | - | `promote`, `add`, `reroll`, `strip`, `corrupt` |
+| `verb` | enum | yes | - | `promote`, `reroll`, `temper`, `corrupt`, `socket`, `gem` |
 | `applies_to` | rarity ids | yes | - | rarities the rune accepts |
 | `cost` | map rarity -> int 0-999 | no | 1 for every rarity | runes consumed per use, from the held stack; 0 = free |
 | `tier_floor` | int 1-7 | no | none | weakest affix tier this rune rolls, counted down like the tooltip (1 = the best tier the item allows; clamped to the ceiling) |
 | `enabled` | bool | no | true | false: never drops, refuses with `stone_disabled`; the prefab still exists (prefabs come from code) |
-| `confirm` | bool | no | false | requires the client's confirm gate (Cleansing, Serpent) |
+| `confirm` | bool | no | false | requires the client's confirm gate (Serpent) |
 | `stack` | int 1-9999 | no | 50 | max stack size of the rune item |
 | `item_weight` | number | no | 0.2 | item weight of one rune. Never called plain `weight` on a rune, so it cannot be confused with drop weights |
 | `tint` | `#RRGGBB` | no | the rune's default tint (`prefabs.md` section 4) | world-model and icon tint; Awakening and Ascension default to the color of the rarity they produce |
@@ -130,19 +130,14 @@ Verb-specific fields:
 
 ---
 
-# 5. The seven runes: defaults
+# 5. The five runes: defaults
 
 ```yaml
 runes:
-  - { id: awakening,   verb: promote, applies_to: [normal] }       # Normal -> Magic, one inscription
-  - { id: shaping,     verb: add,     applies_to: [magic] }        # one more on a Magic item (up to 2)
-  - { id: recasting,   verb: reroll,  applies_to: [magic] }        # all inscriptions replaced by 1-2 new
-  - { id: ascension,   verb: promote, applies_to: [magic] }        # Magic -> Rare, one more (to Rare's 3 at least)
-  - { id: consecrated, verb: add,     applies_to: [rare] }         # one more on a Rare item (up to 6)
-  - id: cleansing                                                  # back to Normal
-    verb: strip
-    applies_to: [magic, rare]
-    confirm: true
+  - { id: awakening,   verb: promote, applies_to: [normal] }       # Normal -> Magic, two inscriptions
+  - { id: recasting,   verb: reroll,  applies_to: [magic, rare] }  # every inscription replaced by a new one
+  - { id: ascension,   verb: promote, applies_to: [magic] }        # Magic -> Rare, a third inscription
+  - { id: cleansing,   verb: temper,  applies_to: [magic, rare] }  # the Tempering Rune: one inscription, never worse
   - id: serpent                                                    # sealed for good, one of three outcomes
     verb: corrupt
     applies_to: [magic, rare]
@@ -373,11 +368,15 @@ biomes:
 | `chests.rune_chance` | percent | 50 | rune chance per world container (Phase 2, `drops.md` section 11) |
 | `chests.gear_chance` | percent | 10 | gear chance per world container |
 | `chests.containers` | map container prefab -> container entry | `{}` | per-container overrides |
-| `ecr.star_multipliers` | list, index = Elite Creatures Reborn stars | `[1, 1, 1.5, 2, 2.5, 3]` | replaces `star_multipliers` for ECR-resolved creatures while the `.cfg` `Synergy` is on (`ecr-integration.md` 4) |
+| `essences.star_chance` | percent | 20 | essence chance per star of a creature that is no boss (`drops.md` section 15) |
+| `essences.mutation_chance` | percent | 20 | more for a mutated creature (Elite Creatures Reborn) |
+| `essences.boss_kinds` | int 0-5 | 2 | kinds a boss drops, one more per star |
+| `essences.amount` | 8 numbers | `[1, 2, 3, 4, 5, 6, 7, 8]` | how many of a kind, by tier |
+| `ecr.star_multipliers` | list, index = Elite Creatures Reborn stars | `[1, 1, 1.5, 2, 2.5, 3]` | replaces `star_multipliers` for ECR-resolved creatures while the `.cfg` `Elite rewards` is on (`ecr-integration.md` 4) |
 | `ecr.star_step` | number | 0.5 | added per ECR star beyond the list |
 | `ecr.star_rarity_bonus` | percent per ECR star | 0 | gear rarity shift above Magic, summed with Norns' Favour |
-| `ecr.tier_rune_multipliers` | list, index = ECR world tier 0-7 | `[1, 1.1, ... 1.7]` | rune chance factor; inert until ECR records a tier (`ecr-integration.md` 5, DECISIONS ECR-6) |
-| `ecr.tier_rarity_bonus` | list of percents, index = ECR world tier | `[0, 5, ... 35]` | gear rarity shift; inert likewise |
+| `ecr.tier_rune_multipliers` | list, index = ECR world tier 0-7 | `[1, 1.1, ... 1.7]` | rune chance factor (`ecr-integration.md` 5) |
+| `ecr.tier_rarity_bonus` | list of percents, index = ECR world tier | `[0, 5, ... 35]` | gear rarity shift |
 | `ecr.skip_worthless` | bool | true | ECR's Cloven twin and Phantom husks drop nothing from us, whenever ECR is installed (`ecr-integration.md` 6) |
 
 Boss entry: `tier`, `rune_rolls`, `gear_rolls`, `bonus: [{rune, chance, amount}]`.
@@ -402,11 +401,11 @@ drops:                    # on/off: the .cfg switches `Rune drops` and `Magic it
     gear: [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5]
 
   runes:                  # T1  T2  T3  T4  T5  T6  T7  T8
-    awakening:          [37, 26, 21, 18, 15, 14, 12, 10]
+    awakening:          [30, 20, 14, 12, 10,  8,  7,  6]
     recasting:          [50, 50, 50, 50, 50, 50, 50, 50]
-    ascension:          [ 0, 10, 12, 13, 13, 12, 12, 11]
-    cleansing:          [ 3,  3,  3,  3,  4,  4,  4,  5]
-    serpent:            [ 0,  0,  2,  3,  4,  5,  6,  7]
+    ascension:          [ 0,  8,  9,  9,  9,  9,  8,  8]
+    cleansing:          [10, 11, 13, 14, 14, 14, 14, 14]
+    serpent:            [ 0,  0,  2,  2,  3,  4,  5,  5]
     dvergr_chisel:      [10, 11, 12, 13, 14, 15, 16, 17]
 
   rarity_weights:         # T1  T2  T3  T4  T5  T6  T7

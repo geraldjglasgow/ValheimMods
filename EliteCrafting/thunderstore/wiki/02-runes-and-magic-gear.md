@@ -37,16 +37,17 @@ PackPanel adds a Backpacks class.
 | Rune | Works on | Does |
 |---|---|---|
 | Awakening | Normal | Makes it Magic with two inscriptions, a prefix and a suffix |
-| Recasting | Magic | Replaces both inscriptions with two new ones; stays Magic |
-| Ascension | Magic | Makes it Rare, keeping both inscriptions and adding a third; at a [Rune Table](wiki:Rune Table) an essence can choose what it is |
-| Cleansing | Magic, Rare | Back to Normal; every inscription is lost |
+| Recasting | Magic, Rare | Replaces every inscription with a new one; the rarity stays |
+| Ascension | Magic | Makes it Rare, keeping both inscriptions and adding a third |
+| Tempering | Magic, Rare | Rolls the tier and value of one inscription you pick again and keeps the better, so it never gets worse |
 | Sealed | Magic, Rare | A gamble, then the item is **sealed**: no rune works on it again |
 
 - Click the rune stack onto an item in your own inventory. The rune can come straight from the chest you have open; the item must be in your inventory. Equipped items work too unless the server forbids it.
 - A success uses one rune. If the rune cannot be used, it is kept and a message says why, for example "No inscription can roll on this item".
-- Cleansing and the Sealed Rune ask first: hold **Shift** while clicking (left trigger on a gamepad). The `Confirm destructive runes` setting changes this. Recasting does not ask, though the inscriptions it replaces are gone for good.
-- Runes stack to 50, weigh 0.2 and go through portals. Each is a stone tablet with its own glyph; with `Glow runes` on, it glows on the ground in its colour: Awakening green, Recasting violet, Ascension blue, Cleansing silver, Sealed red.
-- A [Rune Table](wiki:Rune Table) does the same from a window, with runes stored in it.
+- The Sealed Rune asks first: hold **Shift** while clicking (left trigger on a gamepad). The `Confirm destructive runes` setting changes this. Recasting does not ask, though the inscriptions it replaces are gone for good.
+- A Tempering Rune clicked onto an item asks about each inscription it could improve: Yes tempers that one, No asks about the next.
+- Runes stack to 50, weigh 0.2 and go through portals. Each is a stone tablet with its own glyph; with `Glow runes` on, it glows on the ground in its colour: Awakening green, Recasting violet, Ascension blue, Tempering silver, Sealed red.
+- A [Rune Table](wiki:Rune Table) does the same from a window, with runes stored in it. Only there can you add an essence to an Awakening, Recasting or Ascension Rune, which guarantees one new inscription of its kind.
 
 **Sealed Rune outcomes**: 35% nothing more; 35% one inscription past the limit (a 3rd on Magic, a 4th on Rare, even past the prefix or suffix limit); 30% every inscription rerolled at any of its tiers, equally likely, whatever the item level. The tooltip then shows `Sealed`.
 
@@ -66,11 +67,11 @@ PackPanel adds a Backpacks class.
 
 ## How inscriptions work
 
-- A value is rolled once and never changes. Upgrading the item keeps everything.
+- A value is rolled once; only a Tempering Rune rolls it again. Upgrading the item keeps everything.
 - Only equipped gear counts, not a weapon on your back.
 - The same effect on several pieces adds up, to a cap on the total across everything you wear: for example move speed 15%, attack speed 15%, chance to avoid a hit 15%, leech 5%, critical hit chance 25%, damage taken 50% less per damage type, stamina, eitr and health costs 30% less, cooldowns 30% shorter. The [Inscription List](wiki:Inscription List) gives every cap; `ecraft stats` shows your totals.
 - One item never has the same inscription twice or two of one group (listed on the [Inscription List](wiki:Inscription List)).
-- An inscription the server switches off stays on the item greyed as `(dormant)`. It does nothing but still takes a place until Recasting rerolls it, or Cleansing or a Sealed Rune reroll clears it.
+- An inscription the server switches off stays on the item greyed as `(dormant)`. It does nothing but still takes a place until Recasting or a Sealed Rune reroll clears it.
 
 ## How magic items look
 

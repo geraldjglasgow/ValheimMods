@@ -25,14 +25,14 @@ namespace EliteCrafting.Commands
             new SubCommand("list", ListCommand.Grammar, Access.ReadOnly, "the running configuration", ListCommand.Run),
             new SubCommand("inscription", InscriptionCommand.Grammar, Access.ReadOnly, "one inscription with its tier rows and unlock levels", InscriptionCommand.Run),
             new SubCommand("classes", ClassesCommand.Grammar, Access.ReadOnly, "every item class: items, levels, pool size", ClassesCommand.Run),
-            new SubCommand("give", GiveCommand.Grammar, Access.Admin, "runes into your inventory", GiveCommand.Run),
+            new SubCommand("give", GiveCommand.Grammar, Access.Admin, "runes and essences into your inventory", GiveCommand.Run),
             new SubCommand("roll", RollCommand.Grammar, Access.Admin, "a rolled magic item into your inventory", RollCommand.Run),
             new SubCommand("reroll", RerollCommand.Grammar, Access.Admin, "rerolls every inscription of an item, keeping rarity", RerollCommand.Run),
             new SubCommand("inscribe", AffixCommand.Grammar, Access.Admin, "adds or replaces one inscription on an item", AffixCommand.Run),
             new SubCommand("reload", "ecraft reload", Access.Author, "re-reads the YAML, translations and .cfg now", ReloadCommand.Run),
             new SubCommand("dump", DumpCommand.Grammar, Access.Admin, "writes the merged configuration or the item survey", DumpCommand.Run),
             new SubCommand("tiers", "ecraft tiers", Access.Admin, "writes the item level reference file (levels 1-8)", TiersCommand.Run),
-            new SubCommand("ecr", EcrCommand.Grammar, Access.ReadOnly, "the Elite Creatures Reborn synergy and the hovered creature", EcrCommand.Run),
+            new SubCommand("ecr", EcrCommand.Grammar, Access.ReadOnly, "what Elite Creatures Reborn adds, and the hovered creature", EcrCommand.Run),
         };
 
         public static IReadOnlyList<SubCommand> SubCommands => Table;

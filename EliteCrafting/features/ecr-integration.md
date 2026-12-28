@@ -6,14 +6,15 @@ behaviour document they are all drawn from.
 This file covers the **optional synergy with Elite Creatures Reborn** (ECR), our own creature mod in this repository
 (`../EliteCreaturesReborn/`): with it switched on, ECR's elite stars - and, once ECR builds them, its world tiers -
 raise what EliteCrafting's drops pay. It is ours-to-ours (CLEANROOM.md: everything in the repository may be read),
-**off by default, config-gated, and without a hard dependency**: EliteCrafting builds, loads and plays identically
+**on by default since 2026-12-25 (user decision; the switch `Synergy` became `Elite rewards`, so existing servers get the new default), config-gated, and without a hard dependency**: EliteCrafting builds, loads and plays identically
 with ECR absent. The drop model it modifies is `drops.md`; what ECR's stars and tiers are is ECR's
 `features/scaling.md`, `features/pressure.md` and `features/world-tiers.md`.
 
 Numbers are defaults and all of them are configurable in `drops.ecr` of `EliteCrafting_economy*.yml`. The judgement
 calls are `../DECISIONS.md` ECR-1 to ECR-12.
 
-**Status: built 2026-09-23, not tested in game** (code in `EliteCrafting/Loot/Ecr*.cs`, `Rules/Parsing/EcrDropParser.cs`,
+**Status: built 2026-09-23, mutations added 2026-12-25, not tested in game. ECR writes `ecr_tier` since its world tiers
+shipped, so the terms of section 5 are live, no longer inert as the text below still says** (code in `EliteCrafting/Loot/Ecr*.cs`, `Rules/Parsing/EcrDropParser.cs`,
 `Commands/EcrCommand.cs`; DECISIONS.md IMP-80 to IMP-84). The world-tier terms are built but inert until ECR writes a
 per-creature tier (ECR-6, waiting on the user). Ships in **Phase 2**. The key names below were read from ECR 3.4.0's
 source in this repository on 2026-09-23 (`Traits/TraitKeys.cs`, `Traits/AspectStore.cs`; the aspect keys are in
@@ -78,9 +79,10 @@ owner wrote them when it rolled the creature; the game replicates them to every 
 | `ecr_stars` | int, 0 to ECR's ceiling (5 by default, no enforced maximum) | `TraitStore.Save` | the star input (section 4), when the synergy is on |
 | `ecr_phantom_of`, `ecr_clone_of` | ZDOID | `AspectStore.SetPhantomOf` (Phantom copy), `CloneStore` (Cloning decoy) | present: drop nothing (section 6), whenever ECR is present |
 | `ecr_tether` | ZDOID | `AspectStore.SetTether` (each of a Tethered pair) | partner still standing (ZDO here, health above 0): drop nothing (section 6) |
-| `ecr_tier` | int 0-7 | **not written by ECR yet - proposed** (section 5) | the world-tier terms, when the synergy is on |
+| `ecr_mask` | int, a bit per mutation in the order of ECR's `Traits/Mutation.cs` | `TraitStore.Save` | the essence a creature drops (section 5b), when the switch is on |
+| `ecr_tier` | int 1-7, absent at tier 0 | `TraitStore.Save` | the world-tier terms (section 5), when the switch is on |
 
-Read nowhere: `ecr_mask` (mutations), `ecr_biome` (ECR's roll biome; our tier comes from our own spawn data,
+Read nowhere: `ecr_biome` (ECR's roll biome; our tier comes from our own spawn data,
 `drops.md` section 3), `ecr_gen` (splinter generation, section 7), `ecr_aspect` and the other aspect keys, the
 devour and thieving keys.
 
@@ -162,6 +164,25 @@ R_tier  = drops.ecr.tier_rarity_bonus[tier]               percent, added to Norn
 
 ---
 
+# 5b. Mutations choose the essence
+
+A mutated creature may drop essence even without stars, and the mutation decides the kind (drops.md section 15): what made
+the creature hard is what it leaves. With several mutations one is drawn at random. The table is code (`Loot/EcrMutations`),
+indexed by ECR's bit order, which ECR saves in worlds and never changes; a mutation added there later gives a random kind
+until it gets a row here.
+
+| Essence | Mutations |
+|---|---|
+| Might | Splintering, Devouring, Corrodent, Piercing, Howling |
+| Elements | Miasmic, Screecher, Frostbound, Flamebound |
+| Guard | Bloated, Leeching, Warding, Plated, Juggernaut |
+| Swiftness | Mad, Cloaked, Blinking, Relentless, Mudbound, Binding |
+| Fortune | Thieving, Gilded, Cloning |
+
+Boss stars also count for the gems (one more 50% roll each, sockets.md section 7) and the essence kinds.
+
+---
+
 # 6. Worthless creatures
 
 ECR makes hollow doubles that are worth nothing: **Phantom copies** of a boss (`ecr_phantom_of`, the boss's ZDOID) and
@@ -240,7 +261,7 @@ spawned by our own death hook (RC-12), so ECR's switch does not reach them. (Unt
 
 | Section | Key | Type | Default | Synced | Meaning |
 |---|---|---|---|---|---|
-| `8 - Elite Creatures Reborn` | `Synergy` | bool | `false` | synced | With Elite Creatures Reborn installed: its elite stars (and later its world tier) raise EliteCrafting's drops. No effect without it |
+| `8 - Elite Creatures Reborn` | `Elite rewards` | bool | `true` | synced | With Elite Creatures Reborn installed: its stars, mutations and world tier raise EliteCrafting's drops. No effect without it |
 
 The switch is the gate PLAN.md asks for; the numbers are YAML (CFG-6).
 

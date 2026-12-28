@@ -4,7 +4,7 @@ get its real mod_id/file_id and nexus-upload.py become usable for later versions
 Keep in step with README.md.
 
 ===== SUMMARY (plain text, one paragraph) =====
-Runes and magic gear in three rarities: Normal, Magic and Rare. Creatures, bosses and chests drop runes; click a rune onto an item to awaken, recast, raise or cleanse it, cut sockets for gems, or gamble and seal it with the Sealed Rune. Five runes, a Rune Table, 197 inscriptions, eleven boss gems. Server synced. Required on the server and every client.
+Runes and magic gear in three rarities: Normal, Magic and Rare. Creatures, bosses and chests drop runes; click a rune onto an item to awaken, recast, raise or temper it, steer the roll with an essence, cut sockets for gems, or gamble with the Sealed Rune. 174 inscriptions, eleven boss gems. Server synced. Required on the server and every client.
 
 ===== DESCRIPTION (BBCode) =====
 [b]Work in progress:[/b] significant changes will come, including to the config, the YAML files and item data.
@@ -14,15 +14,17 @@ Runes and magic gear: creatures and chests drop runes; a rune clicked onto an it
 [size=4][b]Features[/b][/size]
 [list]
 [*]Rarities: Normal, Magic and Rare, the name and icon in the rarity's colour (below).
-[*]Inscriptions: 197 magic properties; each kind of item rolls its own (below).
+[*]Inscriptions: 174 magic properties; each kind of item rolls its own.
 [*]Tiers: gear from later biomes rolls stronger inscriptions; T1 is the strongest.
-[*]Runes: six, clicked onto an item from your inventory or an open chest (below).
-[*]Rune Table: stores runes, turns trophies into essence; an essence (Beast, Stone, Elemental, Spirit, Grave) chooses what Ascension adds.
+[*]Runes: five, clicked onto an item from your inventory or an open chest (below).
+[*]Essences: added to a rune at the Rune Table, one guarantees an inscription of its kind (below).
+[*]Rune Table: holds runes and essences, trades trophies for essence.
+[*]Inheriting: destroy an old magic item to hand one inscription on to a new one of its kind.
 [*]Sockets: up to three, cut by the Dvergr Chisel, filled with gems that only bosses drop (below).
-[*]Drops: creatures, bosses and world chests drop runes, more with stars; magic gear never drops.
+[*]Drops: creatures, bosses and world chests drop runes; starred creatures and bosses also essence. Magic gear never drops.
 [*]Salvage: with OpenKeep, salvaged Magic or Rare gear may give a rune back.
 [*]Magic items on the ground glow in their colour under a beam of light.
-[*]Elite Creatures Reborn: Synergy (off by default) lets elite stars raise drops.
+[*]Elite Creatures Reborn: elites pay more, and a mutation decides the essence (Elite rewards).
 [*]An API for other mods: PackPanel's backpacks and Elite Creatures Pack's creatures and bone weapons join in.
 [*]Every rune, inscription, command and file: [url=https://github.com/geraldjglasgow/ValheimMods/blob/main/EliteCrafting/CLAUDE.md#player-reference]CLAUDE.md on GitHub[/url].
 [/list]
@@ -37,9 +39,9 @@ Runes and magic gear: creatures and chests drop runes; a rune clicked onto an it
 [size=4][b]Runes[/b][/size]
 [list]
 [*]Awakening: makes a Normal item Magic with two inscriptions.
-[*]Recasting: replaces both inscriptions on a Magic item with two new ones.
+[*]Recasting: replaces every inscription on a Magic or Rare item with new ones.
 [*]Ascension: makes a Magic item Rare, keeping both and adding a third.
-[*]Cleansing: strips a Magic or Rare item back to Normal.
+[*]Tempering: rolls one inscription's tier and value again and keeps the better.
 [*]Sealed: a gamble (nothing, a 3rd inscription on Magic or a 4th on Rare, or a wild reroll), then sealed for good.
 [/list]
 
@@ -54,29 +56,18 @@ With every socket full you pick which gem to replace.
 [*]Sleipnir's: movement speed, armour, shields and backpacks only.
 [/list]
 
-[size=4][b]Inscriptions[/b][/size]
-A prefix is the item's core power (damage, health, armour, blocking, leech); a suffix is everything else.
+[size=4][b]Essences[/b][/size]
+Each guarantees one new inscription of its kind; which one, and how strong, is chance.
 [list]
-[*]Weapon damage (18): more damage, critical hits, slayers.
-[*]Elemental brands (6): flat fire, frost, lightning, poison or spirit damage.
-[*]On hit (10): chain lightning, paralysis, stagger, hamstring, sneak attacks.
-[*]Attack speed and cost (9): faster, longer, wider, cheaper swings.
-[*]Leech (5): health, eitr or stamina from hits and kills.
-[*]Ranged and magic (12): draw and reload speed, Volley, Twincast, summons.
-[*]Throwing (3): throw a melee weapon, recall it, leap to it.
-[*]Blocking and parry (11): stronger blocks and parries, avoiding hits, thorns.
-[*]Health, stamina and eitr (10): more of each, faster regeneration.
-[*]Armour and resistances (24): armour, less damage by type, less stagger.
-[*]Movement (22): run, sprint and swim faster, double jump, glide, sail.
-[*]Weather, food and meads (16): never Cold or Wet, longer food and meads, a light.
-[*]Fortune and insight (14): carry more; more runes, coins and trophies.
-[*]Gathering and building (15): extra ore, wood, meat and harvest; free builds.
-[*]Skill masteries (18): extra skill levels.
-[*]Item properties (4): durability, weight.
+[*]Might: damage, critical hits, stagger, summons.
+[*]Elements: fire, frost, lightning, poison and spirit damage; resistances.
+[*]Guard: armour, health, blocking, life leech.
+[*]Swiftness: attack speed, stamina, eitr, movement.
+[*]Fortune: skills, gathering, food and meads, loot, durability.
 [/list]
 
 [size=4][b]Install[/b][/size]
-Needed on the server and every client, same version. Install BepInExPack for Valheim, then put EliteCrafting.dll in BepInEx/plugins (or use a mod manager). Uninstalling deletes every rune and gem; magic gear turns plain until reinstalled. Mods that make weapons or armor stackable can merge magic items and lose inscriptions.
+Needed on the server and every client, same version. Install BepInExPack for Valheim, then put EliteCrafting.dll in BepInEx/plugins (or use a mod manager). Uninstalling deletes every rune, essence and gem; magic gear turns plain until reinstalled. Mods that make weapons or armor stackable can merge magic items and lose inscriptions.
 
 [size=4][b]Configuration[/b][/size]
 BepInEx/config/com.EliteCrafting.cfg and the EliteCrafting_*.yml files. Every setting is described in the file and applies without a restart; the server's values bind every player (Lock Configuration). Console: [b]ecraft help[/b].

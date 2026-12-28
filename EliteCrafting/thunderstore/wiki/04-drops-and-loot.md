@@ -22,18 +22,35 @@ When a rune drops, the chance it is each rune (or a Dvergr Chisel), by tier:
 
 | Rune | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 |
 |---|---|---|---|---|---|---|---|---|
-| Awakening | 37% | 26% | 21% | 18% | 15% | 14% | 12% | 10% |
+| Awakening | 30% | 20% | 14% | 12% | 10% | 8% | 7% | 6% |
 | Recasting | 50% | 50% | 50% | 50% | 50% | 50% | 50% | 50% |
-| Ascension | - | 10% | 12% | 13% | 13% | 12% | 12% | 11% |
-| Cleansing | 3% | 3% | 3% | 3% | 4% | 4% | 4% | 5% |
-| Sealed | - | - | 2% | 3% | 4% | 5% | 6% | 7% |
+| Ascension | - | 8% | 9% | 9% | 9% | 9% | 8% | 8% |
+| Tempering | 10% | 11% | 13% | 14% | 14% | 14% | 14% | 14% |
+| Sealed | - | - | 2% | 2% | 3% | 4% | 5% | 5% |
 | Dvergr Chisel | 10% | 11% | 12% | 13% | 14% | 15% | 16% | 17% |
 
 The chisel drops only while `Gems and sockets` is on; while it is off, a rune drops in its place. Gems never drop from ordinary creatures or chests: only bosses drop them (below) ([Gems and Sockets](wiki:Gems and Sockets)).
 
+## Essence
+
+Essence drops from what is hard to kill; what it is for is on the [Rune Table](wiki:Rune Table) page.
+
+- A creature with stars: 20% per star (five stars always). Unstarred creatures and chests give none.
+- With Elite Creatures Reborn, a mutated creature adds 20%, and its mutation decides the kind. Without a mutation the kind is random.
+- A boss always drops two different kinds, one more per star.
+- A drop holds as many as one use costs on gear of that biome: 1 in the Meadows, up to 8 in the Deep North.
+
+| Essence | Mutations that leave it |
+|---|---|
+| Might | Splintering, Devouring, Corrodent, Piercing, Howling |
+| Elements | Miasmic, Screecher, Frostbound, Flamebound |
+| Guard | Bloated, Leeching, Warding, Plated, Juggernaut |
+| Swiftness | Mad, Cloaked, Blinking, Relentless, Mudbound, Binding |
+| Fortune | Thieving, Gilded, Cloning |
+
 ## Bosses
 
-Bosses count as tiers 1-7 in this order. Each drops some random runes, fixed bonus runes, the Dvergr Chisel 25% of the time and gems (any of the eleven, at random): 50% for one gem, plus 50% for one more for each star the boss has (a 4-star boss can drop five).
+Bosses count as tiers 1-7 in this order. Each drops some random runes, fixed bonus runes, essence (above), the Dvergr Chisel 25% of the time and gems (any of the eleven, at random): 50% for one gem, plus 50% for one more for each star the boss has (a 4-star boss can drop five).
 
 | Boss | Random runes | Bonus runes |
 |---|---|---|
@@ -55,11 +72,10 @@ They work for the player who lands the killing blow, up to +200% each.
 
 | Inscription | Raises |
 |---|---|
-| Norns' Favour | The chance a dropped magic item is Rare (nothing for now: magic gear does not drop) |
 | Fateweaver | The rune chance |
 | Trophy Taker | The creature's trophy chance |
 | Hoardfinder | The creature's coin and treasure chance |
 
 ## Elite Creatures Reborn
 
-With `Synergy` on (off by default), ECR's elite stars replace the game's stars (2 stars x1.5, 3 stars x2, up to 5 stars x3, +0.5 per star after), and ECR's world tier raises the rune chance (up to x1.7). `ecraft ecr` shows what the creature you look at would pay.
+With `Elite rewards` on (the default), ECR's elite stars replace the game's stars (2 stars x1.5, 3 stars x2, up to 5 stars x3, +0.5 per star after), and ECR's world tier raises the rune chance (up to x1.7). Stars and mutations also bring essence (above), and boss stars more gems. `ecraft ecr` shows what the creature you look at would pay.

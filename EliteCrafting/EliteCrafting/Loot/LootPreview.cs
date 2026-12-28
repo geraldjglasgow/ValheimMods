@@ -27,6 +27,7 @@ namespace EliteCrafting.Loot
                 .Append(input.IsBoss ? ", boss" : "").Append('\n');
             text.Append("  qualifies: ").Append(Qualifies(facts, profile, rules.Economy.Drops)).Append('\n');
             AppendChances(text, input, rules.Economy);
+            AppendEssence(text, input, rules.Economy.Drops.Essences);
             AppendStones(text, rules.Economy, input.Tier);
             text.Append("  gear pool at tier ").Append(input.Tier).Append(": ").Append(GearPool.ForTier(input.Tier).Count).Append(" bases");
             return text.ToString();
@@ -66,6 +67,20 @@ namespace EliteCrafting.Loot
             text.Append("  expected per kill: runes ").Append(Num(plan.StoneChance)).Append(" (max ")
                 .Append(economy.Drops.MaxStonesPerKill).Append("), gear ").Append(Num(plan.GearChance))
                 .Append(" (max ").Append(economy.Drops.MaxGearPerKill).Append(")\n");
+        }
+
+        private static void AppendEssence(StringBuilder text, LootInput input, EssenceDropRules essences)
+        {
+            text.Append("  essence: ");
+            if (!input.EssencesOn)
+            {
+                text.Append("off\n");
+                return;
+            }
+            text.Append(input.IsBoss
+                ? $"{System.Math.Min(essences.BossKinds + input.Stars, EssenceKinds.All.Length)} kinds"
+                : Num(essences.ChanceFor(input.Stars, input.Ecr.Mutations != 0)) + "% for one kind");
+            text.Append(", ").Append(essences.AmountAt(input.Tier)).Append(" of each\n");
         }
 
         // The table holds running totals only; each stone's share comes from its drops.stones row, which built it.

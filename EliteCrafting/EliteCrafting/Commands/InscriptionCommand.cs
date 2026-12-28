@@ -43,7 +43,7 @@ namespace EliteCrafting.Commands
         {
             string effect = def.Param == null ? def.Effect : $"{def.Effect}:{def.Param}";
             string scaled = def.Scaled ? ", scaled by the class's damage_scale" : "";
-            return $"{def.Id} \"{Words.Localize(def.Name)}\": {EnumIds<AffixKind>.Id(def.Kind)}, family {def.Family}, "
+            return $"{def.Id} \"{Words.Localize(def.Name)}\": {EnumIds<AffixKind>.Id(def.Kind)}, essence {def.Essence}, family {def.Family}, "
                 + $"{EnumIds<AffixCategory>.Id(def.Category)}, effect {effect} ({EnumIds<AffixValueType>.Id(def.Value)}{scaled}), "
                 + $"weight {Numbers.Format(def.Weight)}, {(def.Enabled ? "enabled" : "disabled")}";
         }

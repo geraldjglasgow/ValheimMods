@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 namespace EliteCrafting.Tables.Window
 {
     /// <summary>
-    /// Makes the Rune Table's window as a copy of the game's own crafting panel (rune-table.md section 6), so it has the
+    /// Makes the Rune Table's window as a copy of the game's own crafting panel (rune-table.md section 7), so it has the
     /// game's look and whatever look a UI mod gave it (PackPanel's timber included): its background, title, one tab,
     /// the recipe list, the description panel with its icon, name, text, requirement slots and craft button, and the
     /// small "Style" button. Every other part (other mods' additions, the station level, upgrade and repair parts) is
@@ -51,7 +51,7 @@ namespace EliteCrafting.Tables.Window
 
         // The copied buttons' labels in their enabled colours, before the copy wakes: the game's ButtonTextColor keeps the
         // colour its label has when it wakes as the enabled one, and the crafting panel's own buttons may be greyed right
-        // now (no recipe craftable), which left the table's Inscribe, Sacrifice and Set gem grey even when usable. The
+        // now (no recipe craftable), which left the table's Inscribe, Trade and Set gem grey even when usable. The
         // two hierarchies are still identical here, so the parts pair by order.
         private static void EnabledColours(GameObject source, GameObject copy)
         {

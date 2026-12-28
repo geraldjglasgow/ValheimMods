@@ -27,6 +27,12 @@ at most 8 tiers, and **no magic gear drops** for now (`Loot/GearDrops.On` is a
 On 2026-10-13 (user decision) every health-critical ("at low health") inscription went: ten merged into their plain
 twin, Reflex Draught and Valhalla's Edge removed, Berserkergang and Swift Draught always on; nothing is conditional
 on health any more, and the inscriptions YAML is **format 4** (the economy stays **format 3**).
+On 2026-12-25 (user decision, PLAN.md Decisions log) the crafting was reworked. Its rolls and drops
+are checked offline; most of the Rune Table was seen working in game that day, single player only (what was and was not:
+`features/rune-table.md` section 8; no dedicated server, no Elite Creatures Reborn, no boss drops yet): the five essences are Might, Elements, Guard, Swiftness and Fortune and steer Awakening, Recasting and
+Ascension; Recasting works on Rare; the **Tempering Rune** took the Cleansing Rune's place (id `cleansing`, prefab
+`ECF_Cleansing` and tablet kept); inheriting; essence drops from elites; `Elite rewards` (was `Synergy`) on by default; 22
+inscriptions retired. Inscriptions YAML **format 5**, economy **format 4**.
 The Epic Loot integration was removed on 2026-10-05 (user decision): EliteCrafting ignores Epic Loot entirely and
 behaves the same with or without it.
 The old essences, sockets, gems, catalysts, the chisel, salvage and shards, sigils, binding, quality and the other stones
@@ -64,7 +70,7 @@ It must end with 0 errors before you hand back. Output: `dist/EliteCrafting.dll`
 | `Display/` | Display | names, tooltip block, ground glow, crafting panel upgrade tab, item / armor stand hovers, icon backdrops (`Backdrops/`), long tooltip scrolling (`Tooltips/`) |
 | `Loot/` | Loot | rune drops and pre-rolled gear drops, chests, killer loot-find stats, the Elite Creatures Reborn hook |
 | `Commands/` | Commands | `ecraft` |
-| `Table/` | Table | the Rune Table: piece, store, essences, trophies, its window (`Table/Window/`); `features/rune-table.md` |
+| `Table/` | Table | the Rune Table: piece, store, essence items, trophies, inheriting, its window (`Table/Window/`); `features/rune-table.md` |
 | `Sockets/` | Sockets | which bases take sockets and what each gem gives (`GemCatalog`), the gem's roll, sockets on drops, the switch; `features/sockets.md` |
 | `Localization/` | spine | `Words` (namespace `EliteCrafting.Text`) |
 | `translations/English.<area>.yml` | each area its own file | English words, key without `$` → text |
@@ -127,13 +133,14 @@ channel capped on its own. Removed keys (`slots`, `rolling.tier_window`, `drops.
 read. Unknown class ids in an inscription are a warning logged at compose (`ClassChecks`, both families and the class
 registry in). `RuleFormat`: each family carries its own `format:` (`FamilySpec.Format`: inscriptions 4 since
 2026-10-13, economy 3 since 2026-10-07); an older main file on disk is renamed to
-`<name>.v<old format>.bak` and the default written in its place, an old extra file or server text is skipped with a warning. `StoneCatalog.BuiltInIds` are the six
+`<name>.v<old format>.bak` and the default written in its place (since 2026-12-25 inscriptions 5, economy 4), an old extra file or server text is skipped with a warning. `StoneCatalog.BuiltInIds` are the six
 rune ids (`awakening`, `recasting`, `ascension`, `cleansing`, `serpent`; the Rune Table's list),
 `ChiselId` (`dvergr_chisel`) and `GemIds` (`gem_<god>`, eleven) the socket stones, `AllIds` every one (`IsBuiltIn`,
 `IsRune`, `IsGem`, `IsSocketStone`); `PrefabFor(id)` gives
-`ECF_` + PascalCase id. The YAML tunes or disables them but cannot add a rune. `StoneVerb`: `Promote`, `Strip`,
-`Corrupt`, `Reroll`, `Socket`, `Gem`; `CorruptOutcome`: `SealOnly`, `AddInscription`, `ChaoticReroll`. `Drops.Chests` (`StoneChance`,
-`GearChance`, `Containers`: prefab → `CreatureDrop`); `Drops.Ecr` (`EcrDrops`). `FamilySpec` id lists `rarities` and
+`ECF_` + PascalCase id. The YAML tunes or disables them but cannot add a rune. `StoneVerb`: `Promote`, `Reroll`,
+`Temper`, `Corrupt`, `Socket`, `Gem`; `CorruptOutcome`: `SealOnly`, `AddInscription`, `ChaoticReroll`. `Drops.Chests` (`StoneChance`,
+`GearChance`, `Containers`: prefab → `CreatureDrop`); `Drops.Ecr` (`EcrDrops`); `Drops.Essences` (`EssenceDropRules`). `AffixDef.Essence` is one of `EssenceKinds`
+(YAML `essence`, else by category). `FamilySpec` id lists `rarities` and
 `runes` merge by id. `ActiveRules.ReloadLocal()` re-reads this machine's files (`ecraft reload`) and returns a
 `FamilyReload` per family (`Applied`, `Rejected`, `Bound`, `NoFiles`). `ActiveRules.SourcesInForce(FamilySpec.Affixes|Economy)`
 → `RuleSources` (internal): the file texts the running model was built from, in layer order, `DefaultsLayered`,
@@ -190,12 +197,17 @@ Values are uniform in the tier's range at its decimals; `scaled` inscriptions ar
 `damage_scale` and rounded again (`RollMath.Scale`, decimal arithmetic). `ItemRoller.RollFresh(state, rarity, ctx)` (a dropped item),
 `AddAffixes(state, count, ctx)` (the Sealed Rune's extra inscription, `ecraft reroll`), `Promote(state, toRarity, ctx)`
 (Awakening, Ascension: adds `max(new.min - count, promote_adds_at_least)`, not past the new maximum; all or nothing),
-the Recasting Rune being `RollFresh` at the item's own rarity (since 2026-10-05), and
+the Recasting Rune being `RollFresh` at the item's own rarity (since 2026-10-05), `Temper(state, id, ctx, out rolled)`
+(`TemperOps`: one inscription's tier and value again, the better kept; `Candidates`, `CanImprove`, `Pick`: the table's pick, none
+once it is at its best), `Inherit(state, to,
+roll, ctx)` (`InheritOps`), and
 `RollChaotic(state, rarity, ctx)` (the Sealed Rune: every affix out, the count drawn in the rarity's range, any tier the
 affix defines) → `RollOutcome` (new state or `RollFailure`: `NoEligibleAffix`, `NotMagicBase`, `Full`, `NewerFormat`);
 pure, never write. `RollContext.For(item, tierFloor)` (`Class` = `ClassInfo`, `Level` 1-8, `TierFloor`, `Chaotic`,
 `LimitOverflow`: how far the Sealed Rune's add may pass the prefix and suffix limits); `RollContext.Random` defaults to
-`RollRandom.Create()` (independently seeded; never `new Random()` per roll).
+`RollRandom.Create()` (independently seeded; never `new Random()` per roll). `RollContext.Essence`: the first inscription
+drawn is one of that essence's own, the rest from the whole pool; `EssenceReach.Offered` (4 or more to give) says where an
+essence may be used. `TierValues.Roll` is the one value roll (runes and gems).
 
 **Loot** (`Loot/`). Runs on the dying creature's ZDO owner only (`DeathPatch`, prefix on `Character.OnDeath`). No
 magic gear drops for now (`GearDrops.On` is false, user decision 2026-10-07): the planners get `GearOn = false`.
@@ -209,44 +221,47 @@ Ragdoll.SpawnLoot prefix). ZDO keys (effects-runtime.md section 7): `ecf_corpse_
 data), `ecf_ally_hit` (creature), `ecf_filled` (a world container
 rolled once, on its owner, when the game fills it: `Loot/ChestFillPatch`), the player's own `ecf_find_rarity`,
 `ecf_find_stones`, `ecf_find_trophy`, `ecf_find_coins` (`Loot/FindPublisher`, read from the last hitter by the creature's
-owner). Elite Creatures Reborn keys, read only, only when ECR's GUID is loaded: `ecr_resolved`, `ecr_stars`,
+owner). `EssenceDrops` plans the essences of starred and mutated creatures and bosses (drops.md section 15), `EcrMutations`
+which mutation gives which. Elite Creatures Reborn keys, read only, only when ECR's GUID is loaded: `ecr_resolved`, `ecr_stars`, `ecr_mask`,
 `ecr_phantom_of` and `ecr_clone_of` (a Phantom copy or Cloning decoy: drops nothing), `ecr_tether` (the first of a
 Tethered pair to fall drops nothing; each Twin pays, as in ECR), `ecr_tier` (`Loot/EcrKeys`;
-`ecr_tier` is not written by ECR yet).
+`ecr_tier` absent means world tier 0).
 
 **Stones** (`Stones/`, the runes). `InventoryGui.OnSelectedItem` prefix (local player), `StonePipeline.Evaluate(job)`
-(read-only, 10 checks then the verb as a dry run), `ConfirmGate.Pass` (Cleansing and the Sealed Rune: `confirm: true`), then
+(read-only, 10 checks then the verb as a dry run), `ConfirmGate.Pass` (the Sealed Rune: `confirm: true`; `ConfirmGate.Ask` also guards inheriting), then
 `StoneCommit` (one `ItemState.Write`, then the cost, paid from `StoneJob.StoneSource`: the player's inventory or the
-open container this client owns, so a rune works straight from a chest). Rune verbs (`StoneVerbs`): `PromoteVerb`, `StripVerb`,
-`CorruptVerb`, `RerollVerb` (Recasting: `ItemRoller.RollFresh` at the item's rarity, every affix replaced, two on Magic; refused on the base rarity).
+open container this client owns, so a rune works straight from a chest). Rune verbs (`StoneVerbs`): `PromoteVerb`,
+`RerollVerb` (Recasting: `ItemRoller.RollFresh` at the item's rarity, every affix replaced; refused on the base rarity), `TemperVerb`
+(`StoneJob.Line`, else the only candidate, else `StoneResult.NeedsLine` and `LineChooser`'s popups), `CorruptVerb`.
 The Sealed Rune draws its outcome by weight; an outcome that cannot be carried out falls back to sealing only, and every
 outcome seals (`ecf_sealed = serpent`). A sealed item refuses every rune.
 
-**Rune Table** (`Table/`, rune-table.md, user decision 2026-10-06; built, never run in game). Piece `ECF_RuneTable`
+**Rune Table** (`Table/`, rune-table.md, user decision 2026-10-06; seen in game 2026-12-25, its section 8). Piece `ECF_RuneTable`
 (`TablePrefab`: a workbench copy without its crafting station, model and icon from the bundle `ecf_runetable` via
 `TableModel`, workbench look without it; `TableHammer`: hammer Crafting tab while `Rune Table` is on, cost 10 Wood,
 10 Stone, 5 Greydwarf eye). `RuneTable` (hover, use key, the chest-style open handshake `ECF_RT_Open` / `ECF_RT_Opened`
-that hands ZDO ownership to the opener), `TableStore` (ZDO ints `ecf_rt_rune_<id>` and one pool `ecf_rt_essence`, owner-only
-writes), `Essences` (5, inscription ids each, used with the Ascension Rune only, `CostPerLevel` 10), `TrophyYields` (trophy prefab →
-essence, 2-14 by biome, bosses 20-80; `IsBoss`: never taken by Sacrifice all), `TableSupply` (an `Stones/IRuneSupply`: the table's store only, stones and the essence
-pool; carried stones are used by the normal click). `EssenceItem` (`ECF_Essence`, a Wisp copy, stack 100, every peer: ZNetScene.Awake
+that hands ZDO ownership to the opener), `TableStore` (ZDO ints `ecf_rt_rune_<id>`, `ecf_rt_essence_<id>` and an old table's Raw Essence `ecf_rt_essence`, owner-only
+writes), `Essences` (the five kinds' look; `CostOn(item)`: one per item level), `TrophyYields` (trophy prefab → essences of any
+kind, half the biome's number rounded up, a boss twice it; `RawPerEssence` 5; `IsBoss`: never taken by Trade all trophies), `TableSupply` (an
+`Stones/IRuneSupply`: the table's store only; carried stones are used by the normal click), `Inheritance` (rune-table.md section 5).
+`EssenceItems` (`ECF_Essence<Kind>` and Raw Essence `ECF_Essence`, tinted Wisp copies, stack 100, every peer: ZNetScene.Awake
 prefix, ObjectDB.Awake/CopyOtherDB postfixes), `TableShelf` (a tablet per held rune on the middle five of seven anchors) and
-`TableBowl` (the bowl's glowing fill, a step per 50 essence, full at 500, with `BowlChamber`'s cloud chamber looping on it:
+`TableBowl` (the bowl's glowing fill, a step per 10 essences of any kind, full at 100, with `BowlChamber`'s cloud chamber looping on it:
 bundle `ecf_tablefx`, effect `ecf_essence_chamber`, scaled and thinned to the surface) and `TableGems` (one of each held gem kind
 lying on the top's right-hand end) draw from the ZDO on every client, and `TableCast` plays a use: the owner's
 payment counts it (`ecf_rt_cast` int, `ecf_rt_cast_stone` id), every client near plays `TableSound` (the game's `sfx_levelup`, made positional) and
 `TableVortex` (bundle `ecf_tablefx`, effect `ecf_rune_vortex`, recoloured by `Display/ParticleRetint`, its climb halved, its foot
 brighter and its near fade off in code) on the slab's middle glyph.
 Stones takes a supply instead of a carried stack (`StoneJob.Create(player, rune, target, supply)`, `StonesHeld`,
-`Again`), and `RollContext.Favoured` limits the draw to the chosen essence's inscriptions (`AffixDraw`), a guaranteed one. The window (`Table/Window/`) is a
+`Again`), and its `Essence` becomes `RollContext.Essence`. The window (`Table/Window/`) is a
 pruned copy of the game's crafting panel shown inside it over its covered parts, so it slides with the inventory
 (`PanelBuilder`, `PanelLayout`, `TablePanel`, `CraftingCover`, `TableWindow`
-with its `InventoryGui` Show/Hide/Update patches) with three tabs (`InscribeTab`, `SacrificeTab`, `SocketTab`); `RuneStash` stores runes and carried essence (all, or one Ctrl + clicked stack through `TableCtrlClick`, an
+with its `InventoryGui` Show/Hide/Update patches) with four tabs (`InscribeTab`, `SocketTab`, `InheritTab`, `TradeTab`, laid out by `TabStrip`); `RuneStash` stores runes and carried essences (all, or one Ctrl + clicked stack through `TableCtrlClick`, an
 `InventoryGui.OnSelectedItem` prefix ahead of OpenKeep's Route Modifier that clears the clicked item), takes a
 rune kind out on Shift + click (`TakeOut`) and drops both (essence as items) when the table is destroyed.
 The table's class line uses the class's own name (`TableWords.ClassName`), so a class another mod registered shows its word.
-With Ascension and an essence, `EssencePills` (the roller's `AffixDraw.Candidates`) fills a `PillStrip` of `PillView`s
-(`PillArt`) under the text; every hover text in the window is a `TipHover` shown by `HoverBox` beside the element
+With an essence chosen, `EssencePills` (the roller's `AffixDraw.Candidates`) fills a `PillStrip` of `PillView`s
+(`PillArt`) under the text; for Tempering and inheriting `LinePills` fills it with the item's own inscriptions to click (`PillClick`); every hover text in the window is a `TipHover` shown by `HoverBox` beside the element
 (right, else left), the game's tooltip box without its pointer-following `UITooltip`.
 
 **Sockets and gems** (`Sockets/`, sockets.md, user decision 2026-10-07; built, never run in game). `ItemState.Sockets`,
@@ -270,8 +285,8 @@ switch is off), reuses the rune row for the chisel and carried gems and the esse
 
 **Settings** (`Config/ModSettings`): gameplay entries are Charter clauses (synced, locked while the server binds);
 display, glow, confirm and diagnostics are local. Sections `1 - General`, `2 - Runes`, `3 - Drops`, `4 - Commands`,
-`5 - Display (per player)`, `6 - Ground glow (per player)`, `7 - Diagnostics`, `8 - Elite Creatures Reborn` (`Synergy`,
-synced, default off). `2 - Runes` has `Gems and sockets` (synced, default on; sockets.md), `Rune Table` (synced, default on; the table in the hammer and usable) and `Runes from salvage` (synced, default on; user decision 2026-10-06): the rune a
+`5 - Display (per player)`, `6 - Ground glow (per player)`, `7 - Diagnostics`, `8 - Elite Creatures Reborn` (`Elite rewards`,
+synced, default on; `Synergy` until 0.12.0). `2 - Runes` has `Gems and sockets` (synced, default on; sockets.md), `Rune Table` (synced, default on; the table in the hammer and usable) and `Runes from salvage` (synced, default on; user decision 2026-10-06): the rune a
 salvaged Magic or Rare item may give back, `Stones/SalvageRunes` (the first enabled promote rune working on the rarity
 below the item's, at a fixed 25%), read by OpenKeep's Salvage through the API. `ServerBinding.Charter` is the only Charter.
 
@@ -337,7 +352,7 @@ public static class (ILRepack internalizes only the merged libraries), `ApiVersi
   `InvalidatePlayer` marks the effects dirty (rebuilt next frame) and republishes loot find. Magic-base filters are asked
   last by `ItemClasses.IsMagicBase` (drops, runes, commands, the API); a filter change refreshes the rules (the gear pool
   asks them). Item-changed listeners run right after `ItemStateCache.Written`, with the reason of the innermost
-  `ItemChanges.Because` scope: `rune:<id>` (`StoneCommit`), `drop` (`GearFactory`), `command` (`RollerCall`), `api`
+  `ItemChanges.Because` scope: `rune:<id>` (`StoneCommit`), `inherit` (`Table/Inheritance`), `drop` (`GearFactory`), `command` (`RollerCall`), `api`
   (`ApiItems`), `other` outside every scope; `migration` is reserved (migrations are stored by the next write of another
   reason) and the upgrade carry-over copies the data onto the new item without a write. Loot-generated listeners run in
   `GearFactory.Build` after a pre-rolled item (creature or world container) was written.
@@ -349,8 +364,9 @@ public static class (ILRepack internalizes only the merged libraries), `ApiVersi
 
 ## YAML defaults
 
-The inscriptions file is **format 4** (since 2026-10-13: no health-critical inscriptions), the economy file **format 3**
-(since 2026-10-07: Magic 2, Rare 3, five runes, ladders of at most 8 tiers; format 2 was classes-and-tiers.md,
+The inscriptions file is **format 5** (since 2026-12-25: `essence` per inscription, 23 of the 197 at weight 0; format 4 was
+2026-10-13, no health-critical inscriptions), the economy file **format 4** (since 2026-12-25: the Tempering Rune,
+`drops.essences`; format 3 was 2026-10-07: Magic 2, Rare 3, five runes, ladders of at most 8 tiers; format 2 was classes-and-tiers.md,
 2026-10-05), written from the planning page
 (https://claude.ai/artifact/VmVJDaDhHFrCP6dhKt1LoM): `config/EliteCrafting_inscriptions.yml` has 197 inscriptions, each
 with `affix` (prefix/suffix), `family`, `classes { best, allowed }`, optional `scaled`, and a tier ladder
@@ -389,21 +405,25 @@ The Sealed Rune can add one more past that: a 3rd on Magic, a 4th on Rare. No it
 
 ### Runes
 
+An item's path: Awakening makes it Magic, Recasting rerolls it until you like it, Ascension makes it Rare, Tempering raises
+the inscriptions worth keeping, the Sealed Rune is the last gamble.
+
 Pick up a stack of runes, from your inventory or straight from the chest you have open, and click it onto an item in
 your own inventory (the item cannot be in the chest).
 One rune is used per success; a refused rune is kept. A rune dropped on another rune stacks or swaps as usual. The
-Cleansing and Sealed Runes cannot be undone and ask first: hold Shift while you click (or switch
-`Confirm destructive runes` to a dialog).
+Sealed Rune cannot be undone and asks first: hold Shift while you click (or switch `Confirm destructive runes` to a
+dialog).
 
 | Rune | Works on | Does | Drops from |
 |---|---|---|---|
 | Awakening Rune | Normal | Makes the item Magic with two inscriptions | everywhere, most of all in the Meadows; Eikthyr |
-| Recasting Rune | Magic | Replaces both inscriptions with two new ones; stays Magic | everywhere; Eikthyr |
-| Ascension Rune | Magic | Makes it Rare, keeps its inscriptions and adds a third; at the Rune Table an essence chooses what it is | Black Forest and later, more the later the biome; every boss but Eikthyr (Bonemass half the time) |
-| Cleansing Rune | Magic, Rare | Strips it back to Normal: every inscription is lost | everywhere |
+| Recasting Rune | Magic, Rare | Replaces every inscription with a new one; the rarity stays | everywhere; Eikthyr |
+| Ascension Rune | Magic | Makes it Rare, keeps its inscriptions and adds a third | Black Forest and later, more the later the biome; every boss but Eikthyr (Bonemass half the time) |
+| Tempering Rune | Magic, Rare | Rolls the tier and value of one inscription you pick again; the better of the two rolls stays, so it never gets worse. Clicked onto an item, it asks which one | everywhere, more in later biomes |
 | Sealed Rune | Magic, Rare | Corrupts it and **seals** it for good, with one of three outcomes: nothing more (35%), one inscription past the cap, a 3rd on Magic or a 4th on Rare (35%), or a chaotic reroll: every inscription rolled again at any tier, ignoring the item's limits (30%) | Swamp and later; sometimes Bonemass, Yagluth and the Fader |
 
-A sealed item takes no rune again. Every rune's odds, costs and the rarities it accepts are in
+At the Rune Table an essence can be added to an Awakening, Recasting or Ascension Rune: one of the new inscriptions is then
+of its kind (below). A sealed item takes no rune again. Every rune's odds, costs and the rarities it accepts are in
 `EliteCrafting_economy.yml`.
 
 With OpenKeep, Magic and Rare gear can be salvaged; one time in four it also gives back the rune that raised it to its
@@ -421,7 +441,7 @@ would carry sockets too, but no magic gear drops for now.) A **gem** clicked ont
 empty socket with a stat that depends on the item; its tier is rolled for the item right then (the item's level decides
 the best tier it can reach). With every socket full you pick which gem to replace; the old one is lost. Gems are
 a boss reward: only bosses drop them, any gem, one at random: every boss 50% for one gem, plus 50% for one more per star (a 4-star boss drops up to five); the chisel 25% from every boss, and 10% (Meadows) to 17% (Deep North) of the runes creatures drop.
-Cleansing and the other runes leave sockets and gems alone; a sealed item takes neither. The Rune Table's **Sockets**
+The runes leave sockets and gems alone; a sealed item takes neither. The Rune Table's **Sockets**
 tab does the same from a window: pick the gear, the chisel or a gem you carry, and (to replace a gem) the socket.
 `Gems and sockets` in `2 - Runes` turns the feature off.
 
@@ -442,38 +462,40 @@ tab does the same from a window: pick the gear, the chisel or a gem you carry, a
 ### The Rune Table
 
 Built with the hammer at a workbench (10 Wood, 10 Stone, 5 Greydwarf eye). Use it to open its window in the crafting
-panel's place, with three tabs:
+panel's place, with four tabs:
 
-- **Inscribe**: pick a piece of your gear and a rune, then Inscribe. The rune comes from the table: its buttons use
-  only what the table holds, and the rows count only that (runes you carry are used the normal way, clicked onto an
-  item; the button is greyed only when the press would be refused). With the Ascension Rune you may also pick an essence: the third inscription is then one of that
-  essence's own, for 10 essence per item level; the inscriptions it can give show as pills in the essence's colour
-  (hover one for its range and tiers on this item); for every other rune the essences are greyed out. Store runes and
-  essence (Store all, under the item's name) moves every rune, Dvergr Chisel, gem and Essence you carry into the table,
-  and Ctrl + click on one in your inventory puts that stack in. Shift + click on a rune (on the Sockets tab: the chisel or a
-  gem), or on the Essence slot, opens the game's split dialog: take out as many as you choose. The Sockets tab uses the
-  table's chisels and gems. A table taken down drops everything it holds (its essence
-  as Essence items).
-- **Sacrifice**: trophies you carry become essence in the table's one pool: 2 (Meadows) to 14 (Ashlands) each, about five of the item's own biome per guaranteed inscription. Shift sacrifices
-  every trophy of that kind; Sacrifice all trophies (under the trophy's name) every trophy the table takes except
-  the bosses'. A boss trophy gives the most (Eikthyr 20, the Elder 30, Bonemass 40, Moder 50, Yagluth 60, the Queen 70, the Fader 80) and is taken only by a press on it, so one meant
-  for the Forsaken altar is never lost by accident.
+- **Inscribe**: pick a piece of your gear and a rune, then Inscribe. The table uses only what it holds, and its rows count
+  only that; runes you carry are used the normal way, clicked onto an item. With an Awakening, Recasting or Ascension Rune
+  you may also pick an essence: one new inscription is then of its kind, for one essence per item level (1 Meadows ... 8
+  Deep North); the pills show what it can be (hover one for its range and tiers on this item). An essence with fewer than
+  four inscriptions for the item is grey. With the Tempering Rune the pills are the item's own inscriptions: click the one
+  to temper. Store all (under the item's name) moves every rune, chisel, gem and essence you carry into the table, Ctrl +
+  click on one in your inventory just that stack; Shift + click on one in the table's rows takes some out. A table taken
+  down drops everything it holds.
+- **Inherit**: an old Magic or Rare item is destroyed to hand one of its inscriptions on to a plain item you carry of the same
+  kind and at least its item level. That one becomes Magic with the inscription as it was and one new one; temper it
+  up to the new item's level. It costs the inscription's own essence, one per item level of the new item, and asks first
+  (hold Shift). The old item's other inscriptions, sockets and gems are lost; a sealed or worn item cannot be used.
+- **Trade**: trophies you carry become essences of the kind you pick: 1 (Meadows) to 4 (Deep North) each, about two
+  trophies of an item's own biome per use. Shift trades every trophy of that kind; Trade all trophies every one but the
+  bosses'. A boss trophy gives twice its biome's number (Eikthyr 2 ... the Fader 14). Raw Essence (from before 0.12.0, and
+  from Hel's Trial in Elite Creatures Reborn) trades five for one.
 - **Sockets** (while `Gems and sockets` is on): pick a weapon, staff, armour piece, shield or backpack, then the Dvergr Chisel or
   a gem you carry, and to replace a gem the socket it sits in; Cut socket or Set gem uses one from your inventory
   (see Gems and sockets above).
 
-Essence is the essence of a creature: the table's pool, and an item (**Essence**, a pale glowing orb, stacks to 100) when
-it leaves the table. The essence row starts with it and how much you can spend (the pool plus what you carry); the
-cost comes from the pool first. The table's offering bowl fills with essence, a step per 50, full at 500; its back shelf
+Essences drop from creatures that are hard to kill: 20% per star, and 20% more for a mutated one (Elite Creatures Reborn,
+where the mutation decides the kind); a boss always drops two kinds, one more per star. A drop holds as many as one use
+costs on gear of the creature's biome. The table's offering bowl fills with them, a step per 10, full at 100; its back shelf
 shows a tablet for each rune it holds.
 
-| Essence | Its inscriptions |
-|---|---|
-| Beast | weapon damage, critical hits, slayers, stamina, attack, draw and cast speed, reach |
-| Stone | armour, blocking, parrying, health, staggering blows |
-| Elemental | fire, frost, lightning and poison damage and resistance, warmth and the cold |
-| Spirit | spirit damage, eitr, magic |
-| Grave | leech, blood magic, summons, undead slaying |
+| Essence | Its inscriptions | Mutations that leave it |
+|---|---|---|
+| Might | damage, critical hits, stagger, summons | Splintering, Devouring, Corrodent, Piercing, Howling |
+| Elements | elemental damage and resistances | Miasmic, Screecher, Frostbound, Flamebound |
+| Guard | armour, health, blocking, life leech | Bloated, Leeching, Warding, Plated, Juggernaut |
+| Swiftness | attack speed, stamina, eitr, movement | Mad, Cloaked, Blinking, Relentless, Mudbound, Binding |
+| Fortune | skills, gathering, food, loot, durability | Thieving, Gilded, Cloning |
 
 One player uses a table at a time. `Rune Table` in `2 - Runes` turns it off: it leaves the hammer and cannot be used,
 and what built tables hold is kept.
@@ -515,17 +537,17 @@ Open the console with F5. Everything is under one command, `ecraft`. Output is E
 | `ecraft help` | everyone | Lists the sub-commands you may run |
 | `ecraft inspect [cursor\|hover\|ground\|<slot>]` | everyone* | An item's EliteCrafting data and what it means |
 | `ecraft stats` | everyone* | Your summed inscription totals and the effects active right now |
-| `ecraft list inscriptions\|runes\|rarities [<filter>]` | everyone* | The configuration in force, filtered by item class, category, prefix/suffix, rarity or id |
+| `ecraft list inscriptions\|runes\|rarities [<filter>]` | everyone* | The configuration in force, filtered by item class, essence, category, prefix/suffix, rarity or id |
 | `ecraft inscription <id>` | everyone* | One inscription: its classes and every tier row with its range and unlock level |
 | `ecraft classes` | everyone* | Every item class: its items, their item levels and its pool size |
-| `ecraft give <rune>\|all [count]` | admin | Runes into your inventory |
+| `ecraft give <rune>\|<essence>\|all [count]` | admin | Runes, or an essence (`might`, `elements`, `guard`, `swiftness`, `fortune`), into your inventory |
 | `ecraft roll <rarity> <prefab\|class> [level]` | admin | A rolled magic item into your inventory (a class picks a random base of it) |
 | `ecraft reroll [cursor\|hover\|<slot>]` | admin | Rerolls an item's inscriptions, keeping its rarity |
 | `ecraft inscribe <inscription> [tier] [value] [cursor\|hover\|<slot>]` | admin | Adds or replaces one inscription, for testing |
 | `ecraft reload` | admin, on the machine whose files are in force | Re-reads the YAML, the translations and the `.cfg` now |
 | `ecraft dump inscriptions\|economy\|items` | admin | Writes the merged configuration in force, or a survey of every item (with its class and level), to the config folder |
 | `ecraft tiers` | admin | Writes `EliteCrafting_item_tiers_reference.yml`: every magic base with its class, item level (1-8) and why |
-| `ecraft ecr` | everyone* | The Elite Creatures Reborn synergy: installed or not, the switch, and what the creature you look at would pay |
+| `ecraft ecr` | everyone* | What Elite Creatures Reborn adds: installed or not, the switch, and what the creature you look at would pay |
 
 \* unless the server turns `Read-only commands for everyone` off. `<slot>` is an equipment slot: `right`, `left`,
 `head`, `chest`, `legs`, `cape`, `utility`.
@@ -534,15 +556,15 @@ Open the console with F5. Everything is under one command, `ecraft`. Output is E
 
 | File | What |
 |---|---|
-| `BepInEx/config/com.EliteCrafting.cfg` | Switches and preferences. Gameplay keys (inscription effects, modifying equipped items, rune drops, command access, the Elite Creatures Reborn synergy) follow the server; display, ground glow, the confirm mode and diagnostics are per player |
-| `BepInEx/config/EliteCrafting_inscriptions.yml` | Every inscription: effect, prefix or suffix, item classes, category, tier ladder, weights, caps |
+| `BepInEx/config/com.EliteCrafting.cfg` | Switches and preferences. Gameplay keys (inscription effects, modifying equipped items, rune drops, command access, Elite Creatures Reborn's elite rewards) follow the server; display, ground glow, the confirm mode and diagnostics are per player |
+| `BepInEx/config/EliteCrafting_inscriptions.yml` | Every inscription: effect, prefix or suffix, essence, item classes, category, tier ladder, weights, caps |
 | `BepInEx/config/EliteCrafting_economy.yml` | Rarities, colors and prefix/suffix limits, rolling rules, runes, item classes, item levels, biomes and drop tables (creatures, bosses, chests, Elite Creatures Reborn) |
 | `EliteCrafting_inscriptions_<anything>.yml`, `EliteCrafting_economy_<anything>.yml` | Your own additions, read after the main file in name order; they change only what they name |
 | `EliteCrafting.translations.<Language>.yml` | Your own words for a language, key to text, over the built-in words |
 
 The main YAML files are written once with the full defaults and never rewritten, except that a main file from an older
-format (inscriptions before format 4, economy before format 3) is renamed to `<name>.v<old format>.bak` (`.v3.bak` for
-an inscriptions file from 0.10.0) and written fresh (extra files in an older format are skipped with a warning). The built-in defaults always sit
+format (inscriptions before format 5, economy before format 4) is renamed to `<name>.v<old format>.bak` (`.v4.bak` and
+`.v3.bak` for the files of 0.11) and written fresh (extra files in an older format are skipped with a warning). The built-in defaults always sit
 underneath, so a later release's new inscriptions reach your server without editing anything; `use_defaults: false` in a
 main file makes the files the whole configuration. A file with an error is reported in the log with file and line,
 and the previous rules stay in force. Turn an inscription off with `enabled: false` (items that have it keep it, greyed and

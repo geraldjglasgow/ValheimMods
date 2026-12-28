@@ -5,7 +5,7 @@ using UnityEngine;
 namespace EliteCrafting.Tables.Window
 {
     /// <summary>
-    /// "How many?" for taking stones or Essence out of the Rune Table (user 2026-10-07: "shift clicking gems/runes in the
+    /// "How many?" for taking stones or essences out of the Rune Table (user 2026-10-07: "shift clicking gems/runes in the
     /// table should bring up that split stack thing so you choose how many to move"): the game's own split dialog
     /// (<see cref="InventoryGui.m_splitDialog"/>: slider, amount, icon, OK and Cancel), limited to what the table holds and
     /// answered here instead of by the game's stack split. The game's Enter key (its <c>OnSplitOk</c>) is taken over and its

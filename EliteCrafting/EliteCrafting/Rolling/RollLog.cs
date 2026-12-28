@@ -20,7 +20,8 @@ namespace EliteCrafting.Rolling
                 return outcome;
             }
             string inputs = $"class {context.Class.ClassId ?? "none"}, level {context.Level}, floor {context.TierFloor}"
-                + (context.Chaotic ? ", chaotic" : "") + (context.LimitOverflow > 0 ? $", overflow {context.LimitOverflow}" : "");
+                + (context.Chaotic ? ", chaotic" : "") + (context.LimitOverflow > 0 ? $", overflow {context.LimitOverflow}" : "")
+                + (context.Essence != null ? $", essence {context.Essence}" : "");
             string result = outcome.Success ? Describe(outcome.State!) : "failed: " + outcome.Failure;
             Log.Info($"roll {what} ({inputs}): {Describe(before)} -> {result}");
             return outcome;

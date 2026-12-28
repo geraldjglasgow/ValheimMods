@@ -50,15 +50,24 @@ namespace EliteCrafting.Loot
             int dropped = 0;
             foreach (KeyValuePair<StoneDef, int> pair in Grouped)
             {
-                dropped += DropStone(pair.Key, pair.Value, center, cheated);
+                dropped += DropStack(pair.Key.Prefab, pair.Value, center, cheated);
             }
             Grouped.Clear();
             return dropped;
         }
 
-        private static int DropStone(StoneDef stone, int amount, Vector3 center, bool cheated)
+        /// <summary>Drops the planned essences, a stack per kind.</summary>
+        public static void DropEssences(List<EssenceDrop> essences, Vector3 center, bool cheated)
         {
-            ItemDrop.ItemData? item = StoneItem(stone, cheated);
+            foreach (EssenceDrop essence in essences)
+            {
+                DropStack(Tables.EssenceItems.PrefabFor(essence.Kind), essence.Amount, center, cheated);
+            }
+        }
+
+        private static int DropStack(string prefab, int amount, Vector3 center, bool cheated)
+        {
+            ItemDrop.ItemData? item = StackItem(prefab, cheated);
             if (item == null)
             {
                 return 0;
@@ -72,18 +81,18 @@ namespace EliteCrafting.Loot
         }
 
         /// <summary>
-        /// A fresh stack of one stone (amount 1), or null when its prefab is not registered. Stones carry no custom data;
-        /// the world level keeps them stacking with other stones of this world. Also used to fill chests.
+        /// A fresh stack of one stone or essence (amount 1), or null when its prefab is not registered. They carry no custom
+        /// data; the world level keeps them stacking with others of this world. Also used to fill chests.
         /// </summary>
-        internal static ItemDrop.ItemData? StoneItem(StoneDef stone, bool cheated)
+        internal static ItemDrop.ItemData? StackItem(string prefabName, bool cheated)
         {
-            GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(stone.Prefab) : null!;
+            GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabName) : null!;
             ItemDrop template = prefab != null ? prefab.GetComponent<ItemDrop>() : null!;
             if (template == null)
             {
-                if (MissingPrefabs.Add(stone.Prefab))
+                if (MissingPrefabs.Add(prefabName))
                 {
-                    Log.Warn($"rune drops: prefab {stone.Prefab} of rune '{stone.Id}' is not registered; it cannot drop");
+                    Log.Warn($"rune drops: prefab {prefabName} is not registered; it cannot drop");
                 }
                 return null;
             }

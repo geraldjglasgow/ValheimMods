@@ -25,8 +25,8 @@ Synced settings come from the server; player settings are your own.
 | Runes from salvage | On | Synced | With OpenKeep, salvaging Magic gear may give back an Awakening Rune, Rare gear an Ascension Rune (25%) |
 | Rune Table | On | Synced | The [Rune Table](wiki:Rune Table) is in the hammer and can be used. Off: it leaves the hammer and built tables cannot be used; what they hold is kept |
 | Gems and sockets | On | Synced | Sockets on weapons, staves, armour, shields and backpacks; the Dvergr Chisel and the eleven gems drop and work; the Rune Table's Sockets tab. Off: none of it; gems already set keep their stats |
-| Confirm destructive runes | HoldShift | Player | How Cleansing and the Sealed Rune ask first: `HoldShift`, `Dialog` (yes/no) or `Off` |
-| Rune drops | On | Synced | Creatures, bosses and chests drop runes |
+| Confirm destructive runes | HoldShift | Player | How the Sealed Rune and inheriting at the Rune Table ask first: `HoldShift`, `Dialog` (yes/no) or `Off` |
+| Rune drops | On | Synced | Creatures, bosses and chests drop runes, and hard creatures essence |
 | Read-only commands for everyone | On | Synced | Off: `help`, `inspect`, `stats`, `list`, `inscription`, `classes` and `ecr` become admin-only |
 | Colored item names | On | Player | Magic item names in their rarity colour |
 | Tooltip detail | Standard | Player | `Compact` (no tiers), `Standard` (tiers) or `Full` (also value ranges, the item's class and level) |
@@ -40,37 +40,39 @@ Synced settings come from the server; player settings are your own.
 | Loot beam | On | Player | Glowing items also show a beam of light with rising sparks |
 | Log rolls | Off | Player | Write every roll to the log |
 | Log effect rebuilds | Off | Player | Write inscription totals to the log when they change |
-| Synergy | Off | Synced | Elite Creatures Reborn's stars and world tier raise drops |
+| Elite rewards | On | Synced | Elite Creatures Reborn's stars, mutations and world tier raise drops. No effect without it |
 
 ## YAML files
 
 Both are written on first start with every default and a comment for each field. Put your changes in an extra file such as `EliteCrafting_economy_myserver.yml`: it is read after the main file and changes only what it names.
 
 ```yaml
-format: 3
+format: 4
 drops:
   chances:
     rune: [20, 25, 30, 35, 40, 45, 50, 55] # rune chance per tier, percent, Meadows to Deep North
+  essences:
+    star_chance: 30                        # essence chance per star, percent
   creatures:
     Troll: { rune_multiplier: 2 }          # double runes from trolls
     Hen: { multiplier: 0 }                 # hens drop nothing
 runes:
   - { id: serpent, cost: { rare: 2 } }     # two Sealed Runes on Rare items
-  - { id: cleansing, enabled: false }      # switch a rune off
+  - { id: cleansing, enabled: false }      # switch a rune off (this is the Tempering Rune)
 classes:
   - { id: light, rolls: false }            # torches and lanterns never become magic
 ```
 
 ```yaml
-format: 3
+format: 5
 inscriptions:
   - { id: fleetfoot, weight: 50 }          # half as often
   - { id: godslayer, enabled: false }      # switched off
   - { id: vigor, tiers: { count: 8, from: 1, min: 5, max: 50 } }  # a stronger health ladder
 ```
 
-- **Format 3.** Both files start with `format: 3`. A main file from an older version is renamed `<name>.v2.bak` (from 0.5.0 to 0.7.0; `.v1.bak` from 0.4.0 or older) and written fresh, with a warning in the log; copy your changes into the new file. An extra file without `format: 3` is skipped with a warning.
-- **Inscription fields**: `affix` (`prefix` or `suffix`), `family`, `classes: { best: [...], allowed: [...] }` (class ids; the top third of tiers stays closed on `allowed`), `scaled: true` (multiplied by the weapon's damage scale), `weight` and `enabled`. `tiers` is a ladder `{ count, from, min, max }` (1-16 tiers, the weakest unlocked at item level `from`, the strongest at 8, values from `min` to `max`) or explicit rows `[ { tier, level, min, max, weight } ]`.
+- **Formats.** The inscriptions file is `format: 5`, the economy file `format: 4`. A main file from an older version is renamed `<name>.v<old format>.bak` (from 0.11: `.v4.bak` and `.v3.bak`) and written fresh, with a warning in the log; copy your changes into the new file. An extra file in an older format is skipped with a warning.
+- **Inscription fields**: `affix` (`prefix` or `suffix`), `essence` (`might`, `elements`, `guard`, `swiftness` or `fortune`: which one can guarantee it), `family`, `classes: { best: [...], allowed: [...] }` (class ids; the top third of tiers stays closed on `allowed`), `scaled: true` (multiplied by the weapon's damage scale), `weight` and `enabled`. `tiers` is a ladder `{ count, from, min, max }` (1-16 tiers, the weakest unlocked at item level `from`, the strongest at 8, values from `min` to `max`) or explicit rows `[ { tier, level, min, max, weight } ]`.
 - **Economy fields**: each rarity's `prefixes` and `suffixes`; `rolling.allowed_closed_fraction` (0.334, the closed top of `allowed` classes); `classes` with `id`, `rolls` (false: never magic), `damage_scale`, `match` rules and `items` (prefab names); `item_tiers` (item levels: `items` by prefab, `materials`, `stations`). Lists by tier take eight values, Meadows to Deep North; a list of seven still loads, its last value counting for Deep North too.
 - Deleting an entry does nothing (it comes back from the defaults); use `enabled: false`, or `weight: 0` to stop it rolling while existing copies keep working.
 - The built-in defaults always sit under your files, so runes, drops and inscriptions a new version adds reach your server without editing. `use_defaults: false` in a main file turns that off: the files are then the whole configuration.
@@ -86,11 +88,11 @@ Open the console with F5. Commands marked * work for everyone unless the server 
 | `ecraft help` * | Lists the commands you may use |
 | `ecraft inspect` * | Shows an item's rarity, inscriptions, sockets and gems |
 | `ecraft stats` * | Shows your inscription totals and caps |
-| `ecraft list inscriptions\|runes\|rarities [filter]` * | Lists the rules in force; filter by item class (`legs`, `sword_1h`), `prefix` or `suffix`, category (`offense`, `defense`, `utility`) or id |
+| `ecraft list inscriptions\|runes\|rarities [filter]` * | Lists the rules in force; filter by item class (`legs`, `sword_1h`), essence (`might`), `prefix` or `suffix`, category (`offense`, `defense`, `utility`) or id |
 | `ecraft inscription <id>` * | One inscription: its classes and every tier with its range and the item level that unlocks it |
 | `ecraft classes` * | Every item class: its items, their item levels and how many inscriptions it rolls |
 | `ecraft ecr` * | Shows the Elite Creatures Reborn link and what the creature you look at would drop |
-| `ecraft give <rune>\|all [count]` | Gives runes: `awakening`, `recasting`, `ascension`, `cleansing`, `serpent`; the chisel `dvergr_chisel`; gems `gem_surtr`, `gem_ymir`, `gem_thor`, `gem_nidhogg`, `gem_hel`, `gem_tyr`, `gem_freyja`, `gem_odin`, `gem_skadi`, `gem_heimdall`, `gem_sleipnir` |
+| `ecraft give <rune>\|<essence>\|all [count]` | Gives runes: `awakening`, `recasting`, `ascension`, `cleansing` (Tempering), `serpent` (Sealed); essences `might`, `elements`, `guard`, `swiftness`, `fortune`; the chisel `dvergr_chisel`; gems `gem_surtr`, `gem_ymir`, `gem_thor`, `gem_nidhogg`, `gem_hel`, `gem_tyr`, `gem_freyja`, `gem_odin`, `gem_skadi`, `gem_heimdall`, `gem_sleipnir` |
 | `ecraft roll magic\|rare <item or class> [level]` | Gives a rolled magic item, for example `ecraft roll rare SwordIron` or `ecraft roll magic legs 8`; a class picks a random item of it, `level` (1-8) overrides its item level |
 | `ecraft reroll` | Rerolls an item's inscriptions |
 | `ecraft inscribe <inscription> [tier] [value]` | Adds one chosen inscription, for testing |

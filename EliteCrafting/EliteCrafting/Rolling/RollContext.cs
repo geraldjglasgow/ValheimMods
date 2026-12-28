@@ -41,10 +41,10 @@ namespace EliteCrafting.Rolling
         public int LimitOverflow { get; set; }
 
         /// <summary>
-        /// The inscription ids an essence guarantees (the Rune Table's Ascension): only these may be drawn. Null = a
-        /// plain roll.
+        /// The essence added at the Rune Table (<see cref="EssenceKinds"/>): the first inscription the roll draws is one of
+        /// its own, every further one is drawn from the whole pool. Null = a plain roll.
         /// </summary>
-        public System.Collections.Generic.ISet<string>? Favoured { get; set; }
+        public string? Essence { get; set; }
 
         public Random Random { get; set; } = RollRandom.Create();
 

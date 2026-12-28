@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace EliteCrafting.Tables.Window
 {
     /// <summary>
-    /// The parts of the Rune Table's window the tabs fill (rune-table.md section 6), found by name in the copy of the
+    /// The parts of the Rune Table's window the tabs fill (rune-table.md section 7), found by name in the copy of the
     /// crafting panel (<see cref="PanelBuilder"/>). A part a UI mod removed stays null and is skipped.
     /// </summary>
     internal sealed class PanelParts
@@ -39,13 +39,8 @@ namespace EliteCrafting.Tables.Window
         public Button? Action { get; }
         public Button? Extra { get; }
 
-        /// <summary>The window's tabs, made from the copied tab (<see cref="PanelLayout"/>).</summary>
-        public Button[] Tabs { get; set; } = new Button[0];
-
-        /// <summary>The first tab's place and the distance between tabs (<see cref="PanelLayout.PlaceTabs"/>).</summary>
-        public Vector2 TabOrigin { get; set; }
-
-        public float TabStep { get; set; }
+        /// <summary>The window's tabs, made from the copied tab (<see cref="PanelLayout"/>); null when a UI mod removed it.</summary>
+        public TabStrip? Tabs { get; set; }
 
         public ListRows? List { get; set; }
         public SlotRow? Runes { get; set; }

@@ -26,14 +26,14 @@ Grammar notation: `<required>`, `[optional]`, `a|b` alternatives. Sub-commands a
 | `inspect` | `ecraft inspect [cursor|hover|ground|<slot>]` | read-only | Dumps an item's `ecf_` data and its parse (section 3) |
 | `stats` | `ecraft stats` | read-only | Own aggregated effect totals (section 3) |
 | `list` | `ecraft list inscriptions|runes|rarities [<filter>]` | read-only | The running configuration, filtered by slot, category, rarity, verb or id prefix |
-| `give` | `ecraft give <rune_id>|all [count]` | admin | Puts runes into own inventory |
+| `give` | `ecraft give <rune_id>|<essence>|all [count]` | admin | Puts runes or an essence (`might`, `elements`, `guard`, `swiftness`, `fortune`) into own inventory |
 | `roll` | `ecraft roll <rarity> <prefab|slot> [tier]` | admin | Creates a rolled magic item in own inventory |
 | `reroll` | `ecraft reroll [cursor|hover|<slot>]` | admin | Rerolls every affix of an item in own inventory, keeping rarity |
 | `inscribe` | `ecraft inscribe <inscription_id> [tier] [value] [cursor|hover|<slot>]` | admin | Adds, or replaces, one specific affix on an item, for testing an effect |
 | `reload` | `ecraft reload` | admin, author side | Re-reads both YAML families, the translation files and the `.cfg` now, instead of on the next poll (`configuration.md` section 5) |
 | `dump` | `ecraft dump inscriptions|economy|items` | admin | `inscriptions`/`economy`: writes the effective merged configuration to `EliteCrafting_effective_<family>.yml.txt` in the config folder. `items`: the item survey, section 3 |
 | `tiers` | `ecraft tiers` | admin | Writes `EliteCrafting_item_tiers_reference.yml` as `item-tier.md` specifies (every magic base with slot, tier and the rule that decided it, plus unmapped materials) |
-| `ecr` | `ecraft ecr` | read-only | The Elite Creatures Reborn synergy (Phase 2): whether ECR is installed here, the `Synergy` switch, the hovered creature's ECR keys and the drop terms they give (`ecr-integration.md` section 11) |
+| `ecr` | `ecraft ecr` | read-only | The Elite Creatures Reborn synergy (Phase 2): whether ECR is installed here, the `Elite rewards` switch, the hovered creature's ECR keys and the drop terms they give (`ecr-integration.md` section 11) |
 
 `<slot>` here means an **equipment slot** to pick an equipped item: `right`, `left`, `head`, `chest`, `legs`,
 `cape`, `utility`. It is not the affix slot taxonomy (`roll` takes that one).
@@ -129,14 +129,14 @@ range and may be outside the range (a test value). An existing affix of the same
 it is appended, even past the rarity's maximum. Exclusion groups are ignored, with a warning line.
 
 **`ecr`** (Phase 2, `ecr-integration.md` section 11, DECISIONS ECR-12): read-only, English. The first line says
-whether Elite Creatures Reborn is installed on this machine (version and GUID) and the `Synergy` switch with whose
+whether Elite Creatures Reborn is installed on this machine (version and GUID) and the `Elite rewards` switch with whose
 value it is (`server` while the server binds this player, else this machine's `.cfg`); then whether ECR records a
 world tier. With a creature under the crosshair it adds the creature's ECR keys as stored and the terms the drop roll
 would use for it - computed by the roll's own code, so the two never disagree. Last, how many of the last 20 qualifying
 deaths rolled on this machine carried ECR data (counted while the synergy is on).
 
 ```
-ecraft ecr: Elite Creatures Reborn 3.4.0 found (gglasgow.elitecreaturesreborn); synergy ON (server)
+ecraft ecr: Elite Creatures Reborn 3.4.0 found (gglasgow.elitecreaturesreborn); elite rewards ON (server)
   world tier: not recorded by this ECR version (the tier terms stay inert, DECISIONS ECR-6)
   hovered: Troll  ecr_resolved=true  ecr_stars=3  worthless=no  ecr_tier=-
   stars 3 -> x2.0 (drops.ecr); tier term x1.0; rarity bonus +0.0%

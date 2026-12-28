@@ -18,6 +18,9 @@ namespace EliteCrafting.Loot
         /// <summary>Int: ECR's star count, 0 to its ceiling (<c>TraitStore.Save</c>).</summary>
         public const string Stars = "ecr_stars";
 
+        /// <summary>Int: the creature's mutations, a bit each (<c>TraitStore.Save</c>; <see cref="EcrMutations"/>).</summary>
+        public const string Mask = "ecr_mask";
+
         /// <summary>
         /// ZDOID: on a Phantom copy, the boss it belongs to (<c>AspectStore.SetPhantomOf</c>). Its presence is what makes a
         /// copy a copy; ECR turns the copy's own drops off.
@@ -34,14 +37,14 @@ namespace EliteCrafting.Loot
         public const string Tether = "ecr_tether";
 
         /// <summary>
-        /// Int 0-7: the world tier the creature was rolled at. <b>Not written by ECR yet</b> (DECISIONS ECR-6, decided by
-        /// the user 2026-09-24: ECR writes it when it builds world tiers): until an ECR release writes it, it reads as
-        /// absent and the tier terms stay inert. If ECR picks another name, this constant is the only thing that changes.
+        /// Int 1-7: the world tier the creature was rolled at (<c>TraitStore.Save</c>). ECR writes none at tier 0, so an absent
+        /// key means tier 0 and changes nothing.
         /// </summary>
         public const string Tier = "ecr_tier";
 
         public static readonly int ResolvedHash = Resolved.GetStableHashCode();
         public static readonly int StarsHash = Stars.GetStableHashCode();
+        public static readonly int MaskHash = Mask.GetStableHashCode();
         public static readonly KeyValuePair<int, int> PhantomOfHash = ZDO.GetHashZDOID(PhantomOf);
         public static readonly KeyValuePair<int, int> CloneOfHash = ZDO.GetHashZDOID(CloneOf);
         public static readonly KeyValuePair<int, int> TetherHash = ZDO.GetHashZDOID(Tether);

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace EliteCrafting.Tables
 {
     /// <summary>
-    /// The Rune Table in the world (rune-table.md section 5): hover text, the use key, and the open handshake the game's
+    /// The Rune Table in the world (rune-table.md section 6): hover text, the use key, and the open handshake the game's
     /// chests use. A use asks the ZDO owner (<c>ECF_RT_Open</c>); unless someone has it open there, the owner hands its
     /// ownership to the asker and answers yes (<c>ECF_RT_Opened</c>), so the opener writes the table's store directly
     /// while the window is open and nobody else can open it meanwhile. Destroyed (the hammer, damage), its owner drops

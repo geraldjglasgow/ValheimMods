@@ -14,8 +14,7 @@ namespace EliteCrafting.Items
     /// </summary>
     internal static class StoneTints
     {
-        // Judgement calls: Recasting is violet, Cleansing
-        // pale silver.
+        // Judgement calls: Recasting is violet, Tempering (id cleansing) pale silver, its tablet's paint.
         private static readonly Dictionary<string, string> Defaults = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["awakening"] = "#1EFF00", ["recasting"] = "#9B6BD6", ["ascension"] = "#0070DD",

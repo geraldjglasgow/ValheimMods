@@ -20,7 +20,7 @@ namespace EliteCrafting.Loot
         private static int _missingRun;
         private static bool _warned;
 
-        /// <summary>A creature with <c>ecr_tier</c> has died here this session (an ECR release that records tiers).</summary>
+        /// <summary>A creature with <c>ecr_tier</c> has died here this session (rolled above world tier 0).</summary>
         public static bool TierSeen { get; private set; }
 
         /// <summary>One qualifying death on this peer; ignored unless the ECR keys were read in full (ECR present, synergy on).</summary>
@@ -37,7 +37,7 @@ namespace EliteCrafting.Loot
             {
                 _warned = true;
                 Log.Warn("Elite Creatures Reborn is loaded but no creature carries its star data; its keys may have changed - "
-                    + "the synergy is paying nothing");
+                    + "its elites are paying nothing extra");
             }
         }
 

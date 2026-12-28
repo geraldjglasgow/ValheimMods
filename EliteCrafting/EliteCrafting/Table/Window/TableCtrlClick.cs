@@ -3,7 +3,7 @@ using HarmonyLib;
 namespace EliteCrafting.Tables.Window
 {
     /// <summary>
-    /// Ctrl + click on a rune or Essence in the player's own inventory while a Rune Table is open puts the stack into the
+    /// Ctrl + click on a rune, chisel, gem or essence in the player's own inventory while a Rune Table is open puts the stack into the
     /// table (user 2026-10-07). It runs before every other click prefix: OpenKeep's Route Modifier (Ctrl + click too) would
     /// send the same stack to a chest. The clicked item is cleared, so every later prefix sees nothing to move, and the
     /// game's own handling is skipped. Local player only; the table's write happens on this machine, which owns the table
@@ -17,7 +17,7 @@ namespace EliteCrafting.Tables.Window
         private static bool Prefix(InventoryGui __instance, InventoryGrid grid, ref ItemDrop.ItemData item, InventoryGrid.Modifier mod)
         {
             if (!TableWindow.IsOpen || mod != InventoryGrid.Modifier.Move || item == null || __instance.m_dragGo != null
-                || grid != __instance.m_playerGrid || (RuneStash.StoneIdOf(item) == null && !EssenceItem.Is(item)))
+                || grid != __instance.m_playerGrid || !RuneStash.Keeps(item))
             {
                 return true;
             }

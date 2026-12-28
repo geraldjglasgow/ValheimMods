@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using EliteCrafting.Text;
 using TMPro;
 using UnityEngine;
@@ -24,9 +26,10 @@ namespace EliteCrafting.Tables.Window
 
         /// <summary>
         /// Shows pills under the text, in the given colour, the text giving up their height; null or none hides them and
-        /// gives the text its whole area back (every pane's <see cref="Header"/> starts that way).
+        /// gives the text its whole area back (every pane's <see cref="Header"/> starts that way). With <paramref name="pick"/>
+        /// they are bigger and a click hands the pill's id over.
         /// </summary>
-        public static void Pills(PanelParts parts, System.Collections.Generic.IReadOnlyList<Pill>? pills, Color tone)
+        public static void Pills(PanelParts parts, IReadOnlyList<Pill>? pills, Color tone, Action<string>? pick = null)
         {
             if (parts.Text == null || parts.Pills == null)
             {
@@ -34,15 +37,16 @@ namespace EliteCrafting.Tables.Window
             }
             Rect area = parts.TextArea;
             bool show = pills != null && pills.Count > 0;
-            float strip = show ? PillStrip.AreaHeight + 6f : 0f;
+            float height = show ? parts.Pills.Measure(pills!, area.width, pick != null) : 0f;
+            float strip = show ? height + 6f : 0f;
             Rects.Place(parts.Text.rectTransform, area.x, area.y, area.width, Mathf.Max(30f, area.height - strip));
             if (!show)
             {
                 parts.Pills.Hide();
                 return;
             }
-            parts.Pills.Place(area.x, area.y + area.height - PillStrip.AreaHeight, area.width);
-            parts.Pills.Show(pills!, tone);
+            parts.Pills.Place(area.x, area.y + area.height - height, height);
+            parts.Pills.Show(pills!, tone, pick);
         }
 
         public static void Body(PanelParts parts, string text)

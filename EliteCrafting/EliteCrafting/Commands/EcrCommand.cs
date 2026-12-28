@@ -16,7 +16,7 @@ namespace EliteCrafting.Commands
 
         public static void Run(CommandCall call)
         {
-            string synergy = $"synergy {(ModSettings.EcrSynergy.Value ? "ON" : "OFF")} ({Source()})";
+            string synergy = $"elite rewards {(ModSettings.EcrSynergy.Value ? "ON" : "OFF")} ({Source()})";
             if (!EcrPresence.Present)
             {
                 call.Reply($"Elite Creatures Reborn is not installed on this machine ({EcrPresence.Guid}); {synergy}, no effect without it.");
@@ -25,7 +25,7 @@ namespace EliteCrafting.Commands
             call.Reply($"Elite Creatures Reborn {EcrPresence.Version} found ({EcrPresence.Guid}); {synergy}");
             call.Detail(EcrWatch.TierSeen
                 ? "world tier: recorded (ecr_tier seen on a creature this session)"
-                : "world tier: not recorded by this ECR version (the tier terms stay inert, DECISIONS ECR-6)");
+                : "world tier: none seen on a creature this session (ECR records it above tier 0)");
             Character? hovered = Player.m_localPlayer != null ? Player.m_localPlayer.GetHoverCreature() : null;
             if (hovered != null)
             {

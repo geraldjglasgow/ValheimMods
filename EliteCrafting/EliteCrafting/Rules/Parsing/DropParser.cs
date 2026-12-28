@@ -17,7 +17,7 @@ namespace EliteCrafting.Rules
         private static readonly string[] Keys =
         {
             "tamed", "require_player", "max_runes_per_kill", "max_gear_per_kill", "star_multipliers", "star_step",
-            "chances", "runes", "rarity_weights", "boss_rarity_weights", "gear", "bosses", "creatures", "chests", "ecr",
+            "chances", "runes", "rarity_weights", "boss_rarity_weights", "essences", "gear", "bosses", "creatures", "chests", "ecr",
         };
 
         public static DropRules Parse(MapReader root)
@@ -38,6 +38,7 @@ namespace EliteCrafting.Rules
             drops.Bosses = BossDropParser.ParseBosses(r);
             drops.Creatures = BossDropParser.ParseCreatures(r);
             drops.Chests = ReadChests(r);
+            drops.Essences = ReadEssences(r);
             drops.Ecr = EcrDropParser.Parse(r);
             return drops;
         }
@@ -115,6 +116,23 @@ namespace EliteCrafting.Rules
                 Exclude = r.Strings("exclude") ?? new List<string>(),
                 Include = YamlLists.IntMap(r, "include", 1, Tiers),
             };
+        }
+
+        private static EssenceDropRules ReadEssences(MapReader parent)
+        {
+            EssenceDropRules essences = new EssenceDropRules();
+            MapReader? sub = parent.Sub("essences");
+            if (sub == null)
+            {
+                return essences;
+            }
+            MapReader r = sub.Value;
+            r.Unknown("star_chance", "mutation_chance", "boss_kinds", "amount");
+            essences.StarChance = r.Float("star_chance", 20f, 0f, 100f);
+            essences.MutationChance = r.Float("mutation_chance", 20f, 0f, 100f);
+            essences.BossKinds = r.Int("boss_kinds", 2, 0, EssenceKinds.All.Length);
+            essences.Amount = TierList(r, "amount") ?? essences.Amount;
+            return essences;
         }
 
         private static ChestDrops ReadChests(MapReader r)

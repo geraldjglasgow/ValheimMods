@@ -1,23 +1,19 @@
 using EliteCrafting.Items;
 using EliteCrafting.Rules;
-using EliteCrafting.Text;
 using UnityEngine;
 
 namespace EliteCrafting.Tables
 {
     /// <summary>
-    /// Runes, the Dvergr Chisel, gems and pure essence going into a Rune Table and out of it again (rune-table.md section 5;
-    /// the socket stones the same way since 2026-10-07, user: "socket things need to have the same concept as runes"). In: Store all moves
-    /// every rune and every pure essence the player carries into the table (the Inscribe tab's small button), and Ctrl +
-    /// click puts one stack in (<see cref="StoreStack"/>). Out: Shift + click on a stone of a row takes as many of that
-    /// kind as the player picks in the game's split dialog and as fit (<see cref="TakeOut"/>; user 2026-10-07), and on the
-    /// Essence slot as much of the pool, as Essence items (<see cref="TakeEssence"/>).
-    /// When the table is destroyed or taken down with the hammer, its ZDO owner drops every rune it holds and its pool as
-    /// pure essence items where it stood, as a chest drops its contents.
+    /// Runes, the Dvergr Chisel, gems and essences going into a Rune Table and out of it again (rune-table.md section 6).
+    /// In: Store all moves every one the player carries into the table, and Ctrl + click puts one stack in
+    /// (<see cref="StoreStack"/>). Out: Shift + click on a stone or an essence of a row takes as many as the player picks in
+    /// the game's split dialog and as fit (<see cref="TakeOut"/>, <see cref="TakeEssence"/>). When the table is destroyed or
+    /// taken down with the hammer, its ZDO owner drops everything it holds where it stood, as a chest drops its contents.
     /// </summary>
     internal static class RuneStash
     {
-        /// <summary>Moves every rune and pure essence in the inventory into the table; the count moved (0 without ownership).</summary>
+        /// <summary>Moves every rune, chisel, gem and essence in the inventory into the table; the count moved (0 without ownership).</summary>
         public static int StoreAll(TableStore store, Inventory inventory)
         {
             if (!store.Writable)
@@ -27,35 +23,45 @@ namespace EliteCrafting.Tables
             int stored = 0;
             foreach (string id in StoneCatalog.AllIds)
             {
-                int carried = RuneBag.Count(inventory, id);
-                RuneBag.Remove(inventory, id, carried);
+                int carried = RuneBag.Empty(inventory, StoneCatalog.PrefabFor(id));
                 store.AddRunes(id, carried);
                 stored += carried;
             }
-            int essence = RuneBag.CountPrefab(inventory, EssenceItem.PrefabName);
-            RuneBag.RemovePrefab(inventory, EssenceItem.PrefabName, essence);
-            store.AddEssence(essence);
-            return stored + essence;
+            foreach (string id in EssenceKinds.All)
+            {
+                int carried = RuneBag.Empty(inventory, EssenceItems.PrefabFor(id));
+                store.AddEssence(id, carried);
+                stored += carried;
+            }
+            int raw = RuneBag.Empty(inventory, EssenceItems.RawPrefab);
+            store.AddRaw(raw);
+            return stored + raw;
         }
 
-        /// <summary>One stack the player Ctrl + clicked: a rune or Essence into the table; the count moved, 0 for anything else.</summary>
+        /// <summary>Whether the table keeps this item: a rune, the chisel, a gem or an essence.</summary>
+        public static bool Keeps(ItemDrop.ItemData? item) =>
+            StoneIdOf(item) != null || EssenceItems.KindOf(item) != null || EssenceItems.IsRaw(item);
+
+        /// <summary>One stack the player Ctrl + clicked into the table; the count moved, 0 for anything it does not keep.</summary>
         public static int StoreStack(TableStore store, Inventory inventory, ItemDrop.ItemData item)
         {
-            string? runeId = StoneIdOf(item);
-            bool essence = EssenceItem.Is(item);
-            if (!store.Writable || (runeId == null && !essence) || !inventory.ContainsItem(item))
+            if (!store.Writable || !Keeps(item) || !inventory.ContainsItem(item))
             {
                 return 0;
             }
             int count = item.m_stack;
             inventory.RemoveItem(item);
-            if (runeId != null)
+            if (StoneIdOf(item) is { } stone)
             {
-                store.AddRunes(runeId, count);
+                store.AddRunes(stone, count);
+            }
+            else if (EssenceItems.KindOf(item) is { } essence)
+            {
+                store.AddEssence(essence, count);
             }
             else
             {
-                store.AddEssence(count);
+                store.AddRaw(count);
             }
             return count;
         }
@@ -68,12 +74,12 @@ namespace EliteCrafting.Tables
             return moved > 0 && store.TakeRunes(runeId, moved) ? moved : 0;
         }
 
-        /// <summary>Up to <paramref name="amount"/> of the pool into the inventory as Essence items, as many as fit; the count moved.</summary>
-        public static int TakeEssence(TableStore store, Inventory inventory, int amount)
+        /// <summary>Up to <paramref name="amount"/> of one essence into the inventory, as many as fit; the count moved.</summary>
+        public static int TakeEssence(TableStore store, Inventory inventory, string essenceId, int amount)
         {
-            int count = store.Writable ? Mathf.Min(store.Essence, amount) : 0;
-            int moved = count > 0 ? Give(inventory, EssenceItem.Prefab, count) : 0;
-            return moved > 0 && store.TakeEssence(moved) ? moved : 0;
+            int count = store.Writable ? Mathf.Min(store.Essence(essenceId), amount) : 0;
+            int moved = count > 0 ? Give(inventory, EssenceItems.Get(essenceId), count) : 0;
+            return moved > 0 && store.TakeEssence(essenceId, moved) ? moved : 0;
         }
 
         // Adds the prefab's item in full stacks: the game's add fills partial stacks first and returns false when the rest
@@ -98,28 +104,22 @@ namespace EliteCrafting.Tables
         /// <summary>The id of a rune, the Dvergr Chisel or a gem, or null for any other item.</summary>
         public static string? StoneIdOf(ItemDrop.ItemData? item)
         {
-            string? prefab = item?.m_dropPrefab != null ? item.m_dropPrefab.name : null;
-            foreach (string id in StoneCatalog.AllIds)
-            {
-                if (prefab == StoneCatalog.PrefabFor(id))
-                {
-                    return id;
-                }
-            }
-            return null;
+            string? prefab = ItemTier.PrefabName(item);
+            return prefab == null ? null : System.Array.Find(StoneCatalog.AllIds, id => StoneCatalog.PrefabFor(id) == prefab);
         }
 
+        /// <summary>How many things the table keeps the player carries.</summary>
         public static int Carried(Inventory inventory)
         {
             int count = 0;
-            foreach (string id in StoneCatalog.AllIds)
+            foreach (ItemDrop.ItemData item in inventory.GetAllItems())
             {
-                count += RuneBag.Count(inventory, id);
+                count += Keeps(item) ? item.m_stack : 0;
             }
-            return count + RuneBag.CountPrefab(inventory, EssenceItem.PrefabName);
+            return count;
         }
 
-        /// <summary>On the table's owner as it is destroyed: every rune it holds dropped beside it, in full stacks.</summary>
+        /// <summary>On the table's owner as it is destroyed: everything it holds dropped beside it, in full stacks.</summary>
         public static void DropAll(TableStore store, Vector3 at)
         {
             if (!store.Writable)
@@ -134,10 +134,23 @@ namespace EliteCrafting.Tables
                     Drop(StonePrefabs.Get(id), held, at);
                 }
             }
-            int essence = store.Essence;
-            if (essence > 0 && store.TakeEssence(essence))
+            DropEssence(store, at);
+        }
+
+        private static void DropEssence(TableStore store, Vector3 at)
+        {
+            foreach (string id in EssenceKinds.All)
             {
-                Drop(EssenceItem.Prefab, essence, at);
+                int held = store.Essence(id);
+                if (held > 0 && store.TakeEssence(id, held))
+                {
+                    Drop(EssenceItems.Get(id), held, at);
+                }
+            }
+            int raw = store.RawEssence;
+            if (raw > 0 && store.TakeRaw(raw))
+            {
+                Drop(EssenceItems.Raw, raw, at);
             }
         }
 

@@ -105,7 +105,7 @@ Costs:
 
 # 4. The confirm gate
 
-Runes with `confirm: true` in the economy YAML ask first. Defaults: the **Cleansing Rune** and the **Serpent Rune**,
+Runes with `confirm: true` in the economy YAML ask first. Default: the **Serpent Rune** (and inheriting at the Rune Table, which asks the same way),
 the two that cannot be undone. Which runes ask is synced (the rune entry); **how** a player is asked is theirs: the
 `.cfg` key `Confirm destructive runes` is per player and unsynced, because it only protects the player from their own
 click.

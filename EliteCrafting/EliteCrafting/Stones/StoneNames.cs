@@ -1,3 +1,5 @@
+using EliteCrafting.Affixes;
+using EliteCrafting.Display;
 using EliteCrafting.Rules;
 using EliteCrafting.Text;
 
@@ -25,6 +27,13 @@ namespace EliteCrafting.Stones
             }
             string key = "ecf_affix_" + id;
             return Words.Has(key) ? Words.Localize("$" + key) : id;
+        }
+
+        /// <summary>An inscription as its tooltip line with its tier: "+7 health  T6".</summary>
+        public static string Line(AffixRoll roll, AffixDef? def)
+        {
+            string line = AffixLines.Sentence(roll.Id, roll.Value, def, brief: true);
+            return def == null ? line : line + "  " + Words.Localize("$ecf_ui_tier", def.ShownTier(roll.Tier).ToString());
         }
     }
 }

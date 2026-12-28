@@ -64,6 +64,11 @@ namespace EliteCrafting.Stones
                 GemChooser.Ask(job);
                 return;
             }
+            if (result.NeedsLine)
+            {
+                LineChooser.Ask(job);
+                return;
+            }
             ConfirmGate.Pass(job, result, shiftHeld);
         }
     }

@@ -12,6 +12,7 @@ namespace EliteCrafting.Loot
     public sealed class LootSimulation
     {
         private readonly SortedDictionary<string, int> _stones = new SortedDictionary<string, int>(System.StringComparer.Ordinal);
+        private readonly SortedDictionary<string, int> _essences = new SortedDictionary<string, int>(System.StringComparer.Ordinal);
         private readonly Dictionary<string, int> _rarities = new Dictionary<string, int>(System.StringComparer.Ordinal);
 
         internal LootSimulation(int tier, int stars, string? creature)
@@ -27,6 +28,9 @@ namespace EliteCrafting.Loot
         public int Kills { get; private set; }
         public int StoneCount { get; private set; }
         public int GearCount { get; private set; }
+
+        /// <summary>Kills that dropped essence, times the kinds each dropped.</summary>
+        public int EssenceDropCount { get; private set; }
         public IReadOnlyDictionary<string, int> Stones => _stones;
         public IReadOnlyDictionary<string, int> Rarities => _rarities;
 
@@ -35,10 +39,16 @@ namespace EliteCrafting.Loot
             Kills++;
             StoneCount += plan.Stones.Count;
             GearCount += plan.Gear.Count;
+            EssenceDropCount += plan.Essences.Count;
             foreach (StoneDef stone in plan.Stones)
             {
                 _stones.TryGetValue(stone.Id, out int n);
                 _stones[stone.Id] = n + 1;
+            }
+            foreach (EssenceDrop essence in plan.Essences)
+            {
+                _essences.TryGetValue(essence.Kind, out int n);
+                _essences[essence.Kind] = n + 1;
             }
             foreach (RarityDef rarity in plan.Gear)
             {
@@ -51,8 +61,9 @@ namespace EliteCrafting.Loot
         {
             StringBuilder text = new StringBuilder();
             text.Append($"{Kills} kills, tier {Tier}, stars {Stars}{(Creature != null ? ", as " + Creature : "")}: ");
-            text.Append($"{StoneCount} runes ({PerKill(StoneCount)}/kill), {GearCount} gear ({PerKill(GearCount)}/kill)\n");
+            text.Append($"{StoneCount} runes ({PerKill(StoneCount)}/kill), {EssenceDropCount} essences ({PerKill(EssenceDropCount)}/kill), {GearCount} gear ({PerKill(GearCount)}/kill)\n");
             AppendCounts(text, "runes", _stones, StoneCount);
+            AppendCounts(text, "essences", _essences, EssenceDropCount);
             AppendCounts(text, "gear", _rarities, GearCount);
             return text.ToString();
         }

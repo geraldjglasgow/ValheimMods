@@ -7,14 +7,14 @@ using Object = UnityEngine.Object;
 namespace EliteCrafting.Tables.Window
 {
     /// <summary>
-    /// Arranges the copied crafting panel for the Rune Table (rune-table.md section 6), once per copy: the tabs side by
-    /// side as the game spaces its Craft and Upgrade tabs, the list's top level with the description's (another mod may
+    /// Arranges the copied crafting panel for the Rune Table (rune-table.md section 7), once per copy: the tabs
+    /// (<see cref="TabStrip"/>), the list's top level with the description's (another mod may
     /// have pushed it down for its own bar), and, between the description text and the requirement slots, two labelled
     /// rows of small slots: the runes and the essences. The small "Style" button sits under the name.
     /// </summary>
     internal static class PanelLayout
     {
-        public const int TabCount = 3;
+        public const int TabCount = 4;
         private const float LabelHeight = 22f;
         private const float SlotSize = 44f;
         private const float Gap = 6f;
@@ -22,57 +22,13 @@ namespace EliteCrafting.Tables.Window
 
         public static void Arrange(PanelParts parts, InventoryGui gui, Action<int> tab, Action<int> rune, Action<int> essence)
         {
-            MakeTabs(parts, tab);
+            parts.Tabs = parts.TabTemplate != null ? new TabStrip(parts.Rect, parts.TabTemplate, TabCount, tab) : null;
             AlignList(parts);
             parts.List = new ListRows(gui.m_recipeElementPrefab, parts.Scroll, gui.m_recipeListSpace);
             parts.Cost = new CostRow(parts.Requirements);
             MakeRows(parts, rune, essence);
             PlaceCost(parts);
             PlaceExtra(parts);
-        }
-
-        private static void MakeTabs(PanelParts parts, Action<int> clicked)
-        {
-            Button? template = parts.TabTemplate;
-            if (template == null)
-            {
-                return;
-            }
-            var rect = (RectTransform)template.transform;
-            float step = rect.rect.width * 1.07f;
-            var tabs = new Button[TabCount];
-            for (int i = 0; i < TabCount; i++)
-            {
-                Button tab = i == 0 ? template : Object.Instantiate(template, rect.parent, false);
-                ((RectTransform)tab.transform).anchoredPosition = rect.anchoredPosition + new Vector2(i * step, 0f);
-                tab.onClick = new Button.ButtonClickedEvent();
-                int index = i;
-                tab.onClick.AddListener(() => clicked(index));
-                tabs[i] = tab;
-            }
-            parts.Tabs = tabs;
-            parts.TabOrigin = rect.anchoredPosition;
-            parts.TabStep = step;
-        }
-
-        /// <summary>The shown tabs side by side from the first tab's place, so a hidden one leaves no gap.</summary>
-        public static void PlaceTabs(PanelParts parts, Func<int, bool> shown)
-        {
-            int slot = 0;
-            for (int i = 0; i < parts.Tabs.Length; i++)
-            {
-                if (!shown(i))
-                {
-                    continue;
-                }
-                var rect = (RectTransform)parts.Tabs[i].transform;
-                Vector2 at = parts.TabOrigin + new Vector2(slot * parts.TabStep, 0f);
-                if (rect.anchoredPosition != at)
-                {
-                    rect.anchoredPosition = at;
-                }
-                slot++;
-            }
         }
 
         private static void AlignList(PanelParts parts)
@@ -112,8 +68,8 @@ namespace EliteCrafting.Tables.Window
                 new Rect(text.x, y + LabelHeight, text.width, SlotSize), rune);
             y += LabelHeight + SlotSize + Gap;
             parts.EssenceLabel = Label(parts, text.x, y, text.width);
-            // The pure essence item first (what you have), then the essences to choose from.
-            parts.Essences = new SlotRow(parts.Description, template, Tables.Essences.All.Length + 1,
+            // The five essences, or on the Sockets tab the item's sockets.
+            parts.Essences = new SlotRow(parts.Description, template, Tables.Essences.All.Length,
                 new Rect(text.x, y + LabelHeight, text.width, SlotSize), essence);
         }
 

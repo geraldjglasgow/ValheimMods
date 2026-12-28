@@ -6,7 +6,7 @@ using EliteCrafting.Core;
 namespace EliteCrafting.Tables.Window
 {
     /// <summary>
-    /// The Rune Table's window, open or not (rune-table.md section 6). Opening shows the game's inventory screen with the
+    /// The Rune Table's window, open or not (rune-table.md section 7). Opening shows the game's inventory screen with the
     /// table's panel in the crafting panel's place; it closes with the inventory screen (Esc, Tab, the use key, death,
     /// another screen), when the player walks away, when the table goes, when its ownership is lost or the setting is
     /// switched off. Redrawn only when something it shows changed: the player's inventory, an item's inscriptions, a

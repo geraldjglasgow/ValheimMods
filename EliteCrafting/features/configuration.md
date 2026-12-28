@@ -61,7 +61,7 @@ Charter, and never leave the machine.
 | `1 - General` | `Lock Configuration` | bool | `true` | binding | Charter's binding switch; the server's value governs. When on, every player uses the server's gameplay values and YAML and their own are ignored until they disconnect |
 | `1 - General` | `Inscription effects` | bool | `true` | synced | Master switch for all affix effects. Off: items keep and show their inscriptions, nothing applies (`effects-runtime.md`) |
 | `2 - Runes` | `Modify equipped items` | bool | `true` | synced | Runes may be used on equipped items (`applying-stones.md` section 5) |
-| `2 - Runes` | `Confirm destructive runes` | enum `HoldShift` / `Dialog` / `Off` | `HoldShift` | local | How runes marked `confirm: true` (Cleansing, Serpent) ask first (`applying-stones.md` section 4) |
+| `2 - Runes` | `Confirm destructive runes` | enum `HoldShift` / `Dialog` / `Off` | `HoldShift` | local | How what cannot be undone (runes marked `confirm: true`: the Serpent; inheriting at the Rune Table) asks first (`applying-stones.md` section 4) |
 | `3 - Drops` | `Rune drops` | bool | `true` | synced | Creatures drop runes per the economy drop tables |
 | `3 - Drops` | `Magic item drops` | bool | `true` | synced | Creatures drop pre-rolled magic gear per the economy drop tables |
 | `4 - Commands` | `Read-only commands for everyone` | bool | `true` | synced | `ecraft inspect`, `stats`, `list`, `help` for every player; off makes them admin-only too (`console-commands.md`) |
@@ -76,7 +76,7 @@ Charter, and never leave the machine.
 | `6 - Ground glow (per player)` | `Glow runes` | bool | `false` | local | Runes lying in the world glow in their tint too |
 | `7 - Diagnostics` | `Log rolls` | bool | `false` | local | Log every roll (rune, drop, command) with its inputs and result |
 | `7 - Diagnostics` | `Log effect rebuilds` | bool | `false` | local | Log each aggregate rebuild with the channel totals |
-| `8 - Elite Creatures Reborn` | `Synergy` | bool | `false` | synced | With Elite Creatures Reborn installed: its elite stars (and later its world tier) raise EliteCrafting's drops. No effect without it (`ecr-integration.md`; its numbers are `drops.ecr`) |
+| `8 - Elite Creatures Reborn` | `Elite rewards` | bool | `true` | synced | With Elite Creatures Reborn installed: its stars, mutations and world tier raise EliteCrafting's drops. No effect without it (`ecr-integration.md`; its numbers are `drops.ecr`) |
 
 - Every value is hot-reloaded (ConfigReload's five-second poll) and takes effect without a restart: the display keys
   on the next tooltip and glow tick, `Inscription effects` on the next rebuild, the drop switches on the next kill.
@@ -270,6 +270,7 @@ supplies every default value; this section is the format and its validation. Wha
 | `slots` | list of slot ids (one id accepted) | yes | | Non-empty; each one of `melee_weapon`, `ranged_weapon`, `magic_weapon`, `shield`, `head`, `chest`, `legs`, `cape`, `utility_item`, `tool` |
 | `requires` | map | no | none | Narrower item filter, every key must hold: `skill: [SkillType...]` (any of, against the item's governing skills), `hands: one|two`, `traits: [wears_out|movement_penalty|builds|projectile|ammo|can_parry...]` (all of). Unknown names are errors; an affix no item in its slots can satisfy is a warning |
 | `category` | enum `offense` / `defense` / `utility` | yes | | A grouping for the catalog and the `ecraft list inscriptions <category>` filter |
+| `essence` | `might` / `elements` / `guard` / `swiftness` / `fortune` | no | by `category`: offense `might`, defense `guard`, utility `fortune` | The essence that can guarantee it at the Rune Table (`rune-table.md` section 3) |
 | `exclusion_group` | string | no | none | snake_case. At most one affix of a group per item; an affix is always exclusive with itself |
 | `weight` | number | no | `100` | `>= 0`. The affix's share of the first-stage draw (`rarity.md`). 0 stops new rolls; existing copies keep working |
 | `enabled` | bool | no | `true` | `false`: never rolls, and existing copies are dormant (`item-data.md` section 6) |

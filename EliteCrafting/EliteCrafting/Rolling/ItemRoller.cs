@@ -55,6 +55,24 @@ namespace EliteCrafting.Rolling
         }
 
         /// <summary>
+        /// The Tempering Rune: inscription <paramref name="id"/> rolls its tier and value again and keeps the better of the
+        /// two (<see cref="TemperOps"/>); <paramref name="rolled"/> is what came up.
+        /// </summary>
+        public static RollOutcome Temper(ItemState current, string id, RollContext context, out AffixRoll rolled)
+        {
+            return RollLog.Report("temper " + id, current, TemperOps.Temper(current, id, context, out rolled), context);
+        }
+
+        /// <summary>
+        /// Inheritance: the item becomes <paramref name="to"/> with an old item's inscription and fresh ones beside it
+        /// (<see cref="InheritOps"/>).
+        /// </summary>
+        public static RollOutcome Inherit(ItemState item, RarityDef to, AffixRoll inherited, RollContext context)
+        {
+            return RollLog.Report("inherit " + inherited.Id, item, InheritOps.Inherit(item, to, inherited, context), context);
+        }
+
+        /// <summary>
         /// The Serpent Rune's chaotic reroll: every affix goes; the count is drawn in the rarity's range and every
         /// affix rolls at any tier it defines, uniformly, ignoring the item level, the closed tiers and the floor.
         /// The class pool and the prefix and suffix limits still apply. Fills what the pool can; fails only when it can fill nothing.

@@ -58,7 +58,7 @@ namespace EliteCrafting.Config
         public static ConfigEntry<bool> LogRolls { get; private set; } = null!;
         public static ConfigEntry<bool> LogEffectRebuilds { get; private set; } = null!;
 
-        /// <summary>Synced: Elite Creatures Reborn's stars (and later its world tier) raise our drops (ecr-integration.md).</summary>
+        /// <summary>Synced: Elite Creatures Reborn's stars, mutations and world tier raise our drops (ecr-integration.md).</summary>
         public static ConfigEntry<bool> EcrSynergy { get; private set; } = null!;
 
         internal static void Bind(ConfigFile config)
@@ -89,9 +89,10 @@ namespace EliteCrafting.Config
                 "Salvaging a Magic or Rare item (OpenKeep's Salvage) may give back the rune that raised it to its rarity: " +
                 "an Awakening Rune from Magic, an Ascension Rune from Rare, one time in four."));
             RuneTable = Synced(config.Bind(Stones, "Rune Table", true,
-                "The Rune Table (hammer, Crafting tab, at a workbench): holds runes, banks essence from sacrificed trophies " +
-                "and applies runes to your gear; with the Ascension Rune an essence chooses the kind of inscription it adds, for " +
-                "10 essence per item level. Off: the hammer no longer offers it and tables already built cannot be used; what they hold is kept."));
+                "The Rune Table (hammer, Crafting tab, at a workbench): holds runes and essences and applies them to your gear. An " +
+                "essence added to an Awakening, Recasting or Ascension Rune guarantees one inscription of its kind, for one essence per " +
+                "item level; trophies trade for essences, and an old item can hand an inscription on to a new one. Off: essences do not " +
+                "drop, the hammer no longer offers the table and tables already built cannot be used; what they hold is kept."));
             GemsAndSockets = Synced(config.Bind(Stones, "Gems and sockets", true,
                 "Weapons, staves, armour, shields and backpacks can hold up to three sockets: the Dvergr Chisel cuts one to three into an " +
                 "item that has none, and the eleven very rare gems fill them, each giving a stat that depends on the item. Off: the " +
@@ -101,7 +102,7 @@ namespace EliteCrafting.Config
         private static void BindDisplay(ConfigFile config)
         {
             ConfirmDestructiveStones = Local(config.Bind(Stones, "Confirm destructive runes", ConfirmMode.HoldShift,
-                "How the runes that cannot be undone (Cleansing, Serpent) ask first: hold Shift while clicking, a yes/no dialog, or not at all. Per player."));
+                "How what cannot be undone (the Sealed Rune, inheriting at the Rune Table) asks first: hold Shift while clicking, a yes/no dialog, or not at all. Per player."));
             ColoredItemNames = Local(config.Bind(Display, "Colored item names", true,
                 "Draw magic item names in their rarity color. Per player."));
             TooltipDetailLevel = Local(config.Bind(Display, "Tooltip detail", TooltipDetail.Standard,
@@ -142,8 +143,9 @@ namespace EliteCrafting.Config
         // Gameplay, so a Charter clause: every creature owner rolls with the server's choice (ecr-integration.md 9).
         private static void BindSynergy(ConfigFile config)
         {
-            EcrSynergy = Synced(config.Bind(EliteCreatures, "Synergy", false,
-                "With Elite Creatures Reborn installed: its elite stars (and later its world tier) raise EliteCrafting's drops. No effect without it."));
+            EcrSynergy = Synced(config.Bind(EliteCreatures, "Elite rewards", true,
+                "With Elite Creatures Reborn installed: its stars, mutations and world tier raise EliteCrafting's drops. Elites drop more " +
+                "runes and the essence of their mutation, and each star of a boss is one more chance at a gem. No effect without it."));
         }
 
         private static ConfigEntry<T> Synced<T>(ConfigEntry<T> entry)

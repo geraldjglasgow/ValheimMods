@@ -1,14 +1,14 @@
-using System.Collections.Generic;
 using System.Text;
 using EliteCrafting.Affixes;
 using EliteCrafting.Display;
 using EliteCrafting.Items;
+using EliteCrafting.Rolling;
 using EliteCrafting.Rules;
 using EliteCrafting.Text;
 
 namespace EliteCrafting.Tables.Window
 {
-    /// <summary>The Inscribe tab's words: the chosen gear's description and the rune and essence tooltips.</summary>
+    /// <summary>The Inscribe tab's words: the chosen gear, the rune's description and what the essence or the pick does.</summary>
     internal static class InscribeText
     {
         private const string Gold = "<color=#FFB75C>";
@@ -16,84 +16,56 @@ namespace EliteCrafting.Tables.Window
         public static string Describe(InscribeChoice choice)
         {
             ItemDrop.ItemData item = choice.Item!;
-            ItemState state = ItemState.Read(item);
-            ClassInfo info = ItemClasses.Classify(item);
-            int level = ItemTier.Of(item);
-            var sb = new StringBuilder();
-            sb.Append(Words.Localize("$ecf_table_gear_line", TableWords.ClassName(info), level.ToString(), TableWords.Biome(level)));
-            sb.Append("\n\n");
-            string block = state.IsMagic ? DisplayCache.Block(state, item) : "";
-            sb.Append(block.Length > 0 ? block.Trim('\n') : Words.Localize("$ecf_table_plain"));
+            var sb = new StringBuilder(choice.Tempers ? GearLine(item) : Gear(item));   // tempering shows the inscriptions as pills
             sb.Append("\n\n").Append(RuneLine(choice.Def));
-            sb.Append('\n').Append(SteerLine(choice, info));
+            sb.Append('\n').Append(choice.Tempers ? TemperLine(choice) : SteerLine(choice));
             return sb.ToString();
         }
 
-        public static string RuneTip(StoneDef? def, int stored, int carried)
+        /// <summary>"Swords · item level 4 (Mountains)".</summary>
+        public static string GearLine(ItemDrop.ItemData item)
         {
-            string text = def != null ? Words.Localize(def.Description) : "";
-            return text + "\n\n" + Words.Localize("$ecf_table_rune_counts", stored.ToString(), carried.ToString());
+            int level = ItemTier.Of(item);
+            return Words.Localize("$ecf_table_gear_line", TableWords.ClassName(ItemClasses.Classify(item)), level.ToString(),
+                TableWords.Biome(level));
         }
 
-        private static string RuneLine(StoneDef? def)
+        // The gear line, then the item's inscriptions (or that it has none).
+        private static string Gear(ItemDrop.ItemData item)
         {
-            if (def == null)
-            {
-                return "";
-            }
-            return Gold + Words.Localize(def.Name) + "</color>: " + Words.Localize(def.Description);
+            ItemState state = ItemState.Read(item);
+            string block = state.IsMagic ? DisplayCache.Block(state, item) : "";
+            return GearLine(item) + "\n\n" + (block.Length > 0 ? block.Trim('\n') : Words.Localize("$ecf_table_plain"));
         }
 
-        // Whether the rune works on the item's rarity (Ascension: Magic only).
-        private static bool AscensionTakes(InscribeChoice choice)
+        private static string RuneLine(StoneDef? def) =>
+            def == null ? "" : Gold + Words.Localize(def.Name) + "</color>: " + Words.Localize(def.Description);
+
+        private static string TemperLine(InscribeChoice choice)
         {
-            string? rarity = ItemState.Read(choice.Item!).RarityId ?? ActiveRules.Current.Economy.BaseRarity?.Id;
-            return rarity != null && choice.Def != null && choice.Def.AppliesToRarity(rarity);
+            ItemDrop.ItemData item = choice.Item!;
+            bool any = choice.Line != null || TemperOps.Candidates(ItemState.Read(item), RollContext.For(item)).Count > 0;
+            return Words.Localize(any ? "$ecf_table_pick_line" : "$ecf_table_no_line");
         }
 
-        private static string SteerLine(InscribeChoice choice, ClassInfo info)
+        private static string SteerLine(InscribeChoice choice)
         {
             if (!TableIcons.Steers(choice.Def))
             {
                 return Words.Localize("$ecf_table_no_steer");
             }
-            Essence? essence = choice.Essence;
+            Essence? essence = choice.Steering;
             if (essence == null)
             {
                 return Words.Localize("$ecf_table_pick_essence", choice.EssenceCost.ToString());
             }
-            (int favoured, int total) = Share(essence, info.ClassId);
-            if (favoured == 0)
+            string name = TableWords.EssenceName(essence);
+            if (!choice.RuneApplies)
             {
-                return Words.Localize("$ecf_table_steer_none", TableWords.EssenceName(essence));
+                return Words.Localize("$ecf_table_steer_other", Words.Localize(choice.Def!.Name), name);
             }
-            if (!AscensionTakes(choice))
-            {
-                return Words.Localize("$ecf_table_steer_magic_only", TableWords.EssenceName(essence));
-            }
-            return Words.Localize("$ecf_table_steer", TableWords.EssenceName(essence), favoured.ToString(), total.ToString(),
-                choice.EssenceCost.ToString());
-        }
-
-        // How many of the inscriptions this item's class can roll the essence steers toward.
-        private static (int Favoured, int Total) Share(Essence essence, string? classId)
-        {
-            int favoured = 0;
-            int total = 0;
-            IReadOnlyList<PoolEntry> pool = ActiveRules.Current.Affixes.Pool(classId);
-            foreach (PoolEntry entry in pool)
-            {
-                if (!entry.Def.Enabled || entry.Def.Weight <= 0f)
-                {
-                    continue;
-                }
-                total++;
-                if (essence.Inscriptions.Contains(entry.Def.Id))
-                {
-                    favoured++;
-                }
-            }
-            return (favoured, total);
+            int count = EssencePills.Of(choice.Item!, essence, choice.Def!).Count;
+            return Words.Localize("$ecf_table_steer", name, count.ToString(), choice.EssenceCost.ToString());
         }
     }
 }

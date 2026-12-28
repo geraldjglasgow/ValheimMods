@@ -11,12 +11,13 @@ namespace EliteCrafting.Loot
     /// </summary>
     public readonly struct EcrFacts
     {
-        private EcrFacts(bool full, bool resolved, int stars, bool worthless, int tier)
+        private EcrFacts(bool full, bool resolved, int stars, int mutations, bool worthless, int tier)
         {
             Present = true;
             ReadFull = full;
             Resolved = resolved;
             Stars = stars;
+            Mutations = mutations;
             Worthless = worthless;
             HasTier = tier >= 0;
             Tier = Math.Max(0, tier);
@@ -34,13 +35,16 @@ namespace EliteCrafting.Loot
         /// <summary><c>ecr_stars</c>, never below 0 (a negative or unreadable value is 0).</summary>
         public int Stars { get; }
 
+        /// <summary><c>ecr_mask</c>: its mutations, a bit each (<see cref="EcrMutations"/>); 0 for none.</summary>
+        public int Mutations { get; }
+
         /// <summary>
         /// Pays nothing, as ECR's own loot rules say: a Phantom copy (<c>ecr_phantom_of</c>), a Cloning decoy
         /// (<c>ecr_clone_of</c>), or the first of a Tethered pair to fall while its partner still stands (<c>ecr_tether</c>).
         /// </summary>
         public bool Worthless { get; }
 
-        /// <summary><c>ecr_tier</c> is on the creature (not yet written by any ECR release, DECISIONS ECR-6).</summary>
+        /// <summary><c>ecr_tier</c> is on the creature: ECR writes it above world tier 0.</summary>
         public bool HasTier { get; }
 
         public int Tier { get; }
@@ -49,10 +53,10 @@ namespace EliteCrafting.Loot
         public bool UsesStars => ReadFull && Resolved;
 
         /// <summary>The ECR part of a roll input: the star table switch and the world tier terms.</summary>
-        public EcrRoll Roll => new EcrRoll(UsesStars, ReadFull && HasTier, Tier);
+        public EcrRoll Roll => new EcrRoll(UsesStars, ReadFull && HasTier, Tier, UsesStars ? Mutations : 0);
 
         /// <summary>
-        /// Reads the creature's ECR keys. <paramref name="full"/> (the synergy is on) adds the star and tier reads; the
+        /// Reads the creature's ECR keys. <paramref name="full"/> (the synergy is on) adds the star, mutation and tier reads; the
         /// copy marks are read whenever ECR is present, synergy or not (ECR-7). ECR absent: nothing is read.
         /// </summary>
         public static EcrFacts Read(ZDO zdo, bool full)
@@ -65,11 +69,11 @@ namespace EliteCrafting.Loot
                 || zdo.GetZDOID(EcrKeys.CloneOfHash) != ZDOID.None || TetherStanding(zdo);
             if (!full)
             {
-                return new EcrFacts(false, false, 0, worthless, -1);
+                return new EcrFacts(false, false, 0, 0, worthless, -1);
             }
             bool resolved = zdo.GetBool(EcrKeys.ResolvedHash);
             int stars = Math.Max(0, zdo.GetInt(EcrKeys.StarsHash));
-            return new EcrFacts(true, resolved, stars, worthless, zdo.GetInt(EcrKeys.TierHash, -1));
+            return new EcrFacts(true, resolved, stars, zdo.GetInt(EcrKeys.MaskHash), worthless, zdo.GetInt(EcrKeys.TierHash, -1));
         }
 
         /// <summary>
@@ -91,9 +95,10 @@ namespace EliteCrafting.Loot
     /// </summary>
     public readonly struct EcrRoll
     {
-        public EcrRoll(bool starsFromEcr, bool hasTier, int tier)
+        public EcrRoll(bool starsFromEcr, bool hasTier, int tier, int mutations)
         {
             StarsFromEcr = starsFromEcr;
+            Mutations = mutations;
             HasTier = hasTier;
             Tier = tier;
         }
@@ -105,5 +110,8 @@ namespace EliteCrafting.Loot
         public bool HasTier { get; }
 
         public int Tier { get; }
+
+        /// <summary>The creature's mutations, a bit each; they choose its essence (<see cref="EssenceDrops"/>).</summary>
+        public int Mutations { get; }
     }
 }

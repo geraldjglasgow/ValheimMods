@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.12.0
+
+- Five new essences: Might, Elements, Guard, Swiftness, Fortune. Added to an Awakening, Recasting or Ascension Rune, one guarantees an inscription of its kind.
+- Recasting works on Rare items.
+- Tempering Rune (was Cleansing): rerolls one inscription, keeps the better.
+- Rune Table: Inherit moves an old item's inscription to a new one; Trade turns trophies into any essence.
+- Starred and mutated creatures and bosses drop essence; `Synergy` is now `Elite rewards`, on by default.
+- Fixed: tools, pickaxes and fishing rods could never become Magic.
+- 23 weak inscriptions no longer roll; items keep theirs.
+- Both YAML files are rewritten, the old ones saved as `.bak`.
+- Update the server and every client together.
+
 ## 0.11.4
 
 - Hamstring, Numbing Blow and the rune effect icons moved onto a shared library; no change in play.

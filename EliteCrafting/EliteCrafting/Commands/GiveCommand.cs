@@ -2,19 +2,20 @@ using System.Collections.Generic;
 using EliteCrafting.Core;
 using EliteCrafting.Items;
 using EliteCrafting.Rules;
+using EliteCrafting.Tables;
 using UnityEngine;
 
 namespace EliteCrafting.Commands
 {
     /// <summary>
-    /// <c>ecraft give &lt;rune_id&gt;|all [count]</c> (console-commands.md section 3): runes into the caller's own
-    /// inventory, the rest dropped at their feet. <c>count</c> 1-9999, default 1. <c>all</c> gives <c>count</c> of every
-    /// enabled rune. A single id may name a disabled rune or a rune missing from the YAML (its prefab is still
+    /// <c>ecraft give &lt;rune_id&gt;|&lt;essence&gt;|all [count]</c> (console-commands.md section 3): runes or an essence
+    /// (<c>might</c>, <c>elements</c>, ...) into the caller's own inventory, the rest dropped at their feet. <c>count</c>
+    /// 1-9999, default 1. <c>all</c> gives <c>count</c> of every enabled rune. A single id may name a disabled rune or a rune missing from the YAML (its prefab is still
     /// registered, RC-3); the reply says so. The prefab comes from the Items area's registry. Local player only.
     /// </summary>
     internal static class GiveCommand
     {
-        public const string Grammar = "ecraft give <rune_id>|all [count]";
+        public const string Grammar = "ecraft give <rune_id>|<essence>|all [count]";
 
         public static void Run(CommandCall call)
         {
@@ -25,13 +26,21 @@ namespace EliteCrafting.Commands
                 call.Fail(player == null ? "needs a player in the world." : "which rune?", Grammar);
                 return;
             }
-            if (!Counts.TryParse(call, 1, 1, 9999, 1, out int count, Grammar))
+            if (Counts.TryParse(call, 1, 1, 9999, 1, out int count, Grammar))
             {
-                return;
+                Give(call, player, id, count);
             }
+        }
+
+        private static void Give(CommandCall call, Player player, string id, int count)
+        {
             if (id == "all")
             {
                 GiveAll(call, player, count);
+            }
+            else if (EssenceKinds.IsKnown(id) && EssenceItems.Get(id) is { } essence)
+            {
+                call.Reply(Placed(essence, count, InventorySpawn.GiveStack(player, essence, count)));
             }
             else
             {

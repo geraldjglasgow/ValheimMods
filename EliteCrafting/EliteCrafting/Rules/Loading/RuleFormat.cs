@@ -8,9 +8,10 @@ namespace EliteCrafting.Rules
 {
     /// <summary>
     /// The YAML file format (classes-and-tiers.md section 7), one number per family (<see cref="FamilySpec.Format"/>):
-    /// the inscriptions carry <c>format: 4</c> (format 3 had the health-critical inscriptions), the economy
-    /// <c>format: 3</c> (format 2 had six inscriptions on Rare, thirteen-tier ladders and the Shaping and Consecrated
-    /// Runes; format 1, no line, slots and a seven-tier window). An older text is never merged: an old main file on disk is renamed to
+    /// the inscriptions carry <c>format: 5</c> (format 4 had no <c>essence</c> and rolled the retired inscriptions; format 3
+    /// had the health-critical ones), the economy <c>format: 4</c> (format 3 had the Cleansing Rune and no essence drops;
+    /// format 2 six inscriptions on Rare, thirteen-tier ladders and the Shaping and Consecrated Runes; format 1, no line,
+    /// slots and a seven-tier window). An older text is never merged: an old main file on disk is renamed to
     /// <c>&lt;name&gt;.v&lt;old format&gt;.bak</c> and the new default written in its place, an old extra file and any old
     /// text the server pushes are skipped, each with a warning. Read from the raw text, so a file with a syntax error
     /// elsewhere still has its format known.

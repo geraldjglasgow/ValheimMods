@@ -7,7 +7,7 @@ namespace EliteCrafting.Affixes
     /// Why an item's state was written, and the API's item-changed listeners (api.md section 5). A writer opens a scope
     /// around its <see cref="ItemState.Write"/> (<c>using (ItemChanges.Because(ItemChanges.Drop))</c>), so the reason
     /// travels without a parameter on the write path; <see cref="ItemStateCache"/> raises the listeners after every
-    /// successful write with the reason in force. Reasons: <c>rune:&lt;id&gt;</c>, <c>drop</c>, <c>command</c>,
+    /// successful write with the reason in force. Reasons: <c>rune:&lt;id&gt;</c>, <c>inherit</c>, <c>drop</c>, <c>command</c>,
     /// <c>api</c>, <c>migration</c> (reserved: format migrations happen in memory and are stored by the next write of
     /// another reason), and <c>other</c> for a write outside every scope. Main thread only.
     /// </summary>
@@ -15,6 +15,7 @@ namespace EliteCrafting.Affixes
     {
         public const string Drop = "drop";
         public const string Command = "command";
+        public const string Inherit = "inherit";
         public const string Api = "api";
         public const string Migration = "migration";
         public const string Other = "other";

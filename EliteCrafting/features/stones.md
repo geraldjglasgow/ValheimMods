@@ -13,8 +13,11 @@ YAML fields** are `economy-yaml.md`.
 Numbers are defaults and all of them are configurable in the `runes:` section of `EliteCrafting_economy*.yml`. The
 YAML can tune or disable a rune; it cannot add one.
 
-**Status: the six runes built 2026-10-02 (user decision), the Recasting Rune added 2026-10-04 (user decision); not
-tested in game.**
+**Status: five runes since 2026-12-25** (user decision): Awakening, Recasting (Magic and Rare), Ascension, Tempering and the
+Serpent (players: the Sealed Rune). The Tempering Rune took the Cleansing Rune's place and kept its id `cleansing`, prefab
+and tablet, so held stacks carried over. Shaping and Consecrated were removed on 2026-10-07; where this file still names
+them it is history. Counts are Magic 2, Rare 3. Rolls checked offline; Awakening, Recasting, Ascension and Tempering used in game
+2026-12-25 (rune-table.md section 8), the Sealed Rune not.
 
 ---
 
@@ -92,7 +95,10 @@ section 2).
 | `$ecf_msg_not_enough_stones` | You need $1 $2 for this. | all with cost above 1 |
 | `$ecf_msg_affixes_full` | This item cannot hold another inscription. | Shaping, Consecrated |
 | `$ecf_msg_no_eligible_affix` | No inscription can roll on this item. | Awakening, Shaping, Recasting, Ascension, Consecrated (dry run) |
-| `$ecf_msg_confirm_required` | Hold Shift to use the $1. | Cleansing, Serpent (hold-Shift mode) |
+| `$ecf_msg_temper_nothing` | Every inscription on $1 is already the best it can hold. | Tempering |
+| `$ecf_msg_temper_best` | $1 is already the best this item can hold. | Tempering |
+| `$ecf_msg_temper_at_table` | Pick the inscription to temper at the Rune Table. | Tempering |
+| `$ecf_msg_confirm_required` | Hold Shift to use the $1. | Serpent (hold-Shift mode) |
 
 The confirm dialog (dialog mode) uses `$ecf_ui_confirm_title` ("Use the $1?") and `$ecf_ui_confirm_body` ("$2
 cannot be undone."); they are labels, not refusals.
@@ -108,7 +114,8 @@ Shown on success. Owned here so every rune has one; styling is the display file'
 | `$ecf_msg_promoted` | $1 rises to $2. | Awakening, Ascension |
 | `$ecf_msg_affix_added` | $1 gains $2. | Shaping, Consecrated |
 | `$ecf_msg_rerolled` | $1 is recast with new inscriptions. | Recasting |
-| `$ecf_msg_stripped` | $1 is cleansed. | Cleansing |
+| `$ecf_msg_tempered` | Tempered: $1 (the new roll) | Tempering |
+| `$ecf_msg_temper_held` | No better: $1 (the roll not kept) | Tempering |
 | `$ecf_msg_corrupt_seal` | The Serpent seals $1. Nothing else changes. | Serpent, `seal_only` |
 | `$ecf_msg_corrupt_add` | The Serpent seals $1 and grants $2. | Serpent, `add_inscription` |
 | `$ecf_msg_corrupt_chaos` | The Serpent seals $1 and twists every inscription. | Serpent, `chaotic_reroll` |
@@ -120,7 +127,7 @@ Shown on success. Owned here so every rune has one; styling is the display file'
 These hold for every rune unless its own section says otherwise; the per-rune tables below repeat only what differs
 or needs stating.
 
-- **Sealed** items refuse every rune (`$ecf_msg_sealed`). Sealed is permanent: not even Cleansing lifts it
+- **Sealed** items refuse every rune (`$ecf_msg_sealed`). Sealed is permanent: no rune lifts it
   (`../DECISIONS.md` STN-1).
 - **Equipped** items may be modified by default (synced setting, default on). When on, the equipment rebuild runs on
   commit. When off, `$ecf_msg_equipped`.
@@ -132,12 +139,10 @@ or needs stating.
   - they **count** toward the rarity's minimum and maximum (they occupy space until removed), so they can make an
     item full for Shaping and Consecrated;
   - promotion, Shaping and Consecrated keep them;
-  - Cleansing and the Serpent's `chaotic_reroll` remove them - that is how a player clears them; Recasting replaces
-    one when it is among the inscriptions it picks.
+  - Recasting and the Serpent's `chaotic_reroll` remove them - that is how a player clears them; Tempering skips them.
 - The item's **vanilla upgrade level**, durability, crafter name and variant are untouched by every rune.
 - **Tier ceiling and window** apply to every roll except the Serpent's `chaotic_reroll` (`item-tier.md` section 6).
-- **The Serpent never changes the rarity.** Promotion (Awakening, Ascension) and Cleansing are the only ways an item
-  changes rarity.
+- **Only promotion changes the rarity** (Awakening, Ascension, inheriting at the Rune Table); nothing lowers it.
 - **Cost** defaults to 1 for every rune at every rarity; 0 makes a rune free.
 - **Tier floor** (`tier_floor`) defaults to none for every rune. Set, it is the weakest inscription tier the rune's
   added inscriptions may roll.
@@ -148,28 +153,25 @@ or needs stating.
 
 | id | Display name | Prefab | Verb | applies_to | Cost | Confirm | Does |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `awakening` | Awakening Rune | `ECF_Awakening` | promote | normal | 1 | no | Normal -> Magic, one inscription |
-| `shaping` | Shaping Rune | `ECF_Shaping` | add | magic | 1 | no | one more inscription on a Magic item (up to 2) |
-| `recasting` | Recasting Rune | `ECF_Recasting` | reroll | magic | 1 | no | one to all of its inscriptions rolled again in place, never fewer, still Magic |
-| `ascension` | Ascension Rune | `ECF_Ascension` | promote | magic | 1 | no | Magic -> Rare, inscriptions kept, filled to at least three |
-| `consecrated` | Consecrated Rune | `ECF_Consecrated` | add | rare | 1 | no | one more inscription on a Rare item (up to 6) |
-| `cleansing` | Cleansing Rune | `ECF_Cleansing` | strip | magic, rare | 1 | **yes** | back to Normal, every inscription gone |
-| `serpent` | Serpent Rune | `ECF_Serpent` | corrupt | magic, rare | 1 | **yes** | one of three outcomes, then sealed for good |
+| `awakening` | Awakening Rune | `ECF_Awakening` | promote | normal | 1 | no | Normal -> Magic, two inscriptions |
+| `recasting` | Recasting Rune | `ECF_Recasting` | reroll | magic, rare | 1 | no | every inscription replaced by a new one, the rarity stays |
+| `ascension` | Ascension Rune | `ECF_Ascension` | promote | magic | 1 | no | Magic -> Rare, inscriptions kept, a third added |
+| `cleansing` | Tempering Rune | `ECF_Cleansing` | temper | magic, rare | 1 | no | one inscription rolls its tier and value again, the better roll stays |
+| `serpent` | Sealed Rune | `ECF_Serpent` | corrupt | magic, rare | 1 | **yes** | one of three outcomes, then sealed for good |
 
-**Only these seven ids exist.** The list is fixed in code (`StoneCatalog`); a `runes:` entry with any other id is an
-error, and an entry may name no prefab but its own. Display-name localization: `$ecf_stone_<id>`, description
-`$ecf_stone_<id>_desc`.
+**Only these five ids exist** (and the chisel and gems, sockets.md). The list is fixed in code (`StoneCatalog`); a `runes:`
+entry with any other id is an error, and an entry may name no prefab but its own. Display-name localization:
+`$ecf_stone_<id>`, description `$ecf_stone_<id>_desc`.
 
-**The path of an item:** Normal -> Awakening -> Magic (1) -> Shaping -> Magic (2) -> Ascension -> Rare (3) ->
-Consecrated, three times -> Rare (6). Shaping is optional: Ascension on a one-inscription Magic item adds two.
-Recasting rerolls a Magic item the player does not like, as often as they have runes, before it goes on.
-Cleansing returns any unsealed Magic or Rare item to Normal; the Serpent ends the path.
+**The path of an item:** Awakening makes it Magic (2), Recasting rerolls it as often as the player likes, Ascension makes it
+Rare (3), Recasting still works, Tempering raises the inscriptions worth keeping, the Sealed Rune ends it. At the Rune Table
+an essence steers the first three (rune-table.md section 4).
 
 ---
 
 # 6. The confirm gate
 
-Cleansing and the Serpent Rune (`confirm: true`) cannot be undone.
+The Serpent Rune (`confirm: true`) and inheriting at the Rune Table cannot be undone.
 
 - **Hold-Shift (default):** clicking without Shift held refuses with `$ecf_msg_confirm_required`; clicking with Shift
   applies.
@@ -216,83 +218,42 @@ Ascension Magic -> Rare.
 
 ---
 
-# 8. Shaping and Consecrated (verb `add`)
+# 8. Recasting Rune (verb `reroll`)
 
-Adds one inscription, up to the rarity's maximum: Shaping on a Magic item (up to 2), Consecrated on a Rare item (up
-to 6).
-
-## Behaviour
-
-1. Checks. Refused when the item already holds its rarity's maximum (dormant inscriptions counted).
-2. Roll one inscription (`rarity.md` section 4) under the item's ceiling and window.
-3. Success: exactly one inscription added, at the end of the list.
-
-## Edge cases
+Rolls the item completely fresh at its own rarity (user decision 2026-10-05; Rare since 2026-12-25): every inscription,
+dormant ones included, goes, and as many as the rarity holds are drawn. An essence guarantees one of them. No confirm gate:
+it is the rune a player spends again and again (an owner can set `confirm: true`).
 
 | Situation | Result | Message |
 | --- | --- | --- |
-| Item full (count >= rarity maximum) | refused | `affixes_full` |
-| Item full only because of dormant inscriptions | refused - Cleansing clears them, with everything else | `affixes_full` |
-| Every candidate excluded (same id / exclusion group / slot / requirements) | refused | `no_eligible_affix` |
-| Wrong rarity (Shaping on a Rare item, Consecrated on a Magic item) | refused | `wrong_rarity` |
-| Sealed (including a Serpent item past its maximum) | refused | `sealed` |
-| Equipped | allowed; rebuild | - |
-
----
-
-# 8a. Recasting Rune (verb `reroll`)
-
-Rerolls a Magic item (user decision 2026-10-04: the "alteration" currency, renamed). It **never removes an
-inscription** (user decision 2026-10-04, same day): between one and all of the item's inscriptions are rolled again,
-each in its own place, and the rest stay. How many is uniform in 1..count, then which ones uniformly; on a
-two-inscription item it rerolls one half the time and both the other half. Each new inscription rolls under the item's
-ceiling and window and the rune's `tier_floor`. The rarity and the count never change.
-
-## Behaviour
-
-1. Checks (section 1). No precondition of its own beyond the rarity: a Magic item with one inscription or two.
-2. Pick the inscriptions to replace, then draw as many on a copy holding only the kept ones: a replaced inscription may
-   come back (a new draw, not an exclusion), a kept one cannot come twice.
-3. Success: each new inscription takes the place of the one it replaces.
-
-Judgement calls: **no confirm gate** by default (it is the rune a player spends again and again; an owner can set
-`confirm: true`); about as common as Shaping in the drop tables (`drops.md` section 5).
-
-## Edge cases
-
-| Situation | Result | Message |
-| --- | --- | --- |
-| Dormant inscriptions present | picked like any other; a picked one is replaced by an active one, an unpicked one stays | `rerolled` |
-| The pool cannot replace every picked inscription | refused, nothing changes (never fewer inscriptions) | `no_eligible_affix` |
-| A Magic item with no inscription at all (broken data) | rolled fresh at its rarity, 1-2 | `rerolled` |
-| An owner put the base rarity (Normal) in its `applies_to` | refused: a Normal item holds no inscriptions | `wrong_rarity` |
-| An owner put `rare` in its `applies_to` | works: one to all of the Rare item's inscriptions rerolled | `rerolled` |
+| The pool cannot supply the rarity's minimum | refused, nothing changes | `no_eligible_affix` |
+| Normal | not in `applies_to` | `wrong_rarity` |
 | Sealed | refused | `sealed` |
 | Equipped | allowed; rebuild | - |
 
 ---
 
-# 9. Cleansing Rune (verb `strip`), confirm gate
+# 9. Tempering Rune (verb `temper`)
 
-Strips an item back to Normal.
+One inscription the player picks rolls its tier and value again, by the ordinary odds of the item's level and class
+(weaker tiers more often), and **the better of the old and the new roll stays** (user decision 2026-12-25: it never makes a
+line worse, so the Sealed Rune stays the one gamble). The rune is used either way. On Deep North gear a line starting at
+its weakest reaches T3 after about 6 runes and T1 after about 36.
 
-## Behaviour
-
-1. Checks, including the confirm gate.
-2. Remove every inscription, dormant ones included; the rarity becomes the base rarity.
-3. **Kept**: vanilla upgrade level, durability, crafter, variant (none of them live in our keys), and unreadable
-   segments (`item-data.md` section 4: never destroyed).
-4. Success: the item is Normal with no inscriptions. It may be awakened again.
-
-## Edge cases
+- **Which inscriptions** (`TemperOps.CanImprove`): active, with a value (not an on/off one), below the best this item can
+  roll of it. One its class no longer rolls tempers as an `allowed` one (its top tiers closed).
+- **The pick**: at the Rune Table, a pill (`StoneJob.Line`). Clicked onto an item, the rune takes the only candidate, or asks
+  about each in turn with the game's yes/no popup, the one tempered last on that item first (`LineChooser`).
+- Only one inscription can change; its id, the others, the rarity, sockets and gems never do.
 
 | Situation | Result | Message |
 | --- | --- | --- |
-| Normal | not in `applies_to` | `wrong_rarity` |
-| Sealed | refused (sealed is permanent) | `sealed` |
-| Rare with six inscriptions | stripped to Normal like any other | - |
-| Equipped | allowed; rebuild | - |
-| No Shift held (hold-Shift mode) | refused | `confirm_required` |
+| Better roll | the inscription takes it | `tempered` |
+| Same or weaker roll | nothing changes, the rune is used | `temper_held` |
+| Nothing on the item can improve | refused | `temper_nothing` |
+| The picked one cannot improve | refused | `temper_best` |
+| Several candidates and no popup available | refused | `temper_at_table` |
+| Sealed, Normal | refused | `sealed`, `wrong_rarity` |
 
 ---
 
@@ -373,8 +334,8 @@ so draws afresh; the player never saw the first draw.
 - [ ] Every refusal and feedback message id localized
 - [ ] Awakening and Ascension: one rarity up, the counts of section 7
 - [ ] Shaping and Consecrated: one more inscription, refused when full
-- [ ] Recasting: one to all inscriptions rerolled in place, the count never drops, still Magic; refused on Normal and Rare
-- [ ] Cleansing: back to Normal, confirm gate
+- [ ] Recasting: every inscription replaced, Magic stays Magic and Rare stays Rare; refused on Normal
+- [ ] Tempering: one picked line, never worse, the rune used either way
 - [ ] Serpent: three outcomes and their fallbacks, seal, rarity unchanged
 - [ ] Confirm gate: hold-Shift / dialog / off, client preference
 - [ ] Prefabs registered for disabled runes
@@ -387,6 +348,7 @@ so draws afresh; the player never saw the first draw.
 | 2026-10-02 | Rewritten for the six runes and three rarities (user decision); built. Not tested in game. | pending |
 | 2026-10-04 | The Recasting Rune, verb `reroll` (user decision); built. Not tested in game. | pending |
 | 2026-10-04 | Recasting never removes an inscription: it rerolls one to all of them in place (user decision); built. Not tested in game. | pending |
+| 2026-12-25 | Tempering replaces Cleansing (verb `temper` for `strip`), Recasting on Rare, essence for every rolling rune (user decision); rolls checked offline. | pending |
 
 ---
 

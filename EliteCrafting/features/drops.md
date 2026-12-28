@@ -160,16 +160,17 @@ table**, so the per-kill rune chance is unchanged and the draw is shared among t
 
 Recasting is half of every drop and the Dvergr Chisel 10% in the Meadows, one more per tier (user 2026-10-08:
 "recasting rune drop rates need to be buffed. like 50% starting", "10% chance to drop chisel T1, and it goes up"); the
-other runes share the rest in their old proportions: Awakening most of all early, Ascension from the Black Forest on,
-Cleansing everywhere, the Serpent from the Swamp on. Each column adds to 100, so a weight is a percent.
+other runes share the rest: Awakening most of all early, Ascension from the Black Forest on (every boss but Eikthyr gives
+one too), Tempering (`cleansing`) more in later biomes, where there is more to temper (2026-12-25), the Serpent from the
+Swamp on. Each column adds to 100, so a weight is a percent.
 
 | Rune | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| awakening | 37 | 26 | 21 | 18 | 15 | 14 | 12 | 10 |
+| awakening | 30 | 20 | 14 | 12 | 10 | 8 | 7 | 6 |
 | recasting | 50 | 50 | 50 | 50 | 50 | 50 | 50 | 50 |
-| ascension | 0 | 10 | 12 | 13 | 13 | 12 | 12 | 11 |
-| cleansing | 3 | 3 | 3 | 3 | 4 | 4 | 4 | 5 |
-| serpent | 0 | 0 | 2 | 3 | 4 | 5 | 6 | 7 |
+| ascension | 0 | 8 | 9 | 9 | 9 | 9 | 8 | 8 |
+| cleansing | 10 | 11 | 13 | 14 | 14 | 14 | 14 | 14 |
+| serpent | 0 | 0 | 2 | 2 | 3 | 4 | 5 | 5 |
 | dvergr_chisel | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 |
 
 With `Gems and sockets` off the chisel's share goes to the runes.
@@ -347,13 +348,13 @@ rune chance),
 
 ---
 
-# 12. Elite Creatures Reborn - Phase 2, off by default
+# 12. Elite Creatures Reborn - on by default since 2026-12-25
 
 Ours-to-ours, config-gated, no hard dependency: when enabled and ECR is present, ECR's own star count replaces the
 vanilla level in the star multiplier, and an ECR world tier can add a multiplier. **Specified in
 `ecr-integration.md`** (2026-09-23), including one rule that applies whenever ECR is present, switch or not: ECR's
 worthless creatures (the Cloven twin, Phantom husks) drop nothing from this mod. Built 2026-09-23, not tested in game;
-the world-tier term is inert until ECR records a tier (DECISIONS ECR-6).
+ECR writes its world tier (above 0) and mutations, and both count: section 15 and `ecr-integration.md` 5b.
 
 ---
 
@@ -378,6 +379,27 @@ each gear item. Nothing reflective, nothing that allocates per kill beyond the s
 - Rune and gear tables are server-synced and lockable. A client that owns a creature (no dedicated server, or a
   zone it owns) rolls under the server's tables.
 - Ground glow is spawned locally by each client from the item's replicated rarity (display file); no netcode here.
+
+---
+
+# 15. Essences
+
+User decision 2026-12-25 ("Essence comes from hard creatures"): the essences that steer runes at the Rune Table
+(rune-table.md section 3) drop from what is hard to kill, in `drops.essences`, planned by `Loot/EssenceDrops` beside the
+runes and spawned the same way.
+
+| Who | What | Default |
+| --- | --- | --- |
+| A creature with stars or a mutation | a chance at one kind: `star_chance` percent per star plus `mutation_chance` when mutated, at most 100 | 20, 20 |
+| A boss | always `boss_kinds` different kinds, one more per star, at most all five | 2 |
+| A plain creature, a chest | none | - |
+
+- **How many**: `amount` by tier, 1 (Meadows) to 8 (Deep North). One essence per item level is one use, so one drop pays for
+  one use on gear of the creature's own biome.
+- **Which kind**: with Elite Creatures Reborn, the mutation's own (`ecr-integration.md` 5b); otherwise random.
+- Stars are the game's, or ECR's while `Elite rewards` is on. Not capped by `max_runes_per_kill`; Fateweaver and creature
+  multipliers do not apply (a multiplier of 0 still blocks everything).
+- None while `Rune drops` or `Rune Table` is off: there is nowhere to use them.
 
 ---
 

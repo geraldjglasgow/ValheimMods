@@ -19,7 +19,7 @@ namespace EliteCraftingLink
         /// <summary>Ascension Rune: Magic to Rare, a third inscription.</summary>
         public const string Ascension = "ECF_Ascension";
 
-        /// <summary>Cleansing Rune: back to Normal.</summary>
+        /// <summary>Tempering Rune since EliteCrafting 0.12.0 (it kept the Cleansing Rune's prefab): one inscription rolled again, the better roll kept.</summary>
         public const string Cleansing = "ECF_Cleansing";
 
         /// <summary>Sealed Rune (id <c>serpent</c>): corrupts and seals an item.</summary>

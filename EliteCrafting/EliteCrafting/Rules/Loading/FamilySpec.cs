@@ -3,8 +3,8 @@ namespace EliteCrafting.Rules
     /// <summary>The fixed facts of one YAML family: file pattern, main file, embedded default, sync key, id lists.</summary>
     internal sealed class FamilySpec
     {
-        public static readonly FamilySpec Affixes = new FamilySpec("EliteCrafting_inscriptions", "ecf_inscriptions", new[] { "inscriptions" }, 4);
-        public static readonly FamilySpec Economy = new FamilySpec("EliteCrafting_economy", "ecf_economy", new[] { "rarities", "runes", "classes" }, 3);
+        public static readonly FamilySpec Affixes = new FamilySpec("EliteCrafting_inscriptions", "ecf_inscriptions", new[] { "inscriptions" }, 5);
+        public static readonly FamilySpec Economy = new FamilySpec("EliteCrafting_economy", "ecf_economy", new[] { "rarities", "runes", "classes" }, 4);
 
         private FamilySpec(string prefix, string syncKey, string[] idLists, int format)
         {

@@ -7,26 +7,13 @@ using EliteCrafting.Text;
 
 namespace EliteCrafting.Tables.Window
 {
-    /// <summary>One inscription shown as a pill: its name, and the hover box's topic and text.</summary>
-    internal readonly struct Pill
-    {
-        public Pill(string name, string text)
-        {
-            Name = name;
-            Text = text;
-        }
-
-        public string Name { get; }
-        public string Text { get; }
-    }
-
     /// <summary>
-    /// What the Ascension Rune can add to an item with an essence chosen (user request 2026-10-07: "show the possible mods
-    /// you can roll when selecting an essence"): exactly the candidates its draw would pick from (<see cref="AffixDraw"/>
-    /// with the essence's inscriptions only, on the item as Ascension leaves it: a Magic item raised to Rare), each worded
+    /// What a rune can give an item with an essence added (user request 2026-10-07: "show the possible mods you can roll
+    /// when selecting an essence"): exactly the candidates its guaranteed draw would pick from (<see cref="AffixDraw"/>, on
+    /// the item as the rune leaves it: Recasting clears it, a promotion keeps what it has at the next rarity), each worded
     /// for its hover box: the line at its best value here, the range and tiers this item level can roll, prefix or suffix.
-    /// A Normal or Rare item, which Ascension does not take, shows what the essence covers on its kind of item (as a Rare
-    /// item of its class and level), so the pills always answer "what can this essence give this item".
+    /// An item the rune does not take shows everything the essence covers on its kind of item, so the pills always answer
+    /// "what can this essence give this item".
     /// </summary>
     internal static class EssencePills
     {
@@ -36,17 +23,13 @@ namespace EliteCrafting.Tables.Window
         public static List<Pill> Of(ItemDrop.ItemData item, Essence essence, StoneDef rune)
         {
             var pills = new List<Pill>();
-            ItemState state = ItemState.Read(item);
-            RuleSet rules = ActiveRules.Current;
-            RarityDef? to = Raised(state, rules.Economy);
-            if (to == null)
+            ItemStateBuilder? builder = After(ItemState.Read(item), rune, ActiveRules.Current.Economy);
+            if (builder == null)
             {
                 return pills;
             }
             RollContext context = RollContext.For(item, rune.TierFloor);
-            context.Favoured = essence.Inscriptions;
-            ItemStateBuilder builder = state.ToBuilder();
-            builder.SetRarity(to.Id);
+            context.Essence = essence.Id;
             new AffixDraw(builder, context).Candidates(Entries);
             foreach (PoolEntry entry in Entries)
             {
@@ -56,16 +39,23 @@ namespace EliteCrafting.Tables.Window
             return pills;
         }
 
-        // Magic -> the next rarity (Ascension's own result); Normal -> two up; the top rarity stays.
-        private static RarityDef? Raised(ItemState state, EconomyRules economy)
+        // The item as the rune's guaranteed draw finds it; bare at the top rarity for one the rune does not take.
+        private static ItemStateBuilder? After(ItemState state, StoneDef rune, EconomyRules economy)
         {
-            RarityDef? from = state.Rarity ?? economy.BaseRarity;
-            RarityDef? next = from != null ? economy.Next(from) : null;
-            if (state.Rarity == null && next != null)
+            RarityDef? now = state.IsMagic ? state.Rarity : economy.BaseRarity;
+            bool takes = now != null && rune.AppliesToRarity(now.Id);
+            RarityDef? to = !takes ? economy.Rarities[economy.Rarities.Count - 1]
+                : rune.Verb == StoneVerb.Promote ? economy.Next(now!) : now;
+            if (to == null)
             {
-                next = economy.Next(next) ?? next;
+                return null;
             }
-            return next ?? state.Rarity;
+            ItemStateBuilder builder = state.ToBuilder();
+            if (!takes || rune.Verb == StoneVerb.Reroll)
+            {
+                builder.ClearAffixes();
+            }
+            return builder.SetRarity(to.Id);
         }
 
         private static Pill Word(AffixDef def, float scale)
@@ -83,8 +73,8 @@ namespace EliteCrafting.Tables.Window
             {
                 weakest = tier.Grade < weakest.Grade ? tier : weakest;
                 strongest = tier.Grade > strongest.Grade ? tier : strongest;
-                min = System.Math.Min(min, Scaled(def, tier.Min, tier, scale));
-                max = System.Math.Max(max, Scaled(def, tier.Max, tier, scale));
+                min = System.Math.Min(min, TierValues.Bound(def, tier.Min, tier, scale));
+                max = System.Math.Max(max, TierValues.Bound(def, tier.Max, tier, scale));
             }
             return new Pill(name, Describe(def, min, max, def.ShownTier(weakest.Grade), def.ShownTier(strongest.Grade)));
         }
@@ -101,8 +91,5 @@ namespace EliteCrafting.Tables.Window
                 "T" + weakest, "T" + strongest);
             return line + "\n" + range + "\n" + kind;
         }
-
-        private static float Scaled(AffixDef def, float value, AffixTierDef tier, float scale) =>
-            def.Scaled ? RollMath.Scale(value, scale, tier.Decimals) : value;
     }
 }

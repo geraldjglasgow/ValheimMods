@@ -10,14 +10,16 @@ namespace EliteCrafting.Tables.Window
     /// </summary>
     internal static class TableUse
     {
-        public static bool Works(TableView view, ItemDrop.ItemData? target, string stoneId, Essence? essence)
+        public static bool Works(TableView view, InscribeChoice choice) => Works(view, choice.Item, choice.Rune, choice.Steering, choice.Line);
+
+        public static bool Works(TableView view, ItemDrop.ItemData? target, string stoneId, Essence? essence, string? line = null)
         {
             ItemDrop.ItemData? stone = TableIcons.RuneItem(stoneId);
             if (target == null || stone == null || !view.Store.Writable)
             {
                 return false;
             }
-            StoneJob job = StoneJob.Create(view.Player, stone, target, new TableSupply(view.Store, essence));
+            StoneJob job = StoneJob.Create(view.Player, stone, target, new TableSupply(view.Store, essence)).AtLine(view.Player, line);
             return !StonePipeline.Evaluate(job).Refused;
         }
     }

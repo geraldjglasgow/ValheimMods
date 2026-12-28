@@ -4,23 +4,17 @@ using UnityEngine;
 
 namespace EliteCrafting.Tables.Window
 {
-    /// <summary>Icons and item data the window shows: the runes', the essences' (game items), and a rune to pay with.</summary>
+    /// <summary>Icons and item data the window shows: the runes', Raw Essence's, and a rune to pay with.</summary>
     internal static class TableIcons
     {
         public static Sprite? Rune(string runeId) => StonePrefabs.Get(runeId)?.GetComponent<ItemDrop>()?.m_itemData.GetIcon();
 
-        /// <summary>The pure essence item's icon.</summary>
-        public static Sprite? EssenceItem()
+        /// <summary>Raw Essence's icon (<see cref="EssenceItems"/>).</summary>
+        public static Sprite? RawEssence()
         {
-            GameObject? prefab = Tables.EssenceItem.Prefab;
+            GameObject? prefab = EssenceItems.Raw;
             return prefab != null ? prefab.GetComponent<ItemDrop>()?.m_itemData.GetIcon() : null;
         }
-
-        /// <summary>The essence's own icon (<see cref="EssenceIcons"/>), else its game item's.</summary>
-        public static Sprite? Essence(Essence essence) => EssenceIcons.Of(essence);
-
-        /// <summary>The essence's icon in greyscale, while it cannot be chosen; null without an embedded icon.</summary>
-        public static Sprite? EssenceGrey(Essence essence) => EssenceIcons.Grey(essence);
 
         /// <summary>The rune's definition in the rules in force (the server's while it binds), or null.</summary>
         public static StoneDef? Def(string runeId) => ActiveRules.Current.Economy.Stone(runeId);
@@ -41,11 +35,9 @@ namespace EliteCrafting.Tables.Window
         }
 
         /// <summary>
-        /// Whether an essence works with the rune: the Ascension Rune only, whose new inscription the essence then
-        /// guarantees (user decision 2026-10-07); every other rune leaves the essences greyed out.
+        /// Whether an essence works with the rune: every rune that rolls new inscriptions (Awakening, Recasting, Ascension;
+        /// user decision 2026-12-25), one of which the essence then guarantees; the others leave the essences greyed out.
         /// </summary>
-        public static bool Steers(StoneDef? def) => def != null && def.Id == AscensionId;
-
-        public const string AscensionId = "ascension";
+        public static bool Steers(StoneDef? def) => def != null && (def.Verb == StoneVerb.Promote || def.Verb == StoneVerb.Reroll);
     }
 }

@@ -79,7 +79,7 @@ namespace EliteCrafting.Loot
             int added = 0;
             for (int left = amount; left > 0;)
             {
-                ItemDrop.ItemData? item = LootSpawner.StoneItem(stone, cheated);
+                ItemDrop.ItemData? item = LootSpawner.StackItem(stone.Prefab, cheated);
                 if (item == null)
                 {
                     return added;

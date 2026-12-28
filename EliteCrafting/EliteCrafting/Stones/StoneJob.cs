@@ -66,6 +66,9 @@ namespace EliteCrafting.Stones
         /// <summary>The socket (0-based) a gem goes into, picked in <see cref="GemChooser"/>; -1 = the next empty one.</summary>
         public int Socket { get; private set; } = -1;
 
+        /// <summary>The inscription id a Tempering Rune works on (the Rune Table's pick, <see cref="LineChooser"/>); null = not picked.</summary>
+        public string? Line { get; private set; }
+
         public bool IsEquipped => Player.IsItemEquiped(Target);
 
         public string StoneName => Words.Localize(Def?.Name ?? Stone.m_shared.m_name);
@@ -80,10 +83,13 @@ namespace EliteCrafting.Stones
             new StoneJob(player, rune, target, supply);
 
         /// <summary>The same use read afresh (after a confirm dialog, the inventory or the table may have changed).</summary>
-        public StoneJob Again(Player player) => new StoneJob(player, Stone, Target, Supply) { Socket = Socket };
+        public StoneJob Again(Player player) => new StoneJob(player, Stone, Target, Supply) { Socket = Socket, Line = Line };
 
         /// <summary>The same use read afresh, its gem aimed at <paramref name="socket"/> (the player's pick).</summary>
         public StoneJob AtSocket(Player player, int socket) => new StoneJob(player, Stone, Target, Supply) { Socket = socket };
+
+        /// <summary>The same use read afresh, its Tempering Rune aimed at the inscription <paramref name="line"/>.</summary>
+        public StoneJob AtLine(Player player, string? line) => new StoneJob(player, Stone, Target, Supply) { Line = line };
 
         private static Inventory? SourceOf(Inventory own, ItemDrop.ItemData stone)
         {
@@ -104,7 +110,7 @@ namespace EliteCrafting.Stones
                 Class = Class,
                 Level = ItemTier.Of(Target),
                 TierFloor = Def?.TierFloor ?? 0,
-                Favoured = Supply?.Favoured,
+                Essence = Supply?.Essence,
                 Random = RollRandom.Create(),
                 Rules = Rules,
             };

@@ -64,7 +64,7 @@ Registrations made after the rules loaded rebuild the rule set once at the end o
 | `bool RegisterEquipmentProvider(string id, Func<Player, List<ItemDrop.ItemData>> extraEquipped)` / `Unregister...` | Items a player wears outside the game's equipment slots (PackPanel's backpack slot). Their inscriptions count like equipped items. |
 | `void InvalidatePlayer(Player player)` | Rebuild that player's effect totals (call after the provider's answer changed): the local player's on the next frame, at most once per frame, like every other rebuild trigger; other players have no totals on this peer. |
 | `bool RegisterMagicBaseFilter(string id, Func<ItemDrop.ItemData, bool> allow)` / `Unregister...` | A veto: false keeps an item from ever becoming magic (drops, runes, the API). |
-| `bool AddItemChangedListener(Action<ItemDrop.ItemData, string> listener)` / `Remove...` | After every write of our item state; reason `rune:<id>`, `drop`, `command`, `api`, `migration`. |
+| `bool AddItemChangedListener(Action<ItemDrop.ItemData, string> listener)` / `Remove...` | After every write of our item state; reason `rune:<id>`, `inherit` (the Rune Table's Inherit tab), `drop`, `command`, `api`, `migration`. |
 | `bool AddLootGeneratedListener(Action<ItemDrop.ItemData> listener)` / `Remove...` | After a pre-rolled magic item is made for a drop. |
 | `bool SetCreatureLoot(string json)` | A creature's loot profile, the same fields as `drops.creatures` and `drops.bosses` entries (prefab, tier, multiplier, rune_multiplier, rune_rolls, gear_rolls, bonus, boss), for modded creatures. |
 
@@ -92,6 +92,8 @@ are split by section: `CraftingLink` (Present, versions, endpoints, `Guid`), `Cr
   registered). It joins a layer under the built-in defaults and the files: a file entry with the same id changes only the
   fields it names. An id the YAML already defines is accepted with a warning (the YAML's fields win); use an id of your
   own (`packpanel_...`). A later registration with the same id replaces the earlier one.
+- **Essence.** An inscription may name its `essence` (`might`, `elements`, `guard`, `swiftness`, `fortune`: the one that can
+  guarantee it at the Rune Table); without one it goes by its `category`.
 - **Pools.** `AddToPool` is applied after the merge, so it holds whatever the files say about the inscription's classes
   (best wins over allowed); a file can still disable the inscription or set its weight to 0, not remove the class. An
   inscription id that does not exist (yet) is a warning at each build and is ignored.

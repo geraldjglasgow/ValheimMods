@@ -30,6 +30,9 @@ namespace EliteCrafting.Rules
         public IReadOnlyDictionary<string, CreatureDrop> Creatures { get; internal set; } = new Dictionary<string, CreatureDrop>();
         public ChestDrops Chests { get; internal set; } = new ChestDrops();
 
+        /// <summary><c>drops.essences</c>: what starred and mutated creatures and bosses drop to steer runes with.</summary>
+        public EssenceDropRules Essences { get; internal set; } = new EssenceDropRules();
+
         /// <summary><c>drops.ecr</c>: the Elite Creatures Reborn terms (ecr-integration.md).</summary>
         public EcrDrops Ecr { get; internal set; } = new EcrDrops();
 

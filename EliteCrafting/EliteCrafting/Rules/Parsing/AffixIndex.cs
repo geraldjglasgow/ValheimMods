@@ -8,18 +8,23 @@ namespace EliteCrafting.Rules
     /// <summary>
     /// The affix family's cross-entry work, done once per load: the id table, the channel table (one per effect and
     /// param of the enabled affixes, with its cap resolved per channel: see <see cref="ResolveCap"/>), the
-    /// rollable pools per item class with their fit, and the load warnings (never-rolling affixes; unknown cap effects
-    /// are errors).
+    /// rollable pools per item class with their fit, the note naming the retired ones and the load warnings (an
+    /// affix with no class; unknown cap effects are errors).
     /// </summary>
     internal static class AffixIndex
     {
         public static void Build(AffixRules rules, RuleIssues issues)
         {
             Dictionary<string, AffixDef> byId = new Dictionary<string, AffixDef>(StringComparer.Ordinal);
+            List<string> retired = new List<string>();
             foreach (AffixDef def in rules.Affixes)
             {
                 byId[def.Id] = def;
-                WarnNeverRolls(def, issues);
+                CheckRolls(def, retired, issues);
+            }
+            if (retired.Count > 0)
+            {
+                issues.Note($"{retired.Count} inscriptions have weight 0 and never roll (existing copies keep working): {string.Join(", ", retired)}");
             }
             rules.ById = byId;
             CheckCapKeys(rules, issues);
@@ -27,11 +32,12 @@ namespace EliteCrafting.Rules
             BuildPools(rules);
         }
 
-        private static void WarnNeverRolls(AffixDef def, RuleIssues issues)
+        // Weight 0 is how an inscription is retired, so it is a note; no class to roll on is most likely a mistake.
+        private static void CheckRolls(AffixDef def, List<string> retired, RuleIssues issues)
         {
             if (def.Enabled && (def.Weight <= 0f || NoTierWeight(def)))
             {
-                issues.Warn($"inscriptions[{def.Id}]", null, "weight 0 (or every tier weight 0): it never rolls; existing copies keep working");
+                retired.Add(def.Id);
             }
             if (def.Enabled && def.BestClasses.Count == 0 && def.AllowedClasses.Count == 0)
             {

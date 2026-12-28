@@ -1,37 +1,31 @@
 # The Rune Table
 
-User decision 2026-10-06: a crafting station that holds every rune, banks essence from sacrificed trophies, and applies
-runes to gear, an essence choosing what the Ascension Rune adds. About the size of the workbench, the game's look and feel, working with
-and without PackPanel. One setting (`2 - Runes` / `Rune Table`, synced, default on); every number below is a constant.
+User decision 2026-10-06: a crafting station that holds every rune and applies runes to gear, an essence choosing what
+they add. About the size of the workbench, the game's look and feel, working with and without PackPanel. Reworked on
+2026-12-25 (user decision, "do all of this stuff" on the proposal of that day): five essences named for what they do,
+essence for every rune that rolls, the Tempering Rune, inheriting, trophies traded for an essence. One setting
+(`2 - Runes` / `Rune Table`, synced, default on); every number below is a constant unless it names a YAML key.
 
 ## 1. What the player sees
 
 A table built with the hammer at a workbench. Use it (E) and the inventory screen opens with the Rune Table's window
 where the crafting panel normally is: the same frame, tabs, list, description, requirement slots and button, so it reads
-as one of the game's stations. Two tabs (the Runes tab was dropped on 2026-10-07: "its sufficient to just show/store
-runes on the inscribe tab"), plus the Sockets tab for gems since 2026-10-07:
+as one of the game's stations. Four tabs:
 
 | Tab | List (left) | Right side | Button |
 |---|---|---|---|
-| Inscribe | your gear that runes can change (inventory order) | the piece, its inscriptions, a row of the 5 runes (table + carried), the essence row: the Essence item with what you have (table + carried), then the 5 essences, their icons in greyscale unless the Ascension Rune is picked; the cost; Store runes and essence under the name | Inscribe |
-| Sacrifice | the trophies you carry that the table takes, with counts | what one is worth, the essence pool; Sacrifice all trophies under the name (every trophy it takes, in one press) | Sacrifice (Shift: all of that trophy) |
-| Sockets (2026-10-07, sockets.md section 6; hidden while `Gems and sockets` is off) | your gear that takes sockets | the piece, its sockets and gems, what the chosen stone does here; the rune row shows the Dvergr Chisel and the gems you carry, the essence row the item's sockets (pick a filled one to replace its gem) | Cut socket / Set gem |
+| Inscribe | your gear that runes can change (inventory order) | the piece and its inscriptions, the five runes and the five essences the table holds, the cost; Store all under the name | Inscribe |
+| Sockets (hidden while `Gems and sockets` is off) | your gear that takes sockets | the piece, its sockets and gems, the chisel and gems, what the chosen stone does here (sockets.md section 6) | Cut socket / Set gem |
+| Inherit | your magic gear that is not sealed | the old item, its inscriptions as pills to pick one, the plain items you carry that can receive it, the cost | Inherit |
+| Trade | the trophies you carry that the table takes, with counts, then Raw Essence | what one is worth, the five essences to choose from; Trade all trophies under the name | Trade (Shift: all of that kind) |
 
-With the Ascension Rune and an essence chosen, the inscriptions it can give this item show as pills at the bottom of
-the text (user request 2026-10-07): exactly the candidates the roll draws from (`EssencePills`, the roller's own
-`AffixDraw.Candidates` on the item raised to Rare, the essence's inscriptions only), one rounded tag each in the essence's
-colour, two rows at most, the rest in one "+N more" pill. Hovering a pill shows its line at its best value here, the
-range and tiers this item level rolls, and prefix or suffix.
+Every hover text in the window shows in a box beside what is hovered, to its right or, without room there, its left
+(`HoverBox` with a `TipHover` per element, never the game's `UITooltip`, which follows the pointer). The rows have none.
 
-Every hover text in the window (pills, cost slots, the Sockets tab's slots) shows in a box beside what is hovered, to
-its right or, without room there, its left, top edges level (user request 2026-10-07: "in a box and appear off to the
-right or left of where you're hovering"): `HoverBox` with a `TipHover` per element, the game's own tooltip box, never
-the game's `UITooltip`, which follows the pointer.
-
-A use at the table (a rune, the chisel or a gem) plays for every client near it: the game's skill level-up chime, heard
-near the table only (`TableSound`), and a vortex in the stone's colour rising from the slab's middle glyph and breaking
-into specks about half a metre above (`TableCast`, `TableVortex`, bundle `ecf_tablefx`); the owner's payment counts the use in the ZDO (`ecf_rt_cast`,
-`ecf_rt_cast_stone`), so no RPC is sent.
+A use at the table (a rune, the chisel, a gem, inheriting) plays for every client near it: the game's skill level-up chime,
+heard near the table only (`TableSound`), and a vortex in the stone's colour rising from the slab's middle glyph
+(`TableCast`, `TableVortex`, bundle `ecf_tablefx`); the owner's payment counts the use in the ZDO (`ecf_rt_cast`,
+`ecf_rt_cast_stone`), so no RPC is sent. Inheriting uses the Awakening Rune's colour.
 
 The window closes with the inventory screen (Esc, Tab, E, death), when the player walks more than 4 m away, when the
 table is destroyed or its ownership is lost, or when the setting is turned off.
@@ -45,120 +39,127 @@ a workbench nearby. Cost: 10 Wood, 10 Stone, 5 Greydwarf eye (all recovered on d
 before ZNetScene.Awake, whether the setting is on or not, so built tables always load; the setting only adds it to or
 removes it from the hammer and refuses the use key.
 
-The back shelf shows what the table holds (user idea 2026-10-07): the model has seven anchors `shelf_0` to `shelf_6`
-along a widened rack, and `TableShelf` stands one rune tablet (the rune item's own dressed mesh, no colliders) at the
-anchor of each rune the table holds at least one of, in the runes' order (Awakening ... Sealed). Every client draws it
-from the ZDO when its data changes; nothing is sent; off on a dedicated server and on a model without the anchors. The
-five runes stand on the middle five anchors (`shelf_1` to `shelf_5`).
+What it holds shows on it, drawn by every client from the ZDO:
 
-The offering bowl fills with essence (user request 2026-10-07: "have the bowl fill with essense the more you have in the
-table. maybe 500+ makes it look full. it fills more and more in increments of 50"): `TableBowl` puts a pale glowing disc
-(Standard shader, emissive, no shadows, no collider) inside the bowl, found by the model's `col_box_bowl` collider, one
-step higher per 50 essence in the pool, full at 500, none under 50; its width follows the bowl's inside (the workshop's
-lathe profile: floor 1.09 m, rim 1.195 m). Drawn by every client from the ZDO like the shelf.
+- The back shelf stands one tablet per rune it holds on the middle five of its seven anchors (`TableShelf`).
+- The offering bowl fills with a pale glowing surface, a step for every 10 essences of any kind, full at 100 (`TableBowl`),
+  with a cloud chamber of thin cyan tracks over it (`BowlChamber`, effect `ecf_essence_chamber`).
+- One gem of each kind it holds lies on the free end of the top (`TableGems`).
 
-The essence looks like a cloud chamber (user request 2026-10-08: "can we have the essence have kinda of like a
-cloudchamber effect above it?"): `BowlChamber` loops the workshop effect `ecf_essence_chamber` (bundle `ecf_tablefx`) on the
-surface: faint vapour lying over it and rising off it, thin cyan tracks (the glyphs' colour, drawn over the essence, not
-added to it, so they show against the white) appearing at random (long straight, short thick, curly, spiralling, kinked,
-forked) in a dome up to 0.4 m over the essence, forming in a blink and fading in about a second, and droplets falling
-through it (user: "needs to extend further up out of the bowl"; "hard to notice because its the same colors as the white"). Authored for the full bowl,
-scaled to the surface's radius and thinned by its area, so a low bowl shows fewer, smaller tracks. Local on every client.
+## 3. Essences
 
-The gems it holds lie on the top (user request 2026-10-07: "if you have the freya gem in table, then you see a pink gem on
-the table, if there are none, then you see no gem"): `TableGems` puts a copy of each held gem kind's own item model (no
-colliders) at a fixed spot of its own on the free right-hand end of the top, three rows of 4, 3 and 4 in front of the
-rack, each turned a little, scaled down to 0.16 m when wider, resting on the planks; drawn from the ZDO like the shelf.
-
-## 3. Essences and trophies
-
-Essence is the essence of a creature (user decision 2026-10-07): one pool per table (ZDO key `ecf_rt_essence`), filled
-by sacrificing trophies, and an item, **Essence** (`ECF_Essence`, `Table/EssenceItem.cs`): a copy of the game's Wisp (a
-pale glowing orb) without its mist clearing, stack 100, weight 0.1, teleportable, its own icon when
-`assets/icons/ecf_essence_item.png` is embedded (else the Wisp's). Made on every peer like the runes (ZNetScene.Awake
-prefix, ObjectDB.Awake and CopyOtherDB postfixes). The item appears when a table breaks (its pool drops as items) and goes
-back in with Store runes and essence; carried essence also pays. The Inscribe tab's essence row starts with the item's
-icon and the count you can spend (pool + carried); the Sacrifice tab shows the pool under the trophy's worth.
-
-A trophy gives 2 (Meadows), 4 (Black Forest), 6 (Swamp, sea), 8 (Mountains), 10 (Plains), 12 (Mistlands) or 14
-(Ashlands) essence (lowered 2026-10-07 by the user's word: a guaranteed inscription, 10 essence per item level, costs
-about five trophies of the item's own biome; `Table/TrophyYields.cs`). Boss trophies give the most (user 2026-10-07: "boss trophies should be
-in there too"): Eikthyr 20, the Elder 30, Bonemass 40, Moder 50, Yagluth 60, the Queen 70, the Fader 80. A boss trophy also unlocks a Forsaken power at the altar, so
-Sacrifice all trophies never takes one (`TrophyYields.IsBoss`); only a press on it does, and its text says so.
-
-Five essences to choose from (`Table/Essences.cs`; fire, frost, lightning and poison became one, Elemental, on
-2026-10-07, and the speed and reach inscriptions that sat with lightning went to Beast), each with its own icon (the
-user's own painted set, ValheimAssets `Assets/Icons/Essences`, embedded PNGs decoded at runtime by
-`Window/EssenceIcons`):
+Five, named for what they give (they replaced Beast, Stone, Elemental, Spirit and Grave, which were sorted by theme: on a
+bow two of them had two inscriptions, on armour one had none). An inscription belongs to exactly one (YAML `essence`; one
+that names none goes by its category: offense Might, defense Guard, utility Fortune).
 
 | Essence | Icon | Its inscriptions |
 |---|---|---|
-| Beast | crossed sword and bow | physical damage, crits, slayers, stamina, attack, draw and cast speed, reach, volleys |
-| Stone | banded wooden shield | armour, blocking and parry, health, stagger |
-| Elemental | cracked stone mask, fire and frost eyes | fire, frost, lightning and poison damage and resistance, warmth and cold, bursting shots, hamstring |
-| Spirit | glowing spiral orb | spirit damage, eitr, magic |
-| Grave | skull with a blood drop | leech, blood magic, summons, undead slaying |
+| Might | crossed sword and bow | damage, critical hits, stagger, summons |
+| Elements | cracked stone mask | elemental damage and resistances |
+| Guard | banded shield | armour, health, blocking, life leech |
+| Swiftness | swirling orb | attack speed, stamina, eitr, movement |
+| Fortune | stacked coins | skills, gathering, food, loot, durability |
 
-Utility inscriptions (movement, weather, fortune, gathering, skills, item properties) belong to no essence.
+**Offered** (`Rolling/EssenceReach`): an essence can be added to an item only when at least 4 of its inscriptions can roll
+on the item's class at its level, whatever the item holds now; otherwise it is grey and refuses (`essence_too_few`). So a
+choice always leaves the result to chance.
+
+**Items** (`EssenceItems`, prefabs `ECF_Essence<Kind>`): copies of the game's Wisp without its mist clearing, tinted, stack
+100, weight 0.1, teleportable. They come from:
+
+- **Creatures with stars or a mutation, and bosses** (drops.md section 15).
+- **Trophies** on the Trade tab (`TrophyYields`): essences of the kind you pick, half the biome's number rounded up (1 Meadows
+  ... 4 Deep North), so about two trophies of an item's own biome pay one use on it. A boss trophy gives twice its biome's
+  number (Eikthyr 2 ... the Fader 14); Trade all trophies leaves it alone, since it also unlocks a Forsaken power.
+
+**Raw Essence** (`ECF_Essence`) is the one essence there was before: held stacks, an old table's pool and what Elite
+Creatures Reborn's arena still pays. Five trade for one essence of any kind (it once bought a tenth of an item level).
 
 ## 4. Inscribing
 
 A press runs exactly what clicking a rune onto the item runs (`StonePipeline`, `ConfirmGate`, `StoneCommit`), with the
-table as the payer (`IRuneSupply`, `Table/TableSupply.cs`): the rune from the table's store first, then from the
-player's inventory. Essence works with the **Ascension Rune only** (user decision 2026-10-07: "When you click ascenion
-rune you can select an essence to use with it for a garunteed mod, otherwise essences are greyed out"): with an essence
-chosen, the third inscription Ascension adds is drawn only from that essence's inscriptions (`RollContext.Favoured`,
-`AffixDraw`), so it is guaranteed to be one of them; it costs **10 essence per item level** (10 on a Meadows item ... 80
-on a Deep North one), from the table's pool (carried Essence is stored first). When none of the essence's inscriptions can
-roll on the item, the rune refuses ("No inscription can roll on this item") and nothing is spent. Every other rune
-ignores essence. Shift confirms Cleansing and the Sealed Rune as a click does (or the dialog). Refusals are the runes' own,
-plus "not enough essence" and "the table is no longer in your hands".
+table as the payer (`IRuneSupply`, `TableSupply`): everything from the table's store only. Carried stones are used the
+normal way, clicked onto an item.
 
-## 5. Storage and multiplayer
+**An essence** works with every rune that rolls inscriptions: Awakening, Recasting, Ascension (`TableIcons.Steers`: verbs
+`promote` and `reroll`). It costs one of its kind per item level (1 Meadows ... 8 Deep North). The first inscription the
+rune draws is then one of the essence's own (`RollContext.Essence`, `AffixDraw`), the rest come from the whole pool. Which
+one, its tier and its value stay chance. Under the text its candidates show as pills in the essence's colour, exactly
+the ones the guaranteed draw picks from (`EssencePills`); hovering one shows its line at its best here, the range and
+tiers this item level rolls, and prefix or suffix. A carried rune clicked onto an item always rolls plain.
 
-The table's ZDO holds an int per rune (`ecf_rt_rune_<id>`) and the essence pool (`ecf_rt_essence`). The use key asks the
-ZDO owner (`ECF_RT_Open`); unless that machine has it open for someone else, the owner hands ownership to the asker and
-answers yes (`ECF_RT_Opened`), as the game's chests do. Every write happens on the opener's machine while it owns the
-ZDO; the window waits up to 5 s for the ownership to arrive from the server and closes if it is lost. A second player
-gets the game's "in use" message. Items move only between the opener's own inventory and the table's ZDO. Runes and
-essence go in with Store runes and essence, or one stack at a time with Ctrl + click on it in the player's inventory
-while the window is open (`TableCtrlClick`, user 2026-10-07; it runs before OpenKeep's Route Modifier, which also takes
-Ctrl + click, and clears the clicked item so nothing else moves it). Shift + click on a rune in the rune row, a stone in the
-Sockets tab's row or the Essence slot opens the game's split dialog (`TableSplit`: its slider up to what the table
-holds, its OK, Enter, Cancel and Escape) and takes that many into the inventory, as many as fit, Essence as items (user
-2026-10-07). The Dvergr Chisel and the gems are stored the same way (Store all, Ctrl + click). The table's buttons use
-only what it holds and its rows count only that (user 2026-10-07: "the chisel must be in the table to use it with the
-cut socket button", the rows "should not show your inventory quantity"); stones the player carries are used the normal
-way, clicked onto an item. A button is greyed only when its press would be refused (`TableUse.Works`, the press's own
-dry run); the copied buttons keep the game's enabled label colour (`PanelBuilder.EnabledColours`). When the table is destroyed or taken down, its owner drops the runes it holds and its pool as Essence items
-beside it, in full stacks (`RuneStash`, `WearNTear.m_onDestroyed`).
+**The Tempering Rune** shows the item's own inscriptions as pills instead (`LinePills`, `PillClick`); the picked one is
+bright, one already at its best here faded. A pick that reaches its best leaves nothing picked and the button grey
+(`TemperOps.Pick`), so pressing on never spends a rune on a line the player did not choose. Its verb is stones.md section 9.
 
-## 6. The window
+Refusals are the runes' own, plus "not enough essence in the table", "has too little to give this item" and "the table is
+no longer in your hands". A button is greyed only when its press would be refused (`TableUse.Works`, the press's own dry
+run).
+
+## 5. Inheriting
+
+An old item is destroyed to hand one of its inscriptions on (`Inheritance`, `Rolling/InheritOps`). Valheim replaces gear
+every biome; this carries a piece of the old one over.
+
+- **Old item**: Magic or Rare, not sealed, not worn, in your own inventory.
+- **New item**: plain (Normal), the same item class, at least the old one's item level.
+- The new item becomes Magic with the picked inscription exactly as it was (tier and value) and one fresh one, within
+  Magic's one prefix and one suffix. Its own sockets and gems stay. The Tempering Rune can then raise the inherited line
+  to the new item's level.
+- An inscription the new item cannot hold (`requires`, dormant, orphaned) cannot be picked.
+- Costs the inscription's own essence, one per item level of the new item. No rune.
+- The old item goes with its other inscriptions, sockets and gems, so it asks first the way the Sealed Rune does
+  (`Confirm destructive runes`: hold Shift, a dialog, or not at all).
+- The write has the reason `inherit` for the API's item-changed listeners.
+
+## 6. Storage and multiplayer
+
+The table's ZDO holds an int per rune, chisel and gem (`ecf_rt_rune_<id>`), one per essence (`ecf_rt_essence_<id>`) and an
+old table's Raw Essence (`ecf_rt_essence`). The use key asks the ZDO owner (`ECF_RT_Open`); unless that machine has it open
+for someone else, the owner hands ownership to the asker and answers yes (`ECF_RT_Opened`), as the game's chests do. Every
+write happens on the opener's machine while it owns the ZDO; the window waits up to 5 s for the ownership to arrive from
+the server and closes if it is lost. A second player gets the game's "in use" message. Items move only between the opener's
+own inventory and the table's ZDO.
+
+In: Store all, or Ctrl + click on one stack in the player's inventory (`TableCtrlClick`, before OpenKeep's Route Modifier).
+Out: Shift + click on a stone or an essence opens the game's split dialog (`TableSplit`) and takes that many, as many as
+fit. When the table is destroyed or taken down, its owner drops everything it holds beside it in full stacks (`RuneStash`,
+`WearNTear.m_onDestroyed`).
+
+## 7. The window
 
 Made the first time a table opens on an inventory screen, as a copy of the crafting panel (`Window/PanelBuilder`):
 `Darken`, `Bkg` (with whatever a UI mod put in it, PackPanel's timber included), `topic`, one tab, the recipe list,
-`Decription` with its icon, name, text, requirement slots, craft button and small style button. Everything else (other
-mods' additions, station level, upgrade, repair) is removed, and so are UI groups, gamepad hooks, hold triggers,
-localizers and layout groups. `Window/PanelLayout` places three tabs, lifts the list level with the description, and
-puts two labelled rows of small requirement-slot copies (runes, essences) between the text and the cost slots. Shown as the
-last child of the crafting panel, filling it, the panel's own parts at alpha 0 without clicks (`Window/CraftingCover`,
-a CanvasGroup each), so the inventory's show and hide animations slide it with the other panels (user 2026-10-07). On
-close it stays in the sliding panel; the next other inventory open uncovers the crafting panel. List rows are the game's
-`m_recipeElementPrefab`. Mouse and keyboard; the gamepad can close it but not drive it yet.
+`Decription` with its icon, name, text, requirement slots, craft button and small style button. Everything else is removed,
+and so are UI groups, gamepad hooks, hold triggers, localizers and layout groups. `TabStrip` copies the tab four times and
+narrows them together when they would run past the panel. `PanelLayout` lifts the list level with the description, and puts
+two labelled rows of small requirement-slot copies between the text and the button's row; `PillStrip` takes the bottom of
+the text. Shown as the last child of the crafting panel, filling it, the panel's own parts at alpha 0 without clicks
+(`CraftingCover`), so the inventory's show and hide animations slide it with the other panels. Mouse and keyboard; the
+gamepad can close it but not drive it yet.
 
-## 7. Test checklist (not run yet)
+## 8. Test checklist (2026-12-25 rework)
 
-- Build at a workbench; the hammer shows it in Crafting with its icon; it looks right next to a workbench.
-- Open, all three tabs, with and without PackPanel; nothing of the crafting panel or OpenKeep shows through. Opening
-  and closing, the window slides in and out with the other panels; Tab afterwards shows the normal crafting panel.
-- Store runes and essence; take the table down with runes and 250 essence in it: the runes and 3 Essence stacks
-  (100, 100, 50) drop beside it; Store them back: the pool is 250 again.
-- The bowl: empty under 50, a step up per 50, full at 500 (and above); a second player sees the same.
-- The shelf: the five runes stand on the middle five places.
-- Sacrifice one / Shift all / Sacrifice all trophies; pool counts; a boss trophy is listed and worth 20-80, Sacrifice
-  all trophies leaves it in the inventory (and is greyed with only boss trophies carried).
-- Inscribe each rune; the essences are greyed unless Ascension is picked; Ascension with each essence gives one of
-  its inscriptions, cost by item level, paid from the pool then carried Essence; Cleansing and the Sealed Rune need Shift.
-- Dedicated server: two players, the second gets "in use"; the first walks away, the second can open; values persist
-  after restart.
-- Setting off: not in the hammer, use refused, window closes.
+The rolls behind it are checked offline (every class and level: the guarantee, tempering and its pick, inheriting, the drops).
+Ticked: seen in game on 2026-12-25 in single player, without PackPanel or Elite Creatures Reborn, driven through DevBridge.
+
+- [x] The four tabs fit the panel and read well.
+- [ ] The same with PackPanel; the Sockets tab off leaves no gap.
+- [x] Awakening with Might, Ascension with Elements, Recasting a Rare with Guard: one new line is its own; the cost leaves the table.
+- [ ] The same with Swiftness and Fortune, and Recasting a Magic item.
+- [x] An essence with too little to give the item is grey (Fortune on a sword); so are all with the Tempering Rune.
+- [x] Tempering at the table: press again and again; the message says what was rolled, short enough to stay off the window.
+- [ ] The picked line reaches its best: nothing is picked, the button is grey, a click on another line goes on.
+- [x] Tempering by clicking a carried rune: the popup asks per line, the last one first next time; one candidate asks nothing.
+- [x] Inherit: Shift asked for; the old item is gone, the new one Magic with the line and a new one.
+- [ ] Inherit: a worn old item refuses.
+- [x] Trade one, Shift all, Raw Essence 5 for 1 from the inventory.
+- [ ] Trade all trophies (boss trophies left); Raw Essence from an old table's pool.
+- [x] A pickaxe becomes Magic.
+- [x] A two-star greydwarf killed with a sword drops a rune and an essence.
+- [ ] Boss drops, and the share of starred creatures that pay; with Elite Creatures Reborn, the mutation picks the kind.
+- [x] Inscriptions on carried items are there after a save and a restart of the game.
+- [ ] The table's runes and essences after a save and a restart.
+- [ ] Essence items: name, icon and glow of each kind on the ground, in a chest and after a relog.
+- [ ] A table from 0.11: its essence is still there as Raw Essence, its runes too; taken down, everything drops.
+- [ ] Dedicated server: two players, "in use", values after a restart; essence from a starred creature another player owns.

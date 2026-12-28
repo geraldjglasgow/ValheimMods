@@ -1,10 +1,8 @@
-using System.Collections.Generic;
-
 namespace EliteCrafting.Stones
 {
     /// <summary>
-    /// Where a rune use is paid from when no rune stack is carried: the Rune Table (its own store, then the player's
-    /// inventory, and the essence that steers the roll). The pipeline asks it instead of the carried stack; it pays in
+    /// Where a rune use is paid from when no rune stack is carried: the Rune Table (its own store, and the essence that
+    /// steers the roll). The pipeline asks it instead of the carried stack; it pays in
     /// the same frame as the write, on the client that holds the table open.
     /// </summary>
     internal interface IRuneSupply
@@ -18,7 +16,7 @@ namespace EliteCrafting.Stones
         /// <summary>Takes the cost: the runes and the essence. Called once, right after the item was written.</summary>
         void Pay(StoneJob job);
 
-        /// <summary>The inscriptions the chosen essence guarantees (only these are drawn); null = a plain roll.</summary>
-        ISet<string>? Favoured { get; }
+        /// <summary>The essence added to the rune (<c>Rules.EssenceKinds</c>): one of the new inscriptions is its own; null = a plain roll.</summary>
+        string? Essence { get; }
     }
 }

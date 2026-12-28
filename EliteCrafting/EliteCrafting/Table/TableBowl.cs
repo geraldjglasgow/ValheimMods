@@ -5,10 +5,9 @@ using UnityEngine.Rendering;
 namespace EliteCrafting.Tables
 {
     /// <summary>
-    /// The Rune Table's offering bowl fills with essence as the pool grows (user request 2026-10-07: "have the bowl fill
-    /// with essence the more you have in the table. maybe 500+ makes it look full. it fills more and more in increments
-    /// of 50"): a pale glowing surface inside the bowl, one step higher for every 50 essence in the pool, full from 500,
-    /// none under 50. The bowl is found by the model's <c>col_box_bowl</c> collider, at the bowl's middle; its inside is
+    /// The Rune Table's offering bowl fills with essence as the table's grows (user request 2026-10-07: "have the bowl fill
+    /// with essence the more you have in the table"): a pale glowing surface inside the bowl, one step higher for every 10
+    /// essences of any kind it holds, full from 100, none under 10 (a tenth of the old numbers, as a use now costs). The bowl is found by the model's <c>col_box_bowl</c> collider, at the bowl's middle; its inside is
     /// the workshop model's (floor 1.09 m, rim 1.195 m above the table's foot). Its material is a whitened copy of the
     /// table's own glyph glow (the <c>glow</c> part), whose shader the game is known to draw: <c>Shader.Find("Standard")</c>
     /// returns null in the game, which left the first disc unshaded and magenta. Every client draws it from the table's
@@ -19,7 +18,7 @@ namespace EliteCrafting.Tables
     internal sealed class TableBowl : MonoBehaviour
     {
         private const float Every = 0.5f;
-        private const int Step = 50;
+        private const int Step = 10;
         private const int Steps = 10;
         private const float BowlMiddle = 1.105f;
         private const float Lowest = 1.10f;
@@ -61,7 +60,7 @@ namespace EliteCrafting.Tables
                 return;
             }
             _seen = revision;
-            Show(Mathf.Min(_store.Essence / Step, Steps));
+            Show(Mathf.Min(_store.AllEssence / Step, Steps));
         }
 
         private void Show(int level)

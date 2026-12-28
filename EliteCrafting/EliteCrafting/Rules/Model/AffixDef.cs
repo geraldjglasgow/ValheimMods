@@ -49,6 +49,10 @@ namespace EliteCrafting.Rules
 
         public AffixRequirements Requires { get; internal set; } = AffixRequirements.Any;
         public AffixCategory Category { get; internal set; }
+
+        /// <summary>The essence that can guarantee it at the Rune Table (YAML <c>essence</c>, see <see cref="EssenceKinds"/>).</summary>
+        public string Essence { get; internal set; } = EssenceKinds.Fortune;
+
         public string? ExclusionGroup { get; internal set; }
         public float Weight { get; internal set; } = 100f;
         public bool Enabled { get; internal set; } = true;

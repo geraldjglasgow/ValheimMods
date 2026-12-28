@@ -4,9 +4,9 @@ namespace EliteCrafting.Stones
 {
     /// <summary>
     /// <c>reroll</c> (the Recasting Rune): the item is rolled completely fresh at its own rarity
-    /// (<see cref="ItemRoller.RollFresh"/>, user decision 2026-10-05): every affix, dormant ones included, goes, and a new
-    /// count is drawn in the rarity's range - 1 or 2 on a Magic item - at the item's own tiers and the rune's floor. The
-    /// rarity stays. Not confirm-gated by default: it is the rune a player uses again and again.
+    /// (<see cref="ItemRoller.RollFresh"/>, user decision 2026-10-05): every affix, dormant ones included, goes, and as
+    /// many as the rarity holds (two on Magic, three on Rare since 2026-12-25) are drawn at the item's own tiers and the
+    /// rune's floor, one of them an added essence's own. The rarity stays. Not confirm-gated by default: it is the rune a player uses again and again.
     /// Never on the base rarity (an owner's <c>applies_to</c>): a Normal item holds no affixes, so it refuses.
     /// </summary>
     internal sealed class RerollVerb : IStoneVerb

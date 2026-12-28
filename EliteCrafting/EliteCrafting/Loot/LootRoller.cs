@@ -124,6 +124,7 @@ namespace EliteCrafting.Loot
                 Creature = creature,
                 StonesOn = ModSettings.StoneDrops.Value,
                 GearOn = GearDrops.On,
+                EssencesOn = ModSettings.StoneDrops.Value && ModSettings.RuneTable.Value,
                 Modifiers = modifiers,
             };
         }
@@ -147,6 +148,7 @@ namespace EliteCrafting.Loot
                 }
             }
             LootSpawner.DropStones(plan.Stones, center, cheated);
+            LootSpawner.DropEssences(plan.Essences, center, cheated);
             return dropped;
         }
 
@@ -159,7 +161,7 @@ namespace EliteCrafting.Loot
                 ecr += input.Ecr.HasTier ? $" ECR world tier {input.Ecr.Tier}" : "";
                 Log.Info($"drop roll (creature owner): {prefab} stars {input.Stars}{ecr} tier {plan.Tier}{(plan.IsBoss ? " boss" : "")} "
                     + $"p(rune) {plan.StoneChance:0.###} p(gear) {plan.GearChance:0.###} -> {plan.Stones.Count} runes, "
-                    + $"{gear}/{plan.Gear.Count} gear; killer find: rarity +{find.RarityBonusPercent:0.#}%, "
+                    + $"{plan.Essences.Count} essence kinds, {gear}/{plan.Gear.Count} gear; killer find: rarity +{find.RarityBonusPercent:0.#}%, "
                     + $"runes +{find.StonesPercent:0.#}%, trophy +{find.TrophyPercent:0.#}%, coins +{find.CoinsPercent:0.#}%");
             }
         }

@@ -16,7 +16,8 @@ namespace EliteCrafting.Loot
     /// A boss in the boss map instead gets its guaranteed <c>stone_rolls</c> / <c>gear_rolls</c> times the star multiplier (same
     /// floor/fraction rule, uncapped) plus its bonus rows; it makes no chance roll on top ("independent of the chance
     /// model", section 9, read as "instead of"). A boss only the game flags uses the chance model with the boss rarity
-    /// rows. Creature bonus rows add to either and are not capped.
+    /// rows. Creature bonus rows add to either and are not capped;
+    /// so do the essences of starred and mutated creatures and bosses (<see cref="EssenceDrops"/>).
     /// </para>
     /// </summary>
     public static class LootPlanner
@@ -39,6 +40,7 @@ namespace EliteCrafting.Loot
             {
                 AddBonus(economy, input.Creature.Bonus, random, plan);
             }
+            EssenceDrops.Add(drops, input, random, plan);
         }
 
         /// <summary><c>floor(p)</c> plus one more with probability <c>frac(p)</c>; 0 for p at or below 0.</summary>

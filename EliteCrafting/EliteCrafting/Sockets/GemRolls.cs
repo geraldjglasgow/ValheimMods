@@ -30,7 +30,7 @@ namespace EliteCrafting.Sockets
                 Rows.Add(weakest);
             }
             AffixTierDef tier = TierEligibility.Pick(Rows, context, Scratch);
-            return new AffixRoll(def.Id, tier.Grade, ValueOf(def, tier, context));
+            return TierValues.Roll(def, tier, context);
         }
 
         /// <summary>
@@ -62,16 +62,6 @@ namespace EliteCrafting.Sockets
                 }
             }
             return null;
-        }
-
-        private static float ValueOf(AffixDef def, AffixTierDef tier, RollContext context)
-        {
-            if (def.Value == AffixValueType.Flag)
-            {
-                return 1f;
-            }
-            float value = RollMath.RollValue(tier.Min, tier.Max, tier.Decimals, context.Random);
-            return def.Scaled ? RollMath.Scale(value, context.Class.DamageScale, tier.Decimals) : value;
         }
     }
 }

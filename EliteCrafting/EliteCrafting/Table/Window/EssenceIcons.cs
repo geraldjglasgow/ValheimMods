@@ -24,19 +24,6 @@ namespace EliteCrafting.Tables.Window
         private static readonly MethodInfo? LoadImage = Type.GetType("UnityEngine.ImageConversion, UnityEngine.ImageConversionModule")
             ?.GetMethod("LoadImage", new[] { typeof(Texture2D), typeof(byte[]), typeof(bool) });
 
-        /// <summary>The pure essence item's own icon (<c>ecf_essence_item.png</c>), or null: it keeps its base's.</summary>
-        public static Sprite? Item()
-        {
-            if (!Made.TryGetValue(ItemId, out Sprite? sprite))
-            {
-                sprite = Decode(ItemId);
-                Made[ItemId] = sprite;
-            }
-            return sprite;
-        }
-
-        private const string ItemId = "item";
-
         public static Sprite? Of(Essence essence)
         {
             if (!Made.TryGetValue(essence.Id, out Sprite? sprite))
@@ -48,8 +35,8 @@ namespace EliteCrafting.Tables.Window
         }
 
         /// <summary>
-        /// The essence's own icon in greyscale (user 2026-10-07: the essences "should literally be grey scaled until you
-        /// select the ascension rune"), or null when it has no embedded icon.
+        /// The essence's own icon in greyscale, for when it cannot be chosen (user 2026-10-07: the essences "should
+        /// literally be grey scaled"), or null when it has no embedded icon.
         /// </summary>
         public static Sprite? Grey(Essence essence)
         {

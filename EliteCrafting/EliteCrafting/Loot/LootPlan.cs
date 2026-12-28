@@ -34,6 +34,9 @@ namespace EliteCrafting.Loot
         public CreatureDrop? Creature;
         public bool StonesOn;
         public bool GearOn;
+
+        /// <summary>Whether essences may drop: runes do, and there is a Rune Table to use them at.</summary>
+        public bool EssencesOn;
         public LootModifiers Modifiers;
 
         /// <summary>Elite Creatures Reborn terms (ecr-integration.md); the default changes nothing (chests, test rolls).</summary>
@@ -41,12 +44,13 @@ namespace EliteCrafting.Loot
     }
 
     /// <summary>
-    /// The result of one roll before anything is spawned: the stones drawn (one entry per stone) and the rarities of
-    /// the gear items drawn (one entry per item). Reused between kills by the roller, so a kill allocates nothing here.
+    /// The result of one roll before anything is spawned: the stones drawn (one entry per stone), the essences (one entry
+    /// per kind) and the rarities of the gear items drawn (one entry per item). Reused between kills by the roller, so a kill allocates nothing here.
     /// </summary>
     public sealed class LootPlan
     {
         public readonly List<StoneDef> Stones = new List<StoneDef>();
+        public readonly List<EssenceDrop> Essences = new List<EssenceDrop>();
         public readonly List<RarityDef> Gear = new List<RarityDef>();
 
         public int Tier { get; internal set; }
@@ -60,6 +64,7 @@ namespace EliteCrafting.Loot
         internal void Reset(int tier, bool boss)
         {
             Stones.Clear();
+            Essences.Clear();
             Gear.Clear();
             Tier = tier;
             IsBoss = boss;

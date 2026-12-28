@@ -4,15 +4,15 @@ using UnityEngine;
 namespace EliteCrafting.Tables.Window
 {
     /// <summary>
-    /// The Rune Table's window on one inventory screen (rune-table.md section 6): made from the game's crafting panel the
+    /// The Rune Table's window on one inventory screen (rune-table.md section 7): made from the game's crafting panel the
     /// first time it opens (<see cref="PanelBuilder"/>, <see cref="PanelLayout"/>), shown inside the crafting panel over
     /// its covered parts (so it slides in and out with it), and filled by the chosen tab. Local player only.
     /// </summary>
     internal sealed class TablePanel
     {
         private readonly InventoryGui _gui;
-        // Sacrifice always last, the furthest right (user 2026-10-07); a hidden tab leaves no gap (PanelLayout.PlaceTabs).
-        private readonly TableTab[] _tabs = { new InscribeTab(), new SocketTab(), new SacrificeTab() };
+        // Trade (once Sacrifice) always last, the furthest right (user 2026-10-07); a hidden tab leaves no gap (TabStrip).
+        private readonly TableTab[] _tabs = { new InscribeTab(), new SocketTab(), new InheritTab(), new TradeTab() };
         private int _tab;
         private readonly CraftingCover _cover = new CraftingCover();
 
@@ -79,17 +79,7 @@ namespace EliteCrafting.Tables.Window
                 Parts.Title.text = Words.Localize(TableWords.Name);
             }
             _tab = _tabs[_tab].Shown ? _tab : 0;
-            for (int i = 0; i < Parts.Tabs.Length; i++)
-            {
-                Parts.Tabs[i].gameObject.SetActive(_tabs[i].Shown);
-                Parts.Tabs[i].interactable = i != _tab;
-                TMPro.TMP_Text? label = Parts.LabelOf(Parts.Tabs[i]);
-                if (label != null)
-                {
-                    label.text = Words.Localize(_tabs[i].Label);
-                }
-            }
-            PanelLayout.PlaceTabs(Parts, i => _tabs[i].Shown);
+            Parts.Tabs?.Show(i => _tabs[i].Shown, i => Words.Localize(_tabs[i].Label), _tab);
             Current.Fill(view);
         }
 

@@ -52,10 +52,10 @@ namespace EliteCrafting.Loot
             {
                 _present = true;
                 _version = info.Metadata?.Version?.ToString() ?? "?";
-                Log.Info($"Elite Creatures Reborn {_version} found; synergy {(ModSettings.EcrSynergy.Value ? "on" : "off")}");
+                Log.Info($"Elite Creatures Reborn {_version} found; elite rewards {(ModSettings.EcrSynergy.Value ? "on" : "off")}");
                 return;
             }
-            Log.Debug("Elite Creatures Reborn not installed; its drop synergy stays off");
+            Log.Debug("Elite Creatures Reborn not installed; nothing to read");
         }
     }
 

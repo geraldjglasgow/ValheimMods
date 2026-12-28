@@ -9,7 +9,7 @@ namespace EliteCrafting.Commands
     /// <summary>
     /// <c>ecraft list inscriptions|runes|rarities [&lt;filter&gt;]</c>: the running configuration, one line per entry
     /// (console-commands.md section 3). The filter matches, in this order: an item class id (inscriptions that roll on
-    /// it), a category id, <c>prefix</c> or <c>suffix</c> (inscriptions), a rarity id (runes: <c>applies_to</c>), a verb id
+    /// it), an essence, a category id, <c>prefix</c> or <c>suffix</c> (inscriptions), a rarity id (runes: <c>applies_to</c>), a verb id
     /// (runes), else an id prefix or an effect. The last column is the last file that touched the entry
     /// (<see cref="RuleOrigins"/>).
     /// </summary>
@@ -50,7 +50,11 @@ namespace EliteCrafting.Commands
         {
             if (ItemClasses.Get(filter) != null)
             {
-                return def.FitFor(filter) != ClassFit.None;
+                return def.FitFor(filter) != ClassFit.None && def.Weight > 0f;
+            }
+            if (EssenceKinds.IsKnown(filter))
+            {
+                return def.Essence == filter;
             }
             if (EnumIds<AffixCategory>.TryParse(filter, out AffixCategory category))
             {
@@ -67,7 +71,7 @@ namespace EliteCrafting.Commands
         {
             return $"{def.Id} \"{Words.Localize(def.Name)}\" {EnumIds<AffixValueType>.Id(def.Value)} {EnumIds<AffixKind>.Id(def.Kind)} "
                 + $"best [{string.Join(",", def.BestClasses)}] allowed [{string.Join(",", def.AllowedClasses)}] "
-                + $"{EnumIds<AffixCategory>.Id(def.Category)} T1-T{def.TierCount} "
+                + $"{def.Essence} {EnumIds<AffixCategory>.Id(def.Category)} T1-T{def.TierCount} "
                 + $"weight {Numbers.Format(def.Weight)} {(def.Enabled ? "enabled" : "disabled")} ({origin})";
         }
 

@@ -1,7 +1,7 @@
 # EliteCrafting — PLAN.md
 
 Rune crafting and ARPG item affixes for Valheim. Creatures and chests drop runes; runes are clicked onto gear to
-awaken, shape, raise, cleanse or seal its magical affixes (inscriptions) across three rarities: Normal, Magic and Rare.
+awaken, recast, raise, temper or seal its magical affixes (inscriptions) across three rarities: Normal, Magic and Rare.
 Everything data-driven, server-synced, hot-reloaded.
 
 - **Status (2026-10-02):** never released. The crafting was cut to six runes and three rarities on 2026-10-02 (see
@@ -623,6 +623,29 @@ YAML changes, per workspace CLAUDE.md. Release via `pack.ps1` + tcli, same as ev
   cap keys and the second value set are gone; the inscriptions YAML is format 4 (format is now per family, so the
   economy file keeps format 3 and its edits). Judgement calls: grade kept on the merge, the four exclusion groups left
   with one member stay in the YAML (harmless).
+
+- 2026-12-25 — Crafting rework (user: "I would like it to have a bit of like the ability to kind of get a selection of mods
+  like for example have a there's a selection of attack mods that you can somehow guarantee that one of them gets rolled on";
+  "I think the crafting is a little weird especially with the spiritual stuff where there's only like two mods for for some
+  things"; then, on the proposal, "do all of this stuff and for all the questions just do what you would recommend"):
+  - **Essences** Might, Elements, Guard, Swiftness and Fortune replace Beast, Stone, Elemental, Spirit and Grave; each
+    inscription names its own in the YAML. One works with every rune that rolls and guarantees one line; it is offered only
+    with 4 or more to give. Supersedes "essence works with the Ascension Rune only" (2026-10-07).
+  - **The Tempering Rune** replaces Cleansing (id, prefab and tablet kept, as the Serpent's were): one picked line, tier and
+    value rolled again, never worse. Brings back what the Honing and Tempering stones did before the 2026-10-02 cut.
+  - **Recasting** works on Rare, which had been a dead end while Recasting was half of all rune drops.
+  - **Inheriting**: an old item destroyed to hand a line on to a plain one of its class.
+  - **Essence from hard creatures**: stars, ECR mutations (which choose the kind) and bosses; trophies trade for any kind. The
+    one pooled essence is Raw Essence, five for one.
+  - **`Synergy` became `Elite rewards`, on by default**: with ECR its creatures stand at game level 1, so while it was off no
+    star paid runes and starred bosses gave no extra gems.
+  - **Trimmed**: 22 inscriptions retired (weight 0) and class lists narrowed, so each essence has about 4-12 on an item.
+    Tools, pickaxes and fishing rods had no prefix, so no rune could ever make them Magic (Magic needs one of each): five of
+    their inscriptions are prefixes now.
+  - Judgement calls: the drop numbers (20% per star, 20% for a mutation, two boss kinds), one essence per item level, two
+    trophies a use, Recasting kept at 50% of drops with Tempering's share taken from the others, which mutation gives what,
+    inheriting only onto Normal items, which inscriptions went, the Fortune icon (painted for this, no workshop source;
+    the other four are the old essences' icons), the old Cleansing glyph on the Tempering tablet.
 
 ## Open questions
 

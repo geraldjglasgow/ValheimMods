@@ -5,7 +5,7 @@ Weapons, staves, armour, shields and backpacks (with PackPanel) can carry up to 
 ## Sockets
 
 - The **Dvergr Chisel** cuts one to three sockets into a weapon, staff, armour piece, shield or backpack that has none, of any rarity, crafted items included: on Normal and Magic items one 75%, two 20%, three 5%; on Rare items one 62.5%, two 27.5%, three 10%. Each socket shows in the tooltip as an "Empty socket" line and as a small circle in the icon's lower right corner (a set gem shows its colour there). An item that already has sockets never gets more.
-- Cleansing, Recasting and the other inscription runes leave sockets and gems alone. A sealed item takes no gem and no chisel.
+- Recasting, Tempering and the other inscription runes leave sockets and gems alone. Inheriting at the [Rune Table](wiki:Rune Table) destroys the old item with its gems. A sealed item takes no gem and no chisel.
 
 ## Setting a gem
 

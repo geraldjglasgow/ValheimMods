@@ -1,7 +1,7 @@
 # EliteCrafting - economy
 #
 # Rarities, rolling rules, runes, item classes, item tiers, biome tiers and drop tables.
-format: 3
+format: 4
 # Written once, on first run, as a full copy of the built-in defaults; the mod never
 # rewrites it (a file from an older format is renamed to .v<format>.bak and written fresh). The
 # built-in defaults stay underneath this file (set
@@ -54,20 +54,18 @@ rolling:
 # verb, applies_to (rarities), cost (per rarity, default 1), tier_floor, enabled,
 # confirm (hold Shift / dialog first), stack (default 50), item_weight (the item weight of
 # one rune, default 0.2), name, description (loc key or text), tint.
-# Verbs: promote (one rarity up), reroll (every inscription replaced: the item rolled fresh at its rarity, a new count in its range),
-# strip (back to the base rarity, every inscription gone), corrupt (one outcome, then the
-# item is sealed for good: no rune works on it again). `tier_floor` is the weakest
+# Verbs: promote (one rarity up), reroll (every inscription replaced: the item rolled fresh at its rarity),
+# temper (one inscription the player picks rolls its tier and value again and keeps the better of the two),
+# corrupt (one outcome, then the item is sealed for good: no rune works on it again). At the Rune Table an
+# essence added to a promote or reroll rune guarantees one of the new inscriptions. `tier_floor` is the weakest
 # inscription tier the rune rolls, counted like the tooltip: 1 = the best tier the item
 # allows. enabled: false keeps a rune from dropping and from being used; its prefab (and
 # every stack of it) stays.
 runes:
   - { id: awakening,   verb: promote, applies_to: [normal] }       # Normal -> Magic, two inscriptions
-  - { id: recasting,   verb: reroll,  applies_to: [magic] }        # both inscriptions replaced by two new
+  - { id: recasting,   verb: reroll,  applies_to: [magic, rare] }  # every inscription replaced by a new one
   - { id: ascension,   verb: promote, applies_to: [magic] }        # Magic -> Rare, a third inscription
-  - id: cleansing                                                  # back to Normal
-    verb: strip
-    applies_to: [magic, rare]
-    confirm: true
+  - { id: cleansing,   verb: temper,  applies_to: [magic, rare] }  # the Tempering Rune (its id is from before): one inscription, never worse
   - id: serpent                                                    # sealed for good, one of three outcomes
     verb: corrupt
     applies_to: [magic, rare]
@@ -455,14 +453,23 @@ drops:
   runes:                       # which rune drops, by tier; a disabled rune never drops
     # Each column adds to 100, so a weight is that rune's percent of the drops at the tier.
     #               T1  T2  T3  T4  T5  T6  T7  T8
-    awakening:     [37, 26, 21, 18, 15, 14, 12, 10]
+    awakening:     [30, 20, 14, 12, 10,  8,  7,  6]
     recasting:     [50, 50, 50, 50, 50, 50, 50, 50]
-    ascension:     [ 0, 10, 12, 13, 13, 12, 12, 11]
-    cleansing:     [ 3,  3,  3,  3,  4,  4,  4,  5]
-    serpent:       [ 0,  0,  2,  3,  4,  5,  6,  7]
+    ascension:     [ 0,  8,  9,  9,  9,  9,  8,  8]
+    cleansing:     [10, 11, 13, 14, 14, 14, 14, 14]   # the Tempering Rune
+    serpent:       [ 0,  0,  2,  2,  3,  4,  5,  5]
     # The Dvergr Chisel; with `Gems and sockets` off its share goes to the runes. Gems drop only from bosses
     # (50% for one, plus 50% for one more per boss star; fixed in code).
     dvergr_chisel: [10, 11, 12, 13, 14, 15, 16, 17]
+
+  # Essences (might, elements, guard, swiftness, fortune) guarantee an inscription at the Rune Table, one essence per
+  # item level. Only creatures with stars or a mutation drop them, and bosses always do; never chests, and nothing while
+  # `Rune Table` or `Rune drops` is off. The kind is random, or the mutation's own with Elite Creatures Reborn.
+  essences:
+    star_chance: 20            # percent per star
+    mutation_chance: 20        # percent more for a mutated creature (Elite Creatures Reborn)
+    boss_kinds: 2              # a boss drops this many kinds, and one more per star (at most all five)
+    amount: [1, 2, 3, 4, 5, 6, 7, 8]   # how many of a kind, by tier: one drop pays for one use on that biome's gear
 
   rarity_weights:              # the rarity of dropped gear, by tier
     #          T1  T2  T3  T4  T5  T6  T7  T8
@@ -544,8 +551,8 @@ drops:
     gear_chance: 10
 
   # Elite Creatures Reborn (read only where ECR is installed; ecr-integration.md). With the .cfg switch
-  # "8 - Elite Creatures Reborn / Synergy" on, ECR's elite stars replace the game level on their own table below.
-  # The tier lists are indexed by ECR's world tier (0-7); ECR does not record one yet, so they do nothing until it does.
+  # "8 - Elite Creatures Reborn / Elite rewards" on (the default), ECR's elite stars replace the game level on their own
+  # table below, its mutations choose the essence, and its world tier (0-7) indexes the tier lists.
   # skip_worthless applies whenever ECR is installed, switch or not: its Cloven twin and Phantom husks drop nothing here.
   ecr:
     star_multipliers: [1, 1, 1.5, 2, 2.5, 3]   # by ECR stars; index 0 = no stars
