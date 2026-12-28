@@ -10,27 +10,25 @@ and fight: shots punch holes, the sea floods in, and wrecked ships sink.
 - Dry dock: keel block guides and keel blocks to build on; designing is free.
 - Hull tools: keel, rib, planking, deck, railing, ladder, cabin, masts and sails, bowsprit, post caps, doors and windows,
   each sized in a small window and editable after it is built.
-- Meadows and Black Forest woods and fittings, a rudder for each, and raw hide sails.
-- Blueprint table: save the ship on the dock, build a saved one back onto it, share designs with the server, and see a
-  ship's speed, stability, weight and cost before you build it.
+- Materials from all eight biomes, Meadows to the Deep North, for hull, masts, rudders and sails, each faster and tougher.
+- Blueprint table: save ships, share designs with the server, and see a ship's speed, stability, weight and cost.
 - Launch from the hammer: every saved ship is built on the water near a workbench, for what its parts cost.
-- Hammer menu: every Broadside piece under its own Broadside entry, beneath Transportation.
 - Real sailing: the ship floats on its own hull; square sails want the wind behind, gaff sails and jibs sail closer to it.
 - Steering by tiller, or a captain's wheel with working steering gear; anchor windlass, hatches, crow's nests, pennants.
-- Ship panel: speed, top speed for the wind and sails you have now, explore radius, health and your guns' reloads; hide or move it in the .cfg.
-- Log off aboard and you log back in on the same spot on deck.
-- Ship cannons, built on a launched ship: bronze with stone shot, or iron with iron shot.
-- Storage: rope-lashed and slatted crates, a cannonball pile and a black powder pile that fill up as you stock them;
-  all built on land or on a launched ship.
-- Cargo crane: lifts any crate onto and off ships and carts (the cart keeps its own storage too); dropped from too high, a crate breaks.
+- Ship panel: speed, top speed, explore radius, health and your guns' reloads.
+- Ship cannons for every stage from bronze to bloodgold, harpoon mounts that reel in serpents, and rams.
+- Storage: crates and ammunition piles, on land or aboard.
+- Cargo crane: lifts crates onto and off ships and carts.
 - Aboard: hammocks (your spawn point sails with the ship) and trawl net winches that haul fish onto the deck.
-- Docks: a dock tool for piers in three woods, 34 dockside decorations and an auto-decorate tool.
-- Build aboard: `AllowBuildingOnShips` (off) lets any piece be built on a launched ship.
-- Speed: `SpeedMultiplier` (1) makes every Broadside ship faster or slower.
+- Docks: piers and 50 dockside decorations in nine woods, and an auto-decorate tool.
+- Decorate aboard: 35 ship decorations, from lanterns to a galley stove, and the game's own furniture.
+- Sea chests: seven, wood to bloodgold; the better ones float free of a wreck or lock to your crew.
+- Crew: climbable rigging, rowing benches, a tow cleat for small boats and a deck hoist for crates.
+- Looks: paint and gilding, carved heads and stern carvings, flags and sails with your own pictures.
+- Fit-outs: save a ship with everything aboard and furnish the next one in one go.
 - Broadside from the helm: U fires the side you look toward and reloads from the ship's piles, then your pack; J shows
   the shot arcs.
-- Battle damage: holes through the hull, flooding, bailing, holed sails and falling masts; wooden repair kits patch
-  leaks at sea and the hammer mends the rest.
+- Battle damage: holes, flooding, bailing, holed sails and falling masts; repair kits patch leaks at sea.
 - Edit at sea: railings, ladders, doors, windows, masts and sails can be changed while the ship is afloat.
 
 ## Ready-made ships
@@ -46,6 +44,7 @@ Found in the hammer under "Ship: Ready-made/...":
 - Fjord_Skiff: a small coastal boat.
 - Fjord_Wasp: the skiff with two gunports a side.
 - Skerry_Sprite: a tiny, fast sloop for one.
+- Rowing_Boat: a 6 m boat to row or tow.
 
 Gunports come empty: build cannons on the ship once it is launched.
 

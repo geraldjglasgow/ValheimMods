@@ -42,7 +42,7 @@ namespace Broadside
             KwHammockClick? first = KwHammockTool.Pending, aim = KwHammockAim.Click(player);
             KwHammockPlan? plan = first != null && aim != null && aim.Why == null ? Plan(first, aim) : null;
             Show(first, aim, plan);
-            string text = KwHammockWords.Live(first, aim, plan);
+            string text = KwHammockWords.Live(first, aim, plan) + KwHammockWords.Wood(KwDockWoodHand.Kind);
             if (hammock.m_description != text)
                 hammock.m_description = text;
         }
@@ -55,7 +55,7 @@ namespace Broadside
             KwHammockView.Hide();
             (asked, planned) = ("", null);
             if (shown != null)
-                shown.m_description = KwHammockWords.Description;
+                shown.m_description = KwDockWoods.Description(KwDockWoods.Def(KwHammocks.Prefab)!, KwDockWoodHand.Kind);
             shown = null;
         }
 

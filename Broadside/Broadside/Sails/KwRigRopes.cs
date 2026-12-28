@@ -32,6 +32,15 @@ namespace Broadside
 
         public KwRigShip? Ship { get; }
 
+        /// <summary>The climbable sides laid (<see cref="KwShroudFan"/>), at most one a side; none on a plain mast.</summary>
+        public List<KwRatWeb> Webs { get; } = new List<KwRatWeb>();
+
+        /// <summary>Where the ropes tied on so far have their feet.</summary>
+        internal List<Vector3> Taken => taken;
+
+        /// <summary>A tie found another way (a fan's shroud's) kept under its rope's name, its foot taken.</summary>
+        internal void Take(string name, KwRigTie tie) => ties[name] = Took(tie);
+
         /// <summary>Every tie worked out so far, each drawn as its fitting.</summary>
         public IEnumerable<KwRigTie> Ties => ties.Values;
 
@@ -75,7 +84,8 @@ namespace Broadside
 
     /// <summary>
     /// A mast's ropes (<see cref="KwSailRigging"/> draws them), in its kit axes. Standing rigging from the masthead: a shroud to
-    /// each side a little abaft the mast, made fast with deadeyes; a forestay forward to the deck on a mast with no square
+    /// each side a little abaft the mast, made fast with deadeyes, or, on a mast with climbable rigging, a fan of them with
+    /// ratlines on each side that takes one (<see cref="KwShroudFan"/>); a forestay forward to the deck on a mast with no square
     /// sail (on one with, it would cut through the sails' bellies). Running rigging: the highest square sail's halyard over
     /// the masthead block and down the mast (down its side past yards below) to a cleat there; each yard's braces from its
     /// ends aft to the ship's sides, the higher ones further aft; each square sail's sheets from its clews, the course's aft
@@ -87,6 +97,9 @@ namespace Broadside
     {
         private static readonly float[] Sides = { -1f, 1f };
 
+        // How far from climbable shrouds' feet another rope is led.
+        private const float Beside = 0.5f;
+
         /// <summary>The ropes fixed to the mast and its yards.</summary>
         public static List<KwRigRope> Fixed(KwRigPlan plan, List<KwSailLayout> sails)
         {
@@ -94,7 +107,10 @@ namespace Broadside
             KwSailLayout m = sails[0];
             Vector3 head = new Vector3(0f, 0f, m.Mast - 0.32f);
             foreach (float side in Sides)
-                ropes.Add(ToSide(plan, "shroud_" + Name(side), KwSailRigging.Stout, head + new Vector3(0f, side * m.Radius, 0f), new Vector3(-Abaft(m), side * Wide(m), 0f), KwTieKind.Deadeye));
+            {
+                if (!m.Tops.Climb || !KwShroudFan.Add(plan, ropes, sails, side))
+                    ropes.Add(ToSide(plan, KwShroudFan.Shroud + Name(side), KwSailRigging.Stout, head + new Vector3(0f, side * m.Radius, 0f), new Vector3(-Abaft(m), side * Wide(m), 0f), KwTieKind.Deadeye));
+            }
             int squares = sails.FindAll(s => s.Square).Count;
             if (squares == 0)
                 ropes.Add(ToDeck(plan, "forestay", KwSailRigging.Stout, head + new Vector3(m.Radius, 0f, 0f), new Vector3(0.4f * m.Mast, 0f, 0f)));
@@ -123,7 +139,7 @@ namespace Broadside
             foreach (float side in Sides)
             {
                 Vector3 end = new Vector3(s.YardX, side * (s.Width / 2f + 0.15f), s.At);
-                Vector3 aim = new Vector3(-0.3f * s.Mast - 0.4f * s.Spec.Tier, side * Wide(s), 0f);
+                Vector3 aim = new Vector3(Past(plan, side, -0.3f * s.Mast - 0.4f * s.Spec.Tier), side * Wide(s), 0f);
                 ropes.Add(ToSide(plan, $"brace{i}_{Name(side)}", KwSailRigging.Thin, end, aim, KwTieKind.Cleat));
             }
         }
@@ -171,7 +187,7 @@ namespace Broadside
             float side = Mathf.Sign(set.y);
             if (s.Spec.Tier == 0 || i == 0)
             {
-                Vector3 aim = new Vector3(-Mathf.Max(0.8f, 0.15f * s.Mast), side * Wide(s), 0f);
+                Vector3 aim = new Vector3(Past(plan, side, -Mathf.Max(0.8f, 0.15f * s.Mast)), side * Wide(s), 0f);
                 KwRigTie? tie = plan.Side(name, set, aim, KwTieKind.Cleat);
                 return new KwRigRope(name, KwSailRigging.Thin, KwSailRigging.Sag(clew, tie?.End ?? Loose(aim)), tie);
             }
@@ -209,13 +225,25 @@ namespace Broadside
             return new KwRigRope(name, width, KwSailRigging.Sag(from, tie?.End ?? Loose(aim)), tie);
         }
 
+        // A place abaft the mast a rope is led to, abaft its climbable shrouds on that side too, clear of their deadeyes.
+        private static float Past(KwRigPlan plan, float side, float x)
+        {
+            foreach (KwRatWeb web in plan.Webs)
+            {
+                float fore = web.On(0, web.Foot).x, aft = web.On(web.Shrouds - 1, web.Foot).x;
+                if (web.Side == side && x < fore + Beside && x > aft - Beside)
+                    return aft - Beside;
+            }
+            return x;
+        }
+
         // With no ship to tie to (nothing is drawn): the aim, a little over the deck.
         private static Vector3 Loose(Vector3 aim) => new Vector3(aim.x, aim.y, 0.18f);
 
-        private static string Name(float side) => side < 0f ? "r" : "l";
+        internal static string Name(float side) => side < 0f ? "r" : "l";
 
         // How far abaft the mast its shrouds come down: a little, more on a taller mast.
-        private static float Abaft(KwSailLayout m) => Mathf.Clamp(0.08f * m.Mast, 0.4f, 1.6f);
+        internal static float Abaft(KwSailLayout m) => Mathf.Clamp(0.08f * m.Mast, 0.4f, 1.6f);
 
         // How far out to each side the ropes aim: wide, past any hull's side (only the side counts).
         private static float Wide(KwSailLayout s) => Mathf.Max(s.Side * 1.8f, s.Width * 0.6f, 2.5f);

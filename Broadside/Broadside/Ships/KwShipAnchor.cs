@@ -14,7 +14,7 @@ namespace Broadside
     /// with none clear the one straight out abeam to the nearest side, <see cref="KwAnchorPlan"/>, worked out from the
     /// blueprint on every peer), the anchor is let go under it and the ship rides to it there; with no lead worked out at
     /// all (no hull round the windlass), at the top of the hull's side nearest the windlass, straight out abeam of it.
-    /// Never the bow's stem head.
+    /// Never the bow's stem head. How close it holds the ship is its windlass's tier's (<see cref="Rank"/>).
     /// </summary>
     public sealed class KwShipAnchor : MonoBehaviour
     {
@@ -29,6 +29,9 @@ namespace Broadside
 
         /// <summary>Where the cable leaves the ship, in its own frame: at its fairlead, or abeam of the windlass at the sheer.</summary>
         public Vector3 Hawse { get; private set; }
+
+        /// <summary>The place in the list of the tier of the windlass its cable is on, from the blueprint on every peer (<see cref="KwMooring"/>).</summary>
+        public int Rank { get; set; }
 
         public bool Down => view != null && view.IsValid() && view.GetZDO().GetBool(DownHash);
 
@@ -122,7 +125,7 @@ namespace Broadside
             body.angularVelocity = new Vector3(w.x, w.y * KwMooring.Kept(KwMooring.Turn, dt), w.z);
             Vector3 hawse = transform.TransformPoint(Hawse);
             hawse.y = body.worldCenterOfMass.y;
-            body.AddForceAtPosition(KwMooring.Pull(hawse, At) * body.mass, hawse, ForceMode.Force);
+            body.AddForceAtPosition(KwMooring.Pull(hawse, At, Rank) * body.mass, hawse, ForceMode.Force);
             EnvMan? env = EnvMan.instance;
             if (env != null)
                 body.AddForce(KwMooring.Wind(env.GetWindDir(), env.GetWindIntensity()) * body.mass, ForceMode.Force);

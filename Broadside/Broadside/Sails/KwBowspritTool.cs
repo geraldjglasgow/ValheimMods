@@ -95,8 +95,8 @@ namespace Broadside
             }
             KwBowsprit spec = KwBowspritForm.Spec;
             KwJibStay? stay = KwBowspritForm.Stay;
-            string key = Tool + "|" + spec + "|" + (stay != null ? stay.Key : "") + "|" + at.Point.ToString("F2");
-            KwPreview.Show(key, at.Point, at.Turn, _ => Spar(spec), false);
+            string key = Tool + "|" + KwBowspritForm.Timber.Id + "|" + spec + "|" + (stay != null ? stay.Key : "") + "|" + at.Point.ToString("F2");
+            KwPreview.Show(key, at.Point, at.Turn, _ => Spar(spec), KwTimber.For(KwBowspritForm.Timber));
             KwSailPreview.Show(key, at.Point, at.Turn, () => Jibs(spec, stay));
         }
 
@@ -136,7 +136,7 @@ namespace Broadside
             Hide();
             if (spec == null || at == null || player == null)
                 return;
-            KwTools.Spawn(player, Tool, at.Point, at.Turn, spec.Value.ToString());
+            KwTools.Spawn(player, Tool, at.Point, at.Turn, spec.Value.ToString(), KwBowspritForm.Timber);
             KwJibStay? stay = KwJibStay.OnDock(at.Point, at.Turn, out _);
             float area = KwJibPlan.Area(spec.Value, stay);
             Say(player, area > 0f ? $"Bowsprit built with {KwJibPlan.Of(spec.Value, stay!).Count} jib(s) ({area:0} m² of sail)" : "Bowsprit built");

@@ -46,7 +46,7 @@ namespace Broadside
             }
             string key = $"bs_pier_ladder|{site.Kind.Id}|{site.Length:F2}|{seed}|{site.Top:F2}|{site.Outward:F2}";
             KwPreview.Show(key, site.Top, site.Turn, _ => KwPierLadderShape.Mesh(site.Kind, site.Length, seed, "bs_pier_ladder_preview"), KwPierLooks.Of(site.Kind));
-            KwLadderTool.Told($"Dock ladder, {Down(site)}: {site.Spec(seed).Cost} {KwPierWords.Item(site.Kind)}");
+            KwLadderTool.Told($"Dock ladder, {Down(site)}: {KwBpCost.Words(KwPierCost.Items(site.Kind, site.Spec(seed).Cost))}");
             return true;
         }
 
@@ -71,7 +71,7 @@ namespace Broadside
             if (!free)
                 KwGamePay.Take(player, KwPierCost.Requirements(site.Kind, spec.Cost, false));
             seed = NewSeed();
-            Say(player, $"{site.Kind.Label} dock ladder built, {spec.Length:0.0} m {Down(site)}: {spec.Cost} {KwPierWords.Item(site.Kind)}");
+            Say(player, $"{site.Kind.Label} dock ladder built, {spec.Length:0.0} m {Down(site)}: {KwBpCost.Words(KwPierCost.Items(site.Kind, spec.Cost))}");
         }
 
         // The ladder's piece placed the game's way at the site, found again among the pieces.

@@ -127,7 +127,7 @@ namespace Broadside
         /// higher on its mast billows and flaps a little more (<see cref="KwSailLayout.Aloft"/>).</summary>
         public KwSailNow Now(KwSailLayout s, float f, Vector3 swing)
         {
-            float size = Mathf.Max(s.Width, f * s.Height, 1f), aloft = s.Aloft;
+            float size = Mathf.Max(Mathf.Max(s.Width, f * s.Height), 1f), aloft = s.Aloft; // two at a time: three make an array
             return new KwSailNow
             {
                 Fill = Fill,

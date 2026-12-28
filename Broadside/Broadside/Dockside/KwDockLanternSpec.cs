@@ -9,10 +9,10 @@ namespace Broadside
     /// <c>lantern1|length|material|seed|dock</c> (or <c>floor</c>). The piece stands where the post's axis meets the deck's
     /// top, just outside the deck's edge, its +Z in over the deck; the post rises <see cref="Rise"/> over that to the lantern
     /// head and runs <see cref="Length"/> under it to its foot, sunk into the sea floor or the ground (found by a cast once,
-    /// when it was placed). Its material is the dock's ("wood", "corewood", "finewood", <see cref="KwPierKind"/>); its seed
+    /// when it was placed). Its material is the dock's ("wood", "corewood", ..., <see cref="KwPierKinds"/>); its seed
     /// bends a rough wood pole; and what it stands beside: a dock section (held up by it, <see cref="KwPierLadderSupport"/>)
     /// or a game floor (the game's own support). Its cost (<see cref="Requirements"/>): one of the material's item per 2 m of
-    /// post, at least 2, and the lantern's own 2 Bronze and 2 Resin. Plain data.
+    /// post, at least 2, what binds it (<see cref="KwPierKind.Bound"/>), and the lantern's own 2 Bronze and 2 Resin. Plain data.
     /// </summary>
     public sealed class KwDockLanternSpec
     {
@@ -45,26 +45,17 @@ namespace Broadside
         /// <summary>The post's wood: one of its item per 2 m of the whole post, rounded up, at least 2.</summary>
         public int Wood => Mathf.Max(LeastItems, Mathf.CeilToInt((Length + Rise) / PerItem - 0.001f));
 
-        /// <summary>The whole cost by item: the post's wood, then the lantern's own.</summary>
+        /// <summary>The whole cost by item: the post's wood and what binds it, then the lantern's own.</summary>
         public List<(string Item, int Amount)> Items()
         {
-            List<(string Item, int Amount)> items = new List<(string Item, int Amount)> { (Kind.Item, Wood) };
-            items.AddRange(Lamp);
+            List<(string Item, int Amount)> items = KwPierCost.Items(Kind, Wood);
+            foreach ((string item, int amount) in Lamp)
+                KwBpCost.Add(items, item, amount);
             return items;
         }
 
         /// <summary>The cost as the game's requirements (recovered: a built lantern's, given back when it is removed); an item the game lacks left out.</summary>
-        public Piece.Requirement[] Requirements(bool recover)
-        {
-            List<Piece.Requirement> made = new List<Piece.Requirement>();
-            foreach ((string item, int amount) in Items())
-            {
-                ItemDrop? drop = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(item)?.GetComponent<ItemDrop>() : null;
-                if (drop != null)
-                    made.Add(new Piece.Requirement { m_resItem = drop, m_amount = amount, m_recover = recover });
-            }
-            return made.ToArray();
-        }
+        public Piece.Requirement[] Requirements(bool recover) => KwPierCost.Requirements(Items(), recover);
 
         public override string ToString() => string.Join("|", Head, Length.ToString("F2", Inv), Kind.Id, Seed.ToString(Inv), OnDock ? Dock : Floor);
 

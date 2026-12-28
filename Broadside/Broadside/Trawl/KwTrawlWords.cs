@@ -17,7 +17,7 @@ namespace Broadside
         public static string Hover(KwTrawlWinch winch, ZDO zdo)
         {
             KwTrawlStep step = KwTrawlState.Step(zdo);
-            string text = $"{KwTrawl.Label}\n{Doing(step)}\nNet: {KwTrawlState.Count(zdo)} of {KwTrawlTune.Capacity} fish";
+            string text = $"{KwTrawl.Label}\n{Doing(step)}\nNet: {KwTrawlState.Count(zdo)} of {winch.Holds} fish";
             if (step == KwTrawlStep.Out)
                 text += "\n" + Fares(KwTrawlState.Fare(zdo), winch.Speed);
             else if (step == KwTrawlStep.Stowed && winch.Ship == null)

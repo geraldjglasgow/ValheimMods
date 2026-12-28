@@ -7,7 +7,7 @@ namespace Broadside
     /// Editing decks (<see cref="KwEdit"/>). The deck tool's click on a deck within <see cref="EndReach"/> of either end
     /// (a quarter of a short deck), or while a first click waits, is the tool's as before (the deck stands for the rib at
     /// its end, carrying its height, <see cref="KwTools.Resolve"/>); a click elsewhere on a deck opens the deck window on its
-    /// height over the keel line and its material: one height for a level deck, one for each end of a sloping one. A deck's
+    /// height over the keel line, its material and its paint: one height for a level deck, one for each end of a sloping one. A deck's
     /// height stays between a little above the keel and a little under its ribs' tops (<see cref="KwSpan.Deck"/>); past
     /// that it is refused. Hatches, ladders and masts on an edited deck stay where they are.
     /// </summary>
@@ -49,6 +49,7 @@ namespace Broadside
             KwPartValues values = new KwPartValues();
             values[A] = float.IsNaN(span.DeckA) ? "" : KwPartValues.F(span.DeckA);
             values[B] = float.IsNaN(span.DeckB) ? "" : KwPartValues.F(span.DeckB);
+            KwPaintField.Read(values, Tool, span.Paint);
             values[KwBiomeField.Key] = tier.Id;
             return values;
         }
@@ -61,7 +62,7 @@ namespace Broadside
             float a = Height(values[A]), b = Height(values[B]);
             if (!Fits(a, span.FrameA, span.DeckA, out why) || !Fits(b, span.FrameB, span.DeckB, out why))
                 return null;
-            return new KwSpan(span.Family, span.FrameA, span.FrameB, span.Length, span.End, a, b, span.Seed) { Paint = span.Paint }.ToString();
+            return new KwSpan(span.Family, span.FrameA, span.FrameB, span.Length, span.End, a, b, span.Seed) { Paint = KwPaintField.Write(values, Tool) }.ToString();
         }
 
         private static float Height(string text) =>
@@ -85,6 +86,7 @@ namespace Broadside
                 ? new List<KwField> { Height(Level, "Height", a, Mathf.Min(span.FrameA.Height, span.FrameB.Height)) }
                 : new List<KwField> { Height(A, "Height at one end", a, span.FrameA.Height), Height(B, "Height at the other end", b, span.FrameB.Height) };
             fields.Add(Material(KwPart.Deck, values));
+            fields.AddRange(KwPaintField.Rows(values, Tool, saved));
             return fields;
         }
 
@@ -98,6 +100,7 @@ namespace Broadside
             bool level = form.Has(Level);
             values.Set(A, form.Number(level ? Level : A));
             values.Set(B, form.Number(level ? Level : B));
+            KwPaintField.Take(values, form, Tool);
             Material(values, form);
             return values;
         }

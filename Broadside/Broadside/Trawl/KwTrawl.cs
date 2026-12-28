@@ -27,7 +27,7 @@ namespace Broadside
             "Build it on a launched ship at the stern or a side rail, its arm reaching out over the water. E casts the trawl net astern while the ship is afloat; " +
             "sail or row slowly (1.5 to 4.5 m/s) to fill it, then E hauls it in and the fish drop onto the deck.";
 
-        /// <summary>Its recipe (Meadows and Black Forest items, by the game's prefab names), given back when it is removed.</summary>
+        /// <summary>Its recipe by the game's prefab names, given back when it is removed; its wood in any of the docks' (<see cref="KwDockWoods"/>), the later the more its net holds.</summary>
         public static readonly (string Item, int Amount)[] Cost = { ("Wood", 10), ("FineWood", 6), ("Bronze", 2), ("LeatherScraps", 12) };
 
         /// <summary>The winch piece, once made.</summary>

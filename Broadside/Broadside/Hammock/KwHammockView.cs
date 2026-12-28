@@ -6,7 +6,7 @@ namespace Broadside
 {
     /// <summary>
     /// The hammock's placing preview: the planned hammock (<see cref="Whole"/>: posts, hooks, bars, ropes and cloth, as it will
-    /// be built) or one end alone (<see cref="End"/>), in one see-through mesh in the plank wood's texture (the kit's
+    /// be built) or one end alone (<see cref="End"/>), in one see-through mesh in the wood in hand (<see cref="KwDockWoodHand"/>, the kit's
     /// see-through look, <see cref="KwPreview.Glass"/>), tinted red while it is refused; where the ship is drawn aboard. Its mesh
     /// is made again only when what it shows changes; it is moved every frame. Local to the player's screen, never networked,
     /// casting no shadow.
@@ -78,6 +78,7 @@ namespace Broadside
             GameObject view = View();
             view.SetActive(true);
             view.transform.SetPositionAndRotation(at, turn);
+            key = KwDockWoodHand.Kind.Id + "|" + key;
             if (key == drawn)
                 return;
             drawn = key;
@@ -85,7 +86,7 @@ namespace Broadside
                 Object.Destroy(mesh);
             mesh = build();
             view.GetComponent<MeshFilter>().sharedMesh = mesh;
-            view.GetComponent<MeshRenderer>().sharedMaterial = Glass(KwPrefabs.Planks, refused);
+            view.GetComponent<MeshRenderer>().sharedMaterial = Glass(KwDockLooks.Wood(KwDockWoodHand.Kind), refused);
         }
 
         private static GameObject View()

@@ -7,7 +7,8 @@ namespace Broadside
     /// <summary>
     /// Carved caps for the top of a stem or stern post, in the keel's biome tier (<see cref="KwTierCap"/>): five carved heads
     /// on long necks from the workshop's <c>kw_postheads</c> bundle (a dragon after the longships' prows, a serpent, a wolf,
-    /// a raven and a horse, <see cref="KwCapHeads"/>), then the code's own: a scroll rolling outward, a slender tail curling
+    /// a raven and a horse, <see cref="KwCapHeads"/>), seven more from the mod's own carver (<see cref="KwCarved"/>: a ram, a
+    /// bear, a stag, a boar, a shield maiden, a winged dragon, a shield with crossed axes), then the code's own: a scroll rolling outward, a slender tail curling
     /// back over the post, a turned finial and a plain sloped cap board (<see cref="Styles"/>, in the order the Post cap
     /// tool's wheel steps through them). The Post cap tool builds them as generated parts sized to their post
     /// (<see cref="KwCapTool"/>, <see cref="KwCapSpec"/>, <see cref="KwCapMesh"/>). The five hammer pieces placed before it
@@ -31,6 +32,13 @@ namespace Broadside
             Head("wolf", "Wolf head"),
             Head("raven", "Raven head"),
             Head("horse", "Horse head"),
+            Carved("ram", "Ram head"),
+            Carved("bear", "Bear head"),
+            Carved("stag", "Stag head"),
+            Carved("boar", "Boar head"),
+            Carved("maiden", "Shield maiden"),
+            Carved("drake", "Winged dragon"),
+            Carved("shield", "Shield and axes"),
             new KwCapStyle("scroll", "Scroll", KwCapCurls.Scroll, KwCapCurls.ScrollFoot, stem: true),
             new KwCapStyle("tail", "Tail curl", KwCapCurls.Tail, KwCapCurls.TailFoot, stem: true),
             new KwCapStyle("finial", "Finial", KwCapSmall.Finial, KwCapSmall.FinialFoot),
@@ -77,6 +85,10 @@ namespace Broadside
         // A carved head: drawn as a scroll where its model is not loaded (a dedicated server; a missing bundle).
         private static KwCapStyle Head(string id, string name) =>
             new KwCapStyle(id, name, KwCapCurls.Scroll, KwCapCurls.ScrollFoot, stem: true, head: KwCapHeads.Prefix + id);
+
+        // A head of the mod's own carver (KwCarved), its look the keel's wood as the code's caps'; drawn as a scroll where it is not loaded.
+        private static KwCapStyle Carved(string id, string name) =>
+            new KwCapStyle(id, name, KwCapCurls.Scroll, KwCapCurls.ScrollFoot, stem: true) { Carved = true };
 
         // An old hammer piece: the style at its standard size, its planar UVs moved onto the keel texture's carving swatch
         // (KwKeelUv), so a cap wears its keel's tier; the old dragon wears the carved head where it is loaded.
@@ -136,6 +148,9 @@ namespace Broadside
 
         /// <summary>The carved head's prefab in the bundle ("kw_head_dragon"); null for a style the code draws.</summary>
         public string? Head { get; }
+
+        /// <summary>Whether it is a head of the mod's own carver (<see cref="KwCarved.Head"/>).</summary>
+        public bool Carved { get; set; }
 
         public bool Stem { get; }
 

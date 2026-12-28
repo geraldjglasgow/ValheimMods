@@ -11,8 +11,8 @@ namespace Broadside
     /// another dock branches off within that span; on an end or a start only when no other dock carries on from it, at
     /// the nearest <see cref="Snap"/> across it, kept that far in from its corners. On a game floor (<see cref="Floor"/>, a
     /// piece of the game's or another mod's with "floor" in its name, its box collider level): the nearest side of its box
-    /// the same way, refused when another piece carries on past that edge; its ladder in wood, or core wood on a hard wood
-    /// floor. Plain maths on what is loaded.
+    /// the same way, refused when another piece carries on past that edge; its ladder in the wood going with the floor
+    /// (<see cref="KwPierKinds.OfFloor"/>). Plain maths on what is loaded.
     /// </summary>
     public static class KwPierLadderEdge
     {
@@ -82,7 +82,7 @@ namespace Broadside
             if (Continues(piece, top, outward))
                 return KwPierLadderSite.Refused("Another piece carries on past this edge");
             WearNTear? wear = piece.GetComponent<WearNTear>();
-            KwPierKind kind = wear != null && wear.m_materialType == WearNTear.MaterialType.HardWood ? KwPierKinds.CoreWood : KwPierKinds.Wood;
+            KwPierKind kind = KwPierKinds.OfFloor(name, wear != null ? wear.m_materialType : (WearNTear.MaterialType?)null);
             return new KwPierLadderSite { Top = top, Outward = outward, Kind = kind, OnDock = false };
         }
 

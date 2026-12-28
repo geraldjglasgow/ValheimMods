@@ -35,6 +35,9 @@ namespace Broadside
         /// <summary>Where the ray hit the ship this frame.</summary>
         public static Vector3 HitAt => hitAt;
 
+        /// <summary>A part of a ship the game's ray passes, a mast or a yard, taken as this frame's hit (<see cref="KwDecoSnap"/>), at its drawn place.</summary>
+        public static void Take(KwShipRiders on, Vector3 at) => (ship, frame, hitAt, onDeck) = (on, Time.frameCount, at, true);
+
         [HarmonyPostfix]
         private static void Postfix(Player __instance, ref bool __result, ref Vector3 point, ref Vector3 normal, ref Piece piece,
             ref Heightmap heightmap, ref Collider waterSurface, bool water)
@@ -42,19 +45,21 @@ namespace Broadside
             if (__instance != Player.m_localPlayer)
                 return;
             ship = null;
-            if (__result)
+            // the sea's surface met from aboard: a deck or a hold's floor may lie behind it
+            if (__result && (waterSurface == null || global::Ship.GetLocalShip() == null))
                 return;
+            bool aboard;
             try
             {
-                __result = Aboard(__instance, water, ref point, ref normal, ref piece);
+                aboard = Aboard(__instance, water, ref point, ref normal, ref piece);
             }
             catch (Exception e)
             {
                 Guard.Report(e, "Broadside building on a ship");
                 return;
             }
-            if (__result)
-                (heightmap, waterSurface) = (null!, null!);
+            if (aboard)
+                (__result, heightmap, waterSurface) = (true, null!, null!);
         }
 
         // The game's own ray once more: a hit on a launched ship within the game's reach is taken.
@@ -64,7 +69,9 @@ namespace Broadside
             if (building == null || GameCamera.instance == null || KwShipRiders.Loaded.Count == 0 || !KwShipRiderRules.Aimed(building))
                 return false;
             Transform eye = GameCamera.instance.transform;
-            if (!Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, 50f, water ? player.m_placeWaterRayMask : player.m_placeRayMask))
+            // from aboard, a piece kept out of water (most furniture) is aimed through the sea's surface: a hold's floor lies under it, dry
+            bool wet = water && (building.m_waterPiece || global::Ship.GetLocalShip() == null);
+            if (!Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, 50f, wet ? player.m_placeWaterRayMask : player.m_placeRayMask))
                 return false;
             Rigidbody? body = hit.collider != null ? hit.collider.attachedRigidbody : null;
             KwShipRiders? on = body != null ? body.GetComponent<KwShipRiders>() : null;
@@ -80,8 +87,8 @@ namespace Broadside
     }
 
     /// <summary>
-    /// The rules for a ghost standing on a launched ship (after the game's own checks): only Broadside's ship cannons are
-    /// built there, or any piece with AllowBuildingOnShips (<see cref="KwShipRiderRules"/>; any other piece's ghost is
+    /// The rules for a ghost standing on a launched ship (after the game's own checks): only Broadside's ship pieces and
+    /// decorations are built there, or any piece with AllowBuildingOnShips (<see cref="KwShipRiderRules"/>; any other piece's ghost is
     /// refused, and placing it says why, <see cref="KwShipRiderRefused"/>), a piece the game keeps off wood floors (a fire)
     /// is kept off the deck too, and
     /// nothing is built aboard a ship whose owner has not yet given it its id (<see cref="KwShipRiders.IdKey"/>: a moment
@@ -106,9 +113,15 @@ namespace Broadside
             string? why = Why(building, ship);
             if (why == null)
                 return;
+            Refuse(__instance, why);
+        }
+
+        /// <summary>The ghost refused where it stands (red, not placed), the reason said as the player tries (none: silently).</summary>
+        public static void Refuse(Player player, string why)
+        {
             Refusal = why.Length > 0 ? why : null;
-            __instance.m_placementStatus = Player.PlacementStatus.Invalid;
-            __instance.SetPlacementGhostValid(false);
+            player.m_placementStatus = Player.PlacementStatus.Invalid;
+            player.SetPlacementGhostValid(false);
         }
 
         // Why a ghost is refused aboard: a piece that may not ride (said), the ship without its id or a piece kept

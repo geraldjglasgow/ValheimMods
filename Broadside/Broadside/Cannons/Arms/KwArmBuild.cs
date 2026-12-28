@@ -16,12 +16,21 @@ namespace Broadside
     public static class KwArmBuild
     {
         public static KwDef Def(KwArmDef arm) =>
-            new KwDef(arm.Prefab, arm.Label, "arm") { Shape = b => KwShipCarriage.Model(b, arm.Ship), Wood = true, Setup = prefab => Fit(prefab, arm), Description = arm.Description };
+            new KwDef(arm.Prefab, arm.Label, "arm") { Shape = b => Model(b, arm), Wood = true, Setup = prefab => Fit(prefab, arm), Description = arm.Description };
+
+        // A cannon's ringbolts, or a harpoon mount's post.
+        private static void Model(MeshBuilder b, KwArmDef arm)
+        {
+            if (arm.Harpoon != null)
+                KwHarpoonShape.Model(b);
+            else
+                KwShipCarriage.Model(b, arm.Ship);
+        }
 
         private static void Fit(GameObject prefab, KwArmDef arm)
         {
             Transform root = prefab.transform;
-            KwArmMeshes.Wear(root.Find("model"), arm.Ship.Metal);
+            KwArmMeshes.Wear(root.Find("model"), arm.Harpoon != null ? arm.Harpoon.Tier.Wood : arm.Ship.Metal);
             Transform yaw = Joint(root, KwArm.YawName, arm.YawPivot);
             Transform pitch = Joint(yaw, KwArm.PitchName, arm.PitchPivot);
             Joint(pitch, KwArm.MuzzleName, arm.Muzzle);
@@ -32,7 +41,10 @@ namespace Broadside
             KwArmMotionBuild.Add(root, arm);
             arm.Finish?.Invoke(prefab);
             prefab.AddComponent<KwArm>().Id = arm.Id;
-            KwCannonBody.Fit(prefab, arm, arm.Ship);
+            if (arm.Harpoon != null)
+                KwHarpoonBody.Fit(prefab, arm.Harpoon.Tier);
+            else
+                KwCannonBody.Fit(prefab, arm, arm.Ship);
             Describe(prefab, arm);
         }
 
@@ -66,7 +78,8 @@ namespace Broadside
             if (wear != null)
                 wear.m_health = arm.Health;
             string ammo = arm.Primary.Ammo.Count == 0 ? "" : $" Fires {string.Join(" or ", arm.Primary.Ammo.Select(KwArmory.Label))}.";
-            const string where = "Built on a launched ship's deck on its four trucks; E mans it, Shift+E hauls it about the deck.";
+            string where = arm.Harpoon != null ? "Built on a launched ship's deck, behind the rail; E mans it."
+                : "Built on a launched ship's deck on its four trucks; E mans it, Shift+E hauls it about the deck.";
             prefab.GetComponent<Piece>().m_description = $"{arm.Description} {where}{ammo}".Trim();
         }
     }

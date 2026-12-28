@@ -27,6 +27,13 @@ namespace Broadside
         private KwAnchorLead? lead;
         private long sign = long.MinValue;
         private float next;
+        private string title = "Anchor windlass", perk = "";
+
+        private void Start()
+        {
+            KwBiomeTier? tier = KwFitted.Saved(view != null ? view.GetZDO() : null);
+            (title, perk) = (KwFitted.Title("Anchor windlass", tier), KwFitted.Perk(KwAnchor.Prefab, tier));
+        }
 
         private void Awake()
         {
@@ -140,7 +147,7 @@ namespace Broadside
                 ? $"\nIts anchor hangs over the side at the fairlead ({KwAnchorRoute.Length(lead.Deck):0.0} m of cable on deck)"
                 : lead.Found ? $"\nNo clear way over the side: {lead.Why}; its cable is led straight across to the nearest side"
                 : $"\nIts anchor stays on the deck: {lead.Why}";
-            return "Anchor windlass" + line + "\nOn a launched ship, E drops or weighs the anchor";
+            return title + line + "\nOn a launched ship, E drops or weighs the anchor" + perk;
         }
 
         public string GetHoverName() => "Anchor windlass";

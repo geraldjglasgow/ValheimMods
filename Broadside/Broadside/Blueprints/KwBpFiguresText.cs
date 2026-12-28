@@ -9,7 +9,7 @@ namespace Broadside
     /// a line each in the game's rich text, the name in the panel's pale words and the figure after it at one indent
     /// (a long cost wraps under its figure): size, top speed (against a karve, and in km/h), the square and fore-and-aft
     /// sails' areas and the winds each sails in (<see cref="KwSailWords"/>), draught and waterline,
-    /// freeboard, stability (the metacentric height and its word), weight, hull health, turning and the cost from the
+    /// freeboard, stability (the metacentric height and its word), weight, the materials' average tier, hull health, turning and the cost from the
     /// hammer, in the game's own item names.
     /// </summary>
     internal static class KwBpFiguresText
@@ -27,6 +27,7 @@ namespace Broadside
             Line(text, "Freeboard", $"{N(f.Freeboard, 2)} m");
             Line(text, "Stability", Stability(f.Stability));
             Line(text, "Weight", $"{N(f.Weight / 1000f, 1)} t empty");
+            Line(text, "Materials", Materials(f.Stats));
             Line(text, "Hull health", N(f.Stats.Health, 0));
             Line(text, "Turning", Turning(f));
             Line(text, "Cost", KwBpCost.Words(f.Cost));
@@ -38,6 +39,13 @@ namespace Broadside
         // A name, its figure from one indent on (wrapped lines too), and the line's end.
         private static void Line(StringBuilder text, string name, string figure) =>
             text.Append($"<color={Pale}>{name}</color><indent={Indent}>{figure}</indent>\n");
+
+        // The hull's average tier by name, and what it is worth against a Meadows hull: its health, and its planking's toughness.
+        private static string Materials(KwShipStats stats)
+        {
+            string name = KwBiomeTiers.All[Mathf.Clamp(Mathf.RoundToInt(stats.Materials), 0, KwBiomeTiers.Last)].Name;
+            return stats.Materials < 0.05f ? name : $"{name}: ×{N(KwShipStats.Toughness(stats.Materials), 1)} health, ×{N(KwBiomeTiers.Strength(stats.Materials), 1)} against shot";
+        }
 
         private static string Speed(KwBpHandling handling)
         {

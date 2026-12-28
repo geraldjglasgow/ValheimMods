@@ -7,7 +7,7 @@ namespace Broadside
     /// the cells' rays 128 at a time (<see cref="KwDecorRays"/>), then the walls' (<see cref="KwDecorWalls"/>), the floors
     /// (<see cref="KwDecorDecks"/>), the ground and water (<see cref="KwDecorGround"/>), the pieces round the area 48 at a
     /// time (<see cref="KwDecorKeepClear"/>), the zones they keep clear marked (<see cref="KwDecorClear"/>) and last the
-    /// fields the layout asks (<see cref="KwDecorFields"/>), each pass its own step. Local to the player using the tool;
+    /// fields the layout asks (<see cref="KwDecorFields"/>, one a step), each pass its own step. Local to the player using the tool;
     /// nothing is sent or saved.
     /// </summary>
     public sealed class KwDecorRead
@@ -52,7 +52,10 @@ namespace Broadside
                         return;
                     break;
                 case Mark: KwDecorClear.Ways(Area); KwDecorClear.Mark(Grid, Area.Kept); break;
-                default: Area.Fields = new KwDecorFields(Area); break;
+                default:
+                    if (!(Area.Fields ??= new KwDecorFields(Area)).Step())
+                        return;
+                    break;
             }
             phase++;
         }

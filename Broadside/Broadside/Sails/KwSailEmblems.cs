@@ -13,7 +13,8 @@ namespace Broadside
     /// <c>BepInEx/config/Broadside.Sails/</c> (made when missing), listed by name. The game's banners carry no emblem of
     /// their own, so a banner is drawn whole as the game hangs it: its texture's cloth strip (from its left edge to where
     /// the cloth's colour stops) and the same strip mirrored beside it, as tall as the banner (1.18 by 2.93 m), its foot cut
-    /// to the point it hangs to. A player's picture is saved in the sail by its file name ("img/raven.png") and shows only
+    /// to the point it hangs to. A player's picture is offered as what travels to every player ("pic/" and its hash,
+    /// <see cref="KwPictures"/>); one saved by its file name ("img/raven.png": a ready-made ship's, an older sail's) shows only
     /// on games that have a file of that name (the sail's other patterning shows everywhere). Pictures are read once each,
     /// again when their file changes; only where there is a screen.
     /// </summary>
@@ -38,8 +39,16 @@ namespace Broadside
                     choices.Add((BannerId(n), Label(prefab, n)));
             }
             foreach (string file in Images())
-                choices.Add((ImagePrefix + file, "Picture: " + Path.GetFileNameWithoutExtension(file)));
+                choices.Add((Shared(file), "Picture: " + Path.GetFileNameWithoutExtension(file)));
             return choices;
+        }
+
+        // The id a picture is offered by: one every player has with the mod, or any while the server shows no players' own, by its
+        // file; the player's own by what is in it, so it travels (KwPictures).
+        private static string Shared(string file)
+        {
+            bool carried = typeof(KwSailEmblems).Assembly.GetManifestResourceInfo("Broadside.sails." + file) != null;
+            return (carried || !KwSettings.PlayerPictures ? null : KwPictures.IdOf(Path.Combine(Folder, file))) ?? ImagePrefix + file;
         }
 
         private static string BannerId(int n) => "piece_banner" + n.ToString("00");
@@ -71,6 +80,9 @@ namespace Broadside
         /// <summary>Whether an emblem is a player's own picture, shown only where the same file is.</summary>
         public static bool IsPicture(string id) => id.StartsWith(ImagePrefix, StringComparison.Ordinal);
 
+        /// <summary>Whether an emblem is a picture that travels, seen by everyone (<see cref="KwPictures"/>).</summary>
+        public static bool Travels(string id) => KwPictures.HashOf(id) != null;
+
         // A picture's file in the folder; null for any other id, or a name that would reach outside the folder.
         private static string? PathOf(string id)
         {
@@ -82,6 +94,8 @@ namespace Broadside
         /// <summary>What an emblem's picture is made from, for sharing the sails painted with it: a file's size and time, or that it is missing.</summary>
         public static string Stamp(string id)
         {
+            if (KwPictures.HashOf(id) is string hash)
+                return KwPictures.Stamp(hash);
             string? path = IsPicture(id) ? PathOf(id) : null;
             if (path == null)
                 return "";
@@ -92,6 +106,8 @@ namespace Broadside
         /// <summary>An emblem's picture; null when this game has none (another player's picture, a banner the game lacks).</summary>
         public static KwEmblemArt? Art(string id)
         {
+            if (KwPictures.HashOf(id) is string hash)
+                return KwPictures.Art(hash);
             string key = id + "|" + Stamp(id);
             if (!loaded.TryGetValue(key, out KwEmblemArt? art))
                 loaded[key] = art = IsPicture(id) ? Picture(id) : Banner(id);

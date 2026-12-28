@@ -70,6 +70,9 @@ namespace Broadside
             Piece? held = player.GetSelectedPiece();
             if (Vector3.Distance(player.m_eye.position, site.Edge) > player.m_maxPlaceDistance + (held != null ? held.m_extraPlacementDistance : 0))
                 return "Too far away";
+            // priced in a wood he has never held, the game would drop the lantern from his hammer
+            if (!KwPierCost.Known(player, site.Kind))
+                return $"You have not come across what this dock is made of yet ({site.Kind.Words})";
             if (Location.IsInsideNoBuildLocation(site.Origin))
                 return "$msg_nobuildzone";
             return PrivateArea.CheckAccess(site.Origin, 0f, flash, false) ? null : "$msg_privatezone";

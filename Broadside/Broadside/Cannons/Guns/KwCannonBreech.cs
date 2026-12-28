@@ -29,6 +29,10 @@ namespace Broadside
         public bool Flametal { get; set; }
         public bool Stone { get; set; }
 
+        /// <summary>The big ball's looks when it fires one (<see cref="Flametal"/>): the ball's and its seam's.</summary>
+        public KwLook Shot { get; set; } = KwLook.Flametal;
+        public KwLook Seam { get; set; } = KwLook.Ember;
+
         /// <summary>How far the barrel kicks back through its trunnion band at a shot, metres.</summary>
         public float Recoil { get; set; }
 
@@ -64,7 +68,7 @@ namespace Broadside
         public KwBreech Moved(float by) => new KwBreech
         {
             Rear = Rear + by, Block = Block, Thick = Thick, Bore = Bore, Charge = Charge, Metal = Metal, Flametal = Flametal, Stone = Stone, Recoil = Recoil,
-            Aim = Aim + new Vector3(by, 0f, 0f), AimLean = AimLean, ReloadLean = ReloadLean, Midway = Midway, Pull = Pull,
+            Aim = Aim + new Vector3(by, 0f, 0f), AimLean = AimLean, ReloadLean = ReloadLean, Midway = Midway, Pull = Pull, Shot = Shot, Seam = Seam,
         };
 
         /// <summary>The same breech cast in another metal, loading stone shot or not (the bronze ship cannon's, from the small iron cannon's).</summary>
@@ -72,6 +76,14 @@ namespace Broadside
         {
             KwBreech copy = Moved(0f);
             (copy.Metal, copy.Stone) = (metal, stone);
+            return copy;
+        }
+
+        /// <summary>The same big breech cast in another metal, loading balls of that metal with a seam of another look (the bloodgold ship cannon's, from the large one's).</summary>
+        public KwBreech Recast(KwLook metal, KwLook seam)
+        {
+            KwBreech copy = Cast(metal, Stone);
+            (copy.Shot, copy.Seam) = (metal, seam);
             return copy;
         }
 
@@ -177,7 +189,7 @@ namespace Broadside
             float r = breech.BallRadius;
             KwArmMover ball = arm.Mover("ball", KwJoint.Pitch, at, "gun");
             if (breech.Flametal)
-                ball.Part(KwLook.Flametal, b => KwCannonballs.FlametalBall(b, at)).Part(KwLook.Ember, b => KwCannonballs.Seam(b, at));
+                ball.Part(breech.Shot, b => KwCannonballs.FlametalBall(b, at)).Part(breech.Seam, b => KwCannonballs.Seam(b, at));
             else if (breech.Stone)
                 ball.Part(KwStone.Stand, b => KwCannonballs.StoneBall(b, at));
             else

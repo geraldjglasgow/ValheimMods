@@ -76,7 +76,7 @@ namespace Broadside
         public float Width { get; }
         public float Length { get; }
 
-        /// <summary>The material's id: "wood", "corewood" or "finewood".</summary>
+        /// <summary>The material's id ("wood", "corewood", ..., <see cref="KwPierKinds"/>).</summary>
         public string Material { get; }
 
         /// <summary>Whether its start meets another dock (continued from its end, or branched off its side).</summary>

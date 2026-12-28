@@ -14,8 +14,8 @@ namespace Broadside
         /// <summary>How fast a leaf swings: its whole angle in half a second.</summary>
         public const float PerSecond = 2f;
 
-        /// <summary>A leaf's object under a holder, at its hinge, with its box and (on a screen) its look in its part's tier.</summary>
-        public static GameObject Make(Transform holder, KwLeafPlan leaf, string name, KwBiomeTier tier)
+        /// <summary>A leaf's object under a holder, at its hinge, with its box and (on a screen) its look in its part's tier and the paint its saved text gives it.</summary>
+        public static GameObject Make(Transform holder, KwLeafPlan leaf, string name, KwBiomeTier tier, string saved)
         {
             GameObject made = new GameObject(name) { layer = holder.gameObject.layer };
             made.transform.SetParent(holder, false);
@@ -26,8 +26,7 @@ namespace Broadside
                 return made;
             MeshBuilder board = new MeshBuilder(Vector3.zero), straps = new MeshBuilder(Vector3.zero);
             KwOpeningLeafMesh.Draw(board, straps, leaf, KwOpeningLeafMesh.Own, tier);
-            Material? wood = leaf.Door ? KwDoorLooks.Wood(tier) : KwOpeningLooks.Wood(tier);
-            KwOpeningPart.Drawn(made.transform, "wood", board.ToMesh("KW_opening_leaf"), wood);
+            KwOpeningPart.Drawn(made.transform, "wood", board.ToMesh("KW_opening_leaf"), KwOpeningLooks.Leaf(leaf.Door, tier, saved));
             KwOpeningPart.Drawn(made.transform, "iron", straps.ToMesh("KW_opening_straps"), KwOpeningLooks.Iron);
             return made;
         }

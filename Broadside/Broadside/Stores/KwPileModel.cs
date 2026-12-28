@@ -48,6 +48,7 @@ namespace Broadside
             Empty(look);
             if (KwIcons.CanRender)
                 Dress(look, chest);
+            KwFarLook.Fit(pile);
             return true;
         }
 

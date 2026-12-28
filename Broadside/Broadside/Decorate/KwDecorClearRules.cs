@@ -105,6 +105,8 @@ namespace Broadside
                 return;
             Transform at = piece.transform;
             area.Existing.Add((KwDecorFoot.Box(def.Decor, at.position, at.rotation), def.Decor.Spacing));
+            if ((def.Usage & Piece.UsageTagFlags.Lighting) != 0)
+                area.Lights.Add(at.position);
         }
 
         private static KwDecorBox Square(Transform at, float half) => new KwDecorBox(at.position, at.right, half, half);

@@ -37,6 +37,7 @@ namespace Broadside
             foreach ((Mesh mesh, Material[] materials, Matrix4x4 at) in set.Loose)
                 Part(holder, mesh, materials, at);
             KwHoleLooks.Keep(holder, set.Parts);
+            KwShipFar.Add(holder);
         }
 
         // A combined mesh is this ship's own (it goes with the ship); a loose one is a prefab's, shared.

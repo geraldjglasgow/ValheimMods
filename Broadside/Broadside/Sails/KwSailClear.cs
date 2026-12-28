@@ -14,7 +14,8 @@ namespace Broadside
     /// where the mast's axis stands upright on the cloth's middle line; the bolt rope's points are kept the same way, so it
     /// stays on the cloth's edge. The mast's radius is taken at the cloth's lowest point, where it is thickest. A sail along
     /// the ship or a jib needs none: its cloth only moves to its sides (<see cref="KwSailPoints"/>), behind the mast by the
-    /// mast's radius and 5 cm at its luff. Made once a hoist; nothing is made while it keeps.
+    /// mast's radius and 5 cm at its luff. On a mast with climbable rigging the cloth is kept before its foremost shrouds too
+    /// (<see cref="KwSailShrouds"/>). Made once a hoist; nothing is made while it keeps.
     /// </summary>
     public sealed class KwSailClear
     {
@@ -27,10 +28,11 @@ namespace Broadside
         private const float Faces = 1.25f;
 
         private readonly float axis, clear, band, drape;
+        private readonly KwSailShrouds[] shrouds;
 
-        private KwSailClear(float axis, float clear, float span)
+        private KwSailClear(float axis, float clear, float span, KwSailShrouds[] shrouds)
         {
-            (this.axis, this.clear) = (axis, clear);
+            (this.axis, this.clear, this.shrouds) = (axis, clear, shrouds);
             (band, drape) = (clear + Faces * span, Mathf.Max(span, 0.05f));
         }
 
@@ -51,10 +53,10 @@ namespace Broadside
             Vector3 origin = s.ClothOrigin;
             float low = origin.z + Mathf.Min(Lowest(slack), Lowest(full));
             float span = Mathf.Max(Span(slack, triangles), Span(full, triangles));
-            return new KwSailClear(-origin.x, KwMastTops.RadiusAt(s.Mast, low) + Margin, span);
+            return new KwSailClear(-origin.x, KwMastTops.RadiusAt(s.Mast, low) + Margin, span, KwSailShrouds.Of(s, span));
         }
 
-        /// <summary>Points of the cloth (its own axes) kept clear of the mast, in place.</summary>
+        /// <summary>Points of the cloth (its own axes) kept clear of the mast and its shrouds, in place.</summary>
         public void Keep(Vector3[] points)
         {
             float near = clear + Feather;
@@ -64,6 +66,8 @@ namespace Broadside
                 if (front < near)
                     points[i].z = axis + Kept(front, Mathf.Abs(points[i].x));
             }
+            for (int s = 0; s < shrouds.Length; s++)
+                shrouds[s].Keep(points);
         }
 
         // How far in front of the mast's axis a point stands once kept, from how far it stood and how far to its side: as

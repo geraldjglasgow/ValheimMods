@@ -27,7 +27,7 @@ namespace Broadside
         {
             List<KwEditPlan> cuts = Cuts(plan.Top);
             int done = cuts.Count > 0 ? KwEditWork.Replace(player, KwBiomeCost.Rail, cuts, out _) : 0;
-            KwTools.Spawn(player, KwLadderTool.Tool, plan.Top, plan.Turn, KwLadder.Save(plan.Length));
+            KwTools.Spawn(player, KwLadderTool.Tool, plan.Top, plan.Turn, KwLadder.Save(plan.Length), KwLadderTool.Timber);
             return done;
         }
 

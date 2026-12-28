@@ -6,8 +6,8 @@ namespace Broadside
     /// A launched ship's ladders (the ladder tool's: under a hatch, down from a deck's or a cabin roof's open edge), each on
     /// its own under the ship's fittings so a sea edit redraws only the ladders it changed (<see cref="KwSeaLadders"/>): the
     /// unseen box E climbs it by (<see cref="KwLadderClimb"/>, as long as it was made, its blueprint piece kept on it), on
-    /// every peer, a dedicated server too; and where there is a screen its look as the box's child, the ladder's mesh in the
-    /// plank wood (left out of the ship's combined look, <see cref="KwSeaKind.DrawsOwn"/>).
+    /// every peer, a dedicated server too; and where there is a screen its look as the box's child, the ladder's mesh in
+    /// its tier's timber (left out of the ship's combined look, <see cref="KwSeaKind.DrawsOwn"/>).
     /// </summary>
     public static class KwSeaLadderLook
     {
@@ -27,7 +27,7 @@ namespace Broadside
             KwLadderClimb use = climb.AddComponent<KwLadderClimb>();
             (use.FixedLength, use.Piece) = (length, piece);
             if (KwShipBody.Drawn)
-                Look(climb.transform, holder.gameObject.layer, length);
+                Look(climb.transform, holder.gameObject.layer, length, KwBiomeTiers.Of(piece.Data));
             return climb.transform;
         }
 
@@ -71,15 +71,15 @@ namespace Broadside
                 Object.Destroy(climb.gameObject);
         }
 
-        // The ladder's mesh in the plank wood, as the ship's look drew it (KwBpMeshSet), casting no shadow as that look casts
+        // The ladder's mesh in its tier's timber, as the ship's look drew it (KwBpMeshSet), casting no shadow as that look casts
         // none (KwShipShadow), its mesh going with it.
-        private static void Look(Transform climb, int layer, float length)
+        private static void Look(Transform climb, int layer, float length, KwBiomeTier tier)
         {
             GameObject look = new GameObject("look") { layer = layer };
             look.transform.SetParent(climb, false);
             look.AddComponent<MeshFilter>().sharedMesh = KwLadder.Mesh(length);
             MeshRenderer renderer = look.AddComponent<MeshRenderer>();
-            (renderer.sharedMaterial, renderer.shadowCastingMode) = (KwPrefabs.Planks, UnityEngine.Rendering.ShadowCastingMode.Off);
+            (renderer.sharedMaterial, renderer.shadowCastingMode) = (KwTimber.For(tier), UnityEngine.Rendering.ShadowCastingMode.Off);
             look.AddComponent<KwMeshOwner>();
         }
     }

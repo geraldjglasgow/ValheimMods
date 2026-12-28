@@ -23,7 +23,7 @@ namespace Broadside
         /// <summary>The cap's carved head fitted to its post; null for a style the code draws or a head not loaded.</summary>
         public static Mesh? Head(KwCapSpec spec)
         {
-            KwCapHead? head = KwCapHeads.Of(spec.Style);
+            KwCapHead? head = KwCapHeads.Of(spec.Style) ?? KwCarved.Head(spec.Style);
             if (head == null)
                 return null;
             var corners = Corners(head, spec);
@@ -44,7 +44,7 @@ namespace Broadside
         // The head's corners warped for the cap, made once for each text (a few dozen kept: the ghost steps through many).
         private static (Vector3[] Vertices, Vector3[] Normals, Vector4[] Tangents) Corners(KwCapHead head, KwCapSpec spec)
         {
-            string key = spec.ToString();
+            string key = spec.Shape;
             if (warped.TryGetValue(key, out var made))
                 return made;
             if (warped.Count >= Kept)

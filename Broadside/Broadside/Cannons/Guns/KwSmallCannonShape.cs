@@ -4,7 +4,7 @@ namespace Broadside
 {
     /// <summary>
     /// The small ship cannon's gun: a long, slim black metal breech-loader, hooped, on a tarred naval truck carriage with
-    /// black metal fittings (<see cref="KwShipCarriage"/>). On the pitch part (from the trunnions, the barrel along +x):
+    /// black metal fittings (<see cref="KwShipCarriage"/>); the same gun cast in its carriage's own metal (the Mistlands' one). On the pitch part (from the trunnions, the barrel along +x):
     /// the trunnion axle and the black metal band round the barrel that holds it. Moving (<see cref="KwCannonWork"/>): the
     /// barrel, which slides back through the band when it fires: a flat back face, the breech with a hoop, the reinforce
     /// (drawn long, <see cref="Long"/>) tapering through the band, two hoops down the chase and a flared muzzle round the
@@ -45,18 +45,18 @@ namespace Broadside
         public static void AddShip(KwArmDef arm, KwShipSpec ship)
         {
             KwShipCarriage.Add(arm, ship, new KwCheeks(Inner, Outer, Ahead, 0.058f, 0.012f));
-            Ordnance(arm, Long);
+            Ordnance(arm, Long, ship.Metal);
             KwShipCarriage.Breeching(arm, ship);
         }
 
         // The trunnion band on the pitch part, the barrel that slides through it, and its breech's work; the barrel as long
         // as the stretch draws it.
-        private static void Ordnance(KwArmDef arm, KwStretch stretch)
+        private static void Ordnance(KwArmDef arm, KwStretch stretch, KwLook metal)
         {
-            arm.Part(KwJoint.Pitch, KwLook.BlackMetal, Mount);
-            KwArmMover gun = arm.Mover("gun", KwJoint.Pitch, Vector3.zero).Part(KwLook.BlackMetal, b => KwCannonParts.Lathe(b, Vector3.zero, stretch.Outline(Barrel), 10));
+            arm.Part(KwJoint.Pitch, metal, Mount);
+            KwArmMover gun = arm.Mover("gun", KwJoint.Pitch, Vector3.zero).Part(metal, b => KwCannonParts.Lathe(b, Vector3.zero, stretch.Outline(Barrel), 10));
             gun.Part(KwLook.Coal, b => KwCannonParts.Bore(b, stretch.X(Face), Breech.Bore));
-            KwCannonWork.Add(arm, gun, stretch.Breech(Breech));
+            KwCannonWork.Add(arm, gun, stretch.Breech(Breech).Cast(metal, false));
         }
 
         // The trunnion axle and the band round the barrel that holds it, which the barrel slides through as it kicks.

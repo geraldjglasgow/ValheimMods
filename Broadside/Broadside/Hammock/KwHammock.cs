@@ -63,6 +63,8 @@ namespace Broadside
             Free();
             (sling, rest) = KwHammockModel.Dress(gameObject, spec, made);
             (Spec, angle, speed) = (spec, 0f, 0f);
+            if (TryGetComponent(out KwDockWood wood))
+                wood.Again();
             WearNTear? wear = GetComponent<WearNTear>();
             if (wear != null && wear.m_nview != null && wear.m_nview.GetZDO() != null)
                 wear.m_renderers = wear.GetHighlightRenderers();

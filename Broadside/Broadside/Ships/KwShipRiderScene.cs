@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using HarmonyLib;
 using PatchGuard;
 using UnityEngine;
@@ -37,7 +36,7 @@ namespace Broadside
     /// its children (the game would then keep them as objects it has, and never make them again). The game lets go of an
     /// object three ways, each before Unity destroys it at the frame's end: <c>ZNetScene.Destroy</c> (removed, broken up,
     /// sunk, cleared: its ZDO destroyed when this game owns it), <c>ZNetScene.OnZDODestroyed</c> (destroyed by another
-    /// game) and <c>ZNetScene.RemoveObjects</c> (out of range: unloaded, its ZDO kept). The riders stay where they are
+    /// game) and <c>ZNetScene.RemoveObjects</c> (out of range: unloaded, its ZDO kept; <see cref="KwCarrierUnload"/>). The riders stay where they are
     /// (parked) and come aboard again when the ship is loaded; when it was destroyed, each rider's owner makes it an ordinary
     /// piece (<see cref="KwShipRider.Release"/>). Riders sunk or broken up with the ship are taken first
     /// (<see cref="KwShipRiderBreak"/>).
@@ -66,17 +65,11 @@ namespace Broadside
                 Run(ship, true);
         }
 
-        // After the game let go of the ships out of range (their ZDOs reset, their objects destroyed at the frame's end).
-        [HarmonyPatch(typeof(ZNetScene), "RemoveObjects"), HarmonyPostfix]
-        private static void Unloaded()
+        /// <summary>A ship going out of range, about to be destroyed (<see cref="KwCarrierUnload"/>): its riders let go first.</summary>
+        public static void Unloading(ZNetView view)
         {
-            IReadOnlyList<KwShipRiders> ships = KwShipRiders.Loaded;
-            for (int i = 0; i < ships.Count; i++)
-            {
-                KwShipRiders ship = ships[i];
-                if (ship != null && ship.Riders.Count > 0 && ship.Zdo == null)
-                    Run(ship, false);
-            }
+            if (KwShipRiders.Loaded.Count > 0 && view.TryGetComponent(out KwShipRiders ship) && ship.Riders.Count > 0)
+                Run(ship, false);
         }
 
         private static void Run(KwShipRiders ship, bool destroyed)

@@ -18,6 +18,7 @@ namespace Broadside
         {
             ["meadows"] = KwLook.Iron, ["blackforest"] = KwLook.Bronze, ["swamp"] = KwLook.Iron, ["mountains"] = KwLook.Silver,
             ["plains"] = KwLook.BlackMetal, ["mistlands"] = KwLook.BlackMetal, ["ashlands"] = KwLook.Flametal,
+            ["deepnorth"] = KwLook.Bloodgold,
         };
 
         /// <summary>Every tie's fitting under one child of a parent (any old one of that name gone first).</summary>

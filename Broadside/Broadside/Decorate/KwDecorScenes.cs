@@ -5,7 +5,8 @@ namespace Broadside
     /// <summary>
     /// The scenes the tool composes a shipyard from (DECORATE.md, "Scenes", has each one's rules), in the order they are
     /// placed: the pickiest and largest first, so they get the places they need; the density each first shows at is its
-    /// own (<see cref="KwDecorScene.Level"/>). Each scene's frame: its front +Z (the side people work from), x to its right,
+    /// own (<see cref="KwDecorScene.Level"/>). A piece with a family takes one of its looks (<see cref="KwDecorVariety"/>).
+    /// Each scene's frame: its front +Z (the side people work from), x to its right,
     /// metres from its middle; the sizes are the pieces' own footprints (<see cref="KwDecorFit"/>), so the gaps written here
     /// are the gaps a player sees. The quay's furniture along docks is laid out by <see cref="KwDecorQuay"/>. Plain data.
     /// </summary>
@@ -16,8 +17,8 @@ namespace Broadside
         public static readonly KwDecorScene[] All =
         {
             // The shed's open front faces the yard; sawhorses on their shavings 1.5 m in front of its eave, the drying rack
-            // 0.8 m off its right side, nail barrels at its front left corner, the tool wall on a building near.
-            // Slots for pieces not in the game yet: the pit saw off its left side, the figurehead bench under its roof.
+            // 0.8 m off its right side, nail barrels at its front left corner, the tool wall on a building near, the pit saw
+            // off its left side, the figurehead bench under its roof, planks for sawing beside the sawhorses.
             new KwDecorScene("carpentry", "a carpentry yard", 1, KwFacing.Open)
             {
                 Needs = KwNeed.Land, Likes = KwLike.Yard | KwLike.BackToWall | KwLike.Dry | KwLike.Central, Copies = 2, Later = 4, Apart = 20f,
@@ -27,10 +28,11 @@ namespace Broadside
                     M("shavings", -0.5f, 2f),
                     M("sawhorses", -0.5f, 2f),
                     M("dryingrack", 3.55f, -1.6f, 90f, 1),
-                    M("nailbarrels", -3f, -0.3f, 0f, 1),
+                    M("nailbarrels", -3.15f, -0.3f, 0f, 1),
                     M("toolwall", 0f, 0f, 0f, 1, Wall),
                     M("pitsaw", -5.3f, -1.6f, 90f, 1),
-                    M("figurebench", 0f, -2.55f, 0f, 1),
+                    M("figurebench", 0f, -2.05f, 0f, 1),
+                    M("plankpile", 3.3f, 1.9f, 90f, 2),
                 },
                 Aprons = { (-2.4f, 3f, 2.4f, 5.5f) },
             },
@@ -47,6 +49,7 @@ namespace Broadside
                     M("mooringpost", 2.5f, 1.9f, 0f, 1, Shore),
                     M("hangnet", 0f, 0f, 0f, 1, Wall),
                     M("creels", -2.7f, -0.7f, 90f, 2),
+                    M("fishbasket", -2.4f, 0.85f, 20f, 1),
                 },
                 Aprons = { (-1.8f, 1.2f, 1.8f, 3f) },
             },
@@ -62,6 +65,7 @@ namespace Broadside
                     M("shavings", -3.7f, -4.3f, 0f, 1),
                     M("sawhorses", -3.7f, -4.3f, 0f, 1),
                     M("nailbarrels", 3.3f, -4f, 0f, 2),
+                    M("plankpile", -0.6f, -4.4f, 0f, 2),
                 },
                 Aprons = { (-5f, 2.2f, 5f, 3.4f) },
             },
@@ -75,6 +79,7 @@ namespace Broadside
                     M("steambox", 0f, 0f, 0f, 0, KwDecorPlace.Ground, true),
                     M("sparrack", 0.2f, -2f),
                     M("tarpot", 4f, 1f),
+                    M("cratestack", -2.9f, -1.9f, 8f, 1),
                 },
                 Aprons = { (-2f, 0.8f, 2.6f, 3f), (-3.6f, -0.8f, -1.7f, 0.8f) },
             },
@@ -88,7 +93,8 @@ namespace Broadside
                     M("ropewalk", 0f, 0f, 0f, 0, KwDecorPlace.Ground, true),
                     M("ropespool", -3.4f, 0f, 90f),
                     M("ropecoils", 3.2f, 0.1f),
-                    M("ropecoils", -3.3f, -1.6f, 0f, 1),
+                    M("ropecoils", -3.3f, -1.65f, 0f, 1),
+                    M("cratestack", 2.9f, -1.35f, -12f, 2),
                 },
                 Aprons = { (-4f, 0.7f, 4f, 2f) },
             },
@@ -101,9 +107,10 @@ namespace Broadside
                 {
                     M("oarrack", -3.4f, 0f),
                     M("shieldrack", -1f, -0.05f),
-                    M("sparrack", 2.6f, 0.15f),
+                    M("sparrack", 2.65f, 0.15f),
                     M("ironanchor", -5.6f, 0.35f, 90f, 1),
-                    M("nailbarrels", 5.6f, 0.15f, 0f, 2),
+                    M("nailbarrels", 6f, 0.15f, 0f, 2),
+                    M("handcart", -7.4f, 0.1f, 14f, 2),
                 },
                 Aprons = { (-4.4f, 0.8f, 4.8f, 2.4f) },
             },

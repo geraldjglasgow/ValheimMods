@@ -58,6 +58,7 @@ namespace Broadside
             if (wood != null)
                 Dress(look.transform, wood, def.MetalGloss, KwDockTiers.Albedo(def));
             def.Fit?.Invoke(piece, look);
+            KwDockWood.Fit(piece, def);
             Strip(piece, look);
             KwPrefabs.Anchor(look);
             Underfoot(look);
@@ -66,6 +67,7 @@ namespace Broadside
             Worn(piece, look);
             if (icon != null)
                 piece.GetComponent<Piece>().m_icon = icon;
+            KwFarLook.Fit(piece);
             return look;
         }
 
@@ -196,7 +198,11 @@ namespace Broadside
             Material plain = GameMaterials.Plain(GameMaterials.Dress(wood, placeholder), Gloss);
             if (albedo != null)
                 (plain.mainTexture, plain.name) = (albedo, albedo.name);
-            return dressed[key] = metalGloss > 0f ? GameMaterials.Metal(plain, placeholder, metalGloss) : plain;
+            if (metalGloss > 0f)
+                plain = GameMaterials.Metal(plain, placeholder, metalGloss);
+            if (albedo == null)
+                KwDockWoodLook.Note(plain, placeholder);
+            return dressed[key] = plain;
         }
 
         // The bundle's own emissive material (its Standard shader, built into the bundle, draws in game), glow on.

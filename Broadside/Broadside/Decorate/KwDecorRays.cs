@@ -64,6 +64,8 @@ namespace Broadside
             if (piece != null && KwDecorSurface.Floor(piece, hit))
             {
                 Deck(ref cell, piece, hit.point);
+                if (Afloat(pick, n))
+                    cell.Marks |= KwCellMark.Afloat;
                 return;
             }
             cell.Kind = KwCellKind.Blocked;
@@ -86,6 +88,17 @@ namespace Broadside
             cell.Floor = piece;
             if (KwDecorSurface.Wood(piece))
                 cell.Marks |= KwCellMark.Wood;
+        }
+
+        // The ground under a floor, the first met below it, lies in water.
+        private static bool Afloat(int pick, int n)
+        {
+            for (int h = pick + 1; h < n; h++)
+            {
+                if (hits[h].collider.GetComponent<Heightmap>() != null)
+                    return KwDecorSurface.Depth(hits[h].point) > Wet;
+            }
+            return false;
         }
 
         // A floor right under what stands there: the cell counts for the floor's width (covered), at the floor's height.

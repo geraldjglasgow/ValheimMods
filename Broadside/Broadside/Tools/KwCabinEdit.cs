@@ -7,7 +7,7 @@ namespace Broadside
     /// <summary>
     /// Editing cabins (<see cref="KwEdit"/>): the Cabin tool's click on a built cabin's walls (or the underside of its
     /// roof), while no first section waits, opens the Cabin tool's window (<see cref="KwCabinForm"/>) on its height, its
-    /// four insets and its material; Shift edits every cabin on the dock, old castles too. A click on a cabin's roof's top
+    /// four insets, its material and its paint (walls, roof, its openings' frames, lids and doors); Shift edits every cabin on the dock, old castles too. A click on a cabin's roof's top
     /// stays the tool's: that is a section to build a cabin on. The cabin keeps the hull and deck it was built on. An edit
     /// that brings a side back to the hull takes the railing there away, in the same undo step, as building does
     /// (<see cref="KwCabinRails"/>); one that draws a side in gives no railing back. The cabins on its roof, all the way up, are
@@ -41,6 +41,7 @@ namespace Broadside
             values.Set(KwCabinForm.Front, asked.Front);
             values.Set(KwCabinForm.Left, asked.Left);
             values.Set(KwCabinForm.Right, asked.Right);
+            KwPaintField.Read(values, Tool, spec.Paint);
             values[KwBiomeField.Key] = tier.Id;
             return values;
         }
@@ -51,7 +52,7 @@ namespace Broadside
             if (!KwCabinSpec.TryParse(saved, out KwCabinSpec spec))
                 return null;
             KwCabinSpec edited = spec.With(values.Number(KwCabinForm.Height), values.Number(KwCabinForm.Back), values.Number(KwCabinForm.Front),
-                values.Number(KwCabinForm.Left), values.Number(KwCabinForm.Right));
+                values.Number(KwCabinForm.Left), values.Number(KwCabinForm.Right)).Painted(KwPaintField.Write(values, Tool));
             string? refused = edited.Unbuilt;
             why = refused != null ? char.ToLowerInvariant(refused[0]) + refused.Substring(1) : "";
             return refused == null ? edited.ToString() : null;
@@ -65,7 +66,9 @@ namespace Broadside
             KwBiomeTier tier = KwBiomeTiers.Of(values[KwBiomeField.Key]);
             if (!KwCabinSpec.TryParse(saved, out KwCabinSpec spec))
                 return new List<KwField> { KwBiomeField.Field(KwPart.Hull, tier) };
-            return KwCabinForm.Fields(KwCabinSizes.Of(spec), spec.Length, KwCabinForm.Wide(spec.Stations, spec.Floor), tier);
+            List<KwField> fields = KwCabinForm.Fields(KwCabinSizes.Of(spec), spec.Length, KwCabinForm.Wide(spec.Stations, spec.Floor), tier);
+            fields.AddRange(KwPaintField.Rows(values, Tool, saved));
+            return fields;
         }
 
         public override KwPartValues Values(KwFormValues form, KwPartValues was)
@@ -77,6 +80,7 @@ namespace Broadside
             values.Set(KwCabinForm.Front, sizes.Front);
             values.Set(KwCabinForm.Left, sizes.Left);
             values.Set(KwCabinForm.Right, sizes.Right);
+            KwPaintField.Take(values, form, Tool);
             Material(values, form);
             return values;
         }

@@ -15,7 +15,7 @@ namespace Broadside
     {
         private const float FrontWater = 1.5f, SlipWater = 3f, SlipDock = 6f, NearWater = 14f, QuayReach = 7f;
         private const float YardReach = 12f, Beside = 14f, Twin = 16f;
-        private const int PathFront = 5, BackWall = 6, NearPath = 8;
+        private const float PathFront = 2.6f, BackWall = 3f, NearPath = 4f, Uneven = 4f;
 
         public static bool Meets(KwDecorLayout layout, KwSceneShape shape, int copy, KwSiteFrame frame)
         {
@@ -30,7 +30,7 @@ namespace Broadside
                 return false;
             if ((needs & KwNeed.Quay) != 0 && Nearest(area.Entries, frame.Origin) > QuayReach)
                 return false;
-            if ((needs & KwNeed.PathFront) != 0 && !Within(area.Fields!.PathSteps, area.Grid, front, PathFront))
+            if ((needs & KwNeed.PathFront) != 0 && !Within(area.Fields!.PathNear, area.Grid, front, PathFront))
                 return false;
             if (shape.Pieces.Count == 1 && Twinned(layout, shape.Pieces[0].Kind, frame.Origin))
                 return false;
@@ -65,16 +65,30 @@ namespace Broadside
             KwDecorArea area = layout.Area;
             Vector3 at = frame.Origin, back = frame.World(0f, shape.Back - 0.5f);
             double score = Has(likes, KwLike.Yard) && NearYard(area, at) ? 3.0 : 0.0;
-            score += Has(likes, KwLike.BackToWall) && Within(area.Fields!.WallSteps, area.Grid, back, BackWall) ? 1.5 : 0.0;
+            score += Has(likes, KwLike.BackToWall) && Within(area.Fields!.WallNear, area.Grid, back, BackWall) ? 1.5 : 0.0;
             score += Has(likes, KwLike.Dry) ? Dry(Water(area, at)) : 0.0;
             score += Has(likes, KwLike.Central) ? -0.06 * Flat(at - area.Fields!.Heart) : 0.0;
             score += Has(likes, KwLike.Outskirts) ? Outskirts(area, at) : 0.0;
             score += Has(likes, KwLike.High) ? 2.0 * (at.y - area.Fields!.Low) / Mathf.Max(1f, area.Fields.High - area.Fields.Low) : 0.0;
             score += Has(likes, KwLike.Entrance) ? Close(Nearest(area.Fields!.Entrances, at), 12f, 3.0) : 0.0;
-            score += Has(likes, KwLike.Path) && Within(area.Fields!.PathSteps, area.Grid, at, NearPath) ? 1.5 : 0.0;
+            score += Has(likes, KwLike.Path) && Within(area.Fields!.PathNear, area.Grid, at, NearPath) ? 1.5 : 0.0;
             score += Has(likes, KwLike.Quay) ? Close(Nearest(area.Entries, at), 15f, 3.0) : 0.0;
             score += Has(likes, KwLike.Wet) && Water(area, at) < 8f ? 1.0 : 0.0;
+            score -= shape.Rigid ? Uneven * Rise(area.Grid, shape, frame) : 0.0;
             return score + BesideScore(layout, shape.Scene.Beside, at);
+        }
+
+        // How much the ground rises over a scene's core, metres: a scene of big rigid pieces takes the level place.
+        private static double Rise(KwDecorGrid grid, KwSceneShape shape, KwSiteFrame frame)
+        {
+            KwDecorBox box = frame.Box(shape.Core);
+            (float low, float high) = (frame.Origin.y, frame.Origin.y);
+            for (int c = 0; c < 4; c++)
+            {
+                if (grid.CellOf(box.Corner(c), out int k))
+                    (low, high) = (Mathf.Min(low, grid.Cells[k].Y), Mathf.Max(high, grid.Cells[k].Y));
+            }
+            return high - low;
         }
 
         private static bool Has(KwLike likes, KwLike like) => (likes & like) != 0;
@@ -102,7 +116,7 @@ namespace Broadside
         /// <summary>Metres to the nearest water from a point in the area (16, the reading's reach, outside it).</summary>
         public static float Water(KwDecorArea area, Vector3 at) => area.Grid.CellOf(at, out int k) ? area.Grid.Cells[k].Water : 16f;
 
-        private static bool Within(int[] steps, KwDecorGrid grid, Vector3 at, int most) => grid.CellOf(at, out int k) && steps[k] >= 0 && steps[k] <= most;
+        private static bool Within(KwDecorNear near, KwDecorGrid grid, Vector3 at, float most) => grid.CellOf(at, out int k) && near.Distance(k) <= most;
 
         /// <summary>Level metres to the nearest of some points; far with none.</summary>
         public static float Nearest(List<Vector3> points, Vector3 at)

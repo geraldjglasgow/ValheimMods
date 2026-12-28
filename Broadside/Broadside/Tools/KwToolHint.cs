@@ -42,7 +42,8 @@ namespace Broadside
             if (player == null || type != MessageHud.MessageType.Center)
                 return false;
             Piece? piece = player.InPlaceMode() ? player.GetSelectedPiece() : null;
-            return KwForm.IsOpen || (piece != null && piece.name.StartsWith(KwToolPieces.ToolPrefix, StringComparison.Ordinal)) || KwDecorTool.Is(piece);
+            return KwForm.IsOpen || (piece != null && (piece.name.StartsWith(KwToolPieces.ToolPrefix, StringComparison.Ordinal) || KwFitted.Is(piece.name))) || KwDecorTool.Is(piece)
+                || KwDockWoodHand.Steps(piece);
         }
 
         // The text on the line; false when there is no line to show it on (the game's own message shows instead).
@@ -65,8 +66,11 @@ namespace Broadside
                 return label;
             GameObject made = new GameObject("KwToolHint", typeof(RectTransform));
             made.transform.SetParent(centre.canvas.rootCanvas.transform, false);
+            // asleep until it has its font: a text that wakes without one warns in the log
+            made.SetActive(false);
             label = made.AddComponent<TextMeshProUGUI>();
             (label.font, label.fontSharedMaterial, label.color) = (centre.font, centre.fontSharedMaterial, centre.color);
+            made.SetActive(true);
             (label.fontSize, label.alignment, label.raycastTarget, label.textWrappingMode) = (centre.fontSize * Size, TextAlignmentOptions.Top, false, TextWrappingModes.Normal);
             RectTransform rect = label.rectTransform;
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 1f);

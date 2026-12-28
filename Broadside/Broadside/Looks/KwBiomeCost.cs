@@ -12,7 +12,8 @@ namespace Broadside
     /// roof railing by its railed edges, <see cref="KwRoofRail"/>),
     /// in the planking's two materials of the tier it is given (its own; for one saving none <see cref="KwBpCost"/> gives
     /// it the tier of the planking it stands on), one of the bulk every
-    /// 2 m and one of the fittings every 4 m. At least one of each. Worked out from what the part saves, so every peer, a
+    /// 2 m and one of the fittings every 4 m. Fittings that are whole bars or rare finds go four times as far
+    /// (<see cref="KwBiomeTier.Trims"/>: silver, black metal, carapace, flametal, bloodgold). At least one of each. Worked out from what the part saves, so every peer, a
     /// blueprint and a refund agree.
     /// </summary>
     public static class KwBiomeCost
@@ -39,7 +40,7 @@ namespace Broadside
         {
             (float main, float trim) = part == KwPart.Keel ? (1f, 0.5f) : (0.5f, 0.25f);
             (string bulk, string fittings) = tier.Materials(part);
-            return new List<(string Item, int Amount)> { (bulk, Amount(size * main)), (fittings, Amount(size * trim)) };
+            return new List<(string Item, int Amount)> { (bulk, Amount(size * main)), (fittings, Amount(size * trim * tier.Trims)) };
         }
 
         /// <summary>A keel's size in metres of the standard keel: its length and its post's height, by its thickness.</summary>

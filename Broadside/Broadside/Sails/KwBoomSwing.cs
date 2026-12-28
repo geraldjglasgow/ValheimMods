@@ -8,7 +8,8 @@ namespace Broadside
     /// A launched ship's mast's sail along the ship (its gaff or triangle sail) swung about the mast to the apparent wind
     /// (<see cref="KwShipWind"/>, <see cref="KwSailTrim"/>): to leeward at the angle its trim asks, easing there over a
     /// second or so, tacking and gybing across when the wind crosses the bow or the stern, amidships with the sails
-    /// furled. The cloth, its bolt rope, its gaff, its boom (on a ship its own part with its lacing, out of the ship's look
+    /// furled; with climbable rigging no further than its sail bears on the lee shrouds (<see cref="KwRatWeb.Boom"/>), as a
+    /// real one's. The cloth, its bolt rope, its gaff, its boom (on a ship its own part with its lacing, out of the ship's look
     /// and the lashings, <see cref="Apart"/>), its halyard, peak halyard and topping lift swing as one about the mast's
     /// axis; the boom's sheet runs from the boom's end to where it is made fast on deck. Only drawn, on every screen from
     /// the game's wind and the ship's speed as seen there; nothing is sent. The square sails keep their yards. On the dock
@@ -21,11 +22,12 @@ namespace Broadside
 
         private KwSailLayout? s;
         private int index = -1, side = 1;
-        private float angle, shown, turning;
+        private float angle, shown, turning, most = KwSailTrim.BoomOut;
         private Ship? ship;
         private KwShipWind? wind;
         private Vector3? foot;
         private bool broken;
+        private KwBoomParts? parts;
 
         /// <summary>A mast's parts made while booms are left out of the rig's mesh and the lashings (a launched ship's look and sails).</summary>
         public static void Apart(Action build)
@@ -63,7 +65,9 @@ namespace Broadside
                 return;
             }
             s = new KwSailLayout(mast.Sails[index]);
-            Transform boom = Part(made, BoomName + index, KwSailShapes.Boom(s, false), KwPrefabs.Planks);
+            foreach (KwRatWeb web in KwRigState.Of(made, null).Webs)
+                most = Mathf.Min(most, web.Boom);
+            Transform boom = Part(made, BoomName + index, KwSailShapes.Boom(s, false), KwTimber.Under(made));
             Part(boom, LacingName, KwSailShapes.Boom(s, true), KwSailCloth.Rope);
         }
 
@@ -85,7 +89,7 @@ namespace Broadside
                 return;
             KwApparentWind air = wind.Now(transform.forward);
             side = KwSailTrim.Side(side, air.Across);
-            float target = Sailing() ? side * KwSailTrim.Boom(air.Angle) : 0f;
+            float target = Sailing() ? side * Mathf.Min(KwSailTrim.Boom(air.Angle), most) : 0f;
             angle = Mathf.SmoothDamp(angle, target, ref turning, Ease, Fastest, Time.deltaTime);
             if (Mathf.Abs(angle - shown) < Least)
                 return;
@@ -107,11 +111,13 @@ namespace Broadside
         // boom's new end.
         private void Turn(Quaternion by, Quaternion now)
         {
-            foreach (string name in new[] { KwSailDress.Cloth(index), KwSailDress.GaffName + index })
-                Swung(transform.Find(name), by);
-            foreach (string name in new[] { BoomName + index, "halyard" + index, "peak" + index, KwSailRigging.RopesName + "/lift" })
-                Turned(transform.Find(name), now);
-            Sheet(transform.Find(KwSailRigging.RopesName + "/sheet_boom" + index), now);
+            if (parts == null || parts.Changed)
+                parts = new KwBoomParts(transform, index, BoomName + index);
+            foreach (Transform? part in parts.Swung)
+                Swung(part, by);
+            foreach (Transform? part in parts.Turned)
+                Turned(part, now);
+            Sheet(parts.Sheet, now);
         }
 
         // A part turned by that much more about the mast's axis.
@@ -129,14 +135,14 @@ namespace Broadside
         }
 
         // The boom's sheet from the boom's end, turned, down to where its foot is made fast (found as first drawn).
-        private void Sheet(Transform? rope, Quaternion turn)
+        private void Sheet(LineRenderer? line, Quaternion turn)
         {
-            LineRenderer? line = rope != null ? rope.GetComponent<LineRenderer>() : null;
             if (line == null || line.positionCount < 2)
                 return;
             foot ??= line.GetPosition(line.positionCount - 1);
             Vector3 end = turn * KwMesh.ToUnity(new Vector3(-s!.Width - 0.1f, 0f, s.At));
-            KwSailRigging.Set(line, KwSailRigging.Sag(KwMesh.ToKit(end), KwMesh.ToKit(foot.Value)));
+            (Vector3 a, Vector3 c) = (KwMesh.ToKit(end), KwMesh.ToKit(foot.Value));
+            KwSailRigging.Hang(line, a, c, KwSailRigging.SagOf((c - a).magnitude));
         }
 
         // A part of its own mesh under a parent, at the parent's origin.
@@ -148,6 +154,43 @@ namespace Broadside
             made.AddComponent<MeshRenderer>().sharedMaterial = material;
             made.AddComponent<KwMeshOwner>();
             return made.transform;
+        }
+    }
+
+    /// <summary>
+    /// The parts of a mast that swing with its boom (<see cref="KwBoomSwing"/>), found once by their names and kept while they
+    /// are there: the cloth and its gaff, turned on from where they are; the boom, the halyard, the peak halyard and the
+    /// topping lift, set to the turn; the boom's sheet. Looked for again only when one of them was made again.
+    /// </summary>
+    internal sealed class KwBoomParts
+    {
+        public KwBoomParts(Transform mast, int sail, string boom)
+        {
+            Swung = Found(mast, KwSailDress.Cloth(sail), KwSailDress.GaffName + sail);
+            Turned = Found(mast, boom, "halyard" + sail, "peak" + sail, KwSailRigging.RopesName + "/lift");
+            Transform? sheet = mast.Find(KwSailRigging.RopesName + "/sheet_boom" + sail);
+            Sheet = sheet != null ? sheet.GetComponent<LineRenderer>() : null;
+        }
+
+        public Transform[] Swung { get; }
+        public Transform[] Turned { get; }
+        public LineRenderer? Sheet { get; }
+
+        /// <summary>Whether one of them has gone since (its mast's parts made again).</summary>
+        public bool Changed => Gone(Swung) || Gone(Turned) || !(Sheet is null) && Sheet == null;
+
+        // Only the parts this mast has: a triangle sail has no gaff, a gaff sail no topping lift.
+        private static Transform[] Found(Transform mast, params string[] names) =>
+            Array.FindAll(Array.ConvertAll(names, mast.Find), part => part != null);
+
+        private static bool Gone(Transform[] parts)
+        {
+            foreach (Transform part in parts)
+            {
+                if (part == null)
+                    return true;
+            }
+            return false;
         }
     }
 }

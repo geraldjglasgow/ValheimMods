@@ -1,109 +1,126 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace Broadside
 {
     /// <summary>
-    /// What the layout asks of an area again and again, worked out once its cells are read (DECORATE.md, "Scenes"): every
-    /// cell's steps to the nearest path (a painted path, a door's side, a ladder's foot, a station's front, a dock's entry;
-    /// 12 m at most) and the way there, its steps to the nearest wall face (6 m at most), the yard's heart (the dry dock,
-    /// else a ship or workbench, else the middle of the open ground), the ways into the yard (where docks are stepped onto
-    /// and painted paths cross the area's side; with neither, the path ends: doors, ladders, stations), the walkable
-    /// heights' range, and four summed tables: where a standing piece may
-    /// stand (dry level ground or a wide floor's open middle, nothing kept clear), the same on the land alone, where people
-    /// walk, and where people walk or the water is. Plain arithmetic.
+    /// What the layout asks of an area again and again, worked out once its cells are read, a field a step
+    /// (<see cref="Step"/>; DECORATE.md, "Scenes"): the nearest path (a painted path, a door's side, a ladder's foot, a
+    /// station's front, a dock's entry), water and wall from every cell, the true ways to the water and the paths, smoothed
+    /// (<see cref="KwDecorFlow"/>), the yard's heart (the dry dock, else a ship or workbench, else the middle of the open
+    /// ground), the ways into the yard (where docks are stepped onto and painted paths cross the area's side; with neither,
+    /// the path ends: doors, ladders, stations), the walkable heights' range, and where a standing piece may stand (dry level
+    /// ground or a wide floor's open middle, nothing kept clear), the same on the land alone, where people walk, and where
+    /// people walk or the water is. Plain arithmetic.
     /// </summary>
     public sealed class KwDecorFields
     {
-        private const int PathReach = 24, WallReach = 12;
-        private const float Level = 0.94f, Walkable = 0.8f;
+        private const float Level = 0.94f, Walkable = 0.8f, PathReach = 12f;
         private const KwCellMark Kept = KwCellMark.Clear | KwCellMark.Path | KwCellMark.Lane | KwCellMark.Access;
+        private readonly KwDecorArea area;
+        private readonly Func<bool>[] steps;
+        private readonly bool[] path;
+        private int next;
 
         public KwDecorFields(KwDecorArea area)
         {
-            KwDecorGrid grid = area.Grid;
-            PathWay = Ways(grid.Cells.Length);
-            PathSteps = KwDecorRuns.Spread(grid, PathSeeds(area), n => true, PathReach, PathWay);
-            WallSteps = KwDecorRuns.Spread(grid, Marked(grid, KwCellMark.Wall), n => true, WallReach);
-            Ground = new KwDecorTable(grid, k => !Standable(grid.Cells[k]));
-            Land = new KwDecorTable(grid, k => !Standable(grid.Cells[k]) || grid.Cells[k].Kind != KwCellKind.Ground);
-            Walk = new KwDecorTable(grid, k => !Walks(grid.Cells[k]));
-            WalkWet = new KwDecorTable(grid, k => !Walks(grid.Cells[k]) && grid.Cells[k].Kind != KwCellKind.Water);
-            Heart = FindHeart(area);
-            Entrances = FindEntrances(area);
-            (Low, High) = Heights(grid);
+            this.area = area;
+            KwCell[] cells = area.Grid.Cells;
+            path = new bool[cells.Length];
+            steps = new Func<bool>[]
+            {
+                () => Did(Paths),
+                () => Did(() => WaterNear = new KwDecorNear(area.Grid, k => cells[k].Kind == KwCellKind.Water)),
+                () => Did(() => WallNear = new KwDecorNear(area.Grid, k => cells[k].Has(KwCellMark.Wall))),
+                () => (WaterFlow ??= new KwDecorFlow(area.Grid, k => cells[k].Kind == KwCellKind.Water || cells[k].Has(KwCellMark.Afloat) ? 1f : 0f, k => cells[k].Kind != KwCellKind.Blocked && cells[k].Kind != KwCellKind.None)).Step(),
+                () => (PathFlow ??= new KwDecorFlow(area.Grid, k => path[k] ? 1f : 0f, k => true)).Step(),
+                () => Did(() => Ground = new KwDecorReach(area.Grid, k => !Standable(cells[k]))),
+                () => Did(() => Land = new KwDecorReach(area.Grid, k => !Standable(cells[k]) || cells[k].Kind != KwCellKind.Ground)),
+                () => Did(() => Walk = new KwDecorReach(area.Grid, k => !Walks(cells[k]))),
+                () => Did(() => WalkWet = new KwDecorReach(area.Grid, k => !Walks(cells[k]) && cells[k].Kind != KwCellKind.Water)),
+                () => Did(Middle),
+            };
         }
 
-        /// <summary>Steps (half metres) to the nearest path or path end; -1 farther than 12 m.</summary>
-        public int[] PathSteps { get; }
+        private static bool Did(Action work)
+        {
+            work();
+            return true;
+        }
 
-        /// <summary>The grid direction toward that path; -1 on it or with none near.</summary>
-        public sbyte[] PathWay { get; }
+        /// <summary>A little more of them; true once all are worked out.</summary>
+        public bool Step()
+        {
+            if (next < steps.Length && steps[next]())
+                next++;
+            return next >= steps.Length;
+        }
 
-        /// <summary>Steps to the nearest cell with a wall face beside it; -1 farther than 6 m.</summary>
-        public int[] WallSteps { get; }
+        /// <summary>The nearest path or path end, water and cell beside a wall's face, from every cell.</summary>
+        public KwDecorNear PathNear { get; private set; } = null!;
+        public KwDecorNear WaterNear { get; private set; } = null!;
+        public KwDecorNear WallNear { get; private set; } = null!;
 
-        /// <summary>A standing piece may stand here (dry level ground or a wide floor's open middle, nothing kept clear): failing cells counted.</summary>
-        public KwDecorTable Ground { get; }
+        /// <summary>The smoothed ways to the water and to the paths.</summary>
+        public KwDecorFlow WaterFlow { get; private set; } = null!;
+        public KwDecorFlow PathFlow { get; private set; } = null!;
 
-        /// <summary>As <see cref="Ground"/>, on the land itself (no floor): failing cells counted.</summary>
-        public KwDecorTable Land { get; }
+        /// <summary>A standing piece may stand here (dry level ground or a wide floor's open middle, nothing kept clear).</summary>
+        public KwDecorReach Ground { get; private set; } = null!;
 
-        /// <summary>People walk here (ground not too steep, any floor): failing cells counted.</summary>
-        public KwDecorTable Walk { get; }
+        /// <summary>As <see cref="Ground"/>, on the land itself (no floor).</summary>
+        public KwDecorReach Land { get; private set; } = null!;
 
-        /// <summary>People walk here or it is water: failing cells counted.</summary>
-        public KwDecorTable WalkWet { get; }
+        /// <summary>People walk here (ground not too steep, any floor).</summary>
+        public KwDecorReach Walk { get; private set; } = null!;
+
+        /// <summary>People walk here or it is water.</summary>
+        public KwDecorReach WalkWet { get; private set; } = null!;
+
+        /// <summary>How many cells of a square nobody walks on (<see cref="KwDecorFacing"/>'s open ground).</summary>
+        public KwDecorTable Unwalked { get; private set; } = null!;
 
         /// <summary>The yard's heart: the dry dock, else the first ship or workbench, else the open ground's middle.</summary>
-        public Vector3 Heart { get; }
+        public Vector3 Heart { get; private set; }
 
         /// <summary>The ways into the yard: dock entries and painted paths at the area's side (else doors, ladders, stations).</summary>
-        public List<Vector3> Entrances { get; }
+        public List<Vector3> Entrances { get; private set; } = new List<Vector3>();
 
         /// <summary>The lowest and highest walkable surface.</summary>
-        public float Low { get; }
-        public float High { get; }
+        public float Low { get; private set; }
+        public float High { get; private set; }
+
+        /// <summary>Metres to the nearest path or path end within 12 m; far otherwise.</summary>
+        public float PathAway(int k) => PathNear.Distance(k) <= PathReach ? PathNear.Distance(k) : KwDecorNear.None;
 
         public static bool Standable(KwCell cell) =>
             ((cell.Kind == KwCellKind.Ground && cell.Up >= Level) || (cell.Kind == KwCellKind.Deck && cell.Has(KwCellMark.Open))) && !cell.Has(Kept);
 
         public static bool Walks(KwCell cell) => (cell.Kind == KwCellKind.Ground && cell.Up >= Walkable) || cell.Kind == KwCellKind.Deck;
 
-        private static sbyte[] Ways(int count)
-        {
-            sbyte[] ways = new sbyte[count];
-            for (int k = 0; k < count; k++)
-                ways[k] = -1;
-            return ways;
-        }
-
         // Painted path cells, and the cells under each path end.
-        private static List<int> PathSeeds(KwDecorArea area)
+        private void Paths()
         {
-            List<int> seeds = Marked(area.Grid, KwCellMark.Path);
-            foreach (Vector3 end in area.Ways)
-                Seed(area.Grid, end, seeds);
-            foreach (Vector3 end in area.Entries)
-                Seed(area.Grid, end, seeds);
-            return seeds;
-        }
-
-        private static void Seed(KwDecorGrid grid, Vector3 at, List<int> seeds)
-        {
-            if (grid.CellOf(at, out int k) && !seeds.Contains(k))
-                seeds.Add(k);
-        }
-
-        private static List<int> Marked(KwDecorGrid grid, KwCellMark mark)
-        {
-            List<int> found = new List<int>();
-            for (int k = 0; k < grid.Cells.Length; k++)
+            for (int k = 0; k < path.Length; k++)
+                path[k] = area.Grid.Cells[k].Has(KwCellMark.Path);
+            foreach (List<Vector3> ends in new[] { area.Ways, area.Entries })
             {
-                if (grid.Cells[k].Has(mark))
-                    found.Add(k);
+                foreach (Vector3 end in ends)
+                {
+                    if (area.Grid.CellOf(end, out int k))
+                        path[k] = true;
+                }
             }
-            return found;
+            PathNear = new KwDecorNear(area.Grid, k => path[k]);
+        }
+
+        private void Middle()
+        {
+            Unwalked = new KwDecorTable(area.Grid, k => !Walks(area.Grid.Cells[k]));
+            Heart = FindHeart(area);
+            Entrances = FindEntrances(area);
+            (Low, High) = Heights(area.Grid);
         }
 
         private static Vector3 FindHeart(KwDecorArea area)

@@ -13,8 +13,8 @@ namespace Broadside
     /// bowsprit's jibs; the sails below stay) begins to go, slowly at first and faster as it goes, about the break, a mast or
     /// cap away from the shot, a bowsprit down, over <see cref="Shortest"/> to <see cref="Longest"/> s (doubled from 3 to 4.5
     /// s, the user, 2026-10-27). Each rope tied on above the break
-    /// stays fast at its far end, drawn taut as the piece leans, until its own moment in the first part of the fall (in
-    /// no order), when it snaps with the game's own sound (<see cref="KwRigSound"/>) and whips for <see cref="Whip"/> s before
+    /// stays fast at its far end, drawn taut as the piece leans and carries its head along, until its own moment in the first
+    /// part of the fall (in no order; the ratlines with the first of their side's shrouds), when it snaps with the game's own sound (<see cref="KwRigSound"/>) and whips for <see cref="Whip"/> s before
     /// it is gone (<see cref="KwFallRope"/>). The length and the snaps' moments come from the fall mark, so every screen sees
     /// the same fall. As it goes its wood creaks and splinters, more as it leans (<see cref="KwMastCreak"/>); at the end it
     /// lands with a crash of timber and is hidden. Only drawn; nothing is sent.
@@ -67,14 +67,22 @@ namespace Broadside
             most = piece.Kind == KwRigPiece.SpritKind ? 60f : 95f;
         }
 
-        // Each rope that parts with the fall (KwMastFallSplit.Ropes), held at its far end until it parts.
+        // Each rope that parts with the fall (KwMastFallSplit.Ropes), held at its far end until it parts: one on the fitting
+        // that stands led by its head; ratlines never outlast the first of their shrouds to part.
         private void Ropes(List<LineRenderer> lines, KwRigMark fall)
         {
             Transform ship = look.transform.parent;
+            Transform? stands = look.Fitting;
+            Dictionary<LineRenderer, KwFallShares> led = KwFallShares.Of(lines.FindAll(l => stands != null && l.transform.IsChildOf(stands)), ship, pivot.y);
             foreach (LineRenderer line in lines)
             {
                 float at = Chance(fall, ropes.Count + 1) * SnapsWithin * falling;
-                ropes.Add(new KwFallRope(line, ship, at));
+                ropes.Add(new KwFallRope(line, ship, at, led.TryGetValue(line, out KwFallShares shares) ? shares : null));
+            }
+            foreach (KwFallRope rope in ropes)
+            {
+                if (KwFallShares.Under(rope.Name) is string shroud)
+                    ropes.FindAll(r => r.Name.StartsWith(shroud, System.StringComparison.Ordinal)).ForEach(r => rope.SnapAt = Mathf.Min(rope.SnapAt, r.SnapAt));
             }
         }
 
@@ -88,11 +96,11 @@ namespace Broadside
         private void Update()
         {
             time += Time.deltaTime;
-            foreach (KwFallRope rope in ropes)
-                rope.Show(time, look.transform.parent);
             creak?.Tick(time, look.transform.parent.TransformPoint(pivot));
             float angle = most * Mathf.Pow(Mathf.Clamp01(time / falling), 2.4f);
             Quaternion turn = Quaternion.AngleAxis(angle, axis);
+            foreach (KwFallRope rope in ropes)
+                rope.Show(time, look.transform.parent, new KwFallTurn(pivot, turn));
             foreach ((Transform part, Vector3 at, Quaternion rest) in parts)
             {
                 if (part != null)
@@ -133,6 +141,7 @@ namespace Broadside
                 KwMastFallSplit.Scatter(look);
                 foreach (LineRenderer line in look.Fitting.GetComponentsInChildren<LineRenderer>(true))
                     line.enabled = true;
+                KwRopeMesh.Bound(look.Fitting);
                 return;
             }
             Transform? goes = KwMastFallSplit.Gather(look, fall.Value);
@@ -140,82 +149,6 @@ namespace Broadside
             goes?.gameObject.SetActive(false);
             foreach (LineRenderer line in KwMastFallSplit.Ropes(look, fall.Value))
                 line.enabled = false;
-        }
-    }
-
-    /// <summary>
-    /// One rope of a falling rig piece (<see cref="KwMastFall"/>): fast at its far end (where it was tied, kept in the ship's
-    /// frame) and drawn taut as the piece leans until its moment, then it snaps with its sound, whips and is gone; its
-    /// points are put back as they were for when the piece is put back.
-    /// </summary>
-    internal sealed class KwFallRope
-    {
-        private readonly LineRenderer line;
-        private readonly Vector3[] points, shown;
-        private readonly Vector3 across, pin;
-        private readonly float snapAt;
-        private bool snapped, gone;
-
-        public KwFallRope(LineRenderer line, Transform ship, float snapAt)
-        {
-            this.line = line;
-            this.snapAt = snapAt;
-            points = new Vector3[line.positionCount];
-            line.GetPositions(points);
-            shown = (Vector3[])points.Clone();
-            Vector3 run = points[points.Length - 1] - points[0], side = Vector3.Cross(run, Vector3.up);
-            across = side.sqrMagnitude > 1e-6f ? side.normalized : Vector3.right;
-            pin = ship.InverseTransformPoint(line.transform.TransformPoint(points[points.Length - 1]));
-        }
-
-        /// <summary>The rope at this moment of the fall: held, whipping, or gone.</summary>
-        public void Show(float time, Transform ship)
-        {
-            if (gone || line == null)
-                return;
-            if (time < snapAt)
-                Hold(ship);
-            else if (time < snapAt + KwMastFall.Whip)
-                Lash(time - snapAt);
-            else
-                Part();
-        }
-
-        // Its far end kept where it was tied, the rest of it moved along in proportion so it reads as drawn taut.
-        private void Hold(Transform ship)
-        {
-            Vector3 end = line.transform.InverseTransformPoint(ship.TransformPoint(pin)), shift = end - points[points.Length - 1];
-            for (int k = 0; k < points.Length; k++)
-                shown[k] = points[k] + shift * (k / (points.Length - 1f));
-            line.SetPositions(shown);
-        }
-
-        // Parted: its snap heard once where it broke, then a fading lash across its run.
-        private void Lash(float since)
-        {
-            if (!snapped)
-            {
-                snapped = true;
-                KwRigSound.Play(KwRigSound.Snap, line.transform.TransformPoint(points[points.Length - 1]));
-            }
-            float fade = 1f - since / KwMastFall.Whip, swing = 0.3f * Mathf.Sin(since * 2f * Mathf.PI * 5f) * Mathf.Max(0f, fade);
-            for (int k = 0; k < points.Length; k++)
-                shown[k] = points[k] + across * (swing * Mathf.Sin(Mathf.PI * k / (points.Length - 1f)));
-            line.SetPositions(shown);
-        }
-
-        private void Part()
-        {
-            gone = true;
-            line.SetPositions(points);
-            line.enabled = false;
-        }
-
-        /// <summary>Its points put back as they were drawn.</summary>
-        public void Restore()
-        {
-            if (line != null)
-                line.SetPositions(points);
         }
     }
 }

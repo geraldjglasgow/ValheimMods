@@ -31,25 +31,42 @@ namespace Broadside
             if (table == null || KwPrefabs.All.Count == 0)
                 return;
             List<GameObject> pieces = table.m_pieces;
-            // the old post cap pieces stay registered for the caps already built, out of the hammer: the Post cap tool makes caps now;
-            // so do the rudders past the Black Forest, for those built or saved: only Meadows and Black Forest are offered yet
+            Own(pieces);
+            Paid(database!, pieces);
+            Log.Info($"Broadside: {KwPrefabs.All.Count} pieces, {KwCannonHammer.Offered} of {KwCannonPrefabs.All.Count} cannons, {KwCrates.All.Count} storage crates and {KwPiles.All.Count} ammunition piles in the hammer's Misc tab.");
+        }
+
+        // Broadside's own free pieces, in build order; the old post cap pieces stay registered for the caps already built, out of
+        // the hammer: the Post cap tool makes caps now.
+        private static void Own(List<GameObject> pieces)
+        {
             foreach (GameObject prefab in KwPrefabs.All.Where(p => !p.name.StartsWith(KwToolPieces.PartPrefix) && !p.name.StartsWith(KwCaps.Prefix) && !KwRudderTiers.Held(p.name)).OrderBy(p => Order(p.name)).ThenBy(p => p.name))
             {
                 if (!pieces.Contains(prefab))
                     pieces.Add(prefab);
             }
-            KwCannonHammer.Add(database!, pieces);
-            KwCrateHammer.Add(database!, pieces);
-            KwPileHammer.Add(database!, pieces);
-            KwHammockHammer.Add(database!, pieces);
-            KwTrawlHammer.Add(database!, pieces);
+        }
+
+        // The pieces at their own cost, in their order.
+        private static void Paid(ObjectDB database, List<GameObject> pieces)
+        {
+            KwCannonHammer.Add(database, pieces);
+            KwCrateHammer.Add(database, pieces);
+            KwPileHammer.Add(database, pieces);
+            KwHammockHammer.Add(database, pieces);
+            KwTrawlHammer.Add(database, pieces);
             // then the dockside decorations, at their own cost
-            KwDockHammer.Add(database!, pieces);
+            KwDockHammer.Add(database, pieces);
             // then the Auto-decorate tool, placing them
             KwDecorTool.AddTo(pieces);
             // then the Dock tool, building docks at their size's cost
             KwPierHammer.Add(pieces);
-            Log.Info($"Broadside: {KwPrefabs.All.Count} pieces, {KwCannonHammer.Offered} of {KwCannonPrefabs.All.Count} cannons, {KwCrates.All.Count} storage crates and {KwPiles.All.Count} ammunition piles in the hammer's Misc tab.");
+            // then the working fittings built aboard a launched ship, at their own cost
+            KwAboardHammer.Add(database, pieces);
+            // then the ship decorations, at their own cost
+            KwDecoHammer.Add(database, pieces);
+            // then the flags
+            KwFlags.AddTo(database, pieces);
         }
 
         // The build order: the dock (keel block guide, keel block), the keel tool, the name board, the rib tool, the
@@ -59,7 +76,7 @@ namespace Broadside
         {
             "KW_dockguide", "KW_keelcradle", "KW_tool_keel", KwNameBoard.Prefab, "KW_tool_rib", "KW_tool_planking", "KW_tool_deck", "KW_tool_rail",
             "KW_hatch_", "KW_tool_ladder", "KW_tool_cabin", "KW_tool_doorway", "KW_tool_window", "KW_rudder_meadows", "KW_rudder_blackforest", "KW_rudder_swamp", "KW_rudder_mountains",
-            "KW_rudder_plains", "KW_rudder_mistlands", "KW_rudder_ashlands", KwWheel.Prefab, "KW_tool_sail", "KW_tool_bowsprit", "KW_tool_cap", KwAnchor.Prefab, KwBlueprintStation.Prefab, KwBlueprintStation.EntryPrefix,
+            "KW_rudder_plains", "KW_rudder_mistlands", "KW_rudder_ashlands", "KW_rudder_deepnorth", KwWheel.Prefab, "KW_tool_sail", "KW_tool_bowsprit", "KW_tool_cap", KwAnchor.Prefab, KwBlueprintStation.Prefab, KwBlueprintStation.EntryPrefix,
         };
 
         private static int Order(string name)

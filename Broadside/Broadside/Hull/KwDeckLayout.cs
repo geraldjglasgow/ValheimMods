@@ -24,6 +24,9 @@ namespace Broadside
         // Leather scraps nailed across three boards each: their columns left to right, rows down from the image's top.
         private static readonly KwDeckLayout Meadows = new KwDeckLayout(8, 16, 64, 128, (6, 23, 91, 111), (38, 52, 9, 28), (59, 77, 46, 64), (90, 105, 61, 78));
 
+        // Two moose hides sewn of four pieces, across three boards each (tools/painter/deepnorth.py).
+        private static readonly KwDeckLayout DeepNorth = new KwDeckLayout(8, 16, 64, 128, (17, 39, 10, 36), (89, 111, 74, 100));
+
         // Two wolf pelts thrown across six boards each.
         private static readonly KwDeckLayout Mountains = new KwDeckLayout(8, 16, 64, 128, (12, 55, 1, 59), (78, 118, 68, 122));
 
@@ -62,6 +65,7 @@ namespace Broadside
         public static KwDeckLayout Of(KwBiomeTier tier) => tier.Id switch
         {
             "meadows" => Meadows,
+            "deepnorth" => DeepNorth,
             "mountains" => Mountains,
             "plains" => Plains,
             _ => Boards,

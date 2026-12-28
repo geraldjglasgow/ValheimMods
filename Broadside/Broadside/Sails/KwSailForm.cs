@@ -4,12 +4,13 @@ using System.Collections.Generic;
 namespace Broadside
 {
     /// <summary>
-    /// The sail tool's window (<see cref="KwForm"/>). At the top the mast's height, and under it the buttons of the window's
+    /// The sail tool's window (<see cref="KwForm"/>). At the top the mast's height and its material (its
+    /// timber, <see cref="KwTimber"/>), and under them the buttons of the window's
     /// two pages. "Sails": a quick button for each sail on the mast, by name (the course, topsail, topgallant, royal, a gaff
     /// or triangle sail), the one picked lit, and "+ Add sail" and "Remove sail" (<see cref="KwSailDraft"/>); then the
     /// picked sail's own rows (<see cref="SailRows"/>: its shape, width, height, cloth and what is painted on it,
-    /// <see cref="KwPatternField"/>). "Tops and pennant": the mast's
-    /// crow's nest, fighting top and pennant (<see cref="KwSailTopsForm"/>). Every change places the sails to fit the mast
+    /// <see cref="KwPatternField"/>). "Tops and rigging": the mast's
+    /// crow's nest, fighting top, pennant and rigging (<see cref="KwSailTopsForm"/>). Every change places the sails to fit the mast
     /// again (<see cref="KwMastSpec.Fit"/>): what had to be cut, or the mast raised, or a platform set among the sails
     /// (<see cref="KwMastTopFit"/>), is said on the window's note line, and the preview shows the whole mast as it is
     /// (<see cref="KwSailTool.Preview"/>). Picking a page, picking, adding or removing a sail, or changing one's shape or
@@ -23,7 +24,7 @@ namespace Broadside
         private const string Title = "Mast and sails";
         private static readonly string[] ShapeLabels = { "Square", "Triangle", "Gaff" };
         private static readonly string[] Edits = { "+ Add sail", "Remove sail" };
-        private static readonly string[] Pages = { "Sails", "Tops and pennant" };
+        private static readonly string[] Pages = { "Sails", "Tops and rigging" };
 
         private static KwSailDraft draft = Default();
         private static KwSailDraft? last;
@@ -33,6 +34,10 @@ namespace Broadside
 
         // An edit's hearing of every change, whose words join the note line; null for a new mast.
         private static Func<KwMastSpec, string>? edited;
+
+        /// <summary>The timber the open window's mast is of (its Material row); set before the window opens on a mast already built.</summary>
+        internal static KwBiomeTier Timber = KwBiomeTiers.Meadows;
+        private static KwBiomeTier lastTimber = KwBiomeTiers.Meadows;
 
         /// <summary>A last row the window shows while set (a launched ship's Remove button); null for none.</summary>
         internal static KwField? Extra;
@@ -44,7 +49,7 @@ namespace Broadside
 
         public static void Open(Action<KwMastSpec?> done)
         {
-            draft = (last ?? Default()).Copy();
+            (draft, Timber) = ((last ?? Default()).Copy(), lastTimber);
             Start(Title, null, values => Finish(values, done, true));
         }
 
@@ -76,6 +81,7 @@ namespace Broadside
             List<KwField> fields = new List<KwField>
             {
                 KwField.Number("mast", "Mast height", draft.Mast, KwSailSpec.MinMast, KwSailSpec.MaxMast, 0.5f),
+                KwBiomeField.Field(KwPart.Keel, Timber),
                 KwField.Buttons("page", "", Pages, page, PickPage, 2),
             };
             fields.AddRange(page == 0 ? SailPage() : KwSailTopsForm.Fields(draft));
@@ -132,13 +138,16 @@ namespace Broadside
             if (mast != draft.Mast)
                 told = "";
             draft.Mast = mast;
+            Timber = KwBiomeField.Shown(values);
             if (page == 0)
             {
                 SailChanged(values);
                 return;
             }
-            KwSailTopsForm.Read(values, draft);
-            Show();
+            if (KwSailTopsForm.Read(values, draft, edited == null))
+                Rebuild();
+            else
+                Show();
         }
 
         // The picked sail takes its rows' values; a new shape or pattern builds the window again.
@@ -160,9 +169,9 @@ namespace Broadside
             Mast = draft.Fitted;
             Saved = Mast.ToString();
             string paint = page == 0 ? KwPatternField.Note(draft.Pick.Pattern) : "";
-            string note = (Mast.Note + " " + KwMastTopFit.Note(Mast)).Trim(), edit = edited != null ? edited(Mast) : "";
-            KwForm.Say(((note.Length > 0 ? note : told) + " " + paint + " " + edit).Trim());
             KwSailTool.Preview();
+            string note = $"{Mast.Note} {KwMastTopFit.Note(Mast)} {KwRigGhost.Note(Mast)}".Replace("  ", " ").Trim(), edit = edited != null ? edited(Mast) : "";
+            KwForm.Say(((note.Length > 0 ? note : told) + " " + paint + " " + edit).Trim());
         }
 
         // The window built again for the page and sail picked, the sails taken as placed (the form then reports its values: Show).
@@ -200,7 +209,9 @@ namespace Broadside
                 Changed(values);
             edited = null;
             if (values != null && keep)
-                last = draft.Copy();
+                (last, lastTimber) = (draft.Copy(), Timber);
+            if (values != null)
+                KwPictures.Share(Mast.ToString());
             done(values != null ? Mast : null);
         }
     }

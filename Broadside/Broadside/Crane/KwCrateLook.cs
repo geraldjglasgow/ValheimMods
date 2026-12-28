@@ -19,7 +19,7 @@ namespace Broadside
     /// </summary>
     public sealed class KwCrateLook : MonoBehaviour
     {
-        private const float Gravity = 9.81f, Slide = 6f, Turn = 240f;
+        private const float Gravity = 9.81f, Slide = 6f, Turn = 240f, Rise = 4f;
 
         private KwCrate? crate;
         private KwCrateSling? sling;
@@ -95,7 +95,8 @@ namespace Broadside
             fall = 0f;
         }
 
-        // To the ZDO's place: down under gravity, sideways and up quickly; afloat, on the waves where it floats. Whether
+        // To the ZDO's place: down under gravity, sideways and up quickly; afloat, on the waves where it floats, coming up to
+        // them from under the water (a sea chest out of a sunk hull) at a steady rate. Whether
         // it is at rest there (not afloat, nothing left to move).
         private bool Free(ZDO zdo, float dt)
         {
@@ -104,7 +105,7 @@ namespace Broadside
             if (waves.HasValue)
                 at.y = waves.Value - KwCrateRest.Draft;
             fall = now.y > at.y + 0.01f ? fall + Gravity * dt : 0f;
-            float y = fall > 0f ? Mathf.Max(at.y, now.y - fall * dt) : at.y;
+            float y = fall > 0f ? Mathf.Max(at.y, now.y - fall * dt) : waves.HasValue ? Mathf.Min(at.y, now.y + Rise * dt) : at.y;
             Vector3 across = Vector3.MoveTowards(new Vector3(now.x, 0f, now.z), new Vector3(at.x, 0f, at.z), Slide * dt);
             Vector3 to = new Vector3(across.x, y, across.z);
             Quaternion turn = Quaternion.RotateTowards(transform.rotation, zdo.GetRotation(), Turn * dt);

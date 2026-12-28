@@ -36,29 +36,30 @@ namespace Broadside
         /// <summary>Whether the piece is Broadside's: a dock piece, tool, fitting or table, a ship cannon, a crate, pile, hammock or the crane, a dockside decoration, the Auto-decorate tool, the Dock tool or a saved ship.</summary>
         public static bool Owns(Piece piece) => piece != null && (KwBpEntries.IsEntry(piece.gameObject) || Kit().Contains(piece.gameObject));
 
-        // Broadside's made prefabs, gathered again when more have been made (each list is made once).
+        // Every list of Broadside's made prefabs; each is made once, as the network scene wakes.
+        private static readonly System.Func<IReadOnlyCollection<GameObject>>[] Lists =
+        {
+            () => KwPrefabs.All, () => KwCannonPrefabs.All, () => KwDockside.All, () => KwCrates.All, () => KwPiles.All, () => KwHammocks.All,
+            () => KwTrawl.All, () => KwPierPrefabs.All, () => KwAboard.All, () => KwDecos.All, () => KwFlags.All,
+        };
+
+        // Broadside's made prefabs, gathered again when more have been made.
         private static HashSet<GameObject> Kit()
         {
-            GameObject? crane = KwCargoPrefabs.Crane, crate = KwCargoPrefabs.Crate, decorate = KwDecorTool.Made;
-            int count = KwPrefabs.All.Count + KwCannonPrefabs.All.Count + KwDockside.All.Count + KwCrates.All.Count
-                + KwPiles.All.Count + KwHammocks.All.Count + KwTrawl.All.Count + KwPierPrefabs.All.Count + (crane != null ? 1 : 0) + (crate != null ? 1 : 0) + (decorate != null ? 1 : 0);
+            GameObject?[] single = { KwCargoPrefabs.Crane, KwCargoPrefabs.Crate, KwDecorTool.Made };
+            int count = System.Array.FindAll(single, made => made != null).Length;
+            foreach (System.Func<IReadOnlyCollection<GameObject>> list in Lists)
+                count += list().Count;
             if (count == kitCount)
                 return kit;
             kit.Clear();
-            kit.UnionWith(KwPrefabs.All);
-            kit.UnionWith(KwCannonPrefabs.All);
-            kit.UnionWith(KwDockside.All);
-            kit.UnionWith(KwCrates.All);
-            kit.UnionWith(KwPiles.All);
-            kit.UnionWith(KwHammocks.All);
-            kit.UnionWith(KwTrawl.All);
-            kit.UnionWith(KwPierPrefabs.All);
-            if (crane != null)
-                kit.Add(crane);
-            if (crate != null)
-                kit.Add(crate);
-            if (decorate != null)
-                kit.Add(decorate);
+            foreach (System.Func<IReadOnlyCollection<GameObject>> list in Lists)
+                kit.UnionWith(list());
+            foreach (GameObject? made in single)
+            {
+                if (made != null)
+                    kit.Add(made);
+            }
             kitCount = count;
             return kit;
         }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Broadside
@@ -27,6 +28,11 @@ namespace Broadside
 
         /// <summary>The box over part of its face (x along, y up from its middle), as thick and turned as it is.</summary>
         public KwSkinBox Part(Rect r) => new KwSkinBox(Centre + Along * r.center.x + Up * r.center.y, Along, Up, Out, new Vector3(Size.x, r.height, r.width));
+
+        /// <summary>The same box on the hull's other side (its part's kit y turned about).</summary>
+        public KwSkinBox Mirrored() => new KwSkinBox(Over(Centre), Over(Along), Over(Up), Over(Out), Size);
+
+        private static Vector3 Over(Vector3 v) => new Vector3(v.x, -v.y, v.z);
     }
 
     /// <summary>
@@ -70,6 +76,31 @@ namespace Broadside
             Seen(c1 - mid, u, v, n, ref lo, ref hi, ref off);
             Rect face = Grown(Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y));
             Vector3 centre = mid + u * face.center.x + v * face.center.y + n * (stand - Thick / 2f);
+            box = new KwSkinBox(centre, u, v, n, new Vector3(Thick, face.height, face.width));
+            return true;
+        }
+
+        /// <summary>
+        /// The box over a stretch of several quads (<see cref="KwSkinMerge"/>), by its four corners laid one way, its face over
+        /// every point given and its plane halfway between the ones furthest off either side; false when one lies more than
+        /// <paramref name="off"/> from that plane.
+        /// </summary>
+        public static bool Over(Vector3 a0, Vector3 a1, Vector3 c0, Vector3 c1, List<Vector3> points, Vector3 outward, float stand, int lay, float off, out KwSkinBox box)
+        {
+            box = default;
+            Vector3 along = lay == Top ? c1 - a1 : c0 - a0 + c1 - a1;
+            if (!Axes(along, a1 - a0 + c1 - c0, outward, lay == Upright, out Vector3 u, out Vector3 v, out Vector3 n))
+                return false;
+            Vector3 lo = Vector3.positiveInfinity, hi = Vector3.negativeInfinity;
+            foreach (Vector3 p in points)
+            {
+                Vector3 seen = new Vector3(Vector3.Dot(p - a0, u), Vector3.Dot(p - a0, v), Vector3.Dot(p - a0, n));
+                (lo, hi) = (Vector3.Min(lo, seen), Vector3.Max(hi, seen));
+            }
+            if (hi.z - lo.z > 2f * off)
+                return false;
+            Rect face = Grown(Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y));
+            Vector3 centre = a0 + u * face.center.x + v * face.center.y + n * ((lo.z + hi.z) / 2f + stand - Thick / 2f);
             box = new KwSkinBox(centre, u, v, n, new Vector3(Thick, face.height, face.width));
             return true;
         }

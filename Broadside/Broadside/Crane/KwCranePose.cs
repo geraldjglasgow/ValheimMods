@@ -14,6 +14,9 @@ namespace Broadside
 
         public float Turn, Slide, Drop;
 
+        /// <summary>How far out its boom slides at most: the crane's, or a smaller hoist's (<see cref="KwCraneRig.MostSlide"/>).</summary>
+        public float Most = KwCargo.Slide;
+
         public KwCranePose(float drop) => Drop = drop;
 
         /// <summary>The pose the ZDO holds; a crane never worked hangs its head as the model was made.</summary>
@@ -55,7 +58,7 @@ namespace Broadside
         {
             float speed = run ? KwCargo.RunFactor * dt : dt;
             Turn = Mathf.Repeat(Turn + move.x * KwCargo.TurnSpeed * speed, 360f);
-            Slide = Mathf.Clamp(Slide + move.z * KwCargo.SlideSpeed * speed, 0f, KwCargo.Slide);
+            Slide = Mathf.Clamp(Slide + move.z * KwCargo.SlideSpeed * speed, 0f, Most);
             float most = Mathf.Clamp(lowest, KwCargo.MinDrop, KwCargo.MaxDrop);
             Drop = Mathf.Clamp(Drop - hoist * KwCargo.HoistSpeed * speed, KwCargo.MinDrop, Mathf.Max(KwCargo.MinDrop, most));
         }

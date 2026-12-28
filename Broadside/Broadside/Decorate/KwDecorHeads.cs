@@ -72,7 +72,7 @@ namespace Broadside
                 return;
             at.y = grid.Cells[k].Y;
             KwSlot slot = new KwSlot(KwDecorPlace.Shallows, k, at, Vector3.zero, false, -1);
-            layout.TryAdd(new KwDecorPlan(kind, at, KwDecorPose.Free((float)layout.Dice.NextDouble() * 360f, layout.Dice), slot, 4, -1));
+            layout.TryAdd(new KwDecorPlan(kind, at, Quaternion.Euler(0f, (float)layout.Dice.NextDouble() * 360f, 0f), slot, 4, -1));
         }
 
         /// <summary>Lobster pots and the stone anchor along a water side, nearest its outer end, on the first side they fit.</summary>

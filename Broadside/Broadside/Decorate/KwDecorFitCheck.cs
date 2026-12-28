@@ -5,7 +5,8 @@ namespace Broadside
 {
     /// <summary>
     /// Whether a planned decoration fits where it was put (DECORATE.md, "What a decoration needs"), cheapest test first:
-    /// every point of its footprint on a cell of its kind of place (a dock's band at the slot's height, level ground, the
+    /// every point of its footprint on a cell of its kind of place (a dock's band at the slot's height, ground not too steep
+    /// and no terrace under it, how it stands on it being <see cref="KwDecorSettle"/>'s, the
     /// shore, shallow water of its depth, clear air under a hung piece) and never in a keep-clear zone, path, lane or access
     /// (a hung piece over a lane is let be, and a piece set against a dock's edge may reach its slot's
     /// <see cref="KwSlot.Reach"/> into the lane); apart from the other planned decorations of other groups and those standing,
@@ -13,7 +14,7 @@ namespace Broadside
     /// </summary>
     public static class KwDecorFitCheck
     {
-        private const float DeckLevel = 0.15f, GroundLevel = 0.3f, MinUp = 0.94f, Waterline = 0.4f, Shallowest = 0.15f;
+        private const float DeckLevel = 0.15f, GroundLevel = 0.9f, MinUp = 0.94f, Waterline = 0.4f, Shallowest = 0.15f;
         private const KwCellMark Walked = KwCellMark.Path | KwCellMark.Lane | KwCellMark.Access;
         private static readonly List<Vector3> points = new List<Vector3>();
 

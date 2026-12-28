@@ -49,7 +49,7 @@ namespace Broadside
     /// height its drawn-in sides are measured at (<see cref="Ref"/>), its two ends and two sides, and its roof's seed for its
     /// boards. Written "cabin|c2|floor|top|ref|back|front|left|right|seed|x:y,z;y,z;...|x:...", an end as "hull,inset", a
     /// side as "base,inset"; its openings (doorways, windows) after it all as "|open=..." (<see cref="KwOpeningText"/>, none
-    /// in a text saved before them). Old castles' texts ("castle|c1|floor|deck|rail|flat|seed|sections", x from the bulkhead out to
+    /// in a text saved before them), and after those its paint as "|paint=..." (<see cref="KwPaint"/>, none for bare wood). Old castles' texts ("castle|c1|floor|deck|rail|flat|seed|sections", x from the bulkhead out to
     /// the ship's end) read as cabins: open at the back, the hull's end at the front, no insets, their rail left out. Never
     /// read as a hull part's span (<see cref="KwSpan"/>), so the hull's measures, floors, slices and water mask leave cabins out.
     /// A text is the cabin asked for (<see cref="Asked"/>, the window's values); what it builds is that cabin made to fit its
@@ -100,9 +100,18 @@ namespace Broadside
         /// <summary>The openings cut in its walls and raised sides (<see cref="KwOpening"/>), its text's last segment; none for a text without it.</summary>
         public List<KwOpening> Openings { get; private set; } = new List<KwOpening>();
 
+        /// <summary>Its paint segment as saved (<see cref="KwPaint"/>: its walls', roof's and openings' coats); "" for bare wood.</summary>
+        public string Paint { get; private set; } = "";
+
         /// <summary>The same cabin with these openings in place of its own.</summary>
-        public KwCabinSpec Opened(List<KwOpening> openings) =>
-            KwCabinFit.Of(new KwCabinSpec(Asked.Stations, Asked.Floor, Asked.Top, Asked.Ref, Asked.Back, Asked.Front, Asked.Left, Asked.Right, Asked.Seed) { Openings = openings });
+        public KwCabinSpec Opened(List<KwOpening> openings) => Again(Asked.Seed, openings, Asked.Paint);
+
+        /// <summary>The same cabin in these coats of paint in place of its own.</summary>
+        public KwCabinSpec Painted(string paint) => Again(Asked.Seed, Asked.Openings, paint);
+
+        // The cabin as asked with another seed, openings or paint, fitted again.
+        private KwCabinSpec Again(int seed, List<KwOpening> openings, string paint) =>
+            KwCabinFit.Of(new KwCabinSpec(Asked.Stations, Asked.Floor, Asked.Top, Asked.Ref, Asked.Back, Asked.Front, Asked.Left, Asked.Right, seed) { Openings = openings, Paint = paint });
 
         public float Length => Stations[Stations.Count - 1].X;
         public float Height => Top - Floor;
@@ -116,7 +125,7 @@ namespace Broadside
         {
             KwCabinSpec a = Asked;
             return KwCabinFit.Of(new KwCabinSpec(a.Stations, a.Floor, a.Floor + height, a.Ref, new KwCabinEnd(a.Back.Hull, back), new KwCabinEnd(a.Front.Hull, front),
-                new KwCabinSide(a.Left.Base, left), new KwCabinSide(a.Right.Base, right), a.Seed) { Openings = a.Openings });
+                new KwCabinSide(a.Left.Base, left), new KwCabinSide(a.Right.Base, right), a.Seed) { Openings = a.Openings, Paint = a.Paint });
         }
 
         /// <summary>A cabin of these sizes over a range with its own seed and openings (one on a roof set on it again), fitted.</summary>
@@ -125,12 +134,11 @@ namespace Broadside
                 new KwCabinEnd(range.FrontHull, sizes.Front), new KwCabinSide(range.LeftBase, sizes.Left), new KwCabinSide(range.RightBase, sizes.Right), seed) { Openings = openings });
 
         /// <summary>The same cabin with a seed of its own for its roof's boards.</summary>
-        public KwCabinSpec Seeded(int seed) =>
-            KwCabinFit.Of(new KwCabinSpec(Asked.Stations, Asked.Floor, Asked.Top, Asked.Ref, Asked.Back, Asked.Front, Asked.Left, Asked.Right, seed) { Openings = Asked.Openings });
+        public KwCabinSpec Seeded(int seed) => Again(seed, Asked.Openings, Asked.Paint);
 
         /// <summary>This cabin's hull, deck, reference and seed with another top, ends and sides (a cabin the fit tries), its openings kept; not fitted.</summary>
         internal KwCabinSpec Made(float top, KwCabinEnd back, KwCabinEnd front, KwCabinSide left, KwCabinSide right) =>
-            new KwCabinSpec(Stations, Floor, top, Ref, back, front, left, right, Seed) { Openings = Openings };
+            new KwCabinSpec(Stations, Floor, top, Ref, back, front, left, right, Seed) { Openings = Openings, Paint = Paint };
 
         /// <summary>This one as what is built for a cabin asked (<see cref="KwCabinFit"/>): what was asked, what was changed and why none fits.</summary>
         internal KwCabinSpec Fit(KwCabinSpec asked, List<string> fitted, string? unbuilt)
@@ -149,7 +157,7 @@ namespace Broadside
             return KwCabinFit.Of(new KwCabinSpec(a.Stations.ConvertAll(st => new Station(st.X * s, Array.ConvertAll(st.Half, p => new Vector2(p.x * w * s, p.y * s)))),
                 a.Floor * s, a.Top * s, a.Ref * s, new KwCabinEnd(a.Back.Hull, a.Back.Inset * s), new KwCabinEnd(a.Front.Hull, a.Front.Inset * s),
                 new KwCabinSide(a.Left.Base * w * s, a.Left.Inset * w * s), new KwCabinSide(a.Right.Base * w * s, a.Right.Inset * w * s), a.Seed)
-                { Openings = a.Openings.ConvertAll(o => o.Scaled(o.Wall == "back" || o.Wall == "front" ? w * s : s, s)) });
+                { Openings = a.Openings.ConvertAll(o => o.Scaled(o.Wall == "back" || o.Wall == "front" ? w * s : s, s)), Paint = a.Paint });
         }
 
         /// <summary>The saved text: the cabin as asked (<see cref="Asked"/>), never what the fit changed.</summary>
@@ -160,7 +168,7 @@ namespace Broadside
             List<string> parts = new List<string> { Tag, Version, F(Floor), F(Top), F(Ref), End(Back), End(Front), Side(Left), Side(Right), Seed.ToString(CultureInfo.InvariantCulture) };
             foreach (Station station in Stations)
                 parts.Add(F(station.X) + ":" + string.Join(";", Array.ConvertAll(station.Half, p => F(p.x) + "," + F(p.y))));
-            return KwOpeningText.Join(string.Join("|", parts), KwOpeningText.Write(Openings));
+            return KwPaint.Join(KwOpeningText.Join(string.Join("|", parts), KwOpeningText.Write(Openings)), Paint);
         }
 
         private static string End(KwCabinEnd end) => end.Hull.ToString(CultureInfo.InvariantCulture) + "," + F(end.Inset);
@@ -187,12 +195,12 @@ namespace Broadside
         // A text read as what it asks for (its openings too), then fitted; null when it does not read.
         private static KwCabinSpec? Parse(string text)
         {
-            string[] p = KwOpeningText.Strip(text, out string openings).Split('|');
+            string[] p = KwOpeningText.Strip(KwPaint.Strip(text, out string paint), out string openings).Split('|');
             KwCabinSpec asked = null!;
             bool ok = p.Length >= 2 && p[0] == Tag && p[1] == Version ? ReadNew(p, out asked) : p.Length >= 2 && p[0] == OldTag && p[1] == OldVersion && ReadOld(p, out asked);
             if (!ok || asked.Stations.Count < 2)
                 return null;
-            asked.Openings = KwOpeningText.Read(openings);
+            (asked.Openings, asked.Paint) = (KwOpeningText.Read(openings), paint);
             return KwCabinFit.Of(asked);
         }
 

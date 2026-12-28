@@ -78,9 +78,9 @@ namespace Broadside
         // The cost shown and checked as the game counts it, the sections placed; true when any was.
         private static bool Build(Player player, Piece piece, KwPierPlan plan)
         {
-            piece.m_resources = KwPierCost.Requirements(plan.Kind, plan.Cost, false);
+            piece.m_resources = KwPierCost.Requirements(plan.Cost, false);
             bool free = player.NoCostCheat() || ZoneSystem.instance.GetGlobalKey(piece.FreeBuildKey());
-            string? missing = free ? null : KwBpCost.Missing(player, KwPierCost.Items(plan.Kind, plan.Cost));
+            string? missing = free ? null : KwBpCost.Missing(player, plan.Cost);
             if (missing != null)
                 return Say(player, $"This dock needs {missing}");
             int made = KwPierBuild.Spawn(player, plan);

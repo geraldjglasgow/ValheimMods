@@ -9,20 +9,14 @@ namespace Broadside
     /// work), drawn white, dressed in each dock material's own atlas painted in the asset workshop
     /// (<c>ValheimAssets/Assets/Ships/Keelwright/PierPlanks</c>): the albedo <c>bs_pier_&lt;material&gt;.png</c> and its normal
     /// map <c>bs_pier_&lt;material&gt;_n.png</c>, embedded, point filtered as the game's own textures, clamped
-    /// (<see cref="KwPierAtlas"/>, mapped by <see cref="KwPierUv"/>). Made once a session when first asked for, shared by
+    /// (<see cref="KwPierAtlas"/>, mapped by <see cref="KwPierUv"/>); a later material's by <c>Broadside/tools/pier</c>, its normal
+    /// map made on load from its relief <c>_h.png</c> (<see cref="KwRelief"/>), its metal bands marked as metal
+    /// (<see cref="KwPierFinish"/>). Made once a session when first asked for, shared by
     /// every section, the preview and the tool; dressed only where there is a screen (a dedicated server draws nothing). A
     /// material whose albedo is not embedded keeps the plank wood's texture, logged.
     /// </summary>
     public static class KwPierLooks
     {
-        // Gloss: plain and core wood as the game's planks (paint.md 0.18), the planed fine wood a soft sheen over it.
-        private static readonly Dictionary<string, float> Gloss = new Dictionary<string, float>
-        {
-            ["wood"] = 0.18f,
-            ["corewood"] = 0.2f,
-            ["finewood"] = 0.26f,
-        };
-
         private static readonly Dictionary<string, Material> made = new Dictionary<string, Material>();
 
         /// <summary>The material's look; null before the kit has found the plank wood.</summary>
@@ -49,11 +43,19 @@ namespace Broadside
                 return;
             }
             look.mainTexture = albedo;
-            Texture2D? normals = Load(look.name + "_n.png", true);
+            Texture2D? normals = Load(look.name + "_n.png", true) ?? Relief(look.name + "_h.png");
             if (normals != null && look.HasProperty("_BumpMap"))
                 look.SetTexture("_BumpMap", normals);
-            if (look.HasProperty("_Glossiness"))
-                look.SetFloat("_Glossiness", Gloss.TryGetValue(kind.Id, out float gloss) ? gloss : 0.18f);
+            KwPierFinish.Of(kind).Apply(look, KwPierAtlas.Of(kind).Metal);
+        }
+
+        // A later material's normal map, made from its relief and sampled as the others'.
+        private static Texture2D? Relief(string file)
+        {
+            Texture2D? normals = KwRelief.Normals(file, TextureWrapMode.Clamp, TextureWrapMode.Clamp);
+            if (normals != null)
+                normals.filterMode = FilterMode.Point;
+            return normals;
         }
 
         // An embedded texture, compressed as the kit's big ones (KwTextures), sampled nearest-texel.

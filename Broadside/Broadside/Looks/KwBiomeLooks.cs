@@ -9,7 +9,8 @@ namespace Broadside
     /// from scratch in the asset workshop (<c>ValheimAssets/Assets/Ships/Keelwright/tier_&lt;biome&gt;</c>, the planking's
     /// in <c>tier_planking</c>): the albedo <c>kw_&lt;tier&gt;_&lt;part&gt;.png</c>, its normal map (<c>_n</c>, or for the
     /// planking its relief, <c>_h</c>, which <see cref="KwRelief"/> makes one from), where it has metal a metal mask (<c>_m</c>:
-    /// red 1 on metal) and where it glows a glow map (<c>_e</c>: eitr, flametal, the molten core). The planking and keel
+    /// red 1 on metal) and where it glows a glow map (<c>_e</c>: eitr, flametal, the molten core, frost). The Deep North's are painted by
+    /// <c>Broadside/tools/painter/deepnorth.py</c>. The planking and keel
     /// textures repeat along u and stop at their bands in v (<see cref="KwUv"/>, <see cref="KwKeelUv"/>); the deck's repeat
     /// both ways. A tier whose albedo is not embedded keeps the plank wood's texture, logged once. Made with the kit's pieces,
     /// shared by every part, preview, ghost and launched ship, never changed; each dressed in its textures the first time
@@ -37,6 +38,9 @@ namespace Broadside
             ["kw_mistlands_keel"] = (0.2f, 0.63f, 1.6f),
             ["kw_ashlands_hull"] = (0.18f, 0.74f, 0.9f),
             ["kw_ashlands_keel"] = (0.2f, 0.74f, 2f),
+            ["kw_deepnorth_hull"] = (0.2f, 0.7f, 1f),
+            ["kw_deepnorth_deck"] = (0.2f, 0.7f, 0.8f),
+            ["kw_deepnorth_keel"] = (0.2f, 0.7f, 1f),
         };
 
         public static void Make(Material? planks)

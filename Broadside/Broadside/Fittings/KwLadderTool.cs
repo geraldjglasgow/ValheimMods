@@ -48,6 +48,9 @@ namespace Broadside
         private const string Hint = "Aim at a hatch, or at the open edge of a deck or a cabin's roof";
         private static readonly string Made = KwToolPieces.PartPrefix + Tool;
 
+        /// <summary>The timber a new ladder is built in: the material last picked for a ladder, else for a deck (<see cref="KwBiomeField"/>).</summary>
+        public static KwBiomeTier Timber => KwLadderEdit.Picked ?? KwBiomeField.Last(KwPart.Deck);
+
         // What the hover last told the player (said again only when it changes); quiet for the look after a click, whose
         // message stands.
         private static string told = "";

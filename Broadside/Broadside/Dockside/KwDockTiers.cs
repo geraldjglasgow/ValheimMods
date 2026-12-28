@@ -41,11 +41,13 @@ namespace Broadside
     /// The decorations that come in the docks' wood tiers (2026-11-03, the user's words: "We also need fine wood, core wood
     /// and regular wood mooring posts, those types of versions for things that do have wood, so the decorations that go on
     /// the docks match the dock"): the mooring post, the stone anchor, the net drying rack, the lobster pots, the harbour
-    /// beacon, the fenders and the signal bell, each followed in the hammer by its core wood and fine wood copies
-    /// (<see cref="Expand"/>). Their albedos are embedded from the workshop (<c>Broadside/assets/bs_dock_&lt;id&gt;_albedo_core.png</c>
+    /// beacon, the fenders and the signal bell, each followed by its core wood and fine wood copies (<see cref="Expand"/>).
+    /// Since 2026-12-25 any wooden decoration is made in any of the docks' woods as it is placed (<see cref="KwDockWoods"/>), so
+    /// these copies are out of the hammer, kept so the ones standing in a world load as they were. Their albedos are embedded from the workshop (<c>Broadside/assets/bs_dock_&lt;id&gt;_albedo_core.png</c>
     /// and <c>_fine.png</c>, 256 px), loaded once and point filtered as the bundles' own, only where there is a screen; their
     /// hammer icons are rendered from the piece (<see cref="KwIcons"/>), the plain one keeping the workshop's painted icon
-    /// (<see cref="Icons"/>, which renders the dock lantern's too).
+    /// (<see cref="Icons"/>, which renders the dock lantern's too, and every code-made decoration's). The code-made mooring
+    /// bitt and lobster pots come in the tiers as well, their wood the plank wood tinted (<see cref="KwDockLooks"/>).
     /// </summary>
     public static class KwDockTiers
     {
@@ -53,7 +55,7 @@ namespace Broadside
         public static readonly KwDockTier Fine = new KwDockTier("fine", "finewood", "fine wood", "FineWood");
         public static readonly KwDockTier[] All = { Core, Fine };
 
-        private static readonly string[] Tiered = { "mooringpost", "anchor", "netrack", "creels", "beacon", "fenders", "bell" };
+        private static readonly string[] Tiered = { "mooringpost", "anchor", "netrack", "creels", "beacon", "fenders", "bell", "mooringpost2", "creels2", "creels3" };
         private static readonly Dictionary<string, Texture2D?> albedos = new Dictionary<string, Texture2D?>();
 
         /// <summary>The definitions in the hammer's order, each tiered one followed by its core wood and fine wood copies.</summary>
@@ -75,27 +77,28 @@ namespace Broadside
         /// <summary>The tier going with a dock material ("corewood", "finewood"); null for plain wood or anything else.</summary>
         public static KwDockTier? OfPier(string? material) => Array.Find(All, t => t.Pier == material);
 
+        /// <summary>A copy's albedo; null for a plain decoration.</summary>
+        public static Texture2D? Albedo(KwDockDef def) => def.Tier == null ? null : Albedo(def.Bundle, def.Tier);
+
         /// <summary>
-        /// A tier's albedo for a decoration's bundle, loaded once (point filtered, as the bundles' textures); null for a plain
-        /// decoration, or one not embedded (logged once: that piece wears the plain look).
+        /// A tier's albedo for a decoration's bundle, loaded once (point filtered, as the bundles' textures); null when it is not
+        /// embedded (logged once: that piece wears the plain look).
         /// </summary>
-        public static Texture2D? Albedo(KwDockDef def)
+        public static Texture2D? Albedo(string bundle, KwDockTier tier)
         {
-            if (def.Tier == null)
-                return null;
-            string file = def.Tier.Albedo(def.Bundle);
+            string file = tier.Albedo(bundle);
             if (albedos.TryGetValue(file, out Texture2D? known))
                 return known;
             Texture2D? texture = KwTextures.Load(file, false, TextureWrapMode.Repeat, TextureWrapMode.Repeat);
             if (texture != null)
                 texture.filterMode = FilterMode.Point;
             else
-                Log.Warn($"Broadside: {file} is not embedded; {def.Prefab} wears the plain wood.");
+                Log.Warn($"Broadside: {file} is not embedded; {bundle} wears the plain wood.");
             return albedos[file] = texture;
         }
 
         /// <summary>
-        /// The tier pieces' hammer icons rendered from each piece as it is dressed, and the dock lantern's (its head on a short
+        /// The tier pieces' and the code-made ones' hammer icons rendered from each piece as it is dressed, and the dock lantern's (its head on a short
         /// post; the bundle's icon is the head alone): a screen only, kept between launches.
         /// </summary>
         public static void Icons(IEnumerable<GameObject> pieces)
@@ -117,7 +120,7 @@ namespace Broadside
         private static void Icon(ref KwIconRig? rig, GameObject piece)
         {
             KwDockDef? def = Array.Find(KwDockside.Defs, d => d.Prefab == piece.name);
-            bool rendered = def != null && (def.Tier != null || def.Prefab == KwDockLanternPiece.Prefab);
+            bool rendered = def != null && (def.Tier != null || def.Made != null || def.Prefab == KwDockLanternPiece.Prefab);
             Sprite? icon = rendered ? KwIcons.Icon(ref rig, piece.transform, piece.name, null) : null;
             if (icon != null)
                 piece.GetComponent<Piece>().m_icon = icon;

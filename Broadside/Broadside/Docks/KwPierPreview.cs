@@ -23,6 +23,7 @@ namespace Broadside
         private static string asked = "";
         private static KwPierPlan? planned;
         private static string note = "";
+        private static bool owned;
 
         [HarmonyPostfix]
         private static void Postfix(Player __instance, bool flashGuardStone)
@@ -35,7 +36,9 @@ namespace Broadside
         {
             Piece? tool = KwPierTool.Held(player);
             bool free = tool != null && player.TakeInput() && !Hud.IsPieceSelectionVisible() && !Typing.Active;
-            KwToolWheel.Own(free);
+            // the wheel is let go once, as the tool is put away: another in hand may hold it
+            if (free || owned)
+                KwToolWheel.Own(owned = free);
             if (tool == null)
             {
                 Away();
@@ -117,15 +120,8 @@ namespace Broadside
             string text = KwPierWords.Live(plan, note, waiting);
             if (tool.m_description != text)
                 tool.m_description = text;
-            bool shows = waiting && plan != null && plan.Why == null && Known(player, plan.Kind);
+            bool shows = waiting && plan != null && plan.Why == null && KwPierCost.Known(player, plan.Kind);
             tool.m_resources = shows ? KwPierPrefabs.Shown(plan!) : KwPierPrefabs.None;
-        }
-
-        // The player has met the material's item (the hammer lists a piece only when every item it needs is known).
-        private static bool Known(Player player, KwPierKind kind)
-        {
-            ItemDrop? drop = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(kind.Item)?.GetComponent<ItemDrop>() : null;
-            return drop != null && (player.NoCostCheat() || player.m_knownMaterial.Contains(drop.m_itemData.m_shared.m_name));
         }
     }
 }

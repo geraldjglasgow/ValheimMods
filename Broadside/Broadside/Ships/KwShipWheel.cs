@@ -8,7 +8,8 @@ namespace Broadside
     /// screen turns it alike. When its steering gear reaches the rudder (the gear on the ship's rudder names it,
     /// <see cref="KwRudderGearLook"/>) the ship's helm is at it (<see cref="TakesHelm"/>): the helm's controls on its hub,
     /// the helmsman on his own feet behind it, planted there, his hands on its handles (<see cref="KwWheelGrip"/>); E at it
-    /// takes the helm and its hover is the helm's. Otherwise its hover says why it does not steer the rudder, which keeps
+    /// takes the helm, swung as quick as its tier makes it (<see cref="KwHelmSwing"/>), and its hover is the helm's.
+    /// Otherwise its hover says why it does not steer the rudder, which keeps
     /// its deck tiller. Only drawn: a dedicated server makes none (<see cref="KwShipBody.Drawn"/>), and its helm sits at
     /// the stern, where nobody takes it from.
     /// </summary>
@@ -21,12 +22,17 @@ namespace Broadside
         private Transform? wheel, stand;
         private ShipControlls? helm;
         private float shown = float.NaN;
+        private KwBiomeTier? tier;
+        private string perk = "";
 
         /// <summary>A ship's working copy of a wheel piece, with the place behind it where the helmsman stands.</summary>
         public static void Add(Transform holder, KwBpPiece piece)
         {
             Transform made = KwShipParts.Copy(holder, piece, "wheel");
             KwShipWheel working = made.gameObject.AddComponent<KwShipWheel>();
+            working.tier = KwFitted.Saved(piece.Data);
+            working.perk = KwFitted.Perk(piece.Prefab, working.tier);
+            KwFittedLooks.Dress(made, piece.Prefab, working.tier);
             working.wheel = made.Find(KwWheel.WheelName);
             Transform stand = working.stand = new GameObject(StandName) { layer = made.gameObject.layer }.transform;
             stand.SetParent(made, false);
@@ -52,6 +58,7 @@ namespace Broadside
             helm.m_attachAnimation = "";
             helm.m_detachOffset = new Vector3(0f, 0.2f, 0f);
             at.helm = helm;
+            KwShipTrim.Of(ship.GetComponent<Ship>()).Wheel = KwFitted.Swing(at.tier);
             KwHelmsman.OnShip(helm, new KwWheelGrip(at.wheel, at.stand));
             return true;
         }
@@ -88,9 +95,9 @@ namespace Broadside
         public string GetHoverText()
         {
             if (helm != null)
-                return helm.GetHoverText();
+                return helm.GetHoverText() + perk;
             string why = KwRudderGearLook.Words(transform.position);
-            return Localization.instance.Localize("Captain's wheel" + (why.Length > 0 ? why : "\n<color=#888888>No rudder on this ship for it to steer</color>"));
+            return Localization.instance.Localize(KwFitted.Title("Captain's wheel", tier) + (why.Length > 0 ? why : "\n<color=#888888>No rudder on this ship for it to steer</color>"));
         }
 
         public string GetHoverName() => helm != null ? helm.GetHoverName() : "Captain's wheel";

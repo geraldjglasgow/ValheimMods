@@ -88,7 +88,7 @@ namespace Broadside
             if (shown == null || shown.On.Length == 0)
                 KwPreview.Hide();
             else
-                KwPreview.Show(shownKey, at.Origin, at.Turn, _ => KwMesh.Build(KwRoofRailShape.Def(shown)), KwRailLooks.Look);
+                KwPreview.Show(shownKey, at.Origin, at.Turn, _ => KwMesh.Build(KwRoofRailShape.Def(shown)), KwRailLooks.Look(tier));
             return true;
         }
 

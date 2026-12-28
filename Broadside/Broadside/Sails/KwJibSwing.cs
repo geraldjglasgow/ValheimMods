@@ -68,6 +68,7 @@ namespace Broadside
     /// </summary>
     public sealed class KwJibHung
     {
+        private const int Points = 9;
         private readonly KwJib jib;
         private readonly Transform? root, club;
         private readonly (Vector3 At, Quaternion Turn) rootWas, clubWas;
@@ -109,11 +110,9 @@ namespace Broadside
             if (line == null)
                 return;
             Vector3 a = KwMesh.ToKit(end), c = KwMesh.ToKit(foot);
-            float sag = share * (c - a).magnitude;
-            List<Vector3> points = new List<Vector3>();
-            for (int i = 0; i <= 8; i++)
-                points.Add(KwSailRigging.Hanging(a, c, i / 8f, sag));
-            KwSailRigging.Set(line, points);
+            if (line.positionCount != Points)
+                line.positionCount = Points;
+            KwSailRigging.Hang(line, a, c, share * (c - a).magnitude);
         }
     }
 }

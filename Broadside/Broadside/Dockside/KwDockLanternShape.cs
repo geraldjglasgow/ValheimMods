@@ -9,7 +9,8 @@ namespace Broadside
     /// over the deck, the post's axis at the origin, from <see cref="KwDockLanternSpec.Rise"/> over the deck down to its foot.
     /// Wood (the rough tier): a crooked round pole with bark patches, a little thicker at its foot, bent twice on its way down,
     /// lashed to the deck's side with two loops of rope; core wood: a round log; fine wood: a planed square post. Its top is
-    /// under the lantern head's iron cap. From the lantern's seed, so the same on every peer and in the previews. Plain
+    /// under the lantern head's iron cap; a later material as its pilings are, banded to the deck's side
+    /// (<see cref="KwPierStyle.Post"/>). From the lantern's seed, so the same on every peer and in the previews. Plain
     /// geometry into <see cref="KwPierMesh"/>.
     /// </summary>
     public static class KwDockLanternShape
@@ -20,7 +21,7 @@ namespace Broadside
         private const float Crook = 0.035f, Overlap = 0.02f;
 
         /// <summary>Half the post's width (a pole's or log's radius) for a material: all fit the lantern head's 0.306 m cap.</summary>
-        public static float Half(KwPierKind kind) => kind.Round ? 0.15f : 0.13f;
+        public static float Half(KwPierKind kind) => kind.LanternHalf;
 
         /// <summary>How far the post's axis stands out from the deck's edge.</summary>
         public static float Off(KwPierKind kind) => Half(kind) + Gap;
@@ -38,6 +39,13 @@ namespace Broadside
             KwPierUv uv = KwPierUv.For(kind, seed);
             Vector3 top = new Vector3(0f, KwDockLanternSpec.Rise, 0f), foot = new Vector3(0f, -length, 0f);
             float half = Half(kind);
+            if (kind.Style != null)
+            {
+                KwPierPen pen = new KwPierPen(mesh, uv);
+                kind.Style.Post(pen, new System.Random(seed), top, foot, half);
+                kind.Style.Band(pen, new Vector3(0f, -0.1f, 0f), half);
+                return;
+            }
             if (kind == KwPierKinds.Wood)
                 Pole(mesh, uv, new System.Random(seed), top, foot, half);
             else if (kind.Round)

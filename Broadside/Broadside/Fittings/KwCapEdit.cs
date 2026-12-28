@@ -7,8 +7,8 @@ namespace Broadside
     /// Editing post caps (<see cref="KwEdit"/>): the Post cap tool's click on a cap, its own or an old hammer cap
     /// (<see cref="KwCaps.Prefix"/>), or on the top of the post it stands on, opens a window on its style, its length, its
     /// size against its post ("1.00 × post" matches the post's own width and depth, the post measured where the cap stands
-    /// now, <see cref="KwTierCap.KeelUnder"/>), its lean (drawn by the long necks only, <see cref="KwCapStyle.Leans"/>) and
-    /// which way it looks, out along the keel or inboard;
+    /// now, <see cref="KwTierCap.KeelUnder"/>), its lean (drawn by the long necks only, <see cref="KwCapStyle.Leans"/>) 
+    /// which way it looks, out along the keel or inboard, and its paint (bare wood, the palette, gilded);
     /// Shift: every cap on the dock, each given only what changed, each sized against its own post. A cap whose size is left
     /// alone keeps its own base. An old hammer cap reads as a cap of its style matched to its post, and OK builds it again as
     /// the tool's cap (the "old" mark, given at open and dropped by the window, counts as a change), in the same undo step
@@ -16,7 +16,7 @@ namespace Broadside
     /// </summary>
     public sealed class KwCapEdit : KwEditKind
     {
-        private const string Old = "old", Facing = "facing", Inboard = "in";
+        private const string Old = "old", Facing = "facing", Inboard = "in", Paint = "paint";
         private const float MinSize = 0.5f, MaxSize = 2f, LeanStep = 5f;
         private static readonly string[] Facings = { "Out along the keel", "Inboard" };
 
@@ -61,6 +61,7 @@ namespace Broadside
             values.Set("size0", size);
             values.Set("lean", spec.Lean);
             values[Facing] = spec.Inboard ? Inboard : "out";
+            values[Paint] = spec.Paint >= 0 ? KwPaint.Names[spec.Paint] : "";
             values.Set("postW", postWidth);
             values.Set("postD", postDepth);
             values.Set("width", spec.Width);
@@ -84,7 +85,7 @@ namespace Broadside
             if (!Within(width, KwCapSpec.MinBase, KwCapSpec.MaxBase, "a post cap would be {0} m wide; post caps are {1} to {2} m", out why)
                 || !Within(depth, KwCapSpec.MinBase, KwCapSpec.MaxBase, "a post cap would be {0} m deep; post caps are {1} to {2} m", out why))
                 return null;
-            return new KwCapSpec(values["style"], width, depth, length, lean, values[Facing] == Inboard).ToString();
+            return new KwCapSpec(values["style"], width, depth, length, lean, values[Facing] == Inboard, KwPaint.IndexOf(values[Paint])).ToString();
         }
 
         public override List<KwField> Fields(KwPartValues values, string saved)
@@ -98,6 +99,7 @@ namespace Broadside
                 KwField.Number("size", "Size", size, MinSize, MaxSize, Step(size, 0.05f), "× post"),
                 KwField.Number("lean", "Lean", lean, -KwCapSpec.MaxLean, KwCapSpec.MaxLean, Step(lean, LeanStep), "°"),
                 KwField.Choice(Facing, "Facing", Facings, values[Facing] == Inboard ? 1 : 0),
+                KwPaintField.Row(Paint, "Paint", KwPaint.IndexOf(values[Paint])),
             };
         }
 
@@ -110,6 +112,8 @@ namespace Broadside
             values.Set("size", form.Number("size"));
             values.Set("lean", form.Number("lean"));
             values[Facing] = form.ChoiceIndex(Facing) == 1 ? Inboard : "out";
+            int paint = KwPaintField.Picked(form, Paint);
+            values[Paint] = paint >= 0 ? KwPaint.Names[paint] : "";
             values.Remove(Old);
             return values;
         }

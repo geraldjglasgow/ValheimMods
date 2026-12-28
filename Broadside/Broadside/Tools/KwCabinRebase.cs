@@ -29,8 +29,8 @@ namespace Broadside
             KwStackFrame frame = new KwStackFrame(range.Position, now.Frame.Forward);
             KwCabinSizes sizes = Insets(upper, asked, typed, was, frame, range);
             int seed = upper.Spec.Seed;
-            KwCabinAt plain = new KwCabinAt(KwCabinSpec.Over(range, sizes, seed, upper.Spec.Openings), frame);
-            KwCabinAt set = new KwCabinAt(KwCabinSpec.Over(range, sizes, seed, Openings(upper, plain)), frame);
+            KwCabinAt plain = new KwCabinAt(KwCabinSpec.Over(range, sizes, seed, upper.Spec.Openings).Painted(upper.Spec.Paint), frame);
+            KwCabinAt set = new KwCabinAt(KwCabinSpec.Over(range, sizes, seed, Openings(upper, plain)).Painted(upper.Spec.Paint), frame);
             moved = Walls(upper, set);
             return set;
         }

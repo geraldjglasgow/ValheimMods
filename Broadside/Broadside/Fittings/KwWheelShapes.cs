@@ -16,7 +16,10 @@ namespace Broadside
         /// <summary>The rim's radius; how far out the handles reach.</summary>
         public const float Rim = 0.5f, Handle = 0.72f;
 
-        private const float RimWidth = 0.06f, FrameHalf = 0.22f, CapZ = KwWheel.AxleZ + 0.2f;
+        /// <summary>Half the frames' width across, and the cap's underside over them.</summary>
+        public const float FrameHalf = 0.22f, CapZ = KwWheel.AxleZ + 0.2f;
+
+        private const float RimWidth = 0.06f;
 
         public static void Stand(MeshBuilder b)
         {

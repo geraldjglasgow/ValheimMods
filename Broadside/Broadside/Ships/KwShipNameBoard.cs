@@ -28,6 +28,7 @@ namespace Broadside
             KwShipNameBoard board = made.AddComponent<KwShipNameBoard>();
             board.ship = KwShipName.Of(ship, piece);
             board.texts = KwNameText.Add(made.transform);
+            KwNameInk.Wear(board.texts, KwFitted.Saved(piece.Data));
             board.ship.Add(board);
             KwHoverForward.OnColliders(made.transform);
         }

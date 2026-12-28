@@ -20,6 +20,7 @@ namespace Broadside
             KwBlueprint own = KwShipData.Rebased(blueprint, hull.Origin);
             GameObject ship = Object.Instantiate(prefab, origin + turn * hull.Origin, turn);
             ship.GetComponent<ZNetView>().GetZDO().Set(KwShipBody.Key, KwShipData.Pack(own));
+            KwFitOutStore.Launched(ship.GetComponent<ZNetView>().GetZDO(), blueprint, hull.Origin);
             KwShipKeys.Launched(ship.GetComponent<ZNetView>().GetZDO(), blueprint.Name);
             return ship;
         }

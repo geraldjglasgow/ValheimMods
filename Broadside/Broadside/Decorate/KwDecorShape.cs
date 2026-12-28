@@ -21,27 +21,44 @@ namespace Broadside
         public KwRect Join(KwRect other) =>
             new KwRect(Mathf.Min(MinX, other.MinX), Mathf.Min(MinZ, other.MinZ), Mathf.Max(MaxX, other.MaxX), Mathf.Max(MaxZ, other.MaxZ));
 
-        /// <summary>A footprint of a size about a point, turned a multiple of 90 degrees (as a piece's own turn).</summary>
-        public static KwRect About(float x, float z, float width, float depth, float yaw)
+        public float MidX => (MinX + MaxX) / 2f;
+        public float MidZ => (MinZ + MaxZ) / 2f;
+
+        /// <summary>
+        /// Round a piece's footprint with its origin at a point, turned as a piece's own turn; in a mirrored frame, which puts
+        /// the piece at the other side but never mirrors its model, the rectangle whose mirror image it covers.
+        /// </summary>
+        public static KwRect About(float x, float z, KwDecorFit fit, float yaw, bool mirror)
         {
-            bool across = Mathf.RoundToInt(yaw / 90f) % 2 != 0;
-            (float hx, float hz) = across ? (depth / 2f, width / 2f) : (width / 2f, depth / 2f);
-            return new KwRect(x - hx, z - hz, x + hx, z + hz);
+            float a = yaw * Mathf.Deg2Rad, cos = Mathf.Cos(a), sin = Mathf.Sin(a), side = mirror ? -1f : 1f;
+            (float x0, float z0, float x1, float z1) = (float.MaxValue, float.MaxValue, float.MinValue, float.MinValue);
+            for (int c = 0; c < 4; c++)
+            {
+                float px = (c & 1) == 0 ? fit.MinX : fit.MaxX, pz = c < 2 ? fit.MinZ : fit.MaxZ;
+                float at = x + side * (px * cos + pz * sin), to = z - px * sin + pz * cos;
+                (x0, z0, x1, z1) = (Mathf.Min(x0, at), Mathf.Min(z0, to), Mathf.Max(x1, at), Mathf.Max(z1, to));
+            }
+            return new KwRect(x0, z0, x1, z1);
         }
     }
 
-    /// <summary>A scene's piece as this game has it: the member, its decoration, its footprint in the scene's frame.</summary>
+    /// <summary>A scene's piece as this game has it: the member, its decoration, its footprint in the scene's frame, plain and mirrored.</summary>
     public sealed class KwScenePiece
     {
+        private readonly KwRect plain, mirrored;
+
         public KwScenePiece(KwSceneMember member, KwDecorKind kind)
         {
             (Member, Kind) = (member, kind);
-            Rect = KwRect.About(member.X, member.Z, kind.Fit.Width, kind.Fit.Depth, member.Yaw);
+            plain = KwRect.About(member.X, member.Z, kind.Fit, member.Yaw, false);
+            mirrored = KwRect.About(member.X, member.Z, kind.Fit, member.Turned(true), true);
         }
 
         public KwSceneMember Member { get; }
         public KwDecorKind Kind { get; }
-        public KwRect Rect { get; }
+
+        /// <summary>Its footprint in the scene's frame.</summary>
+        public KwRect Rect(bool mirror) => mirror ? mirrored : plain;
 
         /// <summary>Stands on the ground where the scene puts it (not hung on a wall).</summary>
         public bool Stands => Member.Place != KwDecorPlace.Wall;
@@ -66,15 +83,26 @@ namespace Broadside
                 else if (member.Extra == 0)
                     Valid = false;
             }
+            List<KwScenePiece> listed = new List<KwScenePiece>(Pieces);
+            Pieces.Sort((a, b) => Turn(a) != Turn(b) ? Turn(a).CompareTo(Turn(b)) : listed.IndexOf(a).CompareTo(listed.IndexOf(b)));
             Measure();
         }
 
+        // Its core first, then the fillers the ground may be levelled for, then what is set down beside them.
+        private static int Turn(KwScenePiece piece) => piece.Member.Extra == 0 ? 0 : piece.Kind.Fit.Rest == KwDecorRest.Level ? 1 : 2;
+
         public KwDecorScene Scene { get; }
+
+        /// <summary>Its pieces in the order they are settled and placed.</summary>
         public List<KwScenePiece> Pieces { get; } = new List<KwScenePiece>();
         public bool Valid { get; private set; }
 
-        /// <summary>Round every standing piece.</summary>
+        /// <summary>Round every standing piece, and round the core's alone.</summary>
         public KwRect Bounds { get; private set; }
+        public KwRect Core { get; private set; }
+
+        /// <summary>Whether a piece of its core is big and rigid (it likes level ground).</summary>
+        public bool Rigid { get; private set; }
 
         /// <summary>The core's front and back lines (z).</summary>
         public float Front { get; private set; }
@@ -82,61 +110,56 @@ namespace Broadside
 
         private void Measure()
         {
-            (KwRect? all, float front, float back) = (null, float.MinValue, float.MaxValue);
+            (KwRect? all, KwRect? core) = (null, null);
             foreach (KwScenePiece piece in Pieces)
             {
                 if (!piece.Stands)
                     continue;
-                all = all is KwRect had ? had.Join(piece.Rect) : piece.Rect;
-                if (piece.Member.Extra == 0)
-                    (front, back) = (Mathf.Max(front, piece.Rect.MaxZ), Mathf.Min(back, piece.Rect.MinZ));
+                KwRect both = piece.Rect(false).Join(piece.Rect(true));
+                all = all is KwRect had ? had.Join(both) : both;
+                if (piece.Member.Extra > 0)
+                    continue;
+                core = core is KwRect held ? held.Join(both) : both;
+                Rigid |= piece.Kind.Fit.Rest == KwDecorRest.Level;
             }
-            Valid &= all != null;
+            Valid &= core != null;
             Bounds = all ?? new KwRect(0f, 0f, 0f, 0f);
-            (Front, Back) = all != null ? (front, back) : (0f, 0f);
+            Core = core ?? new KwRect(0f, 0f, 0f, 0f);
+            (Front, Back) = (Core.MaxZ, Core.MinZ);
         }
     }
 
     /// <summary>
-    /// Where and how a scene stands (DECORATE.md, "Scenes"): the cell its middle is on, its front turned to one of the
-    /// area's four ways, mirrored or not; scene coordinates to the world and to the grid's cells. Turned square to the
-    /// area's frame (a dock's own way, a building's), so its footprints are rectangles of whole cells. Plain arithmetic.
+    /// Where and how a scene stands (DECORATE.md, "Scenes"): the cell its middle is on, its front turned the way it really
+    /// faces (the water, a path, the dry dock, or square to a building or a floor), mirrored or not; scene coordinates to
+    /// the world. Plain arithmetic.
     /// </summary>
     public readonly struct KwSiteFrame
     {
-        private const float Inset = 0.1f;
-
-        public KwSiteFrame(KwDecorGrid grid, int cell, int dir, bool mirror)
+        public KwSiteFrame(KwDecorGrid grid, int cell, Vector3 front, bool mirror)
         {
-            (Cell, Dir, Mirror) = (cell, dir, mirror);
-            (Origin, Front, Right, Yaw) = (grid.On(cell), grid.Dir(dir), grid.Dir((dir + 3) & 3), grid.YawOf(dir));
+            (Cell, Mirror, Origin, Front) = (cell, mirror, grid.On(cell), front);
+            Right = new Vector3(front.z, 0f, -front.x);
         }
 
         public int Cell { get; }
-        public int Dir { get; }
         public bool Mirror { get; }
         public Vector3 Origin { get; }
+
+        /// <summary>Level unit vectors: its front, and its right seen from behind it.</summary>
         public Vector3 Front { get; }
         public Vector3 Right { get; }
-        public float Yaw { get; }
+
+        public float Yaw => KwDecorPose.Facing(Front);
 
         /// <summary>A point of the scene's frame in the world, at its middle's height.</summary>
         public Vector3 World(float x, float z) => Origin + Right * (Mirror ? -x : x) + Front * z;
 
-        /// <summary>A piece's turn in the world: the scene's, plus its own, mirrored (or, for one whose ends differ, turned round).</summary>
-        public float YawOf(KwSceneMember member) => Yaw + (Mirror ? (member.Ends ? 180f - member.Yaw : -member.Yaw) : member.Yaw);
+        /// <summary>A piece's turn in the world: the scene's, plus its own (<see cref="KwSceneMember.Turned"/>).</summary>
+        public float YawOf(KwSceneMember member) => Yaw + member.Turned(Mirror);
 
         /// <summary>A rectangle of the scene's frame on the ground.</summary>
         public KwDecorBox Box(KwRect rect) =>
-            new KwDecorBox(World((rect.MinX + rect.MaxX) / 2f, (rect.MinZ + rect.MaxZ) / 2f), Right, (rect.MaxX - rect.MinX) / 2f, (rect.MaxZ - rect.MinZ) / 2f);
-
-        /// <summary>The cells a rectangle of the scene's frame covers (a tenth of a cell in from its sides), the ends not included.</summary>
-        public (int I0, int J0, int I1, int J1) Cells(KwDecorGrid grid, KwRect rect)
-        {
-            Vector2 a = grid.Coords(World(rect.MinX, rect.MinZ)), b = grid.Coords(World(rect.MaxX, rect.MaxZ));
-            int i0 = Mathf.FloorToInt(Mathf.Min(a.x, b.x) + Inset), i1 = Mathf.CeilToInt(Mathf.Max(a.x, b.x) - Inset);
-            int j0 = Mathf.FloorToInt(Mathf.Min(a.y, b.y) + Inset), j1 = Mathf.CeilToInt(Mathf.Max(a.y, b.y) - Inset);
-            return (i0, j0, i1, j1);
-        }
+            new KwDecorBox(World(rect.MidX, rect.MidZ), Right, (rect.MaxX - rect.MinX) / 2f, (rect.MaxZ - rect.MinZ) / 2f);
     }
 }

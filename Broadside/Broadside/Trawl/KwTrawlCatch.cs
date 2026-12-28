@@ -6,7 +6,7 @@ namespace Broadside
     /// What the net out catches, on the winch's owner once a second (<see cref="KwTrawlOwner"/>): how it fares (full, snagged
     /// on the sea floor, no fish in these waters, too slow, trawling, too fast and lifting; <see cref="Fare"/>) and, while it
     /// fishes, the way to the next fish grown by the share of a full rate its speed gives (<see cref="KwTrawlTune.Share"/>:
-    /// a fish every <see cref="KwTrawlTune.SecondsPerFish"/> s in the band) up to <see cref="KwTrawlTune.Capacity"/>, each
+    /// a fish every <see cref="KwTrawlTune.SecondsPerFish"/> s in the band) up to what it holds (<see cref="KwTrawlWinch.Holds"/>), each
     /// fish one of the water's own by chance (<see cref="KwTrawlFish"/>, the biome under the net). All in the winch's ZDO.
     /// </summary>
     public static class KwTrawlCatch
@@ -15,7 +15,7 @@ namespace Broadside
         {
             int count = KwTrawlState.Count(zdo);
             Heightmap.Biome biome = KwTrawlSea.Biome(winch.Tow.At);
-            KwTrawlFare fare = Fare(count, winch.Tow.Snagged, KwTrawlFish.Has(biome), winch.Speed);
+            KwTrawlFare fare = Fare(count, winch.Holds, winch.Tow.Snagged, KwTrawlFish.Has(biome), winch.Speed);
             KwTrawlState.Fares(zdo, fare);
             float share = Fishing(fare) ? KwTrawlTune.Share(winch.Speed) : 0f;
             if (share <= 0f)
@@ -30,9 +30,9 @@ namespace Broadside
         }
 
         /// <summary>How the net fares, as plain data.</summary>
-        public static KwTrawlFare Fare(int count, bool snagged, bool fishHere, float speed)
+        public static KwTrawlFare Fare(int count, int holds, bool snagged, bool fishHere, float speed)
         {
-            if (count >= KwTrawlTune.Capacity)
+            if (count >= holds)
                 return KwTrawlFare.Full;
             if (snagged)
                 return KwTrawlFare.Snagged;

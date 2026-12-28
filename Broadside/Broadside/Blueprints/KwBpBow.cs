@@ -12,7 +12,7 @@ namespace Broadside
     /// </summary>
     public static class KwBpBow
     {
-        private static readonly Quaternion Round = Quaternion.Euler(0f, 180f, 0f);
+        private static readonly Quaternion Round = new Quaternion(0f, 1f, 0f, 0f);
 
         /// <summary>Turns the blueprint round when its stern is at +z (the rudder there, or with none, the sails pulling to -z).</summary>
         public static void Fix(KwBlueprint blueprint)
@@ -20,13 +20,19 @@ namespace Broadside
             if (blueprint.Pieces.Count == 0 || !Backward(blueprint))
                 return;
             float twice = 2f * Middle(blueprint);
-            for (int i = 0; i < blueprint.Pieces.Count; i++)
-            {
-                KwBpPiece p = blueprint.Pieces[i];
-                Vector3 at = new Vector3(-p.Position.x, p.Position.y, twice - p.Position.z);
-                blueprint.Pieces[i] = new KwBpPiece(p.Prefab, at, Round * p.Rotation, p.Data);
-            }
+            Turn(blueprint.Pieces, twice);
+            Turn(blueprint.FitOut, twice);
             blueprint.Pieces.Sort((a, b) => a.Position.z.CompareTo(b.Position.z));
+        }
+
+        private static void Turn(System.Collections.Generic.List<KwBpPiece> pieces, float twice)
+        {
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                KwBpPiece p = pieces[i];
+                Vector3 at = new Vector3(-p.Position.x, p.Position.y, twice - p.Position.z);
+                pieces[i] = new KwBpPiece(p.Prefab, at, Round * p.Rotation, p.Data);
+            }
         }
 
         /// <summary>The sails' pull along +z: every sail's power on every mast (<see cref="KwMastSpec.Power"/>) and every

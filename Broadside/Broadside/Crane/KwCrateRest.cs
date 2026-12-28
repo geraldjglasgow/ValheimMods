@@ -6,7 +6,8 @@ namespace Broadside
     /// Where a crate let go comes to rest, and its hand-off with the launched ships and carts it rides, on the crate's owner.
     /// It comes down straight, upright and keeping its turn, onto the first solid thing under its box (the ground, a floor, a
     /// dock, a deck, another piece; the ground's height when nothing is found), or afloat where that would be under water,
-    /// its bottom <see cref="Draft"/> under the calm surface. Set down on a launched Broadside ship (its hull, deck or cabins,
+    /// its bottom <see cref="Draft"/> under the calm surface (never on a launched ship's deck, whose hold floor lies under it
+    /// and is dry: <see cref="Down"/>). Set down on a launched Broadside ship (its hull, deck or cabins,
     /// or a piece riding it) that has its own id, it rides that ship from there (<see cref="Board"/>), as a crate built on its
     /// deck does: the rider's own record in the crate's ZDO, read on every peer and by a player joining later. Let go over
     /// one of the game's own ships (or a Broadside ship before it has its id), which carry no crates, it goes down beside it,
@@ -56,7 +57,8 @@ namespace Broadside
             if (free >= KwCargoCast.Far - 1f && ZoneSystem.instance != null)
                 at.y = ZoneSystem.instance.GetGroundHeight(from);
             float? water = KwCargoCast.Water(at, 0f);
-            if (water.HasValue && water.Value - Draft > at.y)
+            // a hold's floor is under the waterline too, but it is the ship's: the crate goes aboard, not afloat over it
+            if (water.HasValue && water.Value - Draft > at.y && ShipOf(under != null ? under.attachedRigidbody : null) == null)
                 return (new Vector3(at.x, water.Value - Draft, at.z), true, null);
             return (at, false, under);
         }

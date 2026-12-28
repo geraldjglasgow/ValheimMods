@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Broadside
 {
     /// <summary>
-    /// One of the seven rudders, a biome's: its prefab and label, what a ship built from the hammer pays for it
+    /// One of the eight rudders, a biome's: its prefab and label, what a ship built from the hammer pays for it
     /// (<see cref="Recipe"/>), how well it steers a ship (<see cref="Steering"/>), its stock and blade on the set's post
     /// (the blade's after edge from its foot up, <see cref="Edge"/>), and its design: the parts that stay on the post and
     /// the parts on the turning blade, each in its own material (<see cref="KwRudderKit"/>). Every rudder

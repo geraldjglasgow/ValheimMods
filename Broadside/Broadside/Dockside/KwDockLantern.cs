@@ -24,7 +24,7 @@ namespace Broadside
     {
         public const string PointName = "light";
         private const string Torch = "piece_walltorch", Flames = "fx_Torch_Basic";
-        private const float Check = 2f, Range = 7f, Brightness = 1.3f, Reach = 40f;
+        private const float Check = 2f, Range = 7f, Brightness = 1.3f, Reach = 40f, Wider = 0.05f, Brighter = 0.08f;
         // the flame against the wall torch's; its widest particle, metres (the glass is 21 cm across inside); its sorting
         // bias, metres nearer than it stands (the glass's middle is within 15 cm of the flame's)
         private const float FlameScale = 0.2f, Inside = 0.17f, AfterGlass = 1f;
@@ -32,6 +32,9 @@ namespace Broadside
         private static bool warned;
 
         private GameObject? flame, lamp;
+
+        /// <summary>How far past the first three woods it is made of its post's is (<see cref="KwDockSturdy.Stage"/>): its light a little brighter and wider for each. Set before it starts.</summary>
+        public int Stage { get; set; }
         private float wait;
         private bool lit, broken;
 
@@ -56,7 +59,7 @@ namespace Broadside
                 enabled = false;
                 return;
             }
-            lamp = Lamp(point);
+            lamp = Lamp(point, Stage);
             flame = Guard.Run("Broadside lantern flame", static at => Flame(at), point);
             // the opposite of now first, so the first look always switches both
             lit = !EnvMan.IsNight();
@@ -131,13 +134,13 @@ namespace Broadside
         }
 
         // The candle's light, made switched off: its LightLod and LightFlicker read it when it first comes on.
-        private static GameObject Lamp(Transform point)
+        private static GameObject Lamp(Transform point, int stage)
         {
             GameObject lamp = new GameObject("lamp_light");
             lamp.SetActive(false);
             lamp.transform.SetParent(point, false);
             Light light = lamp.AddComponent<Light>();
-            (light.type, light.color, light.range, light.intensity, light.shadows) = (LightType.Point, Candle, Range, Brightness, LightShadows.None);
+            (light.type, light.color, light.range, light.intensity, light.shadows) = (LightType.Point, Candle, Range * (1f + Wider * stage), Brightness * (1f + Brighter * stage), LightShadows.None);
             LightLod lod = lamp.AddComponent<LightLod>();
             (lod.m_lightDistance, lod.m_shadowLod) = (Reach, false);
             LightFlicker flicker = lamp.AddComponent<LightFlicker>();

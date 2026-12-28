@@ -441,7 +441,7 @@ Problems met while building the ship designer and the ships built from the hamme
 ## Dropped items fall through the ship
 - **Problem:** an item dropped on a launched ship's deck fell through it to the sea floor.
 - **Cause:** the ship's boxes are on the vehicle layer, as the game's own ships' are, and the game's physics never lets the item layer meet the vehicle layer.
-- **Solution:** a copy of each box under `ship/item_floors` (`KwShipItemFloors`, made with the boxes) on the game's UI layer, which meets items and terrain but not the water, characters, the camera, the building rays or the shot trace. A first try put the copies on the item layer itself, which also meets the water surface: every ship sat on top of the sea.
+- **Solution:** a copy of each box under `ship/item_floors` (`KwShipItemFloors`, made with the boxes) on the game's UI layer, which meets items and terrain but not the water, characters, the camera, the building rays or the shot trace. A first try put the copies on the item layer itself, which also meets the water surface: every ship sat on top of the sea. Since 2026-12-25 there are no copies: each box asks for the item layer itself (`Collider.includeLayers`), which stands because nothing in the game overrides layers, so a ship has half the boxes; a trial once a session (`KwShipItemCheck`) and the .cfg's `SeparateItemFloors` bring the copies back. See `Ships/PERFORMANCE.md`.
 
 ## A ship under sail stops dead
 - **Problem:** sailing at 16 km/h with the wind behind, over deep water, the ship stopped dead.
@@ -462,3 +462,41 @@ Problems met while building the ship designer and the ships built from the hamme
 - **Problem:** found while looking into the frame drops above, and first taken for their cause (0.7.1): a creature that cannot reach its enemy turns on what players built near it, and a launched ship is one piece (the game's `StaticTarget`). Twenty times a second each such creature asked for the ship's nearest point, which measures every collider the target has (`StaticTarget.FindClosestPoint`), and whether it sees it, which looks each thing in the way up in the list of them all (`BaseAI.CanSeeTarget`; every two seconds once for each of up to 128 colliders near it).
 - **Cause:** a game ship has a dozen colliders; ours has thousands. Measured afterwards: 0.3 ms a call at 2300 colliders, 1.1 ms at 8500, so a percent or two of a frame for each creature, alone or in multiplayer: worth removing, never the drops.
 - **Solution:** a launched ship answers both itself (`KwShipTarget`): its nearest point from the few boxes round the creature (one overlap query), or far off from the hull's own box; a thing in the way is the ship's when it is of the ship's body, asked once a physics step by a creature; the ship's middle is set once from the hull box, so the game never lists its colliders. Creatures still come up to the hull and strike it.
+
+## A crate lowered into a hold floated over the ship
+- **Problem:** a crate set by the crane into a hold below the waterline, and the goods of one broken there, floated over the ship instead of going aboard.
+- **Cause:** where a crate comes down under the water's level it floats, and a hold's dry floor lies under that level.
+- **Solution:** a launched ship's own floor under the crate counts before the water (`KwCrateRest.Down`, `KwCrateSpill`). Checked offline only.
+
+## Furniture in a hold treated as under water
+- **Problem:** in a hold below the waterline a seat put its player in the sea, a fire went out, furniture wore as on the sea bed, and most furniture could not be aimed there.
+- **Cause:** the game asks only whether a point lies under the sea's level.
+- **Solution:** a piece riding a ship is told it is aboard as it is taken and let go again (`KwDecoAboard`), `WearNTear.IsUnderWater` is false for a rider (`KwDecoDry`), and the placing ray passes the sea's surface from aboard (`KwShipRiderAim`). Checked offline only.
+
+## Better rudders did not swing the helm quicker
+- **Problem:** a later rudder turned a ship harder, as the table says, but its helm swung no quicker than a Meadows one (found in review, 2026-12-25).
+- **Cause:** the rudder's share was set on `m_rudderSpeed` round `Ship.UpdateRudder`, which only draws the rudder; the game reads that speed in `Ship.ApplyControlls`, on the helmsman's own game.
+- **Solution:** the rudder's and the captain's wheel's shares are added there (`KwHelmSwing`), 1 to 1.65 times. Never under 1: a missing or shot rudder loses its turning push only, as players have known it. Checked offline only.
+
+## A locked chest opened by breaking up its ship
+- **Problem:** anyone who could remove a ship got the goods of the sea chests locked aboard it, in open crates (found in review, before any release).
+- **Solution:** a ship carrying a chest locked to others is broken up only by the chest's crew, its builder or an admin (`KwShipBreakRules.LockedAway`).
+
+## Pieces aboard dead after their ship was unloaded
+- **Problem:** after leaving a ship and coming back, some pieces aboard did nothing: a ram did not strike, benches did not row, all their components switched off (seen in game 2026-12-28, three of nine pieces). In 0.8.0 too, and for crates on the game's cart.
+- **Cause:** the riders were let go after `ZNetScene.RemoveObjects`. By then the game had told Unity to destroy the ship, which switches off every component under it at once, not at the frame's end. A rider whose own place was still in range (a ship across a zone's edge) stayed in the scene, dead.
+- **Solution:** they are let go as the game takes the ship's ZDO off it (`ZNetView.ResetZDO` within `RemoveObjects`), just before the destroy (`KwCarrierUnload`, ships and carts). Tried in game: ten jumps out of range, fourteen pieces left behind, all alive again.
+
+## A bench left behind threw once its ship had gone
+- **Problem:** with the riders above alive again, a rowing bench left in the scene logged an error and stopped.
+- **Cause:** it laid its oar to a ship that was no longer there, before its look once in half a second had noticed.
+- **Solution:** `KwOarLook.Lay` waits until it is aboard again.
+
+## A ram's own ship knocked to pieces
+- **Problem:** a longship that rammed a karve lost 73% of its health (seen in game 2026-12-28).
+- **Cause:** two ships that touch each knock both, every half second (`ImpactEffect` on both). Only the ramming ship's own knock was left out, and for one second.
+- **Solution:** the knocks are left out where they arrive, on the ramming ship, for three seconds after a strike (`KwRamSpare`). Tried in game: the karve lost 63% to the blow, the longship nothing.
+
+## A fender could not be hung from the deck
+- **Problem:** a fender goes on the outside of the hull, which nobody on deck can aim at, and in the water the hammer is put away.
+- **Solution:** aimed at the top or the inside of the ship's side it hangs outside below it (`KwDecoAim.Overboard`).

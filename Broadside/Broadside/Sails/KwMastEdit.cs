@@ -6,11 +6,11 @@ namespace Broadside
 {
     /// <summary>
     /// Editing masts (<see cref="KwEdit"/>): the sail tool's click on a mast opens the sail window itself on that mast
-    /// (<see cref="KwSailTool.Edit"/>): its height, every sail (shape, width, height, cloth, pattern) and on the second page
-    /// its crow's nest, fighting top and pennant; the preview shows the mast in place as the window has it. Its values for
+    /// (<see cref="KwSailTool.Edit"/>): its height, its material, every sail (shape, width, height, cloth, pattern) and on the second page
+    /// its crow's nest, fighting top, pennant and rigging; the preview shows the mast in place as the window has it. Its values for
     /// the merge: "mast", "sails" (how many), each sail's "sail0.shape", "sail0.width", ... "sail0.pattern",
     /// "sail0.patternColour", "sail0.patternStripes", "sail0.patternEmblem" in the mast's order (square sails from the
-    /// course up, then the one along the ship), and "nest", "nestAt", "top", "topAt", "pennant". A sail added or taken off
+    /// course up, then the one along the ship), and "nest", "nestAt", "top", "topAt", "pennant", "rigging". A sail added or taken off
     /// changes how many every mast edited with it carries. Every mast is placed to fit again as the tool places it
     /// (<see cref="KwMastSpec.Fit"/>); a mast that would carry more square sails, or more sails along the ship, than a mast
     /// may is left out. A bowsprit's jibs follow their foremast by themselves (<see cref="KwJibRig"/>).
@@ -31,12 +31,16 @@ namespace Broadside
                 session.Done(null);
                 return;
             }
+            KwSailForm.Timber = clicked.Tier;
             KwSailTool.Edit(clicked.Piece.transform, mast, session.Title, now => session.Changed(Of(now)), done => session.Done(done != null ? Of(done) : null));
         }
 
-        private KwPartValues Of(KwMastSpec mast) => Read(mast.ToString(), KwBiomeTiers.Meadows) ?? new KwPartValues();
+        private KwPartValues Of(KwMastSpec mast) => Read(mast.ToString(), KwSailForm.Timber) ?? new KwPartValues();
 
-        public override KwPartValues? Read(string saved, KwBiomeTier tier)
+        public override KwPartValues? Read(string saved, KwBiomeTier tier) => Read(saved, tier, true);
+
+        /// <summary>A mast's values; its material only when it saves one (one built before masts had it is Meadows until one is picked).</summary>
+        public override KwPartValues? Read(string saved, KwBiomeTier tier, bool tiered)
         {
             if (!KwMastSpec.TryParse(saved, out KwMastSpec mast))
                 return null;
@@ -46,6 +50,8 @@ namespace Broadside
             for (int i = 0; i < mast.Sails.Count; i++)
                 PutSail(values, Sail(i), mast.Sails[i]);
             PutTops(values, mast.Tops);
+            if (tiered)
+                values[KwBiomeField.Key] = tier.Id;
             return values;
         }
 
@@ -90,10 +96,11 @@ namespace Broadside
             if (tops.HasTop)
                 values.Set("topAt", tops.TopAt);
             values["pennant"] = tops.Pennant;
+            values["rigging"] = tops.Climb ? "1" : "0";
         }
 
         private static KwMastTops Tops(KwPartValues values) => new KwMastTops(values["nest"] == "1", values.Number("nestAt", KwMastTops.MinAt),
-            Math.Max(0, Array.IndexOf(KwMastTops.TopShapes, values["top"])), values.Number("topAt", KwMastTops.MinAt), values["pennant"]);
+            Math.Max(0, Array.IndexOf(KwMastTops.TopShapes, values["top"])), values.Number("topAt", KwMastTops.MinAt), values["pennant"], values["rigging"] == "1");
 
         public override string? Write(KwPartValues values, string saved, out string why)
         {

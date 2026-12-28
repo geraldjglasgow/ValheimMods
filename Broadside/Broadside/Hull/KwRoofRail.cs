@@ -73,11 +73,14 @@ namespace Broadside
         /// <summary>How long its rails run: the railed edges' lengths, for its cost.</summary>
         public float Length => Railed.Sum(edge => edge.Length);
 
-        public KwRoofRail With(float spacing, string on) => new KwRoofRail(spacing, on, Edges, Gaps);
+        /// <summary>Its paint segment as saved (<see cref="KwPaint"/>, after the gaps); "" for bare wood.</summary>
+        public string Paint { get; internal set; } = "";
+
+        public KwRoofRail With(float spacing, string on) => new KwRoofRail(spacing, on, Edges, Gaps) { Paint = Paint };
 
         /// <summary>The same with a gap where a ladder comes up at a point on its outline (none added near one it has).</summary>
         public KwRoofRail WithGap(Vector2 at) =>
-            Gaps.Any(gap => (gap - at).magnitude < 0.2f) ? this : new KwRoofRail(Spacing, On, Edges, new List<Vector2>(Gaps) { at });
+            Gaps.Any(gap => (gap - at).magnitude < 0.2f) ? this : new KwRoofRail(Spacing, On, Edges, new List<Vector2>(Gaps) { at }) { Paint = Paint };
 
         /// <summary>The point on its outline nearest a point, when within reach of it (any side, railed or not); else null.</summary>
         public Vector2? Near(Vector2 point, float reach)
@@ -97,19 +100,19 @@ namespace Broadside
         {
             Vector2 scale = new Vector2(s, w * s);
             List<KwRoofSegment> edges = Edges.ConvertAll(e => new KwRoofSegment(e.Side, Vector2.Scale(e.A, scale), Vector2.Scale(e.B, scale)));
-            return new KwRoofRail(Spacing, On, edges, Gaps.ConvertAll(gap => Vector2.Scale(gap, scale)));
+            return new KwRoofRail(Spacing, On, edges, Gaps.ConvertAll(gap => Vector2.Scale(gap, scale))) { Paint = Paint };
         }
 
         public override string ToString()
         {
             string edges = string.Join(";", Edges.Select(e => e.Side + ":" + P(e.A) + ":" + P(e.B)));
-            return string.Join("|", Tag, F(Spacing), On, edges, string.Join(";", Gaps.Select(P)));
+            return KwPaint.Join(string.Join("|", Tag, F(Spacing), On, edges, string.Join(";", Gaps.Select(P))), Paint);
         }
 
         public static bool TryParse(string text, out KwRoofRail rail)
         {
             rail = null!;
-            string[] p = (text ?? "").Split('|');
+            string[] p = KwPaint.Strip(text ?? "", out string paint).Split('|');
             if (p.Length != 5 || p[0] != Tag || !Num(p[1], out float spacing) || !ReadEdges(p[3], out List<KwRoofSegment> edges))
                 return false;
             List<Vector2> gaps = new List<Vector2>();
@@ -120,7 +123,7 @@ namespace Broadside
                     return false;
                 gaps.Add(new Vector2(x, y));
             }
-            rail = new KwRoofRail(spacing, p[2], edges, gaps);
+            rail = new KwRoofRail(spacing, p[2], edges, gaps) { Paint = paint };
             return edges.Count > 0;
         }
 

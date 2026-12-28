@@ -82,6 +82,24 @@ namespace Broadside
             }
             Set(now, rev);
             Hang(blueprint, changed);
+            Wake();
+        }
+
+        // Every leaf looks at its state again (they are switched off at rest).
+        private void Wake()
+        {
+            foreach (Transform part in parts.Values)
+            {
+                foreach (KwShipOpeningLeaf leaf in part.GetComponentsInChildren<KwShipOpeningLeaf>(true))
+                    leaf.enabled = true;
+            }
+        }
+
+        // A state changed: the sea's ways in worked out again, and the leaves swing.
+        private void Changed()
+        {
+            plan!.Leaks(states, Leaks);
+            Wake();
         }
 
         private void Set(KwShipOpeningPlan made, int rev)
@@ -109,7 +127,7 @@ namespace Broadside
                 KwBpPiece at = blueprint.Pieces[piece];
                 if (!parts.TryGetValue(piece, out Transform part))
                     parts[piece] = part = Part(holder!, at, piece);
-                KwShipOpeningLeaf.Hang(part, leaf, this, number, note, KwBiomeTiers.Of(at.Data));
+                KwShipOpeningLeaf.Hang(part, leaf, this, number, note, KwBiomeTiers.Of(at.Data), KwShipParts.Saved(at));
             }
         }
 
@@ -139,7 +157,7 @@ namespace Broadside
                 return;
             polled = Time.time;
             if (Read())
-                plan.Leaks(states, Leaks);
+                Changed();
         }
 
         // The ZDO's states into the array while the ship is at the revision they are numbered for; true when any changed.
@@ -167,7 +185,7 @@ namespace Broadside
             ZDO zdo = view.GetZDO();
             zdo.Set(keys[n], zdo.GetInt(keys[n]) != 0 ? 0 : (way < 0 ? -1 : 1));
             if (Read())
-                plan!.Leaks(states, Leaks);
+                Changed();
         }
 
         private void OnDestroy()

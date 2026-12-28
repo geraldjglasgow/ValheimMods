@@ -32,6 +32,8 @@ namespace Broadside
             Vector3? aim = KwDecorDriver.Aim;
             if (KwDecorPlacer.Busy)
                 Say(player, KwDecorWords.Placing);
+            else if (KwDecorSession.Ready && !KwDecorSession.Layout!.Idle)
+                Say(player, KwDecorWords.Again);
             else if (KwDecorSession.Ready && aim != null && KwDecorSession.Read!.Grid.Contains(aim.Value))
                 Place(player);
             else if (aim == null)
@@ -55,13 +57,15 @@ namespace Broadside
                 return;
             }
             bool some = ZInput.GetButton("AltPlace") || ZInput.GetButton("JoyAltPlace");
+            if (shown.Count == 0)
+                return;
             List<KwDecorPlan> paid = KwDecorCost.CanPay(player, KwDecorCost.Sum(shown)) ? shown : some ? KwDecorCost.Affordable(player, shown) : new List<KwDecorPlan>();
             if (paid.Count == 0)
             {
                 Say(player, some ? "Not enough to pay for any of them" : $"Not enough for all {shown.Count}: Shift + click places those you can pay for");
                 return;
             }
-            KwDecorPlacer.Start(player, paid, KwDecorSession.Read!.Grid);
+            KwDecorPlacer.Start(player, paid, KwDecorSession.Layout!);
             KwDecorSession.Cancel();
         }
 

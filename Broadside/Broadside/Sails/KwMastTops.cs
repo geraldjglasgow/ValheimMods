@@ -9,8 +9,9 @@ namespace Broadside
     /// lower mast's top, at its height) and a pennant streaming from a staff over the masthead (<see cref="KwPennant"/>, in
     /// the sails' cloth or a colour). The heights are the platforms' floors over the mast's foot. A mast with a platform
     /// has climbing pegs up its sides to the highest one (<see cref="KwMastClimb"/>). Saved after the sails in the mast's
-    /// text, each its own part: "nest,height", "top,square,height" (or round), "pennant,colour"; a mast saved without
-    /// them carries none. A fighting top lies aft of the mast, its straight side at the mast's front, clear of the square
+    /// text, each its own part: "nest,height", "top,square,height" (or round), "pennant,colour", and "rigging,climbable"
+    /// for shrouds with ratlines to climb (<see cref="KwShroudFan"/>); a mast saved without them carries none, its rigging
+    /// plain. A fighting top lies aft of the mast, its straight side at the mast's front, clear of the square
     /// sails before it; on a mast with no square sail it lies forward instead, clear of the sail along the ship.
     /// </summary>
     public readonly struct KwMastTops
@@ -18,9 +19,12 @@ namespace Broadside
         public const float MinAt = 1.5f, NestRail = 1f, TopRail = 0.9f;
         public static readonly string[] TopShapes = { "", "square", "round" };
 
-        public KwMastTops(bool nest, float nestAt, int top, float topAt, string pennant)
+        /// <summary>The saved part of climbable rigging; plain rigging, as every mast before it had, writes none.</summary>
+        private const string Rigging = "rigging", Climbable = "climbable";
+
+        public KwMastTops(bool nest, float nestAt, int top, float topAt, string pennant, bool climb = false)
         {
-            (Nest, NestAt, TopAt, Pennant) = (nest, nestAt, topAt, pennant ?? "");
+            (Nest, NestAt, TopAt, Pennant, Climb) = (nest, nestAt, topAt, pennant ?? "", climb);
             Top = Mathf.Clamp(top, 0, TopShapes.Length - 1);
         }
 
@@ -34,17 +38,20 @@ namespace Broadside
         /// <summary>The pennant's colour (<see cref="KwPennantLook"/>), "cloth" for the sails' own, empty for none.</summary>
         public string Pennant { get; }
 
+        /// <summary>Whether its shrouds are fans with ratlines to climb (<see cref="KwShroudFan"/>); else one plain shroud a side.</summary>
+        public bool Climb { get; }
+
         public bool HasPennant => !string.IsNullOrEmpty(Pennant);
         public bool HasTop => Top > 0;
         public bool Any => Nest || HasTop;
 
         /// <summary>The same with other values (null keeps one).</summary>
-        public KwMastTops With(bool? nest = null, float? nestAt = null, int? top = null, float? topAt = null, string? pennant = null) =>
-            new KwMastTops(nest ?? Nest, nestAt ?? NestAt, top ?? Top, topAt ?? TopAt, pennant ?? Pennant);
+        public KwMastTops With(bool? nest = null, float? nestAt = null, int? top = null, float? topAt = null, string? pennant = null, bool? climb = null) =>
+            new KwMastTops(nest ?? Nest, nestAt ?? NestAt, top ?? Top, topAt ?? TopAt, pennant ?? Pennant, climb ?? Climb);
 
         /// <summary>The heights kept on a mast of that height: from <see cref="MinAt"/> to just under its head.</summary>
         public KwMastTops Fitted(float mast) =>
-            new KwMastTops(Nest, Mathf.Clamp(NestAt, MinAt, Mathf.Max(MinAt, mast - 0.15f)), Top, Mathf.Clamp(TopAt, MinAt, Mathf.Max(MinAt, mast - 0.6f)), Pennant);
+            new KwMastTops(Nest, Mathf.Clamp(NestAt, MinAt, Mathf.Max(MinAt, mast - 0.15f)), Top, Mathf.Clamp(TopAt, MinAt, Mathf.Max(MinAt, mast - 0.6f)), Pennant, Climb);
 
         /// <summary>The floors a climber steps between, lowest first: the deck at the mast's foot, then the top and the nest.</summary>
         public List<float> Levels()
@@ -60,6 +67,9 @@ namespace Broadside
 
         /// <summary>The highest platform's floor (0 with none).</summary>
         public float Highest => Mathf.Max(Nest ? NestAt : 0f, HasTop ? TopAt : 0f);
+
+        /// <summary>The lowest platform's floor, which climbable rigging leads up to (0 with none).</summary>
+        public float Lowest => Nest && HasTop ? Mathf.Min(NestAt, TopAt) : Highest;
 
         /// <summary>The top of the pennant's staff over a masthead of that height: 0.75 m over it, or over a crow's nest's rail there.</summary>
         public float StaffTop(float mast) => Mathf.Max(mast + 0.75f, Nest ? NestAt + NestRail + 0.75f : 0f);
@@ -86,6 +96,8 @@ namespace Broadside
                 parts.Add("top," + TopShapes[Top] + "," + KwSailSpec.F(TopAt));
             if (HasPennant)
                 parts.Add("pennant," + Pennant);
+            if (Climb)
+                parts.Add(Rigging + "," + Climbable);
             return parts;
         }
 
@@ -99,6 +111,8 @@ namespace Broadside
                 tops = tops.With(top: System.Array.IndexOf(TopShapes, p[1]), topAt: topAt);
             else if (p.Length == 2 && p[0] == "pennant" && p[1].Length > 0)
                 tops = tops.With(pennant: p[1]);
+            else if (p.Length == 2 && p[0] == Rigging && p[1] == Climbable)
+                tops = tops.With(climb: true);
             else
                 return false;
             return true;

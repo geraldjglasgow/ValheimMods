@@ -6,7 +6,7 @@ namespace Broadside
     /// <summary>What a rudder's or a ship cannon's part is made of: each a look of the game's own (<see cref="KwTierMaterials"/>).</summary>
     public enum KwLook
     {
-        Planks, Leather, FineWood, Resin, Bronze, DarkWood, Iron, Bark, Silver, CarvedWood, BlackMetal, Linen, Yggdrasil, Eitr, Ashwood, Flametal, Ember, Coal,
+        Planks, Leather, FineWood, Resin, Bronze, DarkWood, Iron, Bark, Silver, CarvedWood, BlackMetal, Linen, Yggdrasil, Eitr, Ashwood, Flametal, Ember, Coal, Timberwood, Bloodgold,
     }
 
     /// <summary>
@@ -16,7 +16,8 @@ namespace Broadside
     /// "wood_pile"); carved fine wood the raven throne's; bronze, silver and black metal the bar stacks' (Standard,
     /// metallic); linen the linen thread's; Yggdrasil wood the item's own; ashwood the ashwood wall's; flametal the flametal
     /// pillar's; eitr the refined eitr's glowing core (Standard with emission, opaque); coal the coal item's (a cannon's bore
-    /// and black powder). Two are copies: the resin seam (the
+    /// and black powder); bloodgold the bar stack's; timberwood the first of the game's
+    /// building pieces of that wood (<see cref="Timberwood"/>). Two are copies: the resin seam (the
     /// table's fine wood darkened to resin's amber) and flametal's ember glow (the eitr's material, dim and warm). A look
     /// the game lacks is the plank wood,
     /// logged once. Found once the game's prefabs are loaded, then kept.
@@ -40,6 +41,7 @@ namespace Broadside
             [KwLook.Ashwood] = ("ashwood_wall_2x2", "AshWood_mat"),
             [KwLook.Flametal] = ("Piece_flametal_pillar", "flametalbeam_mat"),
             [KwLook.Coal] = ("Coal", "coal"),
+            [KwLook.Bloodgold] = ("bar_gold_stack", "BloodGoldBar_mat"),
         };
 
         private const string Emission = "_EmissionColor";
@@ -64,8 +66,24 @@ namespace Broadside
             KwLook.Planks => KwPrefabs.Planks,
             KwLook.Resin => Tinted(Of(KwLook.FineWood), "kw_resin", ResinColour),
             KwLook.Ember => Ember(),
+            KwLook.Timberwood => Timberwood() ?? Of(KwLook.Ashwood),
             _ => Borrowed(look) ?? KwPrefabs.Planks,
         };
+
+        // The timberwood of the first building piece made of it (their own names are not needed); null, logged, when there is none.
+        private static Material? Timberwood()
+        {
+            foreach (GameObject prefab in ZNetScene.instance != null ? ZNetScene.instance.m_prefabs : new List<GameObject>())
+            {
+                if (prefab == null || !prefab.TryGetComponent(out WearNTear wear) || wear.m_materialType != WearNTear.MaterialType.Timberwood)
+                    continue;
+                if (Named(prefab, "frostwood_mat") is Material wood)
+                    return wood;
+            }
+            if (ZNetScene.instance != null)
+                Log.Warn("Broadside materials: no building piece of the game's wears frostwood_mat; its parts wear ashwood.");
+            return null;
+        }
 
         private static Material? Borrowed(KwLook look)
         {

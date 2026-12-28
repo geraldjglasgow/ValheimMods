@@ -31,8 +31,11 @@ namespace Broadside
         /// <summary>Seconds of trawling in the band per fish.</summary>
         public const float SecondsPerFish = 30f;
 
-        /// <summary>The most fish one net holds.</summary>
-        public const int Capacity = 12;
+        /// <summary>The most fish one net holds, and how many more for each wood past the first three its winch is made of.</summary>
+        public const int Capacity = 12, More = 2;
+
+        /// <summary>The most fish a winch's net holds, by the wood it is made of: 12, up to 24 in timberwood.</summary>
+        public static int Holds(KwPierKind kind) => Capacity + More * KwDockSturdy.Stage(kind);
 
         /// <summary>Each net in the water adds this share of the ship's own drag along it (x1.4: about 15% off its top speed).</summary>
         public const float DragPerNet = 0.4f;

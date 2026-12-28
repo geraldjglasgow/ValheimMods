@@ -29,7 +29,7 @@ namespace Broadside
     {
         // Custom keys the kit's pieces are known to keep, for readable files (unknown ones still travel, as "#hash"): a
         // generated part's span and biome tier, a rudder's linkage to its helm, its steering gear and the waterline on it, a name board's name and a railing's hung shields.
-        private static readonly string[] Known = { KwGenerated.Key, KwBiomeTiers.Key, KwRudderLay.Key, KwRudderGear.Key, KwRudderWater.Key, KwNameBoard.Key, KwShieldRecord.Key };
+        private static readonly string[] Known = { KwGenerated.Key, KwBiomeTiers.Key, KwRudderLay.Key, KwRudderGear.Key, KwRudderWater.Key, KwNameBoard.Key, KwShieldRecord.Key, KwCarvingSpec.Key };
 
         // Keys a blueprint keeps as data only, never given back to a piece built from it: a railing's hung shields are
         // real items, which building a blueprint must not make again.
@@ -104,6 +104,8 @@ namespace Broadside
                 return names;
             names = new Dictionary<int, string>();
             foreach (string name in Known)
+                names[name.GetStableHashCode()] = name;
+            foreach (string name in KwFitOutKeys.Names)
                 names[name.GetStableHashCode()] = name;
             return names;
         }

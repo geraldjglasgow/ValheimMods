@@ -8,8 +8,9 @@ namespace Broadside
     /// the game destroys it. Broken up with the hammer (<see cref="KwShipBreakSpill"/>): every rider is taken over by this
     /// game and destroyed the game's own way, so it drops what the game drops for it (its resources, a chest's contents,
     /// an item stand's item, an armour stand's gear), and every item it dropped is taken back at once for the ship's
-    /// floating crates (<see cref="Gather"/>). Wrecked (sunk, or destroyed by damage; <see cref="Wreck"/>): each is removed
-    /// by its owner the game's way, its resources and contents dropped where it was, floating on the water. A ship removed
+    /// floating crates (<see cref="Gather"/>). Wrecked (sunk, or destroyed by damage; <see cref="Wreck"/>): the sea chests that float (<see cref="KwChestAfloat"/>, the
+    /// iron one and up) float free with everything in them; each other rider is removed by its owner the game's way, its
+    /// resources and contents dropped where it was, floating on the water. A ship removed
     /// any other way (<c>kwship clear</c>) leaves its riders as ordinary pieces (<see cref="KwShipRiderScene"/>).
     /// </summary>
     public static class KwShipRiderBreak
@@ -36,6 +37,9 @@ namespace Broadside
                 return;
             ship.Forget(rider!);
             view.ClaimOwnership();
+            // a chest another game owned: its goods as its ZDO has them now, not as this game last looked (up to a second ago)
+            if (rider!.TryGetComponent(out Container box))
+                box.Load();
             int before = ItemDrop.s_instances.Count;
             Break(rider!.gameObject);
             Collect(before, items);
@@ -72,10 +76,15 @@ namespace Broadside
             made.Clear();
         }
 
-        /// <summary>On the ship's owner as its wear destroys it (sunk, wrecked): each rider removed by its owner, its drops where it was.</summary>
+        /// <summary>
+        /// On the ship's owner as its wear destroys it (sunk, wrecked): the chests that float let go to float; each other rider
+        /// removed by its owner, its drops where it was.
+        /// </summary>
         public static void Wreck(KwShipRiders ship)
         {
-            foreach (KwShipRider rider in new List<KwShipRider>(ship.Riders))
+            List<KwShipRider> riders = new List<KwShipRider>(ship.Riders);
+            KwShipBody.Step("Broadside sea chests afloat", () => KwChestAfloat.Loose(riders, ship.transform.position));
+            foreach (KwShipRider rider in riders)
                 KwShipBody.Step("Broadside ship rider wrecked", () => Sink(ship, rider));
         }
 

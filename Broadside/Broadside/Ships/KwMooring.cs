@@ -10,7 +10,9 @@ namespace Broadside
     /// lies downwind of its anchor with its hawse into the wind (bow on for a fairlead at the bow, more across the wind the
     /// further aft it is), a metre or two past the slack in a full wind, and swings round as the wind turns: at full wind
     /// the push and the spring meet 1.25 m past the slack, and the drag damps the spring past critical, so it settles
-    /// without bouncing.
+    /// without bouncing. A windlass of a later tier heaves its cable shorter and holds it harder (<see cref="SlackOf"/>,
+    /// <see cref="SpringOf"/>, by the tier's place in the list), so the ship rides closer (<see cref="Ride"/>: 4.25 m in a full
+    /// wind with a plain one, 2.7 m with the Deep North's), its spring still under the drag's critical one (0.36).
     /// </summary>
     public static class KwMooring
     {
@@ -21,12 +23,23 @@ namespace Broadside
         /// the swing (per second), and the wind's push at full wind (m/s²).</summary>
         public const float Spring = 0.2f, Drag = 1.2f, Turn = 0.8f, Windage = 0.25f;
 
+        // What each tier past Meadows takes off the slack (m), and adds to the spring (its share).
+        private const float Shorter = 0.15f, Harder = 0.1f;
+
+        /// <summary>The slack and the spring with a windlass of the tier at this place in the list.</summary>
+        public static float SlackOf(int rank) => Slack - Shorter * rank;
+        public static float SpringOf(int rank) => Spring * (1f + Harder * rank);
+
+        /// <summary>How far from its anchor the hawse lies in a full wind, metres.</summary>
+        public static float Ride(int rank) => SlackOf(rank) + Windage / SpringOf(rank);
+
         /// <summary>The cable's pull on the hawse toward the anchor, level, per kilogram of ship: none within the slack.</summary>
-        public static Vector3 Pull(Vector3 hawse, Vector3 anchor)
+        public static Vector3 Pull(Vector3 hawse, Vector3 anchor, int rank = 0)
         {
             Vector3 off = new Vector3(anchor.x - hawse.x, 0f, anchor.z - hawse.z);
             float reach = off.magnitude;
-            return reach <= Slack ? Vector3.zero : off * ((reach - Slack) * Spring / reach);
+            float slack = SlackOf(rank);
+            return reach <= slack ? Vector3.zero : off * ((reach - slack) * SpringOf(rank) / reach);
         }
 
         /// <summary>The share of a speed a step of dt keeps under a drag of this rate.</summary>

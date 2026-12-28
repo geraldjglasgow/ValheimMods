@@ -10,7 +10,8 @@ namespace Broadside
     /// one down, beside the mast on the side they climbed from, facing the bow. The climb is found on the pegs: on the dock
     /// two thin boxes along the mast's sides, so its fore and aft faces still raise and lower the sails
     /// (<see cref="KwSailRig"/>); on a launched ship, whose mast takes no other use, one box round it. Within reach of the
-    /// mast only. Local to the climbing player; the game sends the player's position as it always does. Not made on a
+    /// mast only. On a mast with climbable rigging Shift and E on the platform it leads up to goes onto the ratlines there
+    /// instead (<see cref="KwRatClimber"/>), on the side the player stands on. Local to the climbing player; the game sends the player's position as it always does. Not made on a
     /// dedicated server, where nobody climbs.
     /// </summary>
     public sealed class KwMastClimb : MonoBehaviour, Interactable, Hoverable
@@ -54,21 +55,35 @@ namespace Broadside
             KwMastClimb climb = box.AddComponent<KwMastClimb>();
             climb.levels = spec.Tops.Levels().ToArray();
             climb.names = Names(spec.Tops, climb.levels);
-            climb.stands = System.Array.ConvertAll(climb.levels, level => Stand(spec, level));
+            climb.stands = System.Array.ConvertAll(climb.levels, level => Stand(spec.Mast, spec.Tops, KwMastTops.TopWay(spec), level, 1f));
         }
 
-        // Where a climber stands on a floor, on the port side (the starboard side mirrors it): beside the mast on the deck,
-        // halfway round the crow's nest's ring, or in the middle of the fighting top's half.
-        private static Vector3 Stand(KwMastSpec spec, float level)
+        /// <summary>
+        /// Where a climber stands on a floor of a mast that tall, to a side of it (1 port, -1 starboard): beside the mast on the
+        /// deck, halfway round the crow's nest's ring, or in the middle of the fighting top's half (the way it lies from the mast).
+        /// </summary>
+        internal static Vector3 Stand(float mast, KwMastTops tops, float way, float level, float side)
         {
-            float r = KwMastTops.RadiusAt(spec.Mast, level);
-            KwMastTops tops = spec.Tops;
+            float r = KwMastTops.RadiusAt(mast, level);
             if (level <= 0f)
-                return new Vector3(0f, KwSailLayout.RadiusOf(spec.Mast) + 0.6f, 0.05f);
+                return new Vector3(0f, side * (KwSailLayout.RadiusOf(mast) + 0.6f), 0.05f);
             if (tops.Nest && Mathf.Approximately(level, tops.NestAt))
-                return new Vector3(0f, (r + KwMastTops.NestRadius(spec.Mast) - 0.04f) / 2f, level + 0.05f);
-            float h = KwMastTops.TopHalf(spec.Mast);
-            return new Vector3(KwMastTops.TopWay(spec) * 0.6f * h, 0.5f * h, level + 0.05f);
+                return new Vector3(0f, side * (r + KwMastTops.NestRadius(mast) - 0.04f) / 2f, level + 0.05f);
+            float h = KwMastTops.TopHalf(mast);
+            return new Vector3(way * 0.6f * h, side * 0.5f * h, level + 0.05f);
+        }
+
+        // The climbable rigging leading up to a floor, on the side of the mast the player stands on (else the other); null with none.
+        private KwRatlines? Rigging(Player player, int floor)
+        {
+            float side = Kit(player.transform.position).y < 0f ? -1f : 1f;
+            KwRatlines? best = null;
+            foreach (KwRatlines web in KwRatlines.All)
+            {
+                if (web.transform.IsChildOf(transform.parent) && Mathf.Approximately(web.Web.Floor, levels[floor]) && (best == null || web.Web.Side == side))
+                    best = web;
+            }
+            return best;
         }
 
         // What each floor is called on the hover: the deck, the fighting top, the crow's nest.
@@ -88,6 +103,9 @@ namespace Broadside
                 return false;
             int at = Level(player), to = alt ? at - 1 : at + 1;
             if (to < 0 || to >= levels.Length)
+                return false;
+            KwRatlines? rigging = alt ? Rigging(player, at) : null;
+            if (rigging != null && KwRatClimber.Begin(player, rigging, rigging.Web.High))
                 return false;
             Transform frame = transform.parent;
             Vector3 stand = stands[to];
@@ -133,7 +151,7 @@ namespace Broadside
             if (at + 1 < levels.Length)
                 lines.Add($"[<color=yellow><b>$KEY_Use</b></color>] Climb up to {names[at + 1]}");
             if (at > 0)
-                lines.Add($"[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] Climb down to {names[at - 1]}");
+                lines.Add($"[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] {(Rigging(me, at) != null ? "Climb down the rigging" : "Climb down to " + names[at - 1])}");
             return Localization.instance.Localize(string.Join("\n", lines));
         }
 

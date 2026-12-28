@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -27,6 +28,12 @@ namespace Broadside
         /// <summary>Changes each time what shows changes (the previews and the lines follow it).</summary>
         public static int Version { get; private set; }
 
+        /// <summary>Whether the layouts work the ground: level it under big pieces and wear it where people work and walk (P; kept this session).</summary>
+        public static bool GroundWork { get; private set; } = true;
+
+        /// <summary>The wood the decorations are made in, whatever they stand on (I; kept this session); null: each goes with the dock it stands on.</summary>
+        public static KwPierKind? Wood { get; private set; }
+
         public static bool Locked => Read != null;
 
         /// <summary>A layout worked out with something in it.</summary>
@@ -36,7 +43,7 @@ namespace Broadside
         public static void Lock(Vector3 centre, float yaw, Vector3 anchor)
         {
             (Read, Layout, roll) = (new KwDecorRead(Snap(centre, yaw, anchor), yaw, Half), null, 0);
-            Version++;
+            Changed(true);
         }
 
         // The centre moved to the nearest point a whole number of cells from the anchor along the frame.
@@ -52,7 +59,48 @@ namespace Broadside
         public static void Cancel()
         {
             (Read, Layout) = (null, null);
+            Changed(true);
+        }
+
+        /// <summary>What shows has changed; a new layout forgets the changes made to the one before.</summary>
+        public static void Changed(bool anew)
+        {
+            if (anew)
+                KwDecorEdits.Forget();
             Version++;
+        }
+
+        /// <summary>The ground worked or left alone from now on; a layout showing is worked out again for it, the same roll.</summary>
+        public static void ToggleGround()
+        {
+            GroundWork = !GroundWork;
+            Layout = null;
+            Changed(true);
+        }
+
+        /// <summary>The next wood the player knows, after the last of them the docks' own again; a layout showing changes at once.</summary>
+        public static void NextWood(Player player)
+        {
+            KwPierKind next = KwDockWoodHand.Next(player, Wood ?? KwPierKinds.All[KwPierKinds.All.Length - 1], 1);
+            bool round = Wood != null && Array.IndexOf(KwPierKinds.All, next) <= Array.IndexOf(KwPierKinds.All, Wood);
+            Wood = round ? null : next;
+            if (Layout == null)
+                return;
+            Layout.Wood = Wood;
+            if (Layout.Idle)
+                KwDecorTiers.Apply(Layout);
+            Changed(false);
+        }
+
+        /// <summary>One scene of the layout laid out again, by a decoration of it; false for the quay's furniture or while one is being worked out.</summary>
+        public static bool Again(KwDecorPlan plan)
+        {
+            KwPlacedScene? scene = Layout != null && Layout.Idle ? Layout.SceneOf(plan.Group) : null;
+            if (scene == null)
+                return false;
+            Layout!.Again(scene);
+            Changed(true);
+            return true;
         }
 
         /// <summary>Another layout for the same area.</summary>
@@ -61,7 +109,7 @@ namespace Broadside
             if (Read == null || !Read.Done)
                 return;
             (roll, Layout) = (roll + 1, null);
-            Version++;
+            Changed(true);
         }
 
         /// <summary>Alt + wheel or [ ]: the area's size before the click, the density once an area is locked.</summary>
@@ -98,11 +146,14 @@ namespace Broadside
                 Read.Step(until);
                 return;
             }
-            KwDecorLayout layout = Layout ??= new KwDecorLayout(Read.Area, Seed());
-            bool was = layout.Done;
+            KwDecorLayout layout = Layout ??= new KwDecorLayout(Read.Area, Seed(), GroundWork) { Wood = Wood };
+            bool was = layout.Idle;
             layout.Step(until);
-            if (layout.Done && !was)
-                Version++;
+            if (!layout.Idle || was)
+                return;
+            Changed(false);
+            if (KwDecorAgain.Tell() && Player.m_localPlayer != null)
+                Player.m_localPlayer.Message(MessageHud.MessageType.Center, KwDecorWords.Nowhere);
         }
 
         /// <summary>The decorations shown at the density, once the layout is worked out.</summary>

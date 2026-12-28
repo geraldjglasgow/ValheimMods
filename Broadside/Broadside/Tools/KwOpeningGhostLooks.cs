@@ -75,7 +75,7 @@ namespace Broadside
             MeshBuilder wood = new MeshBuilder(Vector3.zero), door = new MeshBuilder(Vector3.zero), iron = new MeshBuilder(Vector3.zero);
             Draw(wood, door, iron, tool, text, open, tier, seat, frames);
             List<(Material? Material, Mesh Mesh)> made = new List<(Material? Material, Mesh Mesh)>();
-            foreach ((MeshBuilder b, string name, Material? look) in new[] { (wood, "frames", KwOpeningLooks.Wood(tier)), (door, "doors", KwDoorLooks.Wood(tier)), (iron, "iron", KwOpeningLooks.Iron) })
+            foreach ((MeshBuilder b, string name, Material? look) in new[] { (wood, "frames", KwPaintLooks.Coat(text, KwCoat.Frames, KwOpeningLooks.Wood(tier))), (door, "doors", KwOpeningLooks.Leaf(true, tier, text)), (iron, "iron", KwOpeningLooks.Iron) })
             {
                 Mesh mesh = b.ToMesh(name);
                 if (mesh.vertexCount > 0)

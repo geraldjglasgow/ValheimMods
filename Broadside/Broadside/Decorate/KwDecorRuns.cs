@@ -39,9 +39,9 @@ namespace Broadside
 
         /// <summary>
         /// Steps from the nearest seed (0 on a seed) over the cells a test lets through, at most a number of steps; -1
-        /// where it never came. The way each cell was reached from (toward its seed) goes into <paramref name="toward"/>.
+        /// where it never came.
         /// </summary>
-        public static int[] Spread(KwDecorGrid grid, List<int> seeds, Func<int, bool> through, int most, sbyte[]? toward = null)
+        public static int[] Spread(KwDecorGrid grid, List<int> seeds, Func<int, bool> through, int most)
         {
             int[] steps = new int[grid.Cells.Length];
             for (int k = 0; k < steps.Length; k++)
@@ -53,11 +53,11 @@ namespace Broadside
                 queue.Enqueue(seed);
             }
             while (queue.Count > 0)
-                Visit(grid, queue, steps, queue.Dequeue(), through, most, toward);
+                Visit(grid, queue, steps, queue.Dequeue(), through, most);
             return steps;
         }
 
-        private static void Visit(KwDecorGrid grid, Queue<int> queue, int[] steps, int k, Func<int, bool> through, int most, sbyte[]? toward)
+        private static void Visit(KwDecorGrid grid, Queue<int> queue, int[] steps, int k, Func<int, bool> through, int most)
         {
             if (steps[k] >= most)
                 return;
@@ -67,8 +67,7 @@ namespace Broadside
                 if (next < 0 || steps[next] >= 0 || !through(next))
                     continue;
                 steps[next] = steps[k] + 1;
-                if (toward != null)
-                    toward[next] = toward[k] >= 0 ? toward[k] : (sbyte)KwDecorGrid.Back(dir);
+
                 queue.Enqueue(next);
             }
         }

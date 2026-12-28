@@ -86,7 +86,8 @@ namespace Broadside
                 return null;
             Vector3 spot = hit.point + Vector3.up * Over;
             float? water = KwCargoCast.Water(spot, 0f);
-            if (water.HasValue && water.Value > spot.y)
+            // on a ship's deck or a cart's bed they land there, in a hold under the waterline too
+            if (water.HasValue && water.Value > spot.y && hit.rigidbody == null)
                 spot.y = water.Value + 0.1f;
             return Physics.CheckSphere(spot, Clear, solid, QueryTriggerInteraction.Ignore) ? (Vector3?)null : spot;
         }

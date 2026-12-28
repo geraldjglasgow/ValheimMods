@@ -77,18 +77,18 @@ namespace Broadside
             else if (KwWheel.Is(piece.Prefab) && KwShipBody.Drawn)
                 KwShipBody.Step("Broadside ship wheel", () => KwShipWheel.Add(holder, piece));
             else if (piece.Prefab.StartsWith(KwHatch.Prefix))
-                Hatch(ship, holder, piece, numbered++);
+                Hatch(ship, holder, piece, blueprint.Pieces.IndexOf(piece), numbered++);
             return numbered;
         }
 
-        // A hatch: a copy of its piece, whether it is open kept in the ship's ZDO under its number.
-        private static void Hatch(Transform ship, Transform holder, KwBpPiece piece, int index)
+        // A hatch: a copy of its piece (its place in the blueprint), whether it is open kept in the ship's ZDO under its number.
+        private static void Hatch(Transform ship, Transform holder, KwBpPiece piece, int place, int index)
         {
             ZNetView view = ship.GetComponent<ZNetView>();
             KwShipBody.Step("Broadside ship hatch", () =>
             {
                 Transform made = KwShipParts.Copy(holder, piece, "hatch" + index);
-                KwShipHatch.Make(made, piece.Prefab, view, index);
+                KwShipHatch.Make(made, piece, place, view, index);
                 KwHoverForward.OnColliders(made);
             });
         }
@@ -121,6 +121,7 @@ namespace Broadside
             Transform made = new GameObject("sail") { layer = holder.gameObject.layer }.transform;
             made.SetParent(holder, false);
             made.SetLocalPositionAndRotation(piece.Position, piece.Rotation);
+            KwTimber.Mark(made.gameObject, KwBiomeTiers.Of(piece.Data));
             string saved = KwShipParts.Saved(piece);
             float[] stages = KwShipSail.Stages(holder.GetComponentInParent<Ship>(), saved);
             KwBoomSwing.Dress(made, saved, System.Array.ConvertAll(stages, KwShipSail.HoistOf));

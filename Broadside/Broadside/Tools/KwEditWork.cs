@@ -67,9 +67,19 @@ namespace Broadside
             if (made.Length > 0)
                 KwTools.Spawn(player, made, position, turn, plan.Text, plan.Tier, keep);
             else
-                KwUndoWork.Place(player, new KwUndoPiece(old.Id, position) { Rotation = turn, Prefab = old.Prefab, Data = keep });
+                KwUndoWork.Place(player, new KwUndoPiece(old.Id, position) { Rotation = turn, Prefab = old.Prefab, Data = Tiered(keep, plan.Tier) });
             KwUndo.Replaced(player, old);
             return true;
+        }
+
+        // A hammer piece's kept values with the plan's tier in place of its own (none planned: as they are).
+        private static List<KwBpValue> Tiered(List<KwBpValue> keep, KwBiomeTier? tier)
+        {
+            if (tier == null)
+                return keep;
+            keep.RemoveAll(value => value.Hash == KwBiomeTiers.Hash);
+            keep.Add(new KwBpValue(KwBiomeTiers.Hash, tier.Id));
+            return keep;
         }
 
         // A part only taken away, kept with this frame's undo step after its pairs; false when it may not be removed.

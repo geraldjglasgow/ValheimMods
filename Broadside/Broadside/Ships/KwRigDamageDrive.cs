@@ -12,8 +12,8 @@ namespace Broadside
     /// holes' area and the share drooping, none once its mast is down; a bowsprit's jibs none once it or their foremast is
     /// down), measured against the whole rig's power, so the push falls with the sail lost and the kinds left say how the
     /// wind gives it. A whole rig pushes exactly as the mix does. The steering (<see cref="Steer"/>, on every peer): the
-    /// rudders' blade left (<see cref="KwRigBlade.Left"/>) scales the rudder's turning push, the push turning while rowing and
-    /// how fast the helm swings, down to <see cref="Floor"/> of them with no blade at all, so the ship can still crawl round.
+    /// rudders' blade left (<see cref="KwRigBlade.Left"/>) scales the rudder's turning push and the push turning while
+    /// rowing, down to <see cref="Floor"/> of them with no blade at all, so the ship can still crawl round.
     /// </summary>
     public static class KwRigDamageDrive
     {

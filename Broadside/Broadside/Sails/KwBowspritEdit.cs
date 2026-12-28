@@ -25,12 +25,16 @@ namespace Broadside
                 session.Done(null);
                 return;
             }
+            KwBowspritForm.Timber = clicked.Tier;
             KwBowspritTool.Edit(clicked.Piece.transform, spec, session.Title, now => session.Changed(Of(now)), done => session.Done(done.HasValue ? Of(done.Value) : null));
         }
 
-        private KwPartValues Of(KwBowsprit spec) => Read(spec.ToString(), KwBiomeTiers.Meadows) ?? new KwPartValues();
+        private KwPartValues Of(KwBowsprit spec) => Read(spec.ToString(), KwBowspritForm.Timber) ?? new KwPartValues();
 
-        public override KwPartValues? Read(string saved, KwBiomeTier tier)
+        public override KwPartValues? Read(string saved, KwBiomeTier tier) => Read(saved, tier, true);
+
+        /// <summary>A bowsprit's values; its material only when it saves one, as a mast's (<see cref="KwMastEdit"/>).</summary>
+        public override KwPartValues? Read(string saved, KwBiomeTier tier, bool tiered)
         {
             if (!KwBowsprit.TryParse(saved, out KwBowsprit spec))
                 return null;
@@ -40,6 +44,8 @@ namespace Broadside
             values.Set("jibs", spec.Jibs);
             values["cloth"] = spec.Cloth;
             KwMastEdit.PutPattern(values, "", spec.Pattern);
+            if (tiered)
+                values[KwBiomeField.Key] = tier.Id;
             return values;
         }
 

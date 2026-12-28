@@ -9,7 +9,7 @@ namespace Broadside
     /// hook from each rail lying back over the deck's edge, which is what it hangs by. Wood (the rough tier): rails of
     /// crooked round poles with bark patches, rungs of slats nailed across their front, of odd lengths and a little askew,
     /// each rail lashed under its hook with rope; core wood: round logs, round rungs and log hooks; fine wood: square planed
-    /// rails, round dowel rungs, square hooks. From the ladder's seed, so the same on every peer and in the preview. Plain
+    /// rails, round dowel rungs, square hooks; a later material as its style has it (<see cref="KwPierLadderLater"/>). From the ladder's seed, so the same on every peer and in the preview. Plain
     /// geometry into <see cref="KwPierMesh"/>.
     /// </summary>
     public static class KwPierLadderShape
@@ -30,6 +30,11 @@ namespace Broadside
 
         public static void Build(KwPierMesh mesh, KwPierKind kind, float length, int seed)
         {
+            if (kind.Style != null)
+            {
+                KwPierLadderLater.Build(mesh, kind, kind.Style, length, seed);
+                return;
+            }
             KwPierUv uv = KwPierUv.For(kind, seed);
             System.Random random = new System.Random(seed);
             foreach (float side in new[] { -1f, 1f })

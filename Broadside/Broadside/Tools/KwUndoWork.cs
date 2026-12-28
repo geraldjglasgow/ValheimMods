@@ -168,7 +168,7 @@ namespace Broadside
         internal static void Place(Player player, KwUndoPiece piece)
         {
             if (Build(player, piece, out Transform? made) != null && made != null)
-                KwUndo.Made(player, made.gameObject, piece.Prefab, false);
+                KwUndo.Made(player, made.gameObject, Localization.instance.Localize(made.GetComponent<Piece>().m_name), false);
         }
 
         // One piece instantiated where it stood, its saved values given back, the player its creator; null when it may not be.

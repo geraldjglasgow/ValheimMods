@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Broadside
 {
     /// <summary>
-    /// The storage crates in the hammer's Misc tab after the ship cannons (<see cref="KwHammer"/> adds them, so the saved
+    /// The storage crates and sea chests in the hammer's Misc tab after the ship cannons (<see cref="KwHammer"/> adds them, so the saved
     /// ships still come last), each costing its recipe (<see cref="KwCrateDef.Cost"/>, given back when removed; an item
     /// the game lacks left out, with a warning), at the wood chest's station: a workbench in range. Idempotent.
     /// </summary>

@@ -10,8 +10,9 @@ namespace Broadside
     /// stands in the water alongside where a ship moors. The pier heads first (<see cref="KwDecorHeads"/>: the harbour beacon,
     /// the signal bell, a lantern at a narrow pier's end, fishing gear near a wide pier's head), then along the water sides
     /// mooring posts every 7 m (density 1; on a dock section over its piling stations, <see cref="KwDecorMoorings"/>) and
-    /// fenders hung between them (3), staggered so one side's post faces the other's fender, and dock lanterns every 11 m,
-    /// alternating sides (2), each over one of the dock's pilings, its lamp in over the deck (<see cref="KwDecorLights"/>).
+    /// fenders hung between them (3), staggered so one side's post faces the other's fender, and lantern poles every 11 m,
+    /// alternating sides (2), each over one of the dock's pilings, or standing against a game floor's edge, its lamp in over
+    /// the deck (<see cref="KwDecorLights"/>), and last a little cargo every 9 m on a dock 3 m wide or more (4).
     /// A piece set against a dock's edge may reach
     /// into its lane as far as leaves the dock 1.6 m clear across with room for a post on the other side
     /// (<see cref="KwSlot.Reach"/>), so a narrow walkway takes only its posts. Each piece
@@ -22,7 +23,9 @@ namespace Broadside
     {
         private const float PostFirst = 1.5f, PostEvery = 7f, LightFirst = 4.5f, LightEvery = 11f;
         private const float Corner = 0.8f, HeadWide = 2.4f, BothWide = 4.6f, Inside = 0.05f, Hang = 0.3f, Clear = 1.6f, Opposite = 0.5f;
+        private const float CargoFirst = 3.2f, CargoEvery = 9f, CargoWide = 3f;
         private static readonly float[] Nudges = { 0f, 0.5f, -0.5f, 1f, -1f };
+        private static readonly List<KwDecorPlan> none = new List<KwDecorPlan>();
 
         public static IEnumerable<IKwDecorTask> Tasks(KwDecorLayout layout)
         {
@@ -34,6 +37,17 @@ namespace Broadside
             yield return new KwRunTask(layout, r => r.Water && !r.Tip, r => Along(layout, r, Side(r, LightFirst, LightEvery), LightEvery, Light));
             yield return new KwRunTask(layout, r => r.Water && !r.Tip, r => Fenders(layout, r));
             yield return new KwOnceTask(() => KwDecorHeads.Pilings(layout));
+            yield return new KwRunTask(layout, r => !r.Tip && r.Width >= CargoWide, r => Along(layout, r, Side(r, CargoFirst, CargoEvery), CargoEvery, Cargo));
+        }
+
+        // Goods landed on a dock 3 m wide or more: a crate stack, a barrel, sacks or a fish basket against its edge.
+        private static bool Cargo(KwDecorLayout layout, KwEdgeRun run, float t)
+        {
+            KwDecorKind? kind = KwDecorVariety.Least(layout, none, KwDecorVariety.Quay, null);
+            KwDecorPlan? plan = kind != null ? Plan(layout, run, t, kind, KwDecorPlace.Deck, 4, -1) : null;
+            if (plan != null)
+                layout.Plans.Add(plan);
+            return plan != null;
         }
 
         // One side of a dock (its edge facing +x or +z) starts at the rhythm's first step, the other half a stride on.
@@ -83,12 +97,17 @@ namespace Broadside
         public static KwDecorPlan? Plan(KwDecorLayout layout, KwEdgeRun run, float t, string piece, KwDecorPlace place, int level, int group)
         {
             KwDecorKind? kind = KwDecorKind.Find(piece);
-            if (kind == null || t < 0.2f || t > run.Length - 0.2f)
+            return kind != null ? Plan(layout, run, t, KwDecorVariety.Pick(layout, none, kind), place, level, group) : null;
+        }
+
+        private static KwDecorPlan? Plan(KwDecorLayout layout, KwEdgeRun run, float t, KwDecorKind kind, KwDecorPlace place, int level, int group)
+        {
+            if (t < 0.2f || t > run.Length - 0.2f)
                 return null;
             KwDecorGrid grid = layout.Area.Grid;
             int k = run.CellAt(t);
             Vector3 back = grid.Dir(run.Out), line = KwDecorWorld.Line(run.PointAt(grid, t), back, Inside);
-            KwSlot slot = new KwSlot(place, k, line, back, true, grid.Cells[k].Region, Reach(run));
+            KwSlot slot = new KwSlot(place, k, line, back, true, grid.Cells[k].Region, Mathf.Max(Reach(run), kind.Fit.Reaches));
             (Vector3 at, Quaternion turn) = KwDecorPose.Pushed(slot, kind.Fit, layout.Dice);
             KwDecorPlan plan = new KwDecorPlan(kind, at, turn, slot, level, group);
             return KwDecorFitCheck.Fits(layout.Area, plan, layout.Plans) ? plan : null;

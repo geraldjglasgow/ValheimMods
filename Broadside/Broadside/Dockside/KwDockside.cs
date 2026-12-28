@@ -9,13 +9,14 @@ using UnityEngine;
 namespace Broadside
 {
     /// <summary>
-    /// The dockside decorations (CLAUDE.md, "Dockside decorations"): the first eight here (a mooring post, a stone anchor, an
-    /// oar rack, a shield rack, a net drying rack, lobster pots, a harbour beacon and a weather vane), then the shipwright's
-    /// yard (<see cref="KwDockYard"/>) and the quay (<see cref="KwDockQuay"/>), decoration only (no storage, no station).
+    /// The dockside decorations (CLAUDE.md, "Dockside decorations"): the first eight (<see cref="KwDockHarbour"/>), then the
+    /// shipwright's yard (<see cref="KwDockYard"/>), the quay (<see cref="KwDockQuay"/>) and those made in code
+    /// (<see cref="KwDockClutter"/>), decoration only (no storage, no station).
     /// Each is a copy of a game piece, its placement, health, wear and sounds kept: the game's table (<c>piece_table</c>,
     /// wood furniture with no component of its own) for all but the beacon, a copy of the standing brazier
     /// (<c>piece_brazierfloor01</c>) whose fire burns in its basket (<see cref="KwDockFire"/>); each wears its workshop model
-    /// in the wood chest's material (<see cref="KwDockModel"/>), and the vane turns to the wind (<see cref="KwDockVane"/>);
+    /// in the wood chest's material (<see cref="KwDockModel"/>) or its code-made one in its own looks (<see cref="KwDockMade"/>),
+    /// and the vane turns to the wind (<see cref="KwDockVane"/>);
     /// the tar pot and steam box burn a small fire (<see cref="KwDockHearth"/>), the lantern pole lights at night
     /// (<see cref="KwDockLantern"/>) and the bell rings (<see cref="KwDockBell"/>).
     /// Built at a workbench on land; on a launched ship only as any piece is, with the .cfg's AllowBuildingOnShips
@@ -27,55 +28,15 @@ namespace Broadside
     {
         public const string Prefix = "BS_dock_";
         public const string Table = "piece_table";
-        private const string Brazier = "piece_brazierfloor01", Chest = "piece_chest_wood", ChestBody = "woodchest", Workbench = "piece_workbench";
+        private const string Chest = "piece_chest_wood", ChestBody = "woodchest", Workbench = "piece_workbench";
         private static readonly List<GameObject> built = new List<GameObject>();
         private static bool made;
 
-        // the first eight (2026-11-02), by the water and on the docks
-        private static readonly KwDockDef[] Harbour =
-        {
-            new KwDockDef("mooringpost", "Mooring post", "A thick oak bollard, iron-banded, with a hawser wound round it.", 0.4f, ("Wood", 6), ("LeatherScraps", 2))
-            {
-                Fit = KwDockMooring.Fit,
-                Decor = new KwDecorFit(0.45f, 0.45f, 1.05f, KwDecorPlace.Shore) { Spacing = 0.8f, Wet = true },
-            },
-            new KwDockDef("anchor", "Stone anchor", "A killick anchor: a stone held in a lashed timber frame, its line coiled.", 0.6f, ("Stone", 6), ("Wood", 4), ("LeatherScraps", 2))
-            {
-                Decor = new KwDecorFit(1.6f, 0.9f, 0.45f, KwDecorPlace.Shore) { Spacing = 0.8f, Wet = true },
-            },
-            new KwDockDef("oarrack", "Oar rack", "Eight oars standing blades up in a rack.", 0f, ("Wood", 12))
-            {
-                Decor = new KwDecorFit(2f, 0.7f, 2.9f, KwDecorPlace.Deck | KwDecorPlace.Ground) { Spacing = 0.8f },
-            },
-            new KwDockDef("shieldrack", "Shield rack", "Four painted round shields hung ready for a ship's rail.", 0.3f, ("Wood", 10), ("Resin", 2), ("LeatherScraps", 4))
-            {
-                Decor = new KwDecorFit(2f, 0.6f, 1.3f, KwDecorPlace.Deck | KwDecorPlace.Ground) { Spacing = 0.8f },
-            },
-            new KwDockDef("netrack", "Net drying rack", "A fishing net drying over a pole, cork floats along its head and stones at its foot.", 0f, ("Wood", 6), ("LeatherScraps", 4), ("Stone", 2))
-            {
-                Decor = new KwDecorFit(3.4f, 0.8f, 2.3f, KwDecorPlace.Ground | KwDecorPlace.Deck | KwDecorPlace.Shore) { Spacing = 1f },
-            },
-            new KwDockDef("creels", "Lobster pots", "Three domed lobster pots, a marker buoy and a coil of line.", 0f, ("Wood", 6), ("LeatherScraps", 3), ("Resin", 2))
-            {
-                Decor = new KwDecorFit(1.3f, 0.8f, 0.9f, KwDecorPlace.Deck | KwDecorPlace.Ground | KwDecorPlace.Shore) { Spacing = 0.6f },
-            },
-            new KwDockDef("beacon", "Harbour beacon", "A landing beacon: an iron fire basket on a tall post, fed like a standing brazier.", 0.4f, ("Wood", 10), ("Bronze", 2))
-            {
-                Base = Brazier, Usage = Piece.UsageTagFlags.Lighting, KeepsComfort = true, Fit = KwDockFire.Light,
-                Decor = new KwDecorFit(1.2f, 1.2f, 4.6f, KwDecorPlace.Deck | KwDecorPlace.Ground | KwDecorPlace.Shore) { Spacing = 1.5f },
-            },
-            new KwDockDef("vane", "Weather vane", "A gilt vane on a tall post that turns to the wind.", 0.7f, ("Wood", 6), ("Stone", 4), ("Bronze", 2))
-            {
-                Fit = KwDockVane.Fit,
-                Decor = new KwDecorFit(1f, 1f, 4.2f, KwDecorPlace.Ground | KwDecorPlace.Deck | KwDecorPlace.Shore) { Spacing = 1.5f },
-            },
-        };
-
         /// <summary>
-        /// The decorations in the hammer's order: the first eight, the yard's, the quay's; each made of a dock's wood followed
+        /// The decorations in the hammer's order: the first eight, the yard's, the quay's, those made in code; each made of a dock's wood followed
         /// by its core wood and fine wood copies (<see cref="KwDockTiers"/>).
         /// </summary>
-        public static readonly KwDockDef[] Defs = KwDockTiers.Expand(Harbour.Concat(KwDockYard.Defs).Concat(KwDockQuay.Defs));
+        public static readonly KwDockDef[] Defs = KwDockTiers.Expand(KwDockHarbour.Defs.Concat(KwDockYard.Defs).Concat(KwDockQuay.Defs).Concat(KwDockClutter.Defs));
 
         /// <summary>The decoration pieces, once made.</summary>
         public static IReadOnlyList<GameObject> All => built;
@@ -129,7 +90,7 @@ namespace Broadside
 
         private static GameObject? Make(ZNetScene scene, KwDockDef def, Material? wood, CraftingStation? bench)
         {
-            (GameObject Model, Sprite? Icon)? look = KwDockModel.Load(def.Bundle);
+            (GameObject Model, Sprite? Icon)? look = def.Made != null ? (KwDockMade.Model(def), null) : KwDockModel.Load(def.Bundle);
             GameObject? source = scene.GetPrefab(def.Base);
             if (look == null)
                 return null;
@@ -140,7 +101,8 @@ namespace Broadside
             }
             GameObject copy = PrefabBench.Copy(source, def.Prefab);
             Configure(copy.GetComponent<Piece>(), def, bench);
-            KwDockModel.Wear(copy, look.Value.Model, look.Value.Icon, def, wood);
+            // a code-made model is drawn in its own looks already; a bundle's placeholders are dressed
+            KwDockModel.Wear(copy, look.Value.Model, look.Value.Icon, def, def.Made != null ? null : wood);
             return copy;
         }
 

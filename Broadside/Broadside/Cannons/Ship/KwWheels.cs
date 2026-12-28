@@ -13,12 +13,14 @@ namespace Broadside
     /// forward and back as it is hauled and turn against each other as it swings round, the inner ones barely and the
     /// outer ones far (they hang on its carriage, so they roll as it recoils and runs out too, <see cref="KwShipRecoil"/>);
     /// and held still on the deck as the carriage pitches, its pitch taken back off their turn. Then the hauler's hands
-    /// on his grips (<see cref="KwTowHands"/>). Nothing on a dedicated server.
+    /// on his grips (<see cref="KwTowHands"/>). At rest it only sees that nothing its trucks hang on has moved in its carrier
+    /// (the cannon's own place, its carriage's turn, tilt and recoil), and looks for a hauler ten times a second. Nothing on a
+    /// dedicated server.
     /// </summary>
     public sealed class KwWheels : MonoBehaviour
     {
         // A jump, a teleport, a first sync or the cannon coming aboard: left out. The steepest climb a wheel rolls up.
-        private const float Jump = 2f, Steepest = 40f;
+        private const float Jump = 2f, Steepest = 40f, Look = 0.1f;
 
         private sealed class Wheel
         {
@@ -32,6 +34,12 @@ namespace Broadside
         private Transform? gripLeft, gripRight;
         private KwArm? arm;
         private bool broken;
+        private float next;
+
+        // What the trucks hang on, from their carriage up to the cannon itself, and how each lay in its parent last frame.
+        private readonly List<Transform> hung = new List<Transform>();
+        private readonly List<(Vector3 At, Quaternion Turn)> lay = new List<(Vector3 At, Quaternion Turn)>();
+        private Transform? carried;
 
         private void Start()
         {
@@ -53,25 +61,48 @@ namespace Broadside
                 if (node == null)
                     return false;
                 wheels.Add(new Wheel { Node = node, Radius = radius, Last = node.position });
+                for (Transform on = node.parent; on != transform.parent && !hung.Contains(on); on = on.parent)
+                    hung.Add(on);
             }
+            // no turn is all zeros, so the first frame rolls them all
+            hung.ForEach(_ => lay.Add((Vector3.zero, default)));
             return wheels.Count > 0;
+        }
+
+        // Whether anything the trucks hang on moved in its parent, or the cannon came to another carrier, since last asked.
+        private bool Moved(Transform? carrier)
+        {
+            bool moved = carried != carrier;
+            carried = carrier;
+            for (int i = 0; i < hung.Count; i++)
+            {
+                hung[i].GetLocalPositionAndRotation(out Vector3 at, out Quaternion turn);
+                if (at.Equals(lay[i].At) && turn.Equals(lay[i].Turn))
+                    continue;
+                (lay[i], moved) = ((at, turn), true);
+            }
+            return moved;
         }
 
         private void Update()
         {
             Transform? carrier = transform.parent;
+            if (!Moved(carrier))
+                return;
             foreach (Wheel wheel in wheels)
                 Roll(wheel, carrier);
         }
 
-        // After the animator: the hauler's fists on his grips.
+        // After the animator: the hauler's fists on his grips; with none, looked for now and then.
         private void LateUpdate()
         {
-            if (broken || arm == null)
+            if (broken || arm == null || Time.time < next)
                 return;
             broken = true;
             Guard.Run("Broadside cannon hauler's hands", static w => w.hands.Hold(w.arm!, w.gripLeft, w.gripRight), this);
             broken = false;
+            if (hands.Idle)
+                next = Time.time + Look;
         }
 
         // A truck turned by its hub's travel along the deck in its own plane, in its carrier's frame, less the pitch of

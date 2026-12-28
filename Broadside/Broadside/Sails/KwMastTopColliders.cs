@@ -82,13 +82,8 @@ namespace Broadside
         }
 
         // A box at a kit point of the mast piece, sized in Unity axes (across, up, along), turned about the up axis.
-        private static void Box(Transform holder, KwBpPiece piece, Vector3 kit, Vector3 size, float yaw)
-        {
-            GameObject box = new GameObject("top") { layer = holder.gameObject.layer };
-            box.transform.SetParent(holder, false);
-            box.transform.SetLocalPositionAndRotation(piece.Position + piece.Rotation * KwMesh.ToUnity(kit), piece.Rotation * Quaternion.Euler(0f, yaw, 0f));
-            box.AddComponent<BoxCollider>().size = size;
-        }
+        private static void Box(Transform holder, KwBpPiece piece, Vector3 kit, Vector3 size, float yaw) =>
+            KwShipColliders.Box(holder, piece, kit, size, Quaternion.Euler(0f, yaw, 0f), "top");
     }
 
     /// <summary>Which mast a platform's box belongs to: its index in the ship's blueprint.</summary>

@@ -6,7 +6,7 @@
     <RootNamespace>Broadside</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <Version>0.8.0</Version>
+    <Version>0.9.0</Version>
     <Product>Broadside</Product>
     <Authors>Gerald Glasgow</Authors>
     <Company>Gerald Glasgow</Company>
@@ -86,6 +86,8 @@
     <EmbeddedResource Include="assets\bundles\bs_dock_*.*" LogicalName="Broadside.assets.%(Filename)%(Extension)" WithCulture="false" Type="Non-Resx" />
     <!-- The towed trawl net (ValheimAssets Assets/Props/TrawlNet v001, va_trawlnet_v001 renamed), read as Broadside.assets.bs_trawlnet.<platform>; Trawl/TRAWL.md -->
     <EmbeddedResource Include="assets\bundles\bs_trawlnet.*" LogicalName="Broadside.assets.%(Filename)%(Extension)" WithCulture="false" Type="Non-Resx" />
+    <!-- The carved heads and stern boards baked by tools/carver (Carvings/CARVINGS.md), read as Broadside.carvings.<name>.bin -->
+    <EmbeddedResource Include="assets\carvings\*.bin" LogicalName="Broadside.carvings.%(Filename)%(Extension)" WithCulture="false" Type="Non-Resx" />
   </ItemGroup>
 
   <ItemGroup>

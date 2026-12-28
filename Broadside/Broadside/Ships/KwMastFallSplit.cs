@@ -65,6 +65,7 @@ namespace Broadside
         public static List<LineRenderer> Ropes(KwRigLook look, KwRigMark fall)
         {
             List<LineRenderer> ropes = new List<LineRenderer>();
+            KwRopeMesh.Loose(look.Fitting);
             if (look.Fallen != null)
                 ropes.AddRange(Array.FindAll(look.Fallen.GetComponentsInChildren<LineRenderer>(true), Rope));
             if (look.Fitting == null)

@@ -29,13 +29,13 @@ namespace Broadside
         {
             (float s, float angle, float off) = spar.Shot(kit, way);
             float r = Mathf.Max(spar.Radius(s), 0.01f), b = KwRigDamageTakers.Bite(hit.Damage), area = Mathf.PI * r * r;
-            float cut = Mathf.Min(KwRigSection.Band(off, b, r), hit.Energy / (area * KwRigDamageTakers.Wood), Deepest);
+            float cut = Mathf.Min(KwRigSection.Band(off, b, r), hit.Energy / (area * KwRigDamageTakers.WoodOf(piece)), Deepest);
             if (cut < Graze)
                 return Mathf.Min(hit.Energy, KwRigDamageTakers.GrazeTakes);
             float heading = Heading(damage, hit.Direction);
             KwRigMark notch = new KwRigMark(KwRigMark.Notch, piece.Index, spar.Part, s * stretch, angle, cut, b * stretch, Seed());
             damage.Edit(marks => Cut(marks, piece, notch, heading));
-            return Mathf.Min(hit.Energy, cut * area * KwRigDamageTakers.Wood);
+            return Mathf.Min(hit.Energy, cut * area * KwRigDamageTakers.WoodOf(piece));
         }
 
         // The notch added, or deepening one on the same side that it overlaps; then whether its piece falls.
@@ -107,7 +107,7 @@ namespace Broadside
             KwRigMark chip = new KwRigMark(KwRigMark.Chip, cap.Index, -1, at.x, at.y, at.z, 1.3f * b, Seed());
             (float s, float angle, float off) = cap.Main.Shot(kit, way);
             float r = Mathf.Max(cap.Main.Radius(s), 0.01f), area = Mathf.PI * r * r;
-            float cut = s <= Base(cap) ? Mathf.Min(KwRigSection.Band(off, b, r), hit.Energy / (area * KwRigDamageTakers.Wood), Deepest) : 0f;
+            float cut = s <= Base(cap) ? Mathf.Min(KwRigSection.Band(off, b, r), hit.Energy / (area * KwRigDamageTakers.WoodOf(cap)), Deepest) : 0f;
             KwRigMark notch = new KwRigMark(KwRigMark.Notch, cap.Index, KwRigSpar.Column, s, angle, cut, b, Seed());
             damage.Edit(marks =>
             {
@@ -117,7 +117,7 @@ namespace Broadside
                     Cut(marks, cap, notch, heading);
                 return true;
             });
-            return cut * area * KwRigDamageTakers.Wood;
+            return cut * area * KwRigDamageTakers.WoodOf(cap);
         }
 
         /// <summary>How high on a post cap a shot still cuts at its base: the lower part of it.</summary>

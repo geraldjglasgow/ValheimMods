@@ -11,8 +11,9 @@ namespace Broadside
     /// opens that part's edit (<see cref="KwEdit.Open"/>; Shift: every one of its kind on the dock), whatever its tool would
     /// take near it its own way. A doorway or window on the part under the crosshair is the Doorway or Window tool's: a click
     /// on it with any other tool switches to that tool, whose own click then changes it (Shift: its row), even where the
-    /// held tool would change the wall around it. Fittings (hatches, rudders, the wheel, the windlass), the dock and
-    /// anything else no tool edits are left to the held tool, and so is every click while its first click waits. The hover
+    /// held tool would change the wall around it. A hatch, wheel, windlass or name board, which no tool makes, opens its own
+    /// edit with the held tool kept in hand (<see cref="KwFittingEdit"/>). Rudders, the dock and
+    /// anything else nothing edits are left to the held tool, and so is every click while its first click waits. The hover
     /// says it first (<see cref="KwToolSwitchHint"/>). Local to the player clicking: nothing is sent.
     /// </summary>
     public static class KwToolSwitch
@@ -21,7 +22,7 @@ namespace Broadside
         public static bool Click(Player player, string tool)
         {
             KwSwitchTarget? target = KwForm.IsOpen ? null : Target(player, tool);
-            if (target == null || !Select(player, target.Tool))
+            if (target == null || !(target.Kind is KwFittingEdit || Select(player, target.Tool)))
                 return false;
             KwToolSwitchHint.Forget();
             if (target.Kind != null && target.Part != null)
@@ -40,7 +41,7 @@ namespace Broadside
             KwSwitchTarget? own = opening == null && aim != null ? Own(aim.Value.Piece) : null;
             string? to = KwSwitchRule.Choose(tool, waits, opening?.Tool, own?.Tool, () => KwToolActs.Acts(player, tool, aim!.Value));
             KwSwitchTarget? target = to != null ? opening ?? own : null;
-            return target != null && ToolPiece(player, target.Tool) != null ? target : null;
+            return target != null && (target.Kind is KwFittingEdit || ToolPiece(player, target.Tool) != null) ? target : null;
         }
 
         /// <summary>The Broadside tool in the hammer ("sail"), or null.</summary>
@@ -113,6 +114,6 @@ namespace Broadside
         public string Key { get; }
 
         /// <summary>"Click: change this mast (switches to the Sail tool)".</summary>
-        public string Hint => KwSwitchRule.Hint(One, Tool);
+        public string Hint => Kind is KwFittingEdit ? KwFittingEdit.Hint(One) : KwSwitchRule.Hint(One, Tool);
     }
 }

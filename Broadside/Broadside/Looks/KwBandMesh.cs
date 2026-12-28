@@ -9,7 +9,8 @@ namespace Broadside
     /// sides of the hull, its texture laid exactly as the strake's (<see cref="KwUv.Strake"/>) so the paint's grain sits on
     /// the plank's own. Only the faces are painted: a strake's lip, the gunwale's cap, the part's ends and a flat stern's
     /// transom board stay bare wood. A band's strakes are counted as <see cref="KwGirth"/> counts them, up from the keel
-    /// line's height, so the same band is the same level strakes on every part. One mesh per colour; a strake the part does
+    /// line's height, so the same band is the same level strakes on every part; a strake under two bands wears the later one's
+    /// colour (<see cref="KwPaint.Strakes"/>), so none is drawn twice. One mesh per colour; a strake the part does
     /// not reach draws nothing. Kit axes, around the part's pivot, as the planking's own mesh, each face carrying its strake
     /// and side as the planking's do, for <see cref="KwPlankShift"/>.
     /// </summary>
@@ -27,9 +28,10 @@ namespace Broadside
             if (bands.Count == 0 || def.Stations.Count < 2)
                 return made;
             KwGirth girth = KwGirth.Of(def);
+            SortedDictionary<int, int> strakes = KwPaint.Strakes(bands, girth.Lowest, girth.Highest);
             for (int colour = 0; colour < KwPaint.Names.Length; colour++)
             {
-                List<KwBand> mine = bands.FindAll(b => b.Colour == colour);
+                List<int> mine = new List<int>(strakes.Keys).FindAll(k => strakes[k] == colour);
                 if (mine.Count == 0)
                     continue;
                 Mesh mesh = Builder(def, girth, mine).ToMesh(def.Name + "_paint");
@@ -41,19 +43,16 @@ namespace Broadside
             return made;
         }
 
-        /// <summary>Some bands' faces, before they become a mesh.</summary>
-        public static MeshBuilder Builder(KwDef def, KwGirth girth, List<KwBand> bands)
+        /// <summary>Some strakes' painted faces, before they become a mesh.</summary>
+        public static MeshBuilder Builder(KwDef def, KwGirth girth, List<int> strakes)
         {
             MeshBuilder b = new MeshBuilder(new Vector3(def.Pivot.x, 0f, def.Pivot.y)) { KeepsRows = true };
-            foreach (KwBand band in bands)
+            foreach (int k in strakes)
             {
-                for (int k = Mathf.Max(band.From, girth.Lowest); k <= Mathf.Min(band.To, girth.Highest); k++)
+                foreach (float side in new[] { 1f, -1f })
                 {
-                    foreach (float side in new[] { 1f, -1f })
-                    {
-                        for (int s = 0; s + 1 < def.Stations.Count; s++)
-                            Gap(b, girth, s, side, k);
-                    }
+                    for (int s = 0; s + 1 < def.Stations.Count; s++)
+                        Gap(b, girth, s, side, k);
                 }
             }
             return b;

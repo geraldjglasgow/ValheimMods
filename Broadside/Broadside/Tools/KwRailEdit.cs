@@ -5,7 +5,7 @@ namespace Broadside
 {
     /// <summary>
     /// Editing railings (<see cref="KwEdit"/>): the railing tool's click on a railing, while no first click waits, opens its
-    /// window on the posts' spacing and the material; a hull railing's also on its sides (both, port or starboard, read from
+    /// window on the posts' spacing, the material and the paint; a hull railing's also on its sides (both, port or starboard, read from
     /// its own left or right by the way it runs to the ship's bow, <see cref="KwRailBow"/>, the edit's "runs" value, never
     /// changed); a roof railing's (<see cref="KwRoofRail"/>) on each roof edge, on or off, and, when it has gaps for
     /// ladders, whether they stay. Shift edits every railing on the dock, hull and roof alike, each given only what the
@@ -47,6 +47,7 @@ namespace Broadside
                 values[Posts] = KwRailText.Spacing(span.Rail) > 0f ? KwPartValues.F(KwRailText.Spacing(span.Rail)) : "";
             else
                 return null;
+            KwPaintField.Read(values, Tool, KwPaint.Of(saved));
             if (tiered)
                 values[KwBiomeField.Key] = tier.Id;
             return values;
@@ -82,7 +83,10 @@ namespace Broadside
             if (KwRoofRail.TryParse(saved, out KwRoofRail roof))
                 return RoofText(values, roof, out why);
             if (KwSpan.TryParse(saved, out KwSpan span))
-                return KwRailText.With(saved, values[Posts].Length > 0 ? spacing : 0f, HullText(values, span));
+            {
+                span.Paint = KwPaintField.Write(values, Tool);
+                return KwRailText.With(span.ToString(), values[Posts].Length > 0 ? spacing : 0f, HullText(values, span));
+            }
             why = "the railing's saved text does not read";
             return null;
         }
@@ -102,7 +106,9 @@ namespace Broadside
             if (on.Length == 0)
                 return null;
             KwRoofRail made = roof.With(values.Number(Posts), on);
-            return (values[KwRailField.Gaps] == "close" ? new KwRoofRail(made.Spacing, made.On, made.Edges, new List<Vector2>()) : made).ToString();
+            made = values[KwRailField.Gaps] == "close" ? new KwRoofRail(made.Spacing, made.On, made.Edges, new List<Vector2>()) : made;
+            made.Paint = KwPaintField.Write(values, KwBiomeCost.Rail);
+            return made.ToString();
         }
 
         public override List<KwField> Fields(KwPartValues values, string saved)
@@ -115,6 +121,7 @@ namespace Broadside
                 fields.Add(KwRailField.SidesRow(KwRailBow.Index(values[Sides])));
             KwBiomeTier shown = values.Has(KwBiomeField.Key) ? KwBiomeTiers.Of(values[KwBiomeField.Key]) : KwBiomeTiers.Meadows;
             fields.Add(KwBiomeField.Field(KwPart.Deck, shown));
+            fields.AddRange(KwPaintField.Rows(values, Tool, saved));
             if (roof != null && roof.Gaps.Count > 0)
                 fields.Add(KwRailField.GapRow(roof.Gaps.Count));
             return fields;
@@ -133,6 +140,7 @@ namespace Broadside
                 values[KwRailField.Gaps] = form.ChoiceIndex(KwRailField.Gaps) == 0 ? "keep" : "close";
             if (form.Has(Sides))
                 values[Sides] = KwRailBow.Names[Mathf.Clamp(form.ChoiceIndex(Sides), 0, KwRailBow.Names.Length - 1)];
+            KwPaintField.Take(values, form, Tool);
             Material(values, form);
             return values;
         }

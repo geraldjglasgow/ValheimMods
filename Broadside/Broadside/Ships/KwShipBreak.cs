@@ -27,15 +27,16 @@ namespace Broadside
             return false;
         }
 
-        // A launched ship aimed at with someone aboard: the player told, and nothing removed.
+        // A launched ship aimed at with someone aboard, or a chest locked to others: the player told, and nothing removed.
         private static bool Refused(Player player)
         {
             Piece? piece = player == Player.m_localPlayer ? Aim(player) : null;
             KwShipBody? body = piece != null ? piece.GetComponent<KwShipBody>() : null;
             Ship? ship = body != null ? body.GetComponent<Ship>() : null;
-            if (ship == null || KwShipBreakRules.Why(player, piece!, ship, body!.Hull) != KwShipBreakRules.Everyone)
+            string? why = ship != null ? KwShipBreakRules.Why(player, piece!, ship, body!.Hull) : null;
+            if (why != KwShipBreakRules.Everyone && why != KwShipBreakRules.Locked)
                 return false;
-            player.Message(MessageHud.MessageType.Center, KwShipBreakRules.Everyone);
+            player.Message(MessageHud.MessageType.Center, why);
             return true;
         }
 

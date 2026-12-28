@@ -27,8 +27,11 @@ namespace Broadside
         public int Picked { get; set; }
         public KwSailSpec Pick => Sails[Picked];
 
-        /// <summary>The mast's crow's nest, fighting top and pennant as the window's second page has them.</summary>
+        /// <summary>The mast's crow's nest, fighting top, pennant and rigging as the window's second page has them.</summary>
         public KwMastTops Tops { get; set; }
+
+        /// <summary>Whether the player has picked the rigging himself (then no platform changes it for him).</summary>
+        public bool RiggingPicked { get; set; }
 
         /// <summary>The mast these sails make, placed to fit, with its platforms and pennant.</summary>
         public KwMastSpec Fitted => KwMastSpec.Fit(Mast, Sails).With(Tops);

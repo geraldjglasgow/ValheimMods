@@ -98,17 +98,17 @@ namespace Broadside
             if (plan == null)
                 Hide();
             else
-                Show("ladder|" + plan, plan.Top, plan.Turn, _ => KwLadder.Mesh(plan.Length), false);
+                Show("ladder|" + plan + KwLadderTool.Timber.Id, plan.Top, plan.Turn, _ => KwLadder.Mesh(plan.Length), KwTimber.For(KwLadderTool.Timber));
         }
 
         /// <summary>
         /// A tool's planned parts (one, or every part of a run between keel ends) where they would go, in one see-through
-        /// mesh placed from the first, in a biome tier's look (railings in the plank wood).
+        /// mesh placed from the first, in a biome tier's look (railings in its timber).
         /// </summary>
         public static void Show(string tool, List<KwPlan> plans, KwBiomeTier tier)
         {
             KwPart? part = KwBiomeTiers.PartOf(tool);
-            Material? look = part != null ? KwBiomeLooks.For(part.Value, tier) : KwPrefabs.Planks;
+            Material? look = part != null ? KwBiomeLooks.For(part.Value, tier) : KwTimber.For(tier);
             KwPlan first = plans[0];
             float step = plans.Count > 1 ? 0.05f : 0.001f;
             string next = tool + "|" + tier.Id + "|" + string.Join(";", plans.ConvertAll(p => Key(tool, p, step)));

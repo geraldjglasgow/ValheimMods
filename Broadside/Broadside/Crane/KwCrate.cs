@@ -16,7 +16,7 @@ namespace Broadside
     /// under it, aboard the launched ship whose deck that is, or afloat) when told to let go, when the crane no longer names
     /// it, or when the crane is gone; and a free crate with nothing left under it settles again (never one riding a ship or
     /// a cart: its rider keeps it). Let go over the game's cart it rides the cart (<see cref="KwCartLoad"/>); let go from
-    /// more than <see cref="KwCrateBreak.Height"/> up it breaks where it lands (<see cref="KwCrateBreak"/>), its items
+    /// more than it takes (<see cref="KwCrateBreak.Takes"/>) up it breaks where it lands (<see cref="KwCrateBreak"/>), its items
     /// dropped whole before it goes. Its box and lift point come from its model (<see cref="Measure"/>). Nothing is ever
     /// taken out of or put into it here but by the break, so nothing can be lost or doubled.
     /// </summary>
@@ -41,6 +41,10 @@ namespace Broadside
         public float HangYaw => view != null && view.IsValid() ? view.GetZDO().GetFloat(KwCargo.HangYawKey) : 0f;
         public ZNetView? View => view;
         public Container? Box => container;
+
+        /// <summary>What it is as a storage crate or sea chest (<see cref="KwCrates.Defs"/>); null for the cargo crate. Every crate loaded here.</summary>
+        public KwCrateDef? Def { get; private set; }
+        public static IReadOnlyList<KwCrate> Loaded => all;
 
         /// <summary>Where a crane's hook holds it (the sling's meeting point), in the crate's own frame and in the world.</summary>
         public Vector3 LiftLocal => liftLocal;
@@ -104,6 +108,7 @@ namespace Broadside
                 enabled = false;
                 return;
             }
+            Def = KwCrates.Of(gameObject);
             Measure();
             view.Register<ZDOID>(KwCargo.HookRpc, (sender, crane) => Guard.Run("Broadside crate hook", () => Hook(sender, crane)));
             view.Register<ZDOID>(KwCargo.ReleaseRpc, (sender, crane) => Guard.Run("Broadside crate release", () => Release(crane)));

@@ -24,17 +24,16 @@ namespace Broadside
     /// What one reading found (DECORATE.md, "Reading the area"), plain data the layout works from: the cells, the wall
     /// faces, where docks are stepped onto, the ends of the ways between doors, ladders and stations, the yards (the dry
     /// dock, ships, workbenches) and the dry dock's box, the zones kept clear, the decorations already standing, each
-    /// cell's way to the water, and the fields worked out last (<see cref="KwDecorFields"/>). Filled by
+    /// lights standing there, and the fields worked out last (<see cref="KwDecorFields"/>). Filled by
     /// <see cref="KwDecorRead"/> over frames; nothing here is sent or saved.
     /// </summary>
     public sealed class KwDecorArea
     {
+        private Dictionary<int, KwWallSpot>? wallAt;
+
         public KwDecorArea(KwDecorGrid grid)
         {
             Grid = grid;
-            WaterWay = new sbyte[grid.Cells.Length];
-            for (int k = 0; k < WaterWay.Length; k++)
-                WaterWay[k] = -1;
         }
 
         public KwDecorGrid Grid { get; }
@@ -58,8 +57,21 @@ namespace Broadside
         /// <summary>Decorations already standing in and round the area: their footprints and spacing, kept from.</summary>
         public List<(KwDecorBox Box, float Spacing)> Existing { get; } = new List<(KwDecorBox, float)>();
 
-        /// <summary>Each cell's way (a grid direction) to the nearest water within 16 m; -1 for none.</summary>
-        public sbyte[] WaterWay { get; }
+        /// <summary>Where lantern poles and beacons already stand in and round the area.</summary>
+        public List<Vector3> Lights { get; } = new List<Vector3>();
+
+
+        /// <summary>A wall's face beside a cell, once the walls are read; null for none.</summary>
+        public KwWallSpot? WallAt(int cell)
+        {
+            if (wallAt == null)
+            {
+                wallAt = new Dictionary<int, KwWallSpot>();
+                foreach (KwWallSpot spot in Walls)
+                    wallAt[spot.Cell] = spot;
+            }
+            return wallAt.TryGetValue(cell, out KwWallSpot found) ? found : (KwWallSpot?)null;
+        }
 
         /// <summary>The fields worked out once the cells are read (null until then).</summary>
         public KwDecorFields? Fields { get; set; }

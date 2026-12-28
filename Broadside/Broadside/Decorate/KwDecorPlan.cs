@@ -48,18 +48,21 @@ namespace Broadside
         /// <summary>The density that first shows it.</summary>
         public int Level { get; set; }
 
+        /// <summary>Its yaw as it was laid out, degrees (its <see cref="Rotation"/> may also lie to the ground).</summary>
+        public float Yaw => KwDecorPose.Facing(Rotation * Vector3.forward);
+
         public int Group { get; }
 
-        /// <summary>What it costs: its piece's recipe.</summary>
-        public Piece.Requirement[] Cost => Kind.Piece.m_resources;
+        /// <summary>The wood it is to be made in (<see cref="KwDecorTiers"/>); plain for one that comes in no other.</summary>
+        public KwPierKind Wood { get; set; } = KwPierKinds.Wood;
 
-        /// <summary>The same plan as another decoration of the same footprint (a wood tier's copy, <see cref="KwDecorTiers"/>).</summary>
-        public KwDecorPlan As(KwDecorKind kind) => new KwDecorPlan(kind, Position, Rotation, Slot, Level, Group);
+        /// <summary>What it costs: its recipe in its wood.</summary>
+        public Piece.Requirement[] Cost => KwDockWoods.Requirements(Kind.Def, Wood);
     }
 
     /// <summary>
-    /// A decoration's footprint at a pose (<see cref="KwDecorFit.Width"/> by <see cref="KwDecorFit.Depth"/>: about its origin
-    /// for a standing piece, in front of it for a hanging one) and the points the reading's cells are tested at, every
+    /// A decoration's footprint at a pose (<see cref="KwDecorFit.MinX"/> to <see cref="KwDecorFit.MaxX"/> by
+    /// <see cref="KwDecorFit.MinZ"/> to <see cref="KwDecorFit.MaxZ"/>) and the points the reading's cells are tested at, every
     /// 0.25 m over it, 5 cm in from its sides (10 cm off a hanging piece's back, clear of the wall or dock side it hangs on).
     /// </summary>
     public static class KwDecorFoot
@@ -68,8 +71,7 @@ namespace Broadside
 
         public static KwDecorBox Box(KwDecorFit fit, Vector3 origin, Quaternion turn)
         {
-            (float minZ, float maxZ) = fit.Hangs ? (0f, fit.Depth) : (-fit.Depth / 2f, fit.Depth / 2f);
-            return KwDecorBox.Of(origin, turn, -fit.Width / 2f, fit.Width / 2f, minZ, maxZ);
+            return KwDecorBox.Of(origin, turn, fit.MinX, fit.MaxX, fit.MinZ, fit.MaxZ);
         }
 
         /// <summary>
@@ -79,9 +81,8 @@ namespace Broadside
         public static void Samples(KwDecorFit fit, Vector3 origin, Quaternion turn, bool backed, List<Vector3> points)
         {
             points.Clear();
-            float back = fit.Hangs ? 0f : -fit.Depth / 2f, maxZ = fit.Hangs ? fit.Depth - Inset : fit.Depth / 2f - Inset;
-            float minZ = Mathf.Min(maxZ, back + (backed ? Trusted : fit.Hangs ? OffBack : Inset));
-            float minX = Mathf.Min(0f, -fit.Width / 2f + Inset), maxX = Mathf.Max(0f, fit.Width / 2f - Inset);
+            float maxZ = fit.MaxZ - Inset, minZ = Mathf.Min(maxZ, fit.MinZ + (backed ? Trusted : fit.Hangs ? OffBack : Inset));
+            float minX = Mathf.Min(0f, fit.MinX + Inset), maxX = Mathf.Max(0f, fit.MaxX - Inset);
             Vector3 right = turn * Vector3.right, forward = turn * Vector3.forward;
             int across = Steps(maxX - minX), along = Steps(maxZ - minZ);
             for (int i = 0; i <= across; i++)
@@ -111,7 +112,7 @@ namespace Broadside
         public static (Vector3 Position, Quaternion Rotation) Pushed(KwSlot slot, KwDecorFit fit, System.Random dice)
         {
             float yaw = Facing(-slot.Back) + Jitter(dice, Snug);
-            return (slot.At - slot.Back * (fit.Depth / 2f + Gap), Quaternion.Euler(0f, yaw, 0f));
+            return (slot.At - slot.Back * (Gap - fit.MinZ), Quaternion.Euler(0f, yaw, 0f));
         }
 
         /// <summary>Hung on the wall or the dock's side behind the slot.</summary>
@@ -122,8 +123,8 @@ namespace Broadside
             return (at, Quaternion.Euler(0f, Facing(-slot.Back), 0f));
         }
 
-        /// <summary>A scene's piece at its yaw, a little at random.</summary>
-        public static Quaternion Free(float yaw, System.Random dice) => Quaternion.Euler(0f, yaw + Jitter(dice, Snug), 0f);
+        /// <summary>A scene's piece's yaw, a little at random.</summary>
+        public static float Free(float yaw, System.Random dice) => yaw + Jitter(dice, Snug);
 
         public static float Facing(Vector3 front) => Mathf.Atan2(front.x, front.z) * Mathf.Rad2Deg;
 

@@ -9,7 +9,9 @@ namespace Broadside
     /// to walk on while shut). It has no ZDO of its own: whether it is open lives in the ship's, under the hatch's number
     /// on the ship (<c>kw_hatch3_open</c>), flipped by the ship's owner on a call named for it (<c>KW_Hatch3_Toggle</c>),
     /// and every peer swings the leaves toward it, as a placed hatch does (<see cref="KwHatchCover"/>). The deck under it
-    /// is cut open in the ship's look and its colliders (<see cref="KwShipDeckHoles"/>).
+    /// is cut open in the ship's look and its colliders (<see cref="KwShipDeckHoles"/>). It wears its blueprint's tier
+    /// (<see cref="KwFittedLooks"/>), and one of a tier past the Meadows is tagged for the shot router with its piece, so a
+    /// shot through it spends what that tier's wood asks (<see cref="KwShipHitTakers"/>).
     /// </summary>
     public sealed class KwShipHatch : MonoBehaviour, Interactable, Hoverable
     {
@@ -21,15 +23,21 @@ namespace Broadside
         private string call = "";
         private Transform? leaf0, leaf1;
         private bool doors;
-        private float stage;
+        private const float Look = 0.1f;
+        private float stage, next;
+        private string title = "Hatch", perk = "";
 
         public bool IsOpen => ship != null && ship.IsValid() && ship.GetZDO().GetBool(key);
 
-        /// <summary>Makes a working hatch of a ship's copy of a hatch piece, numbered among the ship's numbered fittings.</summary>
-        public static void Make(Transform made, string prefab, ZNetView ship, int index)
+        /// <summary>
+        /// Makes a working hatch of a ship's copy of a hatch piece, numbered among the ship's numbered fittings; the piece's
+        /// place in the blueprint, which a tag keeps for the shots.
+        /// </summary>
+        public static void Make(Transform made, KwBpPiece piece, int place, ZNetView ship, int index)
         {
             KwShipHatch hatch = made.gameObject.AddComponent<KwShipHatch>();
-            KwHatchCover? kind = ZNetScene.instance.GetPrefab(prefab)?.GetComponent<KwHatchCover>();
+            KwHatchCover? kind = ZNetScene.instance.GetPrefab(piece.Prefab)?.GetComponent<KwHatchCover>();
+            hatch.Wear(piece, place);
             hatch.ship = ship;
             hatch.doors = kind != null && kind.Doors;
             hatch.key = ("kw_hatch" + index + "_open").GetStableHashCode();
@@ -40,6 +48,16 @@ namespace Broadside
             hatch.stage = hatch.IsOpen ? 1f : 0f;
             hatch.Pose();
             all.Add(hatch);
+        }
+
+        // Its tier's look and words, and its tag for the shots; one that saves no tier is as it always was.
+        private void Wear(KwBpPiece piece, int place)
+        {
+            KwBiomeTier? tier = KwFitted.Saved(piece.Data);
+            KwFittedLooks.Dress(transform, piece.Prefab, tier);
+            (title, perk) = (KwFitted.Title("Hatch", tier), KwFitted.Perk(piece.Prefab, tier));
+            if (KwFitted.Rank(tier) > 0)
+                KwShipHitRouter.Tag(gameObject, KwShipHitRouter.Fitting, place);
         }
 
         /// <summary>The nearest ship hatch within range of a point, or null.</summary>
@@ -63,11 +81,17 @@ namespace Broadside
                 ship.Unregister(call);
         }
 
+        // At rest the ship's ZDO is looked at ten times a second, as its openings' states are.
         private void Update()
         {
+            if (Time.time < next)
+                return;
             float target = IsOpen ? 1f : 0f;
             if (Mathf.Approximately(stage, target))
+            {
+                next = Time.time + Look;
                 return;
+            }
             stage = Mathf.MoveTowards(stage, target, SwingPerSecond * Time.deltaTime);
             Pose();
         }
@@ -107,7 +131,7 @@ namespace Broadside
         public bool UseItem(Humanoid user, ItemDrop.ItemData item) => false;
 
         public string GetHoverText() =>
-            Localization.instance.Localize($"Hatch\n[<color=yellow><b>$KEY_Use</b></color>] {(IsOpen ? "Shut" : "Open")}");
+            Localization.instance.Localize($"{title}\n[<color=yellow><b>$KEY_Use</b></color>] {(IsOpen ? "Shut" : "Open")}{perk}");
 
         public string GetHoverName() => "Hatch";
 

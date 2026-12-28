@@ -19,6 +19,7 @@ namespace Broadside
         {
             ["meadows"] = KwLook.Planks, ["blackforest"] = KwLook.Bronze, ["swamp"] = KwLook.Iron, ["mountains"] = KwLook.Silver,
             ["plains"] = KwLook.BlackMetal, ["mistlands"] = KwLook.BlackMetal, ["ashlands"] = KwLook.Flametal,
+            ["deepnorth"] = KwLook.Bloodgold,
         };
 
         /// <summary>The fairlead under a windlass (in its frame, as the lead is), in its tier's wood and metal.</summary>
@@ -66,11 +67,24 @@ namespace Broadside
         /// <summary>The cable's points: the lead's (windlass kit) placed in the world, then, when given, a last one in the world.</summary>
         public static void Set(LineRenderer line, Transform windlass, List<Vector3> kit, Vector3? last = null)
         {
+            line.useWorldSpace = true;
             line.positionCount = kit.Count + (last.HasValue ? 1 : 0);
             for (int i = 0; i < kit.Count; i++)
                 line.SetPosition(i, windlass.TransformPoint(KwMesh.ToUnity(kit[i])));
             if (last.HasValue)
                 line.SetPosition(kit.Count, last.Value);
+        }
+
+        /// <summary>
+        /// The same for a cable that stays put on its windlass (weighed): laid once in the windlass's own frame, so it goes with
+        /// a ship under way with nothing to do each frame (<see cref="KwShipWindlass"/>).
+        /// </summary>
+        public static void Rest(LineRenderer line, List<Vector3> kit)
+        {
+            line.useWorldSpace = false;
+            line.positionCount = kit.Count;
+            for (int i = 0; i < kit.Count; i++)
+                line.SetPosition(i, KwMesh.ToUnity(kit[i]));
         }
 
         /// <summary>The anchor (a child of the windlass) hung weighed from the lead's ring, its stock and shank as the lead lays them.</summary>

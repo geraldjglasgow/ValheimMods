@@ -14,7 +14,8 @@ pieces. Code in this folder; names `BS_` (not ship parts), classes `KwPier*` ("d
 - **The tool.** Hammer, Misc tab (and Broadside's build menu entry under Transportation): **Dock tool**, after the
   dockside decorations. It needs a workbench in range, as any piece built there (the game's own check before every
   click; the build panel shows the workbench).
-- **Material: the mouse wheel** steps wood, core wood, fine wood (round). **Width: Alt + wheel**, 1.5 to 6 m in 0.5 m
+- **Material: the mouse wheel** steps wood, core wood, fine wood, then ancient bark, silver-bound, tarred, Yggdrasil wood,
+  ashwood and timberwood (round; "The later woods" below). **Width: Alt + wheel**, 1.5 to 6 m in 0.5 m
   steps (3 m at first). Both are kept for the next dock this session, and every dock is built at them, one started on
   a dock too. While the tool is in hand the wheel is the tool's: the view does not zoom and nothing turns (Alt + wheel
   included). The build panel's lines say the material and width, the keys, and what the next click does or why not.
@@ -115,6 +116,36 @@ look on load. Only the mesh is uneven, by a few centimetres: the colliders are t
 piling boxes as before. A 10 m by 3 m section is about 7,200 vertices (core wood's and fine wood's about half that); a
 40 m by 6 m preview about 44,000, built in about 9 ms offline.
 
+### The later woods
+
+2026-12-25, the user's words: "allow building materials ... to be built from any Biome, so essentially through every stage of
+the game, so things just get more powerful as you go on". Six more, one for each later biome, after the first three on the
+wheel (`KwPierKinds.All`); the first three are as they were, to the last vertex. The Mountains and the Plains have no wood of
+their own: fine wood shod in silver, and fine wood tarred and bound in black metal. Each is built its own way, not only
+painted (`KwPierKind.Style`, a `KwPierStyle` each; colours from the game's own textures of each wood and metal, none copied).
+
+| Material (id) | Cost | Deck | Underneath | Curb | Fittings | Health, support |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ancient bark (`elderbark`), Swamp, `KwPierBark` | `ElderBark` | slabs 0.26 to 0.37 m with their bark edges on, tapering | log joists and caps, trunks with three roots wound up them | crooked logs | iron dogs over the joints, iron hoops | 1800, hard wood |
+| Silver-bound (`silverwood`), Mountains, `KwPierShod` | `FineWood`, 1 `Silver` per 10 | a wide and a narrow board in turn behind a rim | squared, a brace to each cap, eight-sided posts | chamfered | silver shoes, hoops and straps | 2200, hard wood |
+| Tarred (`tarredwood`), Plains, `KwPierTarred` | `FineWood`, 1 `Tar` per 10, 1 `BlackMetal` per 16 or so (0.06) | wide boards, tar in the seams | heavy square, crossed braces where it stands high | a rail raised on blocks | two black metal runners, hoops | 2700, hard wood |
+| Yggdrasil wood (`yggdrasil`), Mistlands, `KwPierRooted` | `YggdrasilWood` | narrow boards either side of a middle plank | caps rising to horns, three twisted stems a piling | two vines wound together | chitin plates and rings | 3200, hard wood |
+| Ashwood (`ashwood`), Ashlands, `KwPierClamped` | `Blackwood` | boards 0.29 m wide, 9 cm thick, charred | caps in pairs clamping massive posts | a ridged beam, spiked | flametal bolts, bands, edge strip | 3900, hard wood |
+| Timberwood (`timberwood`), Deep North, `KwPierPanelled` | `Frostwood` | long planks along the dock, a cross plank at every station | carved cap ends, pilings in their red-brown bark | a slim rail on turned blocks | bloodgold studs, hoops, tips; a little rime | 4600, the game's timberwood |
+
+- **Weather and fire** (`KwPierHardy`, the game's own flags): from tarred wood on, rain does not wear it (as the game's
+  darkwood); ashwood and timberwood do not burn (no fire, ash or lava damage, no fire spreading to them); timberwood bears
+  snow and frost. Ladders and lanterns in a wood have the same.
+- **What binds it** (`KwPierKind.Bound`) is rounded up for each section, ladder and lantern post, so each gives back exactly
+  what it took; a dock of several sections costs their sum. The hammer shows it only while the player has met every item.
+- **Atlases**: `bs_pier_<id>.png` (224 colours) and its relief `_h.png` (`KwRelief`), 0.45 to 0.8 MB a wood, painted by
+  `Broadside/tools/pier` (`python paint.py <assets>`; numpy and Pillow; the same seed, the same picture) in the first
+  three's layout, with metal bands (marked metal by a mask made in code, `KwPierFinish`) and, in the last 64 rows, plain
+  sawn wood and bark that repeat (`KwPierSwatch`: the dockside props' wood).
+- What a side opened later changes is drawn apart (`KwPierDraft.Edge`), so nothing else of the dock moves.
+- On a game floor a dock ladder and a lantern post go with the floor (`KwPierKinds.OfFloor`): ashwood's and timberwood's own,
+  tarred for darkwood, core wood for other hard wood.
+
 ### Joints
 
 Where a branch leaves a dock's side, the dock's curb is cut away across the branch's whole width (and its collider with
@@ -158,7 +189,7 @@ peer and every load; a dock built before keeps its seed and is redrawn in the ne
 
 ## Cost
 
-All in the material's one item, rounded up per section:
+All in the material's item (with what binds it for silver-bound and tarred, "The later woods"), rounded up per section:
 
 - 1 per 2 m² of deck,
 - 1 per 4 m of length (joists, caps, curbs),
@@ -184,7 +215,7 @@ wear a ladder: if you place it kind of on the side of a dock, it will get a leng
   0.35 m in from the section's ends; or an end or start no other dock carries on from, at the nearest 0.25 m across
   it. Its top stands on the edge at the deck's top, turned square to the edge, facing out over the water. On a game floor
   (a piece with "floor" in its name and a level box collider, the game's or another mod's): the nearest side of its box
-  the same way, when no other piece carries on past it; the ladder in wood (core wood on a hard wood floor).
+  the same way, when no other piece carries on past it; the ladder in the wood going with the floor ("The later woods").
 - **Its length**: straight down from the deck's top to 0.4 m under the water's surface there (`Floating.GetLiquidLevel`
   where it hangs, the waves as they are at the click, never above 0.4 m under the calm sea), or to the sea floor where
   that is shallower, to 5 cm; 0.6 to 10 m.
@@ -281,6 +312,10 @@ one of the dock's own pilings ("Mooring posts on a dock"), and this dock lantern
 placed by hand only (the user, 2026-11-03: "it literally needs to attach to the existing docks pole. And not create a
 brand new pole.").
 
+In a later wood the post is one of its pilings, banded to the deck's side, its light a little brighter and wider the later the
+wood (`KwDockLantern.Stage`). Beside a dock of a wood the player has never held it is refused ("You have not come across what
+this dock is made of yet").
+
 ## Mooring posts on a dock
 
 A mooring post (any wood tier) or the lantern pole placed on a dock section's deck within 0.8 m of a side edge snaps over
@@ -305,7 +340,7 @@ A station where another dock branches off (within 0.35 m), a dock ladder hangs o
 stands is passed over for the next one. The side's curb is cut round it, 0.24 m either side of where it stands ("Joints":
 the curb ends against the post), on every peer from where the pieces and sections stand, made again when one is placed or
 goes. Anywhere else (the shore, a game floor, the middle of a deck) it places as before (a lantern pole with its cairn).
-The player's chosen piece is kept: a plain mooring post stays plain on a core wood dock. It rests on the deck, and the
+The player's chosen piece is kept, in the wood he chose: a plain mooring post stays plain on a core wood dock. It rests on the deck, and the
 deck holds it at full support ("Support").
 
 ## Support
@@ -340,14 +375,14 @@ player removing one takes only that part, and no single piece's mesh or collider
 | What | Names |
 | --- | --- |
 | Tool (hammer) | `BS_tool_pier` ("Dock tool"), a copy of `wood_floor`, its look a 1.4 by 1.6 m wood section, never placed itself |
-| Sections (never in the hammer) | `BS_pier_wood`, `BS_pier_corewood`, `BS_pier_finewood` ("Dock (wood)", ...), copies of `wood_floor`: Piece, WearNTear (health and material type by material, support wear on, no flying fragments, the wear states the model), ZNetView; at a workbench (for removal) |
+| Sections (never in the hammer) | `BS_pier_<id>`, one a material (`BS_pier_wood`, ..., `BS_pier_timberwood`; "Dock (wood)", ...), copies of `wood_floor`: Piece, WearNTear (health and material type by material, support wear on, no flying fragments, the wear states the model), ZNetView; at a workbench (for removal) |
 | ZDO key | `bs_pier` (string): `pier1|length|width|joined|seed|l,r;l,r;...`, metres to the centimetre: the section's length and deck width, 1 when its start is joined, its boards' seed, and each station's left and right piling foot below the deck's top (0: none). Stations: `ceil(length / 2) + 1`, evenly from start to end. |
 | Where it stands | the piece at its start, on the centre line, at the deck's top, facing along it (`transform.forward`); its material is its prefab |
 | Colliders (every peer, a dedicated server too) | children `bs_pier_deck` (the deck from its top to the cap beams' underside), `bs_pier_curb` (one per run of curb: none across a joint, made again when the joints change), `bs_pier_piling` (one per piling); all on the piece's layer (`piece`) |
 | Joints | derived on every peer from the loaded sections, never saved or sent (`KwPierGaps`, "Joints" above) |
 | Snap points | inactive children tagged `snappoint` at the deck's top: its four corners, its centre line's two ends, and both edges at every inner station |
 | Requirements | each section's own cost, recovered (set on every peer from its text) |
-| Dock ladders (never in the hammer; the kit's ladder tool builds them) | `BS_pier_ladder_wood`, `BS_pier_ladder_corewood`, `BS_pier_ladder_finewood` ("Dock ladder (wood)", ...), copies of `wood_floor`: Piece (at a workbench), WearNTear (0.4 of its material's section health, its support rules, supporting nothing), ZNetView, `KwLadderClimb`, `KwPierLadder` |
+| Dock ladders (never in the hammer; the kit's ladder tool builds them) | `BS_pier_ladder_<id>`, one a material ("Dock ladder (wood)", ...), copies of `wood_floor`: Piece (at a workbench), WearNTear (0.4 of its material's section health, its support rules, supporting nothing), ZNetView, `KwLadderClimb`, `KwPierLadder` |
 | Its ZDO key | `bs_pier_ladder` (string): `ladder1|length|seed|dock` (or `floor`): its length in metres to the centimetre from the deck's top down to its foot, its look's seed, and what it hangs from (a dock section: held by it, its curb cut; a game floor) |
 | Where it stands | the piece at its top, on the deck's edge at the deck's top, facing out over the water (`transform.forward`); its material is its prefab |
 | Its collider | child `bs_pier_ladder_climb`: one box round its rails and rungs, 0.62 m wide, from 2 cm off the edge to 13 cm, from its foot to 0.1 m over the deck's top, on the piece's layer (nothing over the deck) |
@@ -366,7 +401,7 @@ For other code (the Decorate tool, `Decorate/`), read-only, on any peer with the
 - `KwPierDeck.Near(Vector3 point, float radius)`: every built section whose deck comes within the level distance.
 - On a `KwPierDeck`:
   - `Top` (the deck's walking height, level all along), `Start`, `End` (the centre line's ends at the deck's top, world),
-    `Forward`, `Right` (level unit vectors), `Width`, `Length`, `Material` ("wood", "corewood", "finewood"),
+    `Forward`, `Right` (level unit vectors), `Width`, `Length`, `Material` ("wood", "corewood", ..., the ids above),
     `JoinedAtStart`, `Piece`.
   - `CurbWidth`, `CurbHeight`: the curb on each side edge, on the deck (clear walking width: `Width - 2 * CurbWidth`),
     except across its edge's `Joins`.
@@ -453,7 +488,23 @@ found, and these were fixed the same day (compiled, not yet run):
   stripe), at a third of its opacity, every face behind another blended in; now the tiling is in its UVs, it is
   drawn over a depth pass (nearest faces only) at 55 %.
 
+## Checked offline, 2026-12-25
+
+The later woods, from the built DLL: 600 sections a wood (1 to 12 m, 1.5 to 6 m wide, joined or not, no pilings to 9 m of
+them), every texel in its family's strips, no face inside out; cost and what is given back equal for all nine; the first
+three's meshes, ladders, posts, costs and saved texts the same, bit for bit, as before; a side opened later moves nothing
+well inside the deck; a 40 by 6 m preview made in 6 to 12 ms at best (rough wood's 8). Rendered with their textures and looked
+at from the deck, the water and above.
+
+Tried in game 2026-12-28: a 98 m pier in ten sections and eight woods (all but core wood) built by two clicks each, continued from
+its end, walked end to end without a step, kept over a save and reload.
+
 ## Not checked yet
+
+From 2026-12-25, never seen in game: the later woods' looks under the game's light (their metal's shine, the reliefs' depth),
+rain, ash, lava and snow leaving them as said, footsteps on timberwood (told they are on wood, `FootStepCollider`), the wheel
+through nine, the two and three item costs in the build panel.
+
 
 The dock lantern, mooring posts over the pilings and the support fix (2026-11-03) are compiled (no warnings) and their
 patches checked offline (104 patch classes), and the posts and heads checked offline only: the mod's own mesh code built
@@ -545,7 +596,7 @@ Compiled and its patches checked offline only (2026-11-03):
 - Pilings stand under the deck's edges (not outside them), so a branch meets a dock's edge flush; the curb is cut
   across every joint (the user, 2026-11-03), also between two docks built side by side.
 - The preview shows only the new dock: the curb it will cut on the dock it leaves goes when it is built.
-- Cost rates (deck 0.5 a m², length 0.25 a m, pilings 0.25 a m), the same count for all three materials.
+- Cost rates (deck 0.5 a m², length 0.25 a m, pilings 0.25 a m), the same count for every material; 1 `Silver`, or 1 `Tar`, per 10 `FineWood` and 0.06 `BlackMetal` each.
 - Limits: 2 to 40 m long, 12 m sections, deck 0.5 to 8 m over the water or ground, pilings 20 m, 1.5 to 6 m wide.
 - The material on the plain wheel (as the Post cap tool's styles), so the view does not zoom with the tool in hand;
   no gamepad control for the width or material yet.

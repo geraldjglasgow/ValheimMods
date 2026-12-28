@@ -5,7 +5,7 @@ namespace Broadside
 {
     /// <summary>
     /// The "Material" choice in a hull tool's window (planking, deck, keel, rib, railing, cabin) and in each of their edit
-    /// windows: the tiers offered for new work, by name (<see cref="KwBiomeTiers.Offered"/>: Meadows and Black Forest), opening on the
+    /// windows: the tiers offered for new work, by name (<see cref="KwBiomeTiers.Offered"/>: every biome's, Meadows to the Deep North), opening on the
     /// tier last picked for that kind of part. An edit opens it on the part's own (<see cref="KwEdit"/>); a part built or saved in
     /// another tier has that tier after the offered ones, picked, so an edit keeps it unless the player picks one of
     /// those. Read back by the option's name, whichever options the window has. Local to this player.

@@ -49,6 +49,9 @@ namespace Broadside
         /// <summary>How much of the rope is out with the net in the water (0 to 1), for the ship's drag.</summary>
         public float InWater { get; private set; }
 
+        /// <summary>The most fish its net holds, by its wood (<see cref="KwTrawlTune.Holds"/>).</summary>
+        public int Holds => KwTrawlTune.Holds(TryGetComponent(out KwDockWood wood) ? wood.Kind : KwPierKinds.Wood);
+
         private void Awake()
         {
             Net = GetComponent<ZNetView>();

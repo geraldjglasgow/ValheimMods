@@ -54,7 +54,9 @@ namespace Broadside
 
         /// <summary>Where section <paramref name="index"/> starts, at the deck's top.</summary>
         public Vector3 SectionAt(int index) => At + Way * Offsets[index];
-        public int Cost { get; private set; }
+
+        /// <summary>What it costs, item by item: its sections' costs together.</summary>
+        public List<(string Item, int Amount)> Cost { get; private set; } = new List<(string Item, int Amount)>();
 
         /// <summary>Why it may not be built (the first reason found); null when it may.</summary>
         public string? Why { get; private set; }
@@ -76,7 +78,7 @@ namespace Broadside
                 plan.Refuse(start.Why);
             plan.Lay(seed, crossed);
             KwPierChecks.Run(plan, flash);
-            plan.Cost = KwPierCost.Amount(plan.Sections);
+            plan.Cost = KwPierCost.Items(kind, plan.Sections);
             if (stub)
                 plan.Why = start.Why;
             return plan;

@@ -130,7 +130,7 @@ namespace Broadside
             Transform club = Child(holder, "club" + i, cut.Tack);
             club.localRotation = Quaternion.LookRotation(KwMesh.ToUnity(cut.FootDir));
             club.gameObject.AddComponent<MeshFilter>().sharedMesh = b.ToMesh("KW_jib_club");
-            club.gameObject.AddComponent<MeshRenderer>().sharedMaterial = KwPrefabs.Planks;
+            club.gameObject.AddComponent<MeshRenderer>().sharedMaterial = KwTimber.Under(holder);
             club.gameObject.AddComponent<KwMeshOwner>();
         }
 

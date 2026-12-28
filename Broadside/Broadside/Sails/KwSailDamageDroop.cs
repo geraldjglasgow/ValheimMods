@@ -3,10 +3,13 @@ using UnityEngine;
 
 namespace Broadside
 {
-    /// <summary>Something that bends a sail's cloth after the wind has placed it (<see cref="KwSailMotion.Bend"/>), point by point.</summary>
+    /// <summary>
+    /// Something that bends a sail's cloth after the wind has placed it (<see cref="KwSailMotion.Bend"/>), point by point, at
+    /// a moment of the game's clock: on the cloths' own thread, so plain data only (<see cref="KwClothStep"/>).
+    /// </summary>
     public interface IKwClothBend
     {
-        void Bend(KwSailPoint[] points, Vector3[] placed);
+        void Bend(KwSailPoint[] points, Vector3[] placed, float at);
     }
 
     /// <summary>
@@ -29,17 +32,26 @@ namespace Broadside
 
         public KwSailDamageDroop(KwSailLayout s, KwSailHurt hurt) => (this.s, this.hurt) = (s, hurt);
 
-        public void Bend(KwSailPoint[] points, Vector3[] placed)
+        public void Bend(KwSailPoint[] points, Vector3[] placed, float at)
         {
-            if (!moves.TryGetValue(points, out Vector3[] move))
-            {
-                if (moves.Count > 4)
-                    moves.Clear();
-                moves[points] = move = Moves(points);
-            }
-            float sway = 1f + 0.05f * Mathf.Sin(Time.time * 1.7f);
+            Vector3[] move = Kept(points);
+            float sway = 1f + 0.05f * Mathf.Sin(at * 1.7f);
             for (int k = 0; k < placed.Length && k < move.Length; k++)
                 placed[k] += move[k] * sway;
+        }
+
+        // The moves of a hoist's points, worked out the first time (a sail just set to a new hoist asks on the main thread
+        // while its last moment may still be on the cloths' own).
+        private Vector3[] Kept(KwSailPoint[] points)
+        {
+            lock (moves)
+            {
+                if (moves.TryGetValue(points, out Vector3[] move))
+                    return move;
+                if (moves.Count > 4)
+                    moves.Clear();
+                return moves[points] = Moves(points);
+            }
         }
 
         private Vector3[] Moves(KwSailPoint[] points)

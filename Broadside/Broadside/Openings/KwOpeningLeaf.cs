@@ -16,10 +16,10 @@ namespace Broadside
         private Quaternion shut;
         private float stage, aim;
 
-        /// <summary>A leaf hung under a part's openings holder.</summary>
-        public static void Hang(Transform holder, KwLeafPlan leaf, KwOpeningPart part, KwBiomeTier tier)
+        /// <summary>A leaf hung under a part's openings holder, in the paint the part's saved text gives it.</summary>
+        public static void Hang(Transform holder, KwLeafPlan leaf, KwOpeningPart part, KwBiomeTier tier, string saved)
         {
-            GameObject made = KwLeafSwing.Make(holder, leaf, "leaf" + leaf.Opening.Id, tier);
+            GameObject made = KwLeafSwing.Make(holder, leaf, "leaf" + leaf.Opening.Id, tier, saved);
             KwOpeningLeaf use = made.AddComponent<KwOpeningLeaf>();
             (use.part, use.plan, use.shut) = (part, leaf, made.transform.localRotation);
             use.stage = use.aim = part.State(leaf.Opening.Id);

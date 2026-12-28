@@ -16,6 +16,12 @@ namespace Broadside
         public List<KwBpPiece> Pieces { get; } = new List<KwBpPiece>();
 
         /// <summary>
+        /// What was built aboard the launched ship it was saved from (cannons, crates, hammocks, decorations), in the same frame:
+        /// no part of the ship and not in its price, offered once the ship is launched (<see cref="KwFitOut"/>). Empty for a dock's.
+        /// </summary>
+        public List<KwBpPiece> FitOut { get; } = new List<KwBpPiece>();
+
+        /// <summary>
         /// The ship on a dock, each piece relative to the dock's frame, in order along the dock (aft first), bow last: turned
         /// round when its stern is forward (<see cref="KwBpBow"/>).
         /// </summary>

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.9.0
+
+- Ship parts, sails, rudders and cannons for all eight biomes, each faster and tougher than the last.
+- Seven sea chests; better ones float free of a wreck or lock to your crew.
+- 35 ship decorations; the game's own can go aboard too (`AllowDecorationsOnShips`).
+- Hatches, captain's wheels, anchor windlasses and name boards in every biome's materials (Alt + wheel).
+- Better rudders and captain's wheels swing the helm quicker.
+- Climbable rigging: pick it in the mast window and climb hand over hand; new masts with a crow's nest or fighting top get it.
+- Docks in six more woods, each stronger, and decorations, hammocks and net winches in any of them (Alt + wheel).
+- Harpoon mounts, rams, rowing benches, towing, a rowing boat and a deck hoist.
+- More paint, carvings and flags; everyone sees your own pictures (`PlayerPictures`).
+- Save a launched ship with everything aboard it.
+- Auto-decorate follows slopes and shores, with editable previews; 16 new decorations.
+- Launched ships cost far less to run.
+- Black Forest doors, post caps and cabin posts now cost fine wood.
+- Fixed: a crate lowered into a hold floated over the ship; ropes hung in the air as a mast fell.
+- Fixed: chests, cannons and other pieces aboard a ship, or crates on a cart, could stop working after you left them and came back.
+
 ## 0.8.0
 
 - `SpeedMultiplier` (1): every Broadside ship sails and rows that many times as fast. The ship panel and the blueprint table count it.

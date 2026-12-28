@@ -68,6 +68,9 @@ namespace Broadside
 
         /// <summary>A dock's cell nearer its end than its side (its <see cref="KwCell.Out"/> points along the dock, to a pier head).</summary>
         Tip = 8192,
+
+        /// <summary>A floor with water under it (a dock past the shore: the water goes on beneath it).</summary>
+        Afloat = 16384,
     }
 
     /// <summary>One 0.5 m cell of the read area (<see cref="KwDecorGrid"/>).</summary>
@@ -88,7 +91,7 @@ namespace Broadside
         /// <summary>The floor region (<see cref="KwDecorDecks"/>), -1 for none.</summary>
         public short Region;
 
-        /// <summary>The way (0 +x, 1 +z, 2 -x, 3 -z in the grid's frame) to the floor's edge, a wall, or the water; -1 for none.</summary>
+        /// <summary>A dock cell's way (0 +x, 1 +z, 2 -x, 3 -z in the grid's frame) to the floor's edge; -1 for none.</summary>
         public sbyte Out;
 
         /// <summary>Metres to the nearest water, up to 16 (16 for none near).</summary>

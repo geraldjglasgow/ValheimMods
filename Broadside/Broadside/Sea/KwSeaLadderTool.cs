@@ -45,8 +45,8 @@ namespace Broadside
             KwLadderTool.Told(tell);
             if (plan == null)
                 return false;
-            KwBpPiece piece = KwSeaPiece.Make(KwSeaLadders.Made, plan.Top, plan.Turn, KwLadder.Save(plan.Length), null);
-            KwSeaGhost.Show(aim.Ship, "ladder|" + plan, new[] { piece }, false);
+            KwBpPiece piece = KwSeaPiece.Make(KwSeaLadders.Made, plan.Top, plan.Turn, KwLadder.Save(plan.Length), KwLadderTool.Timber);
+            KwSeaGhost.Show(aim.Ship, "ladder|" + plan + KwLadderTool.Timber.Id, new[] { piece }, false);
             return true;
         }
 
@@ -91,7 +91,7 @@ namespace Broadside
         {
             List<KwSeaPart> parts = Gaps(seen, plan.Top);
             int gaps = parts.Count;
-            parts.Add(KwSeaPart.Add(KwSeaPiece.Make(KwSeaLadders.Made, plan.Top, plan.Turn, KwLadder.Save(plan.Length), null)));
+            parts.Add(KwSeaPart.Add(KwSeaPiece.Make(KwSeaLadders.Made, plan.Top, plan.Turn, KwLadder.Save(plan.Length), KwLadderTool.Timber)));
             string where = plan.Note.Length > 0 ? ", " + char.ToLowerInvariant(plan.Note[0]) + plan.Note.Substring(1) : "";
             string done = $"Ladder built ({plan.Length:0.0} m){where}" + (gaps > 0 ? "; the railing above it has a gap for it" : "");
             return new KwSeaEdit(KwSeaLadders.Kind, revision, done, parts);
@@ -115,7 +115,7 @@ namespace Broadside
         {
             KwBpPiece piece = ship.Blueprint.Pieces[index];
             KwLadderEdit edit = new KwLadderEdit();
-            KwPartValues? values = edit.Read(KwSeaPiece.Text(piece), KwBiomeTiers.Meadows);
+            KwPartValues? values = edit.Read(KwSeaPiece.Text(piece), KwBiomeTiers.Of(piece.Data));
             string? why = KwSeaRules.Why(player, ship, ship.World(piece.Position)) ?? (values == null ? "This ladder cannot be read to change it" : null);
             if (why != null)
             {

@@ -10,6 +10,6 @@ namespace Broadside
     public static class KwFeatures
     {
         public static IEnumerable<KwDef> All() =>
-            KwCaps.All().Concat(KwNameBoard.All()).Concat(KwRudder.All()).Concat(KwHatch.All()).Concat(KwAnchor.All()).Concat(KwWheel.All()).Concat(KwBlueprintStation.All());
+            KwCaps.All().Concat(KwNameBoard.All()).Concat(KwRudder.All()).Concat(KwHatch.All()).Concat(KwAnchor.All()).Concat(KwWheel.All()).Concat(KwBlueprintStation.All()).Concat(KwCarvings.All());
     }
 }

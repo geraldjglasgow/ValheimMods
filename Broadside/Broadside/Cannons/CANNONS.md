@@ -71,7 +71,7 @@ only stone shot, the two small ones iron balls, the large one only the flametal 
   on the ship this frame, `KwShipRiderAim`), where each then rides the ship (`KwShipRider`). On a Broadside dock's design
   parts "Build cannons on the ship once it is launched"; anywhere else (the ground, the game's floors) "Ship cannons are
   built on a launched ship's deck"; the game's own ships never take a ghost. On a launched ship nothing else is built
-  (Broadside's `KwShipRiderRules`: "Only ship cannons, crates and ammunition piles are built on a launched ship"), unless the .cfg's
+  (Broadside's `KwShipRiderRules`: only its own ship pieces and decorations are), unless the .cfg's
   `AllowBuildingOnShips` is on; pieces already aboard stay.
 - **Square in a gunport** (asked for on 2026-11-02: "When placing a cannon allow holding shift if it's near a porthole and
   have the cannon preview perfectly centered in the porthole facing directly out"; `KwArmPortSnap`, `KwGunports`): while
@@ -124,6 +124,14 @@ only stone shot, the two small ones iron balls, the large one only the flametal 
   turn by their travel in the ship's frame, so they stand still as the ship sails (`KwWheels`). While it is hauled its
   breeching (both ropes and the ringbolts on their deck plates) is hidden; let go, it is made fast again where it stands
   (`KwBreechingTie`, below).
+
+### Harpoon mounts
+
+`Cannons/Harpoon/` (2026-12-25) adds eight harpoon mounts to the same framework: a bow on a swivel post in place of a gun on
+a carriage (`KwArmDef.Harpoon` set, `Ship` null), manned, aimed and reloaded as a cannon. They are never hauled, and
+`KwBroadside.Aboard` leaves them out, so the broadside, the captain's loads, the shot arcs and the reload lines pass them
+over. Offered at every biome whatever `KwTiers.Offered` says. How they play, their line, names and what is unchecked:
+`Aboard/ABOARD.md`.
 
 ## Manning
 

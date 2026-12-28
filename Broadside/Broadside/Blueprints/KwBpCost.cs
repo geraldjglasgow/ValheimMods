@@ -12,8 +12,9 @@ namespace Broadside
     /// had one) in those of the planking it stands on (<see cref="RailTier"/>); a ladder by its
     /// height in wood, a mast by its height in wood and each of its sails by its area in its cloth (<see cref="KwRigCost"/>);
     /// a rudder its biome's recipe (<see cref="KwRudderTier.Recipe"/>), and its steering gear's shafts by their length
-    /// (<see cref="KwRudderGear.Cost"/>); a post cap one wood on the standard post, more by its
-    /// size and length (<see cref="KwCapSpec.Cost"/>); an old hammer cap, hatch, anchor windlass, name board or captain's wheel one wood;
+    /// (<see cref="KwRudderGear.Cost"/>); a post cap one of its keel's tier's timber on the standard post, more by its
+    /// size and length (<see cref="KwCapSpec.Cost"/>); a hatch, anchor windlass, name board or captain's wheel its tier's timber
+    /// and binding by its size (<see cref="KwFittedCost"/>), one saved before they had a tier one wood, as an old hammer cap;
     /// a part's doorways and windows their frames, covers and doors (<see cref="KwOpeningCost"/>). All of it is worked
     /// out from the blueprint's saved part texts, so every peer, the hammer's requirements and the click agree. Designing on
     /// the dock stays free. The game's build menu shows a piece's requirements in a few slots, one of them the workbench's,
@@ -59,8 +60,10 @@ namespace Broadside
             KwRudderTier? rudder = KwRudderTiers.Of(prefab);
             if (rudder != null)
                 return KwRudderGear.Cost(rudder, piece);
+            if (KwFittedCost.Of(piece) is List<(string Item, int Amount)> fitted)
+                return fitted;
             bool fitting = prefab.StartsWith(KwCaps.Prefix, StringComparison.Ordinal) || prefab.StartsWith(KwHatch.Prefix, StringComparison.Ordinal) || KwAnchor.Is(prefab)
-                || prefab == KwNameBoard.Prefab || KwWheel.Is(prefab);
+                || prefab == KwNameBoard.Prefab || KwWheel.Is(prefab) || KwCarvings.Is(prefab);
             return fitting ? new[] { (Wood, 1) } : Array.Empty<(string, int)>();
         }
 
@@ -70,17 +73,21 @@ namespace Broadside
         {
             string saved = KwShipParts.Saved(piece);
             if (tool == KwLadderTool.Tool)
-                return KwRigCost.Ladder(saved);
+                return KwRigCost.Ladder(saved, KwBiomeTiers.Of(piece.Data));
             if (tool == KwSailTool.Tool)
-                return KwRigCost.Mast(saved);
+                return KwRigCost.Mast(saved, KwBiomeTiers.Of(piece.Data));
             if (tool == KwBowsprit.Tool)
                 return KwRigCost.Bowsprit(blueprint, piece);
             if (tool == KwCapSpec.Tool)
-                return KwCapSpec.TryParse(saved, out KwCapSpec cap) ? cap.Cost() : new List<(string Item, int Amount)> { (Wood, 1) };
+                return Cut(KwCapSpec.TryParse(saved, out KwCapSpec cap) ? cap.Cost() : new List<(string Item, int Amount)> { (Wood, 1) }, KwBiomeTiers.Of(piece.Data));
             bool planked = tool == KwBiomeCost.Rail && !KwRailLooks.Tiered(piece.Data);
             KwBiomeTier tier = planked ? RailTier(blueprint, piece, saved) : KwBiomeTiers.Of(piece.Data);
             return KwOpeningCost.With(KwBiomeCost.Of(tool, saved, tier), saved, tier);
         }
+
+        // A cost in plain wood paid in a tier's own timber.
+        internal static List<(string Item, int Amount)> Cut(List<(string Item, int Amount)> cost, KwBiomeTier tier) =>
+            cost.ConvertAll(c => (c.Item == Wood ? tier.Timber : c.Item, c.Amount));
 
         /// <summary>
         /// The tier of a railing that saves none (built before railings had one; drawn in the plank wood): the tier of the planking it stands

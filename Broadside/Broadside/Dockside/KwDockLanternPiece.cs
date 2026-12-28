@@ -66,6 +66,9 @@ namespace Broadside
         {
             view = GetComponent<ZNetView>();
             wear = GetComponent<WearNTear>();
+            // the light is made as the lantern starts, which may be before its post is built
+            if (view != null && view.IsValid() && KwDockLanternSpec.TryParse(view.GetZDO().GetString(KwDockLanternSpec.Key), out KwDockLanternSpec spec))
+                GetComponent<KwDockLantern>().Stage = KwDockSturdy.Stage(spec.Kind);
         }
 
         // Listed once it is a real piece (a placing ghost has no valid network view), then built from its ZDO.
@@ -115,6 +118,8 @@ namespace Broadside
             if (box != null)
                 Size(box, spec.Kind, spec.Length);
             GetComponent<Piece>().m_resources = spec.Requirements(true);
+            KwDockSturdy.Make(wear, spec.Kind);
+            GetComponent<KwDockLantern>().Stage = KwDockSturdy.Stage(spec.Kind);
             KwPierBody.Resupport(wear);
             if (KwIcons.CanRender)
                 Draw(spec);

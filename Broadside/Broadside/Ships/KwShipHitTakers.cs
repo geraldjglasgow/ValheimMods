@@ -12,7 +12,8 @@ namespace Broadside
     /// (<see cref="KwHullHoles.Take"/>: the whole blow at the entry, what it had left in a far wall). The ship's health
     /// takes the whole shot at its entry, <see cref="ExitShare"/> of it out of the far side, <see cref="DeckShare"/> through a
     /// deck inside, <see cref="StopShare"/> stopped in a far wall.</item>
-    /// <item>A fitting: <see cref="FittingTakes"/> of the energy and <see cref="FittingShare"/> of the health.</item>
+    /// <item>A fitting: <see cref="FittingTakes"/> of the energy, as much more as its wood's tier is tougher where it is
+    /// tagged with its piece (a hatch, <see cref="KwShipHatch"/>), and <see cref="FittingShare"/> of the health.</item>
     /// <item>A piece built aboard (a rider): its own wear hit by the game's way, the shot's structure blow by its share
     /// left; it takes <see cref="RiderTakes"/> and a third of the rest.</item>
     /// <item>A player or creature aboard: hit the game's way with the shot's blow on a body, by its share left, when the
@@ -69,7 +70,7 @@ namespace Broadside
         private static float Fitting(KwShipHitRouter ship, KwShipHit hit)
         {
             ship.Health(hit, FittingShare);
-            return Takes(KwShipHitRouter.Fitting, hit.Energy);
+            return Mathf.Min(hit.Energy, FittingTakes * KwBiomeTiers.Strength(Tier(ship, hit.Piece)));
         }
 
         /// <summary>What a fitting, a piece built aboard or a body takes from the energy it meets.</summary>
@@ -109,7 +110,8 @@ namespace Broadside
         }
 
         // As the game's projectile decides whom it may hit (Projectile.IsValidTarget): with no shooter known here, no player.
-        private static bool Hurts(Character? shooter, Character body)
+        // A ship's ram asks it too (KwRam).
+        internal static bool Hurts(Character? shooter, Character body)
         {
             if (shooter == null)
                 return !body.IsPlayer();
@@ -125,13 +127,12 @@ namespace Broadside
             return found != null ? found.GetComponent<Character>() : null;
         }
 
-        /// <summary>A blueprint piece's biome tier, 0 (Meadows) to 6 (Ashlands); 0 with none.</summary>
+        /// <summary>A blueprint piece's biome tier, 0 (Meadows) to 7 (Deep North); 0 with none.</summary>
         public static float Tier(KwShipHitRouter ship, int piece)
         {
             if (ship.Blueprint == null || piece < 0 || piece >= ship.Blueprint.Pieces.Count)
                 return 0f;
-            List<KwBiomeTier> tiers = new List<KwBiomeTier>(KwBiomeTiers.All);
-            return Mathf.Max(0, tiers.IndexOf(KwBiomeTiers.Of(ship.Blueprint.Pieces[piece].Data)));
+            return Mathf.Max(0, KwBiomeTiers.IndexOf(KwBiomeTiers.Of(ship.Blueprint.Pieces[piece].Data)));
         }
     }
 

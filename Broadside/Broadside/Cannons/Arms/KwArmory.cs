@@ -8,8 +8,8 @@ namespace Broadside
     /// <summary>
     /// Every ship cannon and cannon item, found by reflection in this assembly: each class with a parameterless
     /// constructor implementing <see cref="IKwArmSet"/> gives weapons, each implementing <see cref="IKwItemSet"/> items (a
-    /// class may be both), so a weapon or an item is added in a file of its own and nothing shared is edited. Read once, in
-    /// the sets' name order; a set that throws is logged and left out, a second weapon or item of a name is left out.
+    /// class may be both), so a weapon or an item is added in a file of its own and nothing shared is edited. Read once, the
+    /// weapons by tier, else in the sets' name order; a set that throws is logged and left out, a second weapon or item of a name is left out.
     /// The hammer gets every cannon (<see cref="Pieces"/>, made by <see cref="KwCannonPrefabs"/>).
     /// </summary>
     public static class KwArmory
@@ -18,7 +18,7 @@ namespace Broadside
         private static List<KwItemDef>? items;
         private static Dictionary<string, KwArmDef>? byId;
 
-        public static IReadOnlyList<KwArmDef> Arms => arms ??= Unique(Find<IKwArmSet, KwArmDef>(set => set.Arms()), a => a.Id, "weapon");
+        public static IReadOnlyList<KwArmDef> Arms => arms ??= Unique(Find<IKwArmSet, KwArmDef>(set => set.Arms()), a => a.Id, "weapon").OrderBy(a => a.Tier).ToList();
         public static IReadOnlyList<KwItemDef> Items => items ??= Unique(Find<IKwItemSet, KwItemDef>(set => set.Items()), i => i.Name, "item");
 
         /// <summary>A weapon by its id; null for none.</summary>

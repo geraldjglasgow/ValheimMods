@@ -8,7 +8,8 @@ namespace Broadside
     /// longship's mast rope), tiled along their length, through the points <see cref="KwRigRopes"/> lays them on: the fixed
     /// ones under one "ropes" child of the piece, with the fittings their feet are made fast to (<see cref="KwTieLook"/>:
     /// deadeyes on chainplates, cleats, eyebolts), the ones on what moves following each sail as it is raised and lowered
-    /// (<see cref="Follow"/>), the bolt round each sail's cloth a child of the cloth. Where they tie on to the ship is worked
+    /// (<see cref="Follow"/>), climbable rigging's ratlines to climb (<see cref="KwRatlines"/>), a launched ship's fixed ones in
+    /// one mesh a mast (<see cref="KwRopeMesh"/>), the bolt round each sail's cloth a child of the cloth. Where they tie on to the ship is worked
     /// out from the ship's own shape (<see cref="KwRigState"/>, <see cref="KwRigTies"/>). Kit axes as <see cref="KwSailLayout"/>.
     /// </summary>
     public static class KwSailRigging
@@ -23,9 +24,11 @@ namespace Broadside
             KwRigPlan plan = KwRigState.Fresh(piece, sails);
             foreach (KwRigRope r in KwRigRopes.Fixed(plan, sails))
                 Line(ropes, r.Name, rope, r.Width, r.Points);
+            KwRopeMesh.Make(ropes, rope);
             for (int i = 0; i < sails.Count; i++)
                 KwRigRopes.Moving(plan, sails, i, 1f);
             KwTieLook.Draw(ropes, plan.Ties);
+            KwRatlines.Fit(ropes, plan, sails[0]);
         }
 
         /// <summary>
@@ -118,6 +121,14 @@ namespace Broadside
             line.positionCount = kit.Count;
             for (int i = 0; i < kit.Count; i++)
                 line.SetPosition(i, KwMesh.ToUnity(kit[i]));
+        }
+
+        /// <summary>A rope that swings run again from a to c, sagging that much at its middle, in the points it has (nothing made: each frame a boom or a jib swings).</summary>
+        internal static void Hang(LineRenderer line, Vector3 a, Vector3 c, float sag)
+        {
+            int last = line.positionCount - 1;
+            for (int i = 0; i <= last; i++)
+                line.SetPosition(i, KwMesh.ToUnity(Hanging(a, c, (float)i / last, sag)));
         }
     }
 }

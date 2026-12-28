@@ -32,13 +32,14 @@ namespace Broadside
 
         /// <summary>
         /// The look a cap wears in its tier, from its prefab and saved text (an old hammer cap has none): a carved head's
-        /// where its model is drawn (<see cref="KwHeadLooks"/>), else the tier's keel look.
+        /// where its model is drawn (<see cref="KwHeadLooks"/>), else the tier's keel look; painted or gilded when its text says so.
         /// </summary>
         public static Material? Look(string prefab, string? saved, KwBiomeTier tier)
         {
             string style = KwCapSpec.TryParse(saved ?? "", out KwCapSpec spec) ? spec.Style : KwCapSpec.Old(prefab, out string old) ? old : "";
             Material? head = KwCapHeads.Of(style) != null ? KwHeadLooks.For(tier) : null;
-            return head ?? KwBiomeLooks.For(KwPart.Keel, tier);
+            Material? wood = head ?? KwBiomeLooks.For(KwPart.Keel, tier);
+            return spec.Paint >= 0 ? KwPaintLooks.Over(wood, spec.Paint) : wood;
         }
 
         /// <summary>Whether a material is a cap's look before its tier dresses it: the Meadows keel look or the heads' Meadows look.</summary>

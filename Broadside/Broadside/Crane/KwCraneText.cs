@@ -34,7 +34,7 @@ namespace Broadside
                 : !who.IsNone() && (me == null || who != me.GetZDOID()) ? "<color=#888888>Someone is working the crane</color>"
                 : "[<color=yellow><b>$KEY_Use</b></color>] Work the crane";
             string load = crane.Crate.IsNone() ? "" : "\nA crate hangs from the hook";
-            return KwCrane.Label + "\n" + use + load;
+            return crane.Title + "\n" + use + load;
         }
     }
 }

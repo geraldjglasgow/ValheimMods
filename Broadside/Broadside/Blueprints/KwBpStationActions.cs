@@ -30,6 +30,7 @@ namespace Broadside
             new ShelfButton("Build on the dock", () => !KwBpJobs.Busy && KwBpShelf.Shelf.PickedFiles.Count == 1, () => Act(Build)),
             new ShelfButton("Clear the dock", () => !KwBpJobs.Busy, () => Act(Clear)),
             new ShelfButton("Build ship", () => KwBpCamera.Out || KwBpCamera.Serves(), () => Act(BuildShip)),
+            new ShelfButton("Save launched ship", () => KwFitOutSave.Beside() != null, () => Act((player, at) => KwFitOutSave.Ask(player, KwFitOutSave.Beside(), KwBpShelf.Shelf.Folder))),
         };
 
         // A button's action for the local player at the table the window is open at.
@@ -65,14 +66,16 @@ namespace Broadside
             }
             string name = ShelfPaths.Join(KwBpShelf.Shelf.Folder, KwBpLibrary.SafeName(typed));
             bool replaced = File.Exists(KwBpLibrary.PathOf(name));
-            string? error = KwBpLibrary.Save(KwBlueprint.Capture(name, dock.Frame, ship));
+            KwBlueprint captured = KwBlueprint.Capture(name, dock.Frame, ship);
+            string fitOut = replaced ? KwFitOutKeep.Carry(captured, name) : "";
+            string? error = KwBpLibrary.Save(captured);
             if (error != null)
             {
                 Say(player, $"{name} could not be saved: {error}");
                 return;
             }
             KwBpShelf.Changed();
-            Say(player, $"Saved {name}{(replaced ? " (replaced)" : "")}: {ship.Count} pieces, in the hammer to build");
+            Say(player, $"Saved {name}{(replaced ? " (replaced)" : "")}: {ship.Count} pieces, in the hammer to build{fitOut}");
         }
 
         private static void Build(Player player, Vector3 at)
@@ -101,7 +104,7 @@ namespace Broadside
             KwBlueprint? shaped = KwBpBuildBack.Shaped(player, blueprint, dock);
             if (shaped == null)
                 return;
-            Say(player, $"Building {name}{KwBpBuildBack.Words}: {shaped.Pieces.Count} pieces");
+            Say(player, $"Building {name}{KwBpBuildBack.Words}: {shaped.Pieces.Count} pieces{KwFitOutWords.OnDock(blueprint)}");
             KwBpJobs.Build(player, shaped, dock.Frame.position, dock.Frame.rotation);
         }
 

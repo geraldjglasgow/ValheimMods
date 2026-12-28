@@ -20,9 +20,9 @@ namespace Broadside
         private float stage, aim;
 
         /// <summary>A leaf hung under its part's holder on the ship, drawn in its part's tier.</summary>
-        public static void Hang(Transform part, KwLeafPlan leaf, KwShipOpenings openings, int number, string note, KwBiomeTier tier)
+        public static void Hang(Transform part, KwLeafPlan leaf, KwShipOpenings openings, int number, string note, KwBiomeTier tier, string saved)
         {
-            GameObject made = KwLeafSwing.Make(part, leaf, "leaf" + number, tier);
+            GameObject made = KwLeafSwing.Make(part, leaf, "leaf" + number, tier, saved);
             KwShipOpeningLeaf use = made.AddComponent<KwShipOpeningLeaf>();
             (use.openings, use.plan, use.number, use.note, use.shut) = (openings, leaf, number, note, made.transform.localRotation);
             use.stage = use.aim = openings.State(number);
@@ -42,7 +42,8 @@ namespace Broadside
             }
         }
 
-        // Toward the state the ship's ZDO holds, with the game's door sound as it starts to open or shut.
+        // Toward the state the ship's ZDO holds, with the game's door sound as it starts to open or shut; switched off once
+        // there, until the ship reads a state changed (KwShipOpenings.Wake).
         private void Update()
         {
             if (openings == null || plan == null)
@@ -50,7 +51,8 @@ namespace Broadside
             float target = openings.State(number);
             if (target != aim)
                 KwLeafSwing.Sound(transform, plan, (aim = target) != 0f);
-            if (Mathf.Approximately(stage, target))
+            enabled = !Mathf.Approximately(stage, target);
+            if (!enabled)
                 return;
             stage = Mathf.MoveTowards(stage, target, KwLeafSwing.PerSecond * Time.deltaTime);
             KwLeafSwing.Pose(transform, shut, plan, stage);

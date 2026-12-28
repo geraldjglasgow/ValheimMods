@@ -18,6 +18,9 @@ namespace Broadside
         private OperatorRig? body;
         private float weight;
 
+        /// <summary>Whether nobody hauls the cannon and the last hauler's hands are off it.</summary>
+        public bool Idle => puller == null;
+
         public void Hold(KwArm arm, Transform? left, Transform? right)
         {
             Player? now = Puller(arm);

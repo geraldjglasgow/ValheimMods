@@ -29,13 +29,18 @@ namespace Broadside
         {
             KwForm.Close();
             (plans, tool, note, told) = (planned, which, said ?? "", "");
-            KwPart part = Part(which);
-            tier = KwBiomeField.Last(part);
-            List<KwField> fields = new List<KwField> { KwBiomeField.Field(part) };
-            fields.AddRange(KwBandField.Fields(which, planned));
-            fields.AddRange(KwRailField.Fields(which));
-            string title = $"New {KwToolPieces.Label(which).ToLowerInvariant()}" + (planned.Count > 1 ? $", {planned.Count} parts" : "");
-            KwForm.Open(title, fields, values => Changed(player, values), values => Done(player, values));
+            tier = KwBiomeField.Last(Part(which));
+            KwForm.Open(Title(), Fields(), values => Changed(player, values), values => Done(player, values));
+        }
+
+        private static string Title() => $"New {KwToolPieces.Label(tool).ToLowerInvariant()}" + (plans.Count > 1 ? $", {plans.Count} parts" : "");
+
+        private static List<KwField> Fields()
+        {
+            List<KwField> fields = new List<KwField> { KwBiomeField.Field(Part(tool)) };
+            fields.AddRange(KwBandField.Fields(tool, plans));
+            fields.AddRange(KwRailField.Fields(tool));
+            return fields;
         }
 
         // The kind of part whose tier the window opens on and keeps: a railing's is the deck's (its cost only, KwRailLooks).
@@ -46,6 +51,13 @@ namespace Broadside
             if (plans.Count == 0)
                 return;
             tier = KwBiomeField.Picked(values, Part(tool));
+            if (KwBandField.Grown(values))
+            {
+                // another number of painted bands: the window again with that many rows, which reports back at once
+                KwBandField.Keep(values);
+                KwForm.Refill(Title(), Fields());
+                return;
+            }
             KwRailField.Apply(values, tool, plans);
             if (player != null)
                 Tell(player);

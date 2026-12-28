@@ -11,7 +11,7 @@ namespace Broadside
     /// A blueprint's look gathered piece by piece and combined into one mesh per material: each piece prefab's own drawn
     /// meshes (its shown renderers, every submesh with its material; a post cap in its saved keel tier, a carved head in the heads' look), or for a generated
     /// part the mesh its saved span builds (<see cref="KwSpan"/>; a deck in its tier's boards), in its saved biome tier's look (<see cref="KwBiomeLooks"/>;
-    /// a railing, tiered or not, a ladder or a mast in the plank wood, <see cref="KwRailLooks"/>), planking shifted by its place in the ship as built parts are. A mesh Unity cannot read stays apart
+    /// a railing, a ladder, a mast or a bowsprit in its tier's timber, <see cref="KwTimber"/>), planking shifted by its place in the ship as built parts are. A mesh Unity cannot read stays apart
     /// (<see cref="Loose"/>). Placed in the entry's frame: the blueprint's frame moved so the anchor is at the origin. Planking
     /// lays its hold's floor too (<see cref="KwSole"/>), in its tier's deck boards, giving way to the blueprint's low decks (<see cref="Decks"/>),
     /// and its painted bands over its strakes (<see cref="KwBandMesh"/>, in <see cref="KwPaintLooks"/>). A part's openings are
@@ -31,14 +31,16 @@ namespace Broadside
             Matrix4x4 at = Matrix4x4.TRS(piece.Position - anchor, piece.Rotation, Vector3.one);
             if (ToolOf(piece.Prefab) != null)
                 Generated(piece, at);
+            else if (KwFittedLooks.Drawn(piece) is List<(Mesh Mesh, Material Material, Matrix4x4 At)> fitted)
+                fitted.ForEach(part => Group(part.Material, part.Mesh, 0, at * part.At));
             else
-                Prefab(piece.Prefab, at, Carved(piece));
+                Prefab(piece.Prefab, KwCarvings.Placed(piece, at), Carved(piece));
         }
 
         // A post cap's look in its keel's tier (a carved head's own, else the keel's: KwTierCap.Look, its own material group);
-        // null for any other piece, which draws as its prefab does.
+        // or a stern carving's in its wood and paint (KwCarvings.Look); null for any other piece, which draws as its prefab does.
         private static Material? Carved(KwBpPiece piece) =>
-            KwCaps.Is(piece.Prefab) ? KwTierCap.Look(piece.Prefab, KwBpData.Text(piece.Data, SpanHash), KwBiomeTiers.Of(piece.Data)) : null;
+            KwCaps.Is(piece.Prefab) ? KwTierCap.Look(piece.Prefab, KwBpData.Text(piece.Data, SpanHash), KwBiomeTiers.Of(piece.Data)) : KwCarvings.Is(piece.Prefab) ? KwCarvings.Look(piece.Data) : null;
 
         // The tool a generated hull part comes from (planking, deck, rail); null for any other piece.
         private static string? ToolOf(string prefab)
@@ -120,7 +122,7 @@ namespace Broadside
             Openings(piece, tool, saved, at);
             if (KwHouses.Owns(tool) && Layered(piece, KwPartMeshes.Looks(tool, saved, KwBiomeTiers.Of(piece.Data)), at))
                 return;
-            Material? material = Carved(piece) ?? KwBiomeLooks.Of(tool, piece.Data) ?? KwPrefabs.Planks;
+            Material? material = Carved(piece) ?? KwPaintLooks.Whole(tool, saved, KwBiomeLooks.Of(tool, piece.Data) ?? KwTimber.Of(tool, piece.Data) ?? KwPrefabs.Planks);
             Mesh? mesh = KwPartMeshes.MeshFor(tool, saved, out KwDef? def, DeckHoles == null ? null : d => DeckHoles(piece, d), KwBiomeTiers.Of(piece.Data), Seat(piece));
             if (material == null || mesh == null)
                 return;
@@ -160,6 +162,8 @@ namespace Broadside
                 else
                     temporary.Add(mesh);
             }
+            if (KwSheerMesh.Of(def, paint, tier) is (Material wood, Mesh strake))
+                Own(piece, wood, strake, at);
         }
 
         // A planking part's hold floor, in its tier's deck boards and deck look, left out under the blueprint's low decks.

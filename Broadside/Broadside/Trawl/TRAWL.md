@@ -11,7 +11,7 @@ first, English words in the code).
 ## How it plays
 
 - **The winch.** "Trawl net winch" in the hammer's Misc tab (Broadside's build menu entry), after the ammunition piles,
-  at a workbench: 10 `Wood`, 6 `FineWood`, 2 `Bronze`, 12 `LeatherScraps` (Meadows and Black Forest items), given back
+  at a workbench: 10 `Wood`, 6 `FineWood`, 2 `Bronze`, 12 `LeatherScraps` (its wood in any of the docks' woods, Alt + wheel, `KwDockWoods`), given back
   when removed. Built on a launched ship's deck, which it then rides like a cannon or a crate (on land it can be built
   but does nothing). Built at the stern or a side rail facing out: its davit's arm reaches 1.5 m out from its post
   (2.4 m high), and the net is cast only when nothing of the ship is under the arm's sheave. A frame of two sleepers
@@ -27,7 +27,7 @@ first, English words in the code).
   place in the water and is pulled along, so it swings wide of a turn; every move is eased.
 - **Drag**: each net in the water adds 0.4 of the ship's own drag along it (x1.4), about 15% off its top speed (the
   speed goes as the drag's square root): a karve-like hull rowed at 4.0 m/s rows at about 3.4 with its net out.
-- **Catch**: a fish every 30 s of trawling in the band, up to 12 in the net. The band: nothing under 0.5 m/s (stopped,
+- **Catch**: a fish every 30 s of trawling in the band, up to 12 in the net, 2 more for each wood past fine wood its winch is made of (24 in timberwood; `KwTrawlWinch.Holds`). The band: nothing under 0.5 m/s (stopped,
   at anchor), rising to the full rate at 1.5 m/s, full to 4.5 m/s, then the net lifts and catches less, down to a
   quarter of the rate at 8 m/s and over. Rowing or a half sail in a light wind is trawling; full sail before a strong
   wind is not. Each fish is the game's own fish item for the biome of the water under the net, by chance (`KwTrawlFish`):
@@ -120,7 +120,7 @@ the same model scaled down (0.18 x 0.2 x 0.12 hanging at the davit), whole once 
 | Rope | 14 m out; 0.3 m with the net at the davit; whole net from 6 m |
 | Depth of the tow eye | 3.5 m slow, 1.2 m at 5 m/s and over (eased over 1.5 s); reach 45% of the rope's slow, all of it streaming; the bag drooping 20 degrees slow, 5 streaming |
 | Band | 0 under 0.5 m/s, full 1.5 to 4.5 m/s, a quarter at 8 m/s and over |
-| Catch | a fish every 30 s in the band; 12 fish a net |
+| Catch | a fish every 30 s in the band; 12 fish a net, to 24 by the winch's wood |
 | Drag | x1.4 the ship's drag along it per net (about 15% off the top speed) |
 | Water to cast | 3 m astern; the net kept 0.3 m off the floor, snagged when lifted 0.3 m more. Water the net needs under it: about 7 m at 1.5 m/s, 4.7 m at 3 m/s, 3.5 m at 4.5 m/s |
 | Winch | 1.04 x 1.06 m frame, post 2.4 m, arm 1.5 m out, drum on a 0.55 m axle, roll 0.11 to 0.23 m |

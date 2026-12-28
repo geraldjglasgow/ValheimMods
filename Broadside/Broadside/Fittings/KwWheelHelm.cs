@@ -33,6 +33,8 @@ namespace Broadside
         private float local, shown, sent, lastSend, lastWatch;
         private int misses;
         private bool steering, broken;
+        private float swing = 1f;
+        private string title = "Captain's wheel", perk = "";
 
         /// <summary>The helm: -1 full to port .. 1 full to starboard; on the helmsman's own game, his value as he turns it.</summary>
         public float Value => steering ? local : Stored;
@@ -79,6 +81,8 @@ namespace Broadside
             view.Register<ZDOID, bool>(Rpc, (sender, who, take) => Guard.Run("Broadside helm request", () => Request(sender, who, take)));
             view.Register<ZDOID, float>(TurnRpc, (sender, who, helm) => Guard.Run("Broadside helm turn", () => Turn(who, helm)));
             view.Register<bool>(ReplyRpc, (sender, granted) => Guard.Run("Broadside helm reply", () => Reply(granted)));
+            KwBiomeTier? tier = KwFitted.Saved(view.GetZDO());
+            (swing, title, perk) = (KwFitted.Swing(tier), KwFitted.Title("Captain's wheel", tier), KwFitted.Perk(KwWheel.Prefab, tier));
             shown = Stored;
             Draw();
             All.Add(this);
@@ -199,7 +203,7 @@ namespace Broadside
         {
             if (!steering)
                 return;
-            float rate = Mathf.Lerp(0.5f, 1f, Mathf.Abs(local)) * Speed * Time.deltaTime;
+            float rate = Mathf.Lerp(0.5f, 1f, Mathf.Abs(local)) * Speed * swing * Time.deltaTime;
             local = Mathf.Clamp(local + moveDir.x * rate, -1f, 1f);
         }
 
@@ -243,13 +247,13 @@ namespace Broadside
         public string GetHoverText()
         {
             string gear = KwRudderGearLook.Words(transform.position);
-            string helm = $"\nHelm: {Describe(Value * KwRudder.MaxAngle)}" + (gear.Length > 0 ? gear : "\n<color=#888888>Not linked to a rudder yet</color>");
+            string helm = $"\nHelm: {Describe(Value * KwRudder.MaxAngle)}" + (gear.Length > 0 ? gear : "\n<color=#888888>Not linked to a rudder yet</color>") + perk;
             if (steering)
-                return Localization.instance.Localize("Captain's wheel\n[<color=yellow><b>$KEY_Use</b></color>] Let go of the wheel" + helm);
+                return Localization.instance.Localize(title + "\n[<color=yellow><b>$KEY_Use</b></color>] Let go of the wheel" + helm);
             ZDOID helmsman = Helmsman;
             bool taken = !helmsman.IsNone() && Player.m_localPlayer != null && helmsman != Player.m_localPlayer.GetZDOID();
             string use = taken ? "<color=#888888>Someone has the helm</color>" : "[<color=yellow><b>$KEY_Use</b></color>] Take the helm";
-            return Localization.instance.Localize("Captain's wheel\n" + use + helm);
+            return Localization.instance.Localize(title + "\n" + use + helm);
         }
 
         public string GetHoverName() => "Captain's wheel";

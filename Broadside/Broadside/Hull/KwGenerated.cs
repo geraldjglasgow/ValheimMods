@@ -9,7 +9,7 @@ namespace Broadside
     /// A generated hull part in the world (planking, a deck or a railing that a tool built between two ribs, or a rib and
     /// a keel end): its <see cref="KwSpan"/> is read from the ZDO and its mesh built on every client, collider included,
     /// planking with its planks shifted by where it stands; planking, a deck, a keel and a rib wear their saved biome tier
-    /// (<see cref="KwBiomeDress"/>; railings the plank wood). Nothing is sent: the span and the tier travel with the ZDO.
+    /// (<see cref="KwBiomeDress"/>; railings, ladders, masts and bowsprits its timber). Nothing is sent: the span and the tier travel with the ZDO.
     /// A part whose ZDO has no span stays empty. A deck is laid as its tier's boards (<see cref="KwDeckBoards"/>; its collider
     /// one whole slab, as before boards), leaves out the openings of the hatches
     /// on it (<see cref="KwDeckHoles"/>) and builds again, on the next frame, when one comes or goes (<see cref="Recut"/>);
@@ -92,6 +92,8 @@ namespace Broadside
                 return;
             if (Tool == KwShapeTool.Keel && def != null)
                 Snaps(def);
+            if (Tool == KwSailTool.Tool || Tool == KwBowsprit.Tool)
+                KwTimber.Mark(gameObject, KwBiomeTiers.Of(zdo));
             if (Tool == KwSailTool.Tool)
                 KwSailDress.Dress(transform, zdo!.GetString(Key));
             else

@@ -22,7 +22,10 @@ namespace Broadside
         /// <summary>The name of a planking part's boxes (the hit router takes their normals in the section's plane, <see cref="KwShipHitClass"/>).</summary>
         public const string Name = "hull";
 
-        private const float Off = 0.02f, Stray = 0.035f, Piece = 0.15f, Apart = 0.12f;
+        /// <summary>How far a box's corners may lie off its plane, and its face off the drawn face round it, metres.</summary>
+        public const float Off = 0.02f, Stray = 0.035f;
+
+        private const float Piece = 0.15f, Apart = 0.12f;
         private const int Deepest = 3;
 
         /// <summary>A planking part's sides and bottom strip (its def: stations, ends at ribs), cut round its openings; shared, never changed.</summary>
@@ -39,9 +42,10 @@ namespace Broadside
             if (st.Count < 2)
                 return boxes;
             List<KwSkinBore> bores = KwSkinOpenings.Of(openings);
-            Sheet(boxes, KwSkinSheet.Side(st, 1f, before, after), KwPlanks.Lap / 2f, bores, KwOpening.Port);
-            Sheet(boxes, KwSkinSheet.Side(st, -1f, before, after), KwPlanks.Lap / 2f, bores, KwOpening.Starboard);
-            Sheet(boxes, KwSkinSheet.Keel(st, before, after), 0f, bores, "");
+            List<KwSkinBox> port = Sheet(KwSkinSheet.Side(st, 1f, before, after), KwPlanks.Lap / 2f);
+            Cut(boxes, port, bores, KwOpening.Port);
+            Cut(boxes, port.ConvertAll(b => b.Mirrored()), bores, KwOpening.Starboard);
+            Cut(boxes, Sheet(KwSkinSheet.Keel(st, before, after), 0f), bores, "");
             return boxes;
         }
 
@@ -61,10 +65,11 @@ namespace Broadside
             if (st.Count < 2 || !st.Exists(s => s.Half[1].y - s.Half[0].y > 0.01f))
                 return boxes;
             List<KwSkinBore> bores = KwSkinOpenings.Of(openings);
+            List<KwSkinBox> left = Sheet(KwSkinSheet.Side(st, 1f, below: true), KwPlanks.Lap / 2f);
             if (spec.Left.AtHull)
-                Sheet(boxes, KwSkinSheet.Side(st, 1f, below: true), KwPlanks.Lap / 2f, bores, KwOpening.RaisedLeft);
+                Cut(boxes, left, bores, KwOpening.RaisedLeft);
             if (spec.Right.AtHull)
-                Sheet(boxes, KwSkinSheet.Side(st, -1f, below: true), KwPlanks.Lap / 2f, bores, KwOpening.RaisedRight);
+                Cut(boxes, left.ConvertAll(b => b.Mirrored()), bores, KwOpening.RaisedRight);
             return boxes;
         }
 
@@ -83,22 +88,28 @@ namespace Broadside
             return kept;
         }
 
-        // A sheet's boxes, stretch by stretch: a straight run of gaps one box (KwSkinRuns), else quad by quad; each cut
-        // round the wall's openings.
-        private static void Sheet(List<KwSkinBox> boxes, KwSkinSheet sheet, float stand, List<KwSkinBore> bores, string wall)
+        // A sheet's boxes, stretch by stretch: a straight run of gaps one box (KwSkinRuns), else quad by quad; neighbours
+        // that one box serves as well joined (KwSkinMerge). A hull's two sides are each other's mirror, so one is worked out.
+        private static List<KwSkinBox> Sheet(KwSkinSheet sheet, float stand)
         {
-            List<KwSkinBox> made = new List<KwSkinBox>();
+            List<KwSkinLaid> made = new List<KwSkinLaid>();
             for (int j = sheet.Low; j + 1 < sheet.Width; j++)
             {
                 for (int i = sheet.First, n; i < sheet.Last; i += n)
                 {
                     n = KwSkinRuns.Of(sheet, i, j, stand, Off, out KwSkinBox run);
                     if (n > 1)
-                        made.Add(run);
+                        made.Add(KwSkinLaid.Run(sheet, i, j, n, run));
                     else
                         Patch(made, sheet, new KwSkinPatch(i, j, 0f, 1f, 0f, 1f), stand, 0);
                 }
             }
+            return KwSkinMerge.Of(sheet, made, stand).ConvertAll(l => l.Box);
+        }
+
+        // A wall's boxes, each cut round its openings.
+        private static void Cut(List<KwSkinBox> boxes, List<KwSkinBox> made, List<KwSkinBore> bores, string wall)
+        {
             foreach (KwSkinBox box in made)
                 boxes.AddRange(KwSkinOpenings.Cut(box, bores, wall));
         }
@@ -109,20 +120,20 @@ namespace Broadside
         /// along the strakes into strips, one up the sections along) and each half done again, never into pieces under
         /// <see cref="Piece"/>.
         /// </summary>
-        public static void Patch(List<KwSkinBox> boxes, KwSkinSheet sheet, KwSkinPatch q, float stand, int depth)
+        private static void Patch(List<KwSkinLaid> boxes, KwSkinSheet sheet, KwSkinPatch q, float stand, int depth)
         {
             Vector3 a0 = q.At(sheet, 0f, 0f), a1 = q.At(sheet, 0f, 1f), c0 = q.At(sheet, 1f, 0f), c1 = q.At(sheet, 1f, 1f);
             float along = Vector3.Distance(a0, c0) + Vector3.Distance(a1, c1), up = Vector3.Distance(a0, a1) + Vector3.Distance(c0, c1);
             bool upright = up > along, top = q.J == sheet.Width - 2 && q.T1 >= 1f;
             if (Laid(sheet, q, stand, upright ? KwSkinFit.Upright : KwSkinFit.Along, upright ? KwSkinFit.Along : KwSkinFit.Upright, top, out KwSkinBox box, out bool fits) && fits)
             {
-                boxes.Add(box);
+                boxes.Add(KwSkinLaid.Part(sheet, q, box));
                 return;
             }
             bool canAlong = along >= 4f * Piece, canUp = up >= 4f * Piece, cutUp = upright ? !canAlong && canUp : canUp;
             if (depth >= Deepest || !(cutUp ? canUp : canAlong))
             {
-                boxes.Add(box);
+                boxes.Add(KwSkinLaid.Part(sheet, q, box));
                 return;
             }
             Patch(boxes, sheet, q.Half(cutUp, false), stand, depth + 1);

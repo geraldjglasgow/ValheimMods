@@ -76,24 +76,12 @@ namespace Broadside
         /// <summary>A direction as a world vector.</summary>
         public Vector3 Dir(int dir) => dir switch { 0 => Right, 1 => Forward, 2 => -Right, _ => -Forward };
 
-        /// <summary>The direction nearest a world vector across the ground.</summary>
-        public int DirOf(Vector3 way)
-        {
-            float x = Vector3.Dot(way, Right), z = Vector3.Dot(way, Forward);
-            if (Mathf.Abs(x) >= Mathf.Abs(z))
-                return x >= 0f ? 0 : 2;
-            return z >= 0f ? 1 : 3;
-        }
-
         /// <summary>Whether a world point lies inside the square, across the ground.</summary>
         public bool Contains(Vector3 point)
         {
             Vector3 d = point - Centre;
             return Mathf.Abs(Vector3.Dot(d, Right)) <= Half && Mathf.Abs(Vector3.Dot(d, Forward)) <= Half;
         }
-
-        /// <summary>A direction's yaw in degrees (the way a piece's +z would point).</summary>
-        public float YawOf(int dir) => Yaw + dir switch { 0 => 90f, 1 => 0f, 2 => 270f, _ => 180f };
 
         /// <summary>The opposite direction.</summary>
         public static int Back(int dir) => (dir + 2) & 3;

@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace Broadside
 {
     /// <summary>
-    /// A planking part's painted bands on the dock (<see cref="KwBandMesh"/>): a "bands" holder under the part's model, one
+    /// A planking part's painted bands on the dock, and its carved strake (<see cref="KwSheerMesh"/>), (<see cref="KwBandMesh"/>): a "bands" holder under the part's model, one
     /// child per colour in its paint over the part's tier (<see cref="KwPaintLooks"/>), its planks shifted along as the
     /// part's are (<see cref="KwPlankShift"/>). Made again each time the part builds (<see cref="KwGenerated"/>), from the
     /// paint segment of its saved text, which travels in its ZDO; only drawn, so never on a dedicated server
@@ -50,6 +50,14 @@ namespace Broadside
                 MeshRenderer renderer = band.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial = look;
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            if (KwSheerMesh.Of(def, paint, tier) is (Material wood, Mesh strake))
+            {
+                meshes.Add(strake);
+                GameObject carved = new GameObject("carved_strake") { layer = gameObject.layer };
+                carved.transform.SetParent(transform, false);
+                carved.AddComponent<MeshFilter>().sharedMesh = strake;
+                carved.AddComponent<MeshRenderer>().sharedMaterial = wood;
             }
         }
 

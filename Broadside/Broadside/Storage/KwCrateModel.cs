@@ -50,6 +50,7 @@ namespace Broadside
             Icon(crate, source, bundle);
             if (KwIcons.CanRender)
                 Dress(look, chest, moving);
+            KwFarLook.Fit(crate);
             return true;
         }
 
@@ -72,15 +73,18 @@ namespace Broadside
             }
         }
 
-        // The wear states all the model; no wet look, no fragments (the chest's went with its children: WearNTear.Destroy
-        // would throw on them after refunding and before removing the piece).
-        private static void Worn(GameObject crate, GameObject look)
+        /// <summary>
+        /// The wear states all the model; no wet look, no snow, no fragments (the chest's went with its children: WearNTear.Destroy
+        /// would throw on them after refunding and before removing the piece). The sea chests' too (<see cref="KwChestModel"/>).
+        /// </summary>
+        public static void Worn(GameObject crate, GameObject look)
         {
             WearNTear? wear = crate.GetComponent<WearNTear>();
             if (wear == null)
                 return;
             wear.m_new = wear.m_worn = wear.m_broken = look;
             (wear.m_wet, wear.m_fragmentRoots) = (null, null);
+            (wear.m_snow, wear.m_snowWorn, wear.m_snowBroken) = (null, null, null);
         }
 
         private static void Icon(GameObject crate, AssetBundle source, string bundle)

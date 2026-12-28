@@ -16,21 +16,25 @@ namespace Broadside
     /// the ship's sector. With its ship not loaded here it stays where it was (parked) until the ship comes back. When its
     /// ship is gone for good (destroyed, or nowhere near for a minute with the area loaded), its owner makes it an ordinary
     /// piece again where it is: the game's support rules then take it, as any piece's.
+    /// It has no step of its own (2026-12-25: a decorated ship carries two hundred of them): aboard, the ship looks at all of
+    /// its riders in one loop (<see cref="KwShipRiders"/>: a pose written again seen the same frame, <see cref="Frame"/>;
+    /// the upkeep once a second each, in turn, <see cref="Tick"/>); parked, <see cref="KwShipRiderPark"/> does, and brings
+    /// all a ship's riders aboard together as it comes.
     /// </summary>
     public sealed class KwShipRider : MonoBehaviour
     {
         public const string ShipKey = "kw_rider", PosKey = "kw_rider_pos", RotKey = "kw_rider_rot";
         public static readonly int ShipHash = ShipKey.GetStableHashCode(), PosHash = PosKey.GetStableHashCode(), RotHash = RotKey.GetStableHashCode();
-        private const float Look = 0.5f, Keep = 1f, Metres = 1f, Degrees = 5f, Hair = 0.0005f;
+        private const float Metres = 1f, Degrees = 5f, Hair = 0.0005f;
 
         private readonly KwShipRiderMove move = new KwShipRiderMove();
-        private System.Action? moved;
+        private System.Action? moved, tick;
         private ZNetView? view;
         private WearNTear? wear;
         private ZSyncTransform? sync;
         private KwShipRiders? on;
         private bool supportWear, synced, dressed, gone;
-        private float next, missing;
+        private float missing;
 
         /// <summary>The ship's own id this piece rides.</summary>
         public long Ship { get; private set; }
@@ -61,10 +65,8 @@ namespace Broadside
 
         private void Awake() => Guard.Run("Broadside ship rider", Begin);
 
-        // Aboard as soon as the game has made the object (not while it is being made), when its ship is here.
-        private void Start() => KwShipBody.Step("Broadside ship rider", Board);
-
-        // Its record read, its support, synced transform and own body held still until it is aboard.
+        // Its record read, its support, synced transform and own body held still until it is aboard: at the end of this same
+        // frame when its ship is here, the object whole by then, with every other rider that has come in it.
         private void Begin()
         {
             (view, wear, sync) = (GetComponent<ZNetView>(), GetComponent<WearNTear>(), GetComponent<ZSyncTransform>());
@@ -81,6 +83,7 @@ namespace Broadside
             if (TryGetComponent(out Rigidbody own))
                 own.isKinematic = true;
             missing = Time.time;
+            KwShipRiderPark.Wait(this);
         }
 
         private bool Read(ZDO zdo)
@@ -93,19 +96,23 @@ namespace Broadside
 
         private void OnDestroy()
         {
+            KwShipRiderPark.Leave(this);
             if (on != null)
                 on.Forget(this);
         }
 
-        private void Update()
+        /// <summary>
+        /// One frame aboard, from its ship's loop: nothing but a compare of its ZDO's revision until the ZDO changes or
+        /// while no ease is under way (plain field reads: the loop runs over every rider every frame).
+        /// </summary>
+        public void Frame()
         {
-            if (on != null && view != null && view.GetZDO() is ZDO live && move.Due(live))
+            if (view is { m_zdo: ZDO live } && move.Due(live))
                 KwShipBody.Step("Broadside ship rider moved", moved ??= Moved);
-            if (Time.time < next)
-                return;
-            next = Time.time + (on != null ? Keep : Look);
-            KwShipBody.Step("Broadside ship rider", Tick);
         }
+
+        /// <summary>Its upkeep, once a second: its record as the ZDO has it now, and on its owner the ZDO's place.</summary>
+        public void Look() => KwShipBody.Step("Broadside ship rider", tick ??= Tick);
 
         // Its pose on the ship written again (moved about the deck by its owner): the record taken; on every other peer the
         // piece eased there from where it is drawn (the owner put it there itself).
@@ -137,11 +144,7 @@ namespace Broadside
                 return;
             if (zdo.GetLong(ShipHash, 0L) != Ship || on != null && on.Zdo == null)
                 Changed(zdo);
-            if (Ship == 0L)
-                return;
-            if (on == null)
-                Board();
-            if (zdo.IsOwner())
+            if (Ship != 0L && zdo.IsOwner())
                 Upkeep(zdo);
         }
 
@@ -153,14 +156,10 @@ namespace Broadside
                 Release();
         }
 
-        // Aboard its ship when it is in this game's scene.
-        private void Board()
+        /// <summary>Taken aboard its ship (its child at its pose already, <see cref="KwShipRiders.Take"/>).</summary>
+        public void Boarded(KwShipRiders ship)
         {
-            KwShipRiders? ship = KwShipRiders.Find(Ship);
-            if (ship == null)
-                return;
             (on, missing, gone) = (ship, Time.time, false);
-            ship.Take(this, Local, Turn);
             Rigidbody? own = GetComponent<Rigidbody>();
             if (own != null)
                 Unbody(own);
@@ -193,6 +192,8 @@ namespace Broadside
             gone |= destroyed;
             if (destroyed && view != null && view.GetZDO() is ZDO zdo && zdo.IsOwner())
                 Release();
+            else if (Ship != 0L)
+                KwShipRiderPark.Wait(this);
         }
 
         // On the owner: the ZDO's place kept with the ship; a ship gone for good, or missing a minute, lets it go.
@@ -201,7 +202,8 @@ namespace Broadside
             (Vector3 At, Quaternion Turn)? pose = on != null ? (transform.position, transform.rotation) : Followed();
             if (!pose.HasValue)
             {
-                if (KwShipRiderRules.Released(gone || KwShipRiders.Gone(Ship), Time.time - missing, AreaReady()))
+                float away = Time.time - missing;
+                if (KwShipRiderRules.Released(gone || KwShipRiders.Gone(Ship), away, away > KwShipRiderRules.Patience && AreaReady()))
                     Release();
                 return;
             }
@@ -214,7 +216,7 @@ namespace Broadside
         // Parked: where it would be on its ship as the ship's ZDO has it now (moved there too), or null when no such ship is near.
         private (Vector3 At, Quaternion Turn)? Followed()
         {
-            ZDO? ship = KwShipRiderFind.Near(Ship, transform.position);
+            ZDO? ship = KwShipRiderPark.ShipNear(Ship, transform.position);
             if (ship == null)
                 return null;
             (Vector3 at, Quaternion turn) = KwShipRiderPose.World(ship.GetPosition(), ship.GetRotation(), Local, Turn);
@@ -243,6 +245,7 @@ namespace Broadside
             if (sync != null && synced)
                 sync.enabled = true;
             Ship = 0L;
+            KwShipRiderPark.Leave(this);
             Destroy(this);
         }
     }

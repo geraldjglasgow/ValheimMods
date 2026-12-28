@@ -152,23 +152,25 @@ support searched again only when something near a ground- or rock-held piece cha
 combined meshes, far players drawn simpler (capes stilled, fewer animation updates, never hidden). Works with or
 without HighSeat on the server. Design and status in `HighSeatPlus/PLAN.md`.
 
-**Broadside**: ship building. A dry dock (keel block guides, keel blocks) and seven hull tools that make every keel,
-rib, plank run, deck, railing, ladder and multi-sail mast to the sizes typed in a small window, in seven biome looks;
-post caps, hatches and seven rudders linked to a deck tiller; a blueprint table that saves the ship on the dock, builds
+**Broadside**: ship building. A dry dock (keel block guides, keel blocks) and hull tools that make every keel,
+rib, plank run, deck, railing, ladder and multi-sail mast to the sizes typed in a small window, in all eight biomes'
+materials (Meadows to the Deep North, each faster and tougher); post caps, hatches and eight rudders linked to a deck tiller; a blueprint table that saves the ship on the dock, builds
 a saved one back onto it and shares designs through the BlueprintShelf library, and flies a build camera round the dock
 (the BuildCamera library). Designing on the dock is free. Every saved ship is also in the hammer: built on the water
 near a workbench for what its parts cost, it floats on its own hull, sails, and is steered by a helmsman at its rudder's
 tiller or a captain's wheel (his hands by the LimbIk library). Ship cannons (three sizes, iron cannonballs, black
 powder; MannedWeapons library; a cannon keeps the lay its gunner left, and Shift snaps one square into a gunport) are built
-only on a launched ship, which takes no other hammer piece but storage crates, ammunition piles (cannonballs and black
+only on a launched ship, which also takes decorations (35 of its own and the game's furniture), working fittings (harpoon mounts,
+rams, rowing benches, a tow cleat, a deck hoist), flags, storage crates and sea chests, ammunition piles (cannonballs and black
 powder, which the captain's reloads take from first), hammocks (a bed whose spawn follows the ship) and trawl net winches
 (cast astern, catch by biome, haul the fish onto the deck); the captain fires
 the broadside on the side he looks toward (U), shows shot arcs (J), and a ship panel under the minimap gives speed,
 speed against a karve, explore radius, health and the guns' reloads. Storage crates (rope-lashed, and slatted ones each with
 its own knots and stains) are built on land or aboard a launched ship; a cargo crane on land (levers, crank and gears the
 operator's hands work) lifts every crate, onto and off ships and the game's cart (which carries crates instead of storage),
-and a crate dropped from over 2 m breaks and spills. A dock tool builds level piers on pilings in wood, core wood or fine
-wood; 34 dockside decorations and an auto-decorate tool that fills an area round docks and paths. Named Keelwright until 2026-10-26 (internal ids
+and a crate dropped from over 2 m breaks and spills. A dock tool builds level piers on pilings in nine
+woods; 50 dockside decorations in the same woods and an auto-decorate tool that fills an area round docks and paths. A launched
+ship is saved with everything aboard at its helm. Named Keelwright until 2026-10-26 (internal ids
 stay `KW_`/`kw_`; cannons and their items `BS_`/`bs_`). Built as a prototype in AssetLab and moved out on 2026-10-24
 (the cannons followed from AssetLab's bench on 2026-10-26); the prototype's other fittings stay
 archived, uncompiled, in `AssetLab/AssetLab/Keelwright/`. Required on the server and every client. Code map and rules

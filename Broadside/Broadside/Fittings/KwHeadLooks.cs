@@ -19,7 +19,7 @@ namespace Broadside
         private const float Gloss = 0.15f;
 
         // Each tier's tint over the atlas: Meadows' light wood, Black Forest's warmer and darker, the Swamp's grey-brown, the
-        // Mountains' weathered grey, the Plains' tarred brown, Yggdrasil's red-brown, Ashlands' blackwood.
+        // Mountains' weathered grey, the Plains' tarred brown, Yggdrasil's red-brown, Ashlands' blackwood, the Deep North's peach timberwood.
         private static readonly Dictionary<string, Color> Tints = new Dictionary<string, Color>
         {
             ["meadows"] = new Color(1f, 0.88f, 0.7f),
@@ -29,6 +29,7 @@ namespace Broadside
             ["plains"] = new Color(0.58f, 0.44f, 0.32f),
             ["mistlands"] = new Color(0.5f, 0.38f, 0.35f),
             ["ashlands"] = new Color(0.22f, 0.19f, 0.18f),
+            ["deepnorth"] = new Color(1.12f, 0.86f, 0.76f),
         };
 
         private static readonly Dictionary<string, Material> made = new Dictionary<string, Material>();

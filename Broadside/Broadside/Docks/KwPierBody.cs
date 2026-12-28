@@ -19,7 +19,10 @@ namespace Broadside
         public static void Make(Transform piece, KwPierSpec spec, KwPierKind kind, KwPierGaps gaps)
         {
             float cap = -kind.CapFoot;
-            Box(piece, "deck", new Vector3(0f, -cap * 0.5f, spec.Length * 0.5f), new Vector3(spec.Width, cap, spec.Length));
+            GameObject deck = Box(piece, "deck", new Vector3(0f, -cap * 0.5f, spec.Length * 0.5f), new Vector3(spec.Width, cap, spec.Length));
+            // the game has no footsteps of its own for timberwood: they sound as on any other wood
+            if (kind.Wear == WearNTear.MaterialType.Timberwood)
+                deck.AddComponent<FootStepCollider>().m_material = FootStep.GroundMaterial.Wood;
             Curbs(piece, spec, kind, gaps);
             for (int i = 0; i < spec.Stations; i++)
                 Pilings(piece, spec, kind, i);
@@ -65,12 +68,13 @@ namespace Broadside
             }
         }
 
-        private static void Box(Transform piece, string name, Vector3 centre, Vector3 size)
+        private static GameObject Box(Transform piece, string name, Vector3 centre, Vector3 size)
         {
             GameObject part = new GameObject("bs_pier_" + name) { layer = piece.gameObject.layer };
             part.transform.SetParent(piece, false);
             BoxCollider box = part.AddComponent<BoxCollider>();
             (box.center, box.size) = (centre, size);
+            return part;
         }
 
         // Inactive children tagged as the game's snap points are, named as its corners are on the build hud.

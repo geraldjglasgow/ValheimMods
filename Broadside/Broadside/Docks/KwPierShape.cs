@@ -13,7 +13,8 @@ namespace Broadside
     /// this one's with no lip), each run of it ended square or, a log, capped. Core wood's joists, caps, pilings and curbs
     /// are round logs. The seed decides every joint and texture place, so every peer builds the same. Plain wood is the
     /// rough, cheap tier and is built its own way (<see cref="KwPierRough"/>: uneven, crooked boards, pole pilings, rope
-    /// lashings, an odd curb); core wood and fine wood are built here. Plain geometry; the colliders are
+    /// lashings, an odd curb); core wood and fine wood are built here; the later materials by a style of their own
+    /// (<see cref="KwPierStyle"/>). Plain geometry; the colliders are
     /// <see cref="KwPierBody"/>'s.
     /// </summary>
     public static class KwPierShape
@@ -26,6 +27,11 @@ namespace Broadside
         /// <summary>A section's timbers into the mesh, its curbs left out where the gaps say (none given: curbs all along).</summary>
         public static void Build(KwPierMesh mesh, KwPierSpec spec, KwPierKind kind, KwPierGaps? gaps = null)
         {
+            if (kind.Style != null)
+            {
+                kind.Style.Dock(new KwPierDraft(mesh, spec, kind, gaps ?? KwPierGaps.None));
+                return;
+            }
             if (kind == KwPierKinds.Wood)
             {
                 KwPierRough.Build(mesh, spec, kind, gaps ?? KwPierGaps.None);

@@ -88,7 +88,7 @@ namespace Broadside
         // snapped onto the new outline (dropped when none is near).
         private static KwRoofRail Laid(KwStackPart rail, KwCabinAt was, KwCabinAt set, List<KwRoofSegment> edges, Vector3 origin)
         {
-            KwRoofRail old = rail.RoofRail!, laid = new KwRoofRail(old.Spacing, old.On, edges, new List<Vector2>());
+            KwRoofRail old = rail.RoofRail!, laid = new KwRoofRail(old.Spacing, old.On, edges, new List<Vector2>()) { Paint = old.Paint };
             KwStackFrame from = new KwStackFrame(rail.Position, was.Frame.Forward), to = new KwStackFrame(origin, set.Frame.Forward);
             foreach (Vector2 gap in old.Gaps)
             {

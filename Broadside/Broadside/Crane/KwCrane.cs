@@ -16,6 +16,10 @@ namespace Broadside
     public sealed class KwCrane : MonoBehaviour, Interactable, Hoverable, IDoodadController
     {
         public const string Label = "Cargo crane";
+
+        /// <summary>Its name on the hover, set on the prefab (the deck hoist's its own, <see cref="KwHoists"/>).</summary>
+        public string Title = Label;
+
         private const float UseRange = 5f, Reach = 3f, SendEvery = 0.1f;
         private static readonly Vector3 Detach = new Vector3(0f, 0.2f, -0.9f);
 
@@ -52,6 +56,7 @@ namespace Broadside
                 enabled = false;
                 return;
             }
+            local.Most = rig.MostSlide;
             Lift = new KwCraneLift(this, view, rig);
             view.Register<ZDOID, bool>(KwCargo.OperateRpc, (sender, who, take) => Guard.Run("Broadside crane request", () => Request(sender, who, take)));
             view.Register<bool>(KwCargo.OperateReplyRpc, (sender, granted) => Guard.Run("Broadside crane reply", () => Reply(granted)));
@@ -262,7 +267,7 @@ namespace Broadside
 
         public string GetHoverText() => Localization.instance.Localize(KwCraneText.Hover(this));
 
-        public string GetHoverName() => Label;
+        public string GetHoverName() => Title;
 
         public float GetHoverOffset() => 0f;
     }

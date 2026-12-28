@@ -57,9 +57,10 @@ namespace Broadside
         private static bool Mast(KwSeaRigSession s, KwMastSpec? mast)
         {
             Begin(s);
-            KwSailTool.Elsewhere = spec => KwSeaRigGhost.Mast(s.Ship, s.Piece(spec.ToString()), s.Index);
+            KwSailTool.Elsewhere = spec => KwSeaRigGhost.Mast(s.Ship, s.Spar(spec.ToString(), KwSailForm.Timber), s.Index);
             KwSailForm.Extra = s.Index >= 0 ? KwSeaWindow.RemoveRow(() => Remove(s)) : null;
-            Action<KwMastSpec?> done = made => End(s, made != null ? s.Piece(made.ToString()) : null);
+            Action<KwMastSpec?> done = made => End(s, made != null ? s.Spar(made.ToString(), KwSailForm.Timber) : null);
+            KwSailForm.Timber = s.Tier;
             if (mast == null)
                 KwSailForm.Open(done);
             else
@@ -72,10 +73,11 @@ namespace Broadside
         {
             Begin(s);
             KwBowspritForm.StayElsewhere = () => KwJibStay.InBlueprint(s.Ship.Blueprint, new KwBpPiece(KwBowsprit.Made, s.At, s.Turn, new List<KwBpValue>()));
-            KwBowspritTool.Elsewhere = (now, stay) => KwSeaRigGhost.Sprit(s.Ship, s.Piece(now.ToString()), now, stay);
+            KwBowspritTool.Elsewhere = (now, stay) => KwSeaRigGhost.Sprit(s.Ship, s.Spar(now.ToString(), KwBowspritForm.Timber), now, stay);
             KwBowspritForm.Extra = s.Index >= 0 ? KwSeaWindow.RemoveRow(() => Remove(s)) : null;
             KwSite site = new KwSite(s.At, s.Turn, false, body);
-            Action<KwBowsprit?> done = made => End(s, made.HasValue ? s.Piece(made.Value.ToString()) : null);
+            Action<KwBowsprit?> done = made => End(s, made.HasValue ? s.Spar(made.Value.ToString(), KwBowspritForm.Timber) : null);
+            KwBowspritForm.Timber = s.Tier;
             if (spec == null)
                 KwBowspritForm.Open(site, done);
             else
@@ -157,6 +159,13 @@ namespace Broadside
             KwBpPiece? old = Old;
             return old != null && old.Prefab == Prefab ? KwSeaPiece.With(old, text, tier) : KwSeaPiece.Make(Prefab, At, Turn, text, tier);
         }
+
+        /// <summary>The old piece's tier; Meadows for a new one or one saving none.</summary>
+        public KwBiomeTier Tier => Old != null ? KwBiomeTiers.Of(Old.Data) : KwBiomeTiers.Meadows;
+
+        /// <summary>A mast or bowsprit of a text and timber; one that saved no tier and stays Meadows still saves none (so unchanged reads as unchanged).</summary>
+        public KwBpPiece Spar(string text, KwBiomeTier timber) =>
+            Piece(text, Old != null && !KwSeaPiece.Tiered(Old) && timber == KwBiomeTiers.Meadows ? null : timber);
 
         /// <summary>The old piece's renderers on this screen: its rig look and its fitting (sails, ropes, jibs).</summary>
         public List<Renderer> Renderers()

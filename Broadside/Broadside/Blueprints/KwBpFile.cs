@@ -12,10 +12,17 @@ namespace Broadside
     /// by kind, <c>s</c> strings, <c>i</c> ints and <c>f</c> floats, each an object of key (a name, or "#hash") to value.
     /// A piece whose prefab the game does not have (one the kit no longer makes) is left out as the file is read, and the
     /// log says so once for each blueprint; a ship read stern first is turned round, bow at +z (<see cref="KwBpBow"/>).
+    /// A ship saved with what was built aboard it has a second list of the same rows after its pieces, <c>fitout</c>
+    /// (<see cref="KwBlueprint.FitOut"/>); a file without one, and every file saved before, reads and writes as it did, and a
+    /// version that does not know the list passes over it.
     /// </summary>
     public static class KwBpFile
     {
         public const int Format = 1;
+        private const string FitOut = "fitout";
+
+        /// <summary>The most pieces a fit-out is read with (a shared file is anyone's): the rest are left out.</summary>
+        public const int MostFitOut = 1000;
         private const string FrameNote = "Unity axes of the dock's aft section: x right, y up, z forward; metres from its origin on the ground at its aft end";
         private static readonly HashSet<string> Told = new HashSet<string>();
 
@@ -24,9 +31,21 @@ namespace Broadside
             StringBuilder s = new StringBuilder("{\n  \"name\": ").Append(KwBpJson.Quote(blueprint.Name));
             s.Append(",\n  \"format\": ").Append(Format).Append(",\n  \"frame\": ").Append(KwBpJson.Quote(FrameNote));
             s.Append(",\n  \"pieces\": [");
-            for (int i = 0; i < blueprint.Pieces.Count; i++)
-                s.Append(i == 0 ? "\n    " : ",\n    ").Append(Row(blueprint.Pieces[i]));
-            return s.Append("\n  ]\n}\n").ToString();
+            Rows(s, blueprint.Pieces);
+            s.Append("\n  ]");
+            if (blueprint.FitOut.Count > 0)
+            {
+                s.Append(",\n  \"").Append(FitOut).Append("\": [");
+                Rows(s, blueprint.FitOut);
+                s.Append("\n  ]");
+            }
+            return s.Append("\n}\n").ToString();
+        }
+
+        private static void Rows(StringBuilder s, List<KwBpPiece> pieces)
+        {
+            for (int i = 0; i < pieces.Count; i++)
+                s.Append(i == 0 ? "\n    " : ",\n    ").Append(Row(pieces[i]));
         }
 
         public static KwBlueprint Read(string name, string text)
@@ -51,6 +70,11 @@ namespace Broadside
             KwBlueprint blueprint = new KwBlueprint(name);
             foreach (object? row in rows)
                 blueprint.Pieces.Add(Piece(row as Dictionary<string, object?> ?? throw new FormatException("a piece is not an object")));
+            foreach (object? row in Get(root, FitOut) as List<object?> ?? new List<object?>())
+            {
+                if (blueprint.FitOut.Count < MostFitOut && row is Dictionary<string, object?> piece)
+                    blueprint.FitOut.Add(Piece(piece));
+            }
             return blueprint;
         }
 

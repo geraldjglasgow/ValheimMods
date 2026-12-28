@@ -19,7 +19,7 @@ namespace Broadside
     {
         public const string PluginGuid = "milkyteam.broadside";
         public const string PluginName = "Broadside";
-        public const string PluginVersion = "0.8.0";
+        public const string PluginVersion = "0.9.0";
 
         private void Awake()
         {
@@ -44,7 +44,7 @@ namespace Broadside
         /// <summary>
         /// The pieces, items and the ship, made whenever the network scene wakes, in this order: Broadside's own pieces first
         /// (the plank wood and the rope the others wear), then the cannons, crates, piles, the hammock, the net winch, the dockside
-        /// decorations, the Auto-decorate tool, the Dock tool and its docks, the cargo crane and the repair kit.
+        /// decorations, the Auto-decorate tool, the Dock tool and its docks, the cargo crane, the repair kit, the fittings built aboard, the ship decorations and the flags.
         /// </summary>
         private static void InstallPieces(Harmony harmony)
         {
@@ -59,6 +59,9 @@ namespace Broadside
             KwPierPrefabs.Install(harmony);
             KwCargoPrefabs.Install(harmony);
             KwRepairKit.Install(harmony);
+            KwAboard.Install(harmony);
+            KwDecos.Install(harmony);
+            KwFlags.Install(harmony);
         }
 
         /// <summary>Applies every patch class on its own so one failure is logged and the others still apply.</summary>

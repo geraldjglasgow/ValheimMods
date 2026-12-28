@@ -13,7 +13,8 @@ namespace Broadside
     /// when positive, back when negative, at most <see cref="MaxLean"/>; drawn only by the styles that lean,
     /// <see cref="KwCapStyle.Leans"/>) and which way it looks: "out" along the keel past its post, or "in" board. A text
     /// saved before lean and facing ("cap|style|width|depth|length") reads as lean 0, facing out; a lean or facing that does
-    /// not read is taken as those too, and anything after them is left alone. Its biome tier is its keel's, in the ZDO beside
+    /// not read is taken as those too; a painted cap has its colour's name after them ("...|out|gold", <see cref="KwPaint"/>), and
+    /// anything else there is left alone. Its biome tier is its keel's, in the ZDO beside
     /// it (<see cref="KwBiomeTiers.Key"/>). An old hammer cap (<see cref="KwCaps.Prefix"/>) reads as one of its style at its
     /// post's section (<see cref="Old"/>). Kit axes: the origin on the middle of the post's top, x outward along the keel.
     /// </summary>
@@ -23,7 +24,7 @@ namespace Broadside
         public const float MinLength = 0.5f, MaxLength = 2f, MinBase = 0.03f, MaxBase = 3f, MaxLean = 35f;
         private const string Tag = "cap", Out = "out", In = "in";
 
-        public KwCapSpec(string style, float width, float depth, float length, float lean = 0f, bool inboard = false)
+        public KwCapSpec(string style, float width, float depth, float length, float lean = 0f, bool inboard = false, int paint = -1)
         {
             Style = KwCaps.Find(style ?? "") != null ? style! : KwCaps.Styles[0].Id;
             (Width, Depth) = (Mathf.Clamp(width, MinBase, MaxBase), Mathf.Clamp(depth, MinBase, MaxBase));
@@ -31,7 +32,14 @@ namespace Broadside
             float leans = Mathf.Clamp(lean, -MaxLean, MaxLean);
             Lean = leans == 0f ? 0f : leans;
             Inboard = inboard;
+            painted = paint + 1;
         }
+
+        // One more than the palette's place, so a spec never set is bare wood.
+        private readonly int painted;
+
+        /// <summary>Its paint's place in the palette (<see cref="KwPaint"/>, the gilding too); -1 for bare wood.</summary>
+        public int Paint => painted - 1;
 
         public string Style { get; }
 
@@ -58,9 +66,13 @@ namespace Broadside
         public static KwCapSpec On(string style, KwKeelBody keel, float length) => new KwCapSpec(style, keel.PostHalf * 2f, keel.PostDepth, length);
 
         /// <summary>The same cap on another base, or stretched otherwise, its lean and facing kept.</summary>
-        public KwCapSpec With(string style, float width, float depth, float length) => new KwCapSpec(style, width, depth, length, Lean, Inboard);
+        public KwCapSpec With(string style, float width, float depth, float length) => new KwCapSpec(style, width, depth, length, Lean, Inboard, Paint);
 
-        public override string ToString() => string.Join("|", Tag, Style, F(Width), F(Depth), F(Length), F(Lean), Inboard ? In : Out);
+        /// <summary>Its text, its paint after it when it has any (a cap in bare wood writes the text it always did).</summary>
+        public override string ToString() => Paint >= 0 ? Shape + "|" + KwPaint.Names[Paint] : Shape;
+
+        /// <summary>Its text without its paint: all its mesh is made from.</summary>
+        public string Shape => string.Join("|", Tag, Style, F(Width), F(Depth), F(Length), F(Lean), Inboard ? In : Out);
 
         /// <summary>A cap from its saved text; false when it does not read or its base or length is past the limits.</summary>
         public static bool TryParse(string text, out KwCapSpec spec)
@@ -70,7 +82,7 @@ namespace Broadside
             if (p.Length < 5 || p[0] != Tag || KwCaps.Find(p[1]) == null || !Num(p[2], out float width) || !Num(p[3], out float depth) || !Num(p[4], out float length))
                 return false;
             float lean = p.Length > 5 && Num(p[5], out float read) ? read : 0f;
-            spec = new KwCapSpec(p[1], width, depth, length, lean, p.Length > 6 && p[6] == In);
+            spec = new KwCapSpec(p[1], width, depth, length, lean, p.Length > 6 && p[6] == In, p.Length > 7 ? KwPaint.IndexOf(p[7]) : -1);
             return Within(width, MinBase, MaxBase) && Within(depth, MinBase, MaxBase) && Within(length, MinLength, MaxLength);
         }
 

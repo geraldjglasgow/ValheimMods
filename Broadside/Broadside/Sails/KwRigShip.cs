@@ -55,6 +55,12 @@ namespace Broadside
         /// <summary>Every place a rope may tie on, every <see cref="KwRigEdges.Step"/> along each side of the hull and of each roof.</summary>
         public List<KwRigEdge> Edges { get; }
 
+        /// <summary>The other masts' sails along the ship, whose booms swing (<see cref="KwFanBoom.Swept"/>), each with its mast's frame.</summary>
+        internal List<(KwAnchorPose Mast, KwSailLayout Sail)> Booms { get; } = new List<(KwAnchorPose Mast, KwSailLayout Sail)>();
+
+        /// <summary>Where the other masts stand, and whether each has a sail along the ship (its climbable shrouds then lead forward).</summary>
+        internal List<(Vector3 Foot, bool Boom)> Masts { get; } = new List<(Vector3 Foot, bool Boom)>();
+
         /// <summary>What a rope must keep out of.</summary>
         public List<KwAnchorSolid> Solids { get; } = new List<KwAnchorSolid>();
 
@@ -118,7 +124,14 @@ namespace Broadside
         private void Mast(KwAnchorPose pose, KwMastSpec mast)
         {
             Solids.Add(new KwAnchorColumn("a mast", pose.Out(Vector3.zero), mast.Mast, KwSailLayout.RadiusOf(mast.Mast) + 0.03f));
-            KwRigSails.Add(Solids, pose, KwSailLayout.Of(mast));
+            List<KwSailLayout> sails = KwSailLayout.Of(mast);
+            KwRigSails.Add(Solids, pose, sails);
+            Masts.Add((pose.Out(Vector3.zero), sails.Exists(s => !s.Square)));
+            foreach (KwSailLayout s in sails)
+            {
+                if (!s.Square)
+                    Booms.Add((pose, s));
+            }
         }
     }
 }

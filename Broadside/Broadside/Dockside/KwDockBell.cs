@@ -20,10 +20,13 @@ namespace Broadside
     public sealed class KwDockBell : MonoBehaviour, Hoverable, Interactable
     {
         public const string PartName = "bell";
-        private const string Rpc = "BS_dock_bell_ring", Name = "Signal bell";
+        private const string Rpc = "BS_dock_bell_ring";
         private const float Cooldown = 3f, Gap = 1f, Swing = 32f, Period = 1.8f, Decay = 1.6f, Ease = 0.3f, Length = 7f;
         private const float Pitch = 1.5f, Loudness = 0.45f, SoundLife = 20f;
         private static readonly string[] Sounds = { "sfx_fader_bell", "sfx_metal_blocked" };
+
+        /// <summary>Its name on the hover (the ship's bell has its own, <see cref="KwDecoBell"/>); set on the bench copy.</summary>
+        public string Label = "Signal bell";
 
         private ZNetView? view;
         private Transform? bell;
@@ -62,9 +65,9 @@ namespace Broadside
 
         public bool UseItem(Humanoid user, ItemDrop.ItemData item) => false;
 
-        public string GetHoverText() => Localization.instance.Localize($"{Name}\n[<color=yellow><b>$KEY_Use</b></color>] Ring");
+        public string GetHoverText() => Localization.instance.Localize($"{Label}\n[<color=yellow><b>$KEY_Use</b></color>] Ring");
 
-        public string GetHoverName() => Name;
+        public string GetHoverName() => Label;
 
         public float GetHoverOffset() => 0f;
 

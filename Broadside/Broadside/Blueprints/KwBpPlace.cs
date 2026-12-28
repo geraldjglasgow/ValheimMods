@@ -41,7 +41,7 @@ namespace Broadside
                 return Say(player, "The ship could not be made (the log says why)");
             if (!ZoneSystem.instance.GetGlobalKey(piece.FreeBuildKey()))
                 KwBpCost.Take(player, entry.Rest);
-            Say(player, $"{entry.Blueprint.Name} is on the water");
+            Say(player, $"{entry.Blueprint.Name} is on the water{KwFitOutWords.Launched(entry.Blueprint)}");
             return true;
         }
 

@@ -164,11 +164,12 @@ namespace Broadside
         /// <summary>The step along a rope, its clearance, and how much of it at its foot and its top is not tested.</summary>
         public const float Step = 0.1f, Rope = 0.03f, Foot = 0.25f, Head = 0.35f;
 
-        public static bool Clear(KwRigShip ship, Vector3 top, Vector3 end)
+        /// <summary>Whether a rope is clear; tested every so far along it, more roughly for a first look at many places.</summary>
+        public static bool Clear(KwRigShip ship, Vector3 top, Vector3 end, float step = Step)
         {
             float length = (top - end).magnitude, sag = KwSailRigging.SagOf(length);
             List<KwAnchorSolid> near = ship.Near(top, end, Rope + sag);
-            for (float d = Foot; d < length - Head; d += Step)
+            for (float d = Foot; d < length - Head; d += step)
             {
                 Vector3 p = KwSailRigging.Hanging(top, end, 1f - d / length, sag);
                 foreach (KwAnchorSolid solid in near)

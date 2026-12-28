@@ -12,12 +12,12 @@ namespace Broadside
     /// cannonball (<c>BS_CannonballFlametal</c>) is for the large cannon: a bigger ball of flametal cast round a grausten
     /// core, its seam still glowing, four cast at the black forge from one flametal and two grausten. The balls fly in
     /// the cannons' shots wearing these models, and the same shapes are drawn going in at a breech as a cannon is loaded
-    /// (<see cref="KwCannonWork"/>). Only the stone and iron balls are crafted for now (<see cref="KwTiers.Offered"/>); the
-    /// flametal one is still made, so a world's stacks of it load.
+    /// (<see cref="KwCannonWork"/>). The bloodgold cannonball (<c>BS_CannonballGold</c>) is the Deep North's, for its cannon,
+    /// bursting in frost.
     /// </summary>
     public sealed class KwCannonballs : IKwItemSet
     {
-        public const string Stone = "BS_CannonballStone", Iron = "BS_CannonballIron", Flametal = "BS_CannonballFlametal", AmmoType = "$bs_ammo_cannonball";
+        public const string Stone = "BS_CannonballStone", Iron = "BS_CannonballIron", Flametal = "BS_CannonballFlametal", Gold = "BS_CannonballGold", AmmoType = "$bs_ammo_cannonball";
 
         /// <summary>The balls' radii (stone shot fills the same bore as iron).</summary>
         public const float StoneRadius = 0.065f, IronRadius = 0.065f, FlametalRadius = 0.095f;
@@ -34,6 +34,17 @@ namespace Broadside
             flametal.Cost.AddRange(new[] { ("FlametalNew", 1), ("Grausten", 2) });
             Vector3 middle = new Vector3(0f, 0f, FlametalRadius);
             yield return flametal.Part(KwLook.Flametal, b => FlametalBall(b, middle)).Part(KwLook.Ember, b => Seam(b, middle));
+            yield return GoldShot(middle);
+        }
+
+        // The bloodgold ball: the flametal one's size, a cold seam round a frostcore.
+        private static KwItemDef GoldShot(Vector3 middle)
+        {
+            KwItemDef gold = Ball(Gold, "Bloodgold cannonball", KwTiers.DeepNorth, 2f,
+                "A heavy ball of bloodgold cast round a sliver of frostcore, for the bloodgold cannon. Each shot takes one ball and black powder.");
+            gold.Amount = 12;
+            gold.Cost.AddRange(new[] { ("Gold", 2), ("FrostCore", 1), ("Grausten", 4) });
+            return gold.Part(KwLook.Bloodgold, b => FlametalBall(b, middle)).Part(KwLook.Eitr, b => Seam(b, middle));
         }
 
         // Stone shot: drawn in the stone's stand-in look and given the game's stone as its last touch (KwStone), before its

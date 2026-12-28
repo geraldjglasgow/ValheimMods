@@ -40,7 +40,7 @@ namespace Broadside
             trim.Hold();
             ship.UpdateControlls(dt);
             ship.UpdateSail(dt, controlled);
-            trim.UpdateRudder(ship, dt, controlled);
+            ship.UpdateRudder(dt, controlled);
             if (ship.m_nview != null && !ship.m_nview.IsOwner())
                 return;
             ship.UpdateUpsideDmg(dt);

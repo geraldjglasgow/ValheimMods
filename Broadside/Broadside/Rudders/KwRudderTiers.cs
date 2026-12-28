@@ -4,23 +4,19 @@ using UnityEngine;
 namespace Broadside
 {
     /// <summary>
-    /// The seven rudders, one a biome, in the order a player reaches the biomes; and a rudder prefab's tier by name. All seven
-    /// are registered, so a rudder built or saved in any of them loads, draws, steers and costs; only the Meadows and Black
-    /// Forest rudders are in the hammer for now (<see cref="Offered"/>).
+    /// The eight rudders, one a biome, in the order a player reaches the biomes; and a rudder prefab's tier by name. All are in
+    /// the hammer (<see cref="Offered"/>; the first two alone until 2026-12-25).
     /// </summary>
     public static class KwRudderTiers
     {
         public static IReadOnlyList<KwRudderTier> All { get; } = new[]
         {
             KwRudderTierMeadows.Tier, KwRudderTierBlackForest.Tier, KwRudderTierSwamp.Tier, KwRudderTierMountains.Tier,
-            KwRudderTierPlains.Tier, KwRudderTierMistlands.Tier, KwRudderTierAshlands.Tier,
+            KwRudderTierPlains.Tier, KwRudderTierMistlands.Tier, KwRudderTierAshlands.Tier, KwRudderTierDeepNorth.Tier,
         };
 
-        /// <summary>
-        /// The rudders the hammer offers: Meadows and Black Forest (the user's words, 2026-10-26: "We should not have any of
-        /// the higher tier stuff yet, only meadows and Black Forest compatible items"); the others stay registered, out of it.
-        /// </summary>
-        public static IReadOnlyList<KwRudderTier> Offered { get; } = new[] { KwRudderTierMeadows.Tier, KwRudderTierBlackForest.Tier };
+        /// <summary>The rudders the hammer offers: all of them.</summary>
+        public static IReadOnlyList<KwRudderTier> Offered => All;
 
         /// <summary>Whether a prefab is a rudder kept out of the hammer: registered for those built or saved, not offered.</summary>
         public static bool Held(string prefab)

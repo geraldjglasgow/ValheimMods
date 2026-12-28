@@ -33,6 +33,7 @@ namespace Broadside
             KwBpHull hull = KwBpHull.Measure(blueprint);
             KwBlueprint kept = new KwBlueprint(blueprint.Name);
             kept.Pieces.AddRange(blueprint.Pieces.FindAll(p => On(hull, p.Position)));
+            kept.FitOut.AddRange(blueprint.FitOut);
             return kept;
         }
 

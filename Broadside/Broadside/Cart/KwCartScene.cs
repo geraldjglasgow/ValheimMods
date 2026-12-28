@@ -14,7 +14,7 @@ namespace Broadside
     /// destroys its object, so they are never destroyed with it as its children (the game would then keep them as objects it
     /// has and never make them again). The game lets go of an object three ways, each before Unity destroys it at the frame's
     /// end: <c>ZNetScene.Destroy</c> (removed or broken: its ZDO destroyed when this game owns it), <c>ZNetScene.OnZDODestroyed</c>
-    /// (destroyed by another game) and <c>ZNetScene.RemoveObjects</c> (out of range: unloaded, its ZDO kept). The crates stay
+    /// (destroyed by another game) and <c>ZNetScene.RemoveObjects</c> (out of range: unloaded, its ZDO kept; <see cref="KwCarrierUnload"/>). The crates stay
     /// where they are (parked) and board again when the cart is loaded; when it was destroyed, each crate's owner makes it a
     /// free crate, which comes down where it is (<see cref="KwCartRider.Release"/>).
     /// </summary>
@@ -65,19 +65,11 @@ namespace Broadside
                 Run(bed, true);
         }
 
-        // After the game let go of the carts out of range (their ZDOs reset, their objects destroyed at the frame's end).
-        [HarmonyPatch(typeof(ZNetScene), "RemoveObjects"), HarmonyPostfix]
-        private static void Unloaded()
+        /// <summary>A cart going out of range, about to be destroyed (<see cref="KwCarrierUnload"/>): its crates let go first.</summary>
+        public static void Unloading(ZNetView view)
         {
-            if (KwCartBed.Carried == 0)
-                return;
-            IReadOnlyList<KwCartBed> beds = KwCartBed.Loaded;
-            for (int i = beds.Count - 1; i >= 0; i--)
-            {
-                KwCartBed bed = beds[i];
-                if (bed != null && bed.Riders.Count > 0 && bed.Zdo == null)
-                    Run(bed, false);
-            }
+            if (KwCartBed.Carried > 0 && view.TryGetComponent(out KwCartBed bed) && bed.Riders.Count > 0)
+                Run(bed, false);
         }
 
         private static void Run(KwCartBed bed, bool destroyed)

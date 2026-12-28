@@ -29,7 +29,7 @@ namespace Broadside
         private static readonly List<GameObject> built = new List<GameObject>();
         private static bool made;
 
-        /// <summary>The recipe, given back when it is removed: Meadows and Black Forest things only (CLAUDE.md, Rules).</summary>
+        /// <summary>The recipe, given back when it is removed; its wood in any of the docks' (<see cref="KwDockWoods"/>), its posts and bars with it.</summary>
         public static readonly (string Item, int Amount)[] Cost = { ("Wood", 6), ("DeerHide", 2), ("LeatherScraps", 2) };
 
         /// <summary>The hammock piece, once made.</summary>
@@ -63,6 +63,7 @@ namespace Broadside
             Configure(copy.GetComponent<Piece>());
             KwHammockModel.Wear(copy);
             copy.AddComponent<KwHammock>();
+            KwDockWood.Fit(copy, KwDockWoods.Def(Prefab));
             built.Add(copy);
             Log.Info($"Broadside: the hammock built ({KwIcons.RenderAll(built, KwHammockShape.Stamp)} icon rendered).");
         }

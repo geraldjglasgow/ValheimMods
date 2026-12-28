@@ -11,7 +11,7 @@ namespace Broadside
     /// The sails are always placed to fit the mast (<see cref="KwSailFit"/>), the same on every peer from the text alone. A
     /// sail saved alone before masts carried several ("sail|shape|mast|width|height|cloth") reads as a mast with that one
     /// sail, where it was. After the sails come what else the mast carries (<see cref="KwMastTops"/>: "nest,height",
-    /// "top,square,height", "pennant,colour"); a mast saved before them carries none.
+    /// "top,square,height", "pennant,colour", "rigging,climbable"); a mast saved before them carries none.
     /// </summary>
     public sealed class KwMastSpec
     {
@@ -35,7 +35,7 @@ namespace Broadside
         /// <summary>What placing the sails had to change to make them fit (a sail cut, the mast raised); empty when nothing.</summary>
         public string Note { get; }
 
-        /// <summary>Its crow's nest, fighting top and pennant (<see cref="KwMastTops"/>), their heights kept on the mast.</summary>
+        /// <summary>Its crow's nest, fighting top, pennant and rigging (<see cref="KwMastTops"/>), their heights kept on the mast.</summary>
         public KwMastTops Tops { get; }
 
         /// <summary>The same mast and sails carrying these platforms and pennant, their heights kept on the mast.</summary>

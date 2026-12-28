@@ -28,6 +28,9 @@ namespace Broadside
         private LineRenderer? rope;
         private readonly Vector3[] ropePoints = new Vector3[4];
 
+        /// <summary>How far the boom slides out from rest, set on the prefab: the cargo crane's, or the deck hoist's (<see cref="KwHoists"/>).</summary>
+        public float MostSlide = KwCargo.Slide;
+
         /// <summary>Where the operator stands, the boom's tip the rope hangs from, and the hook's bowl where a crate hangs.</summary>
         public Transform? Operator { get; private set; }
         public Transform? Tip { get; private set; }

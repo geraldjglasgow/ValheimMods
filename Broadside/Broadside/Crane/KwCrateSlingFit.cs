@@ -8,7 +8,8 @@ namespace Broadside
     /// the prefab itself (its lid shut): up each side, within the band's strip, the path a taut rope takes from the box's
     /// bottom edge to its top edge, pushed out over whatever the meshes have there past the box's face (a latch, the lid's
     /// lip, a rope handle, a lashing; at most <see cref="MostOut"/> past it), that is the outward hull of those points. A
-    /// mesh that cannot be read counts as its box. Plain numbers in the crate's own frame, from the box's middle.
+    /// mesh that cannot be read counts as its box. A sea chest leans in from its plinth to a domed lid, so its paths come from
+    /// its measures instead (<see cref="KwChestSpec"/>): in from the plinth to the lid's rim, or to its top at the ends. Plain numbers in the crate's own frame, from the box's middle.
     /// </summary>
     public sealed class KwCrateSlingFit
     {
@@ -25,8 +26,22 @@ namespace Broadside
             string prefab = Utils.GetPrefabName(crate.gameObject);
             if (made.TryGetValue(prefab, out KwCrateSlingFit fit))
                 return fit;
+            if (crate.Def?.Chest != null)
+                return made[prefab] = new KwCrateSlingFit(crate.Def.Chest);
             GameObject? source = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
             return made[prefab] = new KwCrateSlingFit(source != null ? source.transform : crate.transform, crate.BoxCentre, crate.Half);
+        }
+
+        private KwCrateSlingFit(KwChestSpec c)
+        {
+            float middle = c.Tall / 2f, plinth = KwChestSpec.PlinthTall - middle, proud = c.Metal * 1.5f + 0.014f;
+            for (int side = 0; side < Sides.Length; side++)
+            {
+                float foot = (side < 2 ? c.Wide : c.Deep) / 2f;
+                Sides[side].Add(new Vector2(-middle, foot));
+                Sides[side].Add(new Vector2(plinth, foot));
+                Sides[side].Add(side < 2 ? new Vector2(middle, c.LidWide + c.Metal * 1.25f) : new Vector2(c.Body + c.Rim - middle, c.LidDeep + proud));
+            }
         }
 
         private KwCrateSlingFit(Transform root, Vector3 centre, Vector3 half)

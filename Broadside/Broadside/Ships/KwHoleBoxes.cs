@@ -215,7 +215,7 @@ namespace Broadside
             size[slab.A] = r.width;
             size[slab.B] = r.height;
             BoxCollider made = piece.AddComponent<BoxCollider>();
-            (made.size, made.sharedMaterial) = (size, box.sharedMaterial);
+            (made.size, made.sharedMaterial, made.includeLayers) = (size, box.sharedMaterial, box.includeLayers);
             return piece;
         }
     }

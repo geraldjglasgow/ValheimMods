@@ -10,7 +10,8 @@ namespace Broadside
     /// edge, and its lid: one leaf hinged on the aft edge, or the large hatch's two doors hinged on the port and
     /// starboard edges, each a "leaf" child on its hinge line that <see cref="KwHatchCover"/> swings open and shut. The
     /// deck under a hatch leaves its opening out (<see cref="KwDeckHoles"/>); a ladder hangs from its edge
-    /// (<see cref="KwLadderTool"/>). Kit axes: x forward, y left, z up; the origin on the deck's top at the opening's middle.
+    /// (<see cref="KwLadderTool"/>). Its material is a biome tier's (<see cref="KwFittedPiece"/>, <see cref="KwFittedLooks"/>).
+    /// Kit axes: x forward, y left, z up; the origin on the deck's top at the opening's middle.
     /// </summary>
     public static class KwHatch
     {
@@ -34,6 +35,9 @@ namespace Broadside
         public static Vector2? Opening(string prefab) =>
             prefab.StartsWith(Prefix, System.StringComparison.Ordinal) && Openings.TryGetValue(prefab.Substring(Prefix.Length), out Vector2 size) ? size : (Vector2?)null;
 
+        /// <summary>Whether an opening is the large hatch's, closed by two doors.</summary>
+        public static bool TwoDoors(Vector2 opening) => opening == Openings["large"];
+
         // opening: its length along the deck (x) and its width across it (y)
         private static KwDef Def(string size, string label, Vector2 opening, bool doors) =>
             new KwDef(Prefix + size, label, "fitting") { Wood = true, Shape = b => Coaming(b, opening), Setup = p => Setup(p, opening, doors) };
@@ -51,8 +55,9 @@ namespace Broadside
             KwHatchCover cover = prefab.AddComponent<KwHatchCover>();
             cover.Opening = opening;
             cover.Doors = doors;
+            prefab.AddComponent<KwFittedPiece>();
             prefab.GetComponent<Piece>().m_description =
-                "Place on a deck: the deck opens under it. E opens and shuts it; hang a ladder from it with the ladder tool.";
+                "Place on a deck: the deck opens under it. E opens and shuts it; hang a ladder from it with the ladder tool. Alt + wheel: its material.";
         }
 
         // Four boards round the opening: the fore and aft ones full width, the side ones between them.
@@ -67,6 +72,17 @@ namespace Broadside
             }
         }
 
+        // A leaf's boards from min to max with the two battens across them.
+        private static void Boards(MeshBuilder b, Vector3 min, Vector3 max)
+        {
+            Solid.Box(b, min, max);
+            foreach (float t in new[] { 0.2f, 0.8f })
+            {
+                float x = Mathf.Lerp(min.x, max.x, t);
+                Solid.Box(b, new Vector3(x - 0.05f, min.y + 0.04f, max.z), new Vector3(x + 0.05f, max.y - 0.04f, max.z + 0.03f));
+            }
+        }
+
         // A leaf: a child on its hinge line holding a board panel from min to max (kit, from the hinge) with two battens
         // across it, and a box to walk on while it is shut.
         private static void Leaf(GameObject prefab, string name, Vector3 hinge, Vector3 min, Vector3 max)
@@ -75,12 +91,7 @@ namespace Broadside
             leaf.transform.SetParent(prefab.transform, false);
             leaf.transform.localPosition = KwMesh.ToUnity(hinge);
             MeshBuilder b = new MeshBuilder(Vector3.zero);
-            Solid.Box(b, min, max);
-            foreach (float t in new[] { 0.2f, 0.8f })
-            {
-                float x = Mathf.Lerp(min.x, max.x, t);
-                Solid.Box(b, new Vector3(x - 0.05f, min.y + 0.04f, max.z), new Vector3(x + 0.05f, max.y - 0.04f, max.z + 0.03f));
-            }
+            Boards(b, min, max);
             leaf.AddComponent<MeshFilter>().sharedMesh = b.ToMesh(prefab.name + "_" + name);
             MeshRenderer renderer = leaf.AddComponent<MeshRenderer>();
             if (KwPrefabs.Planks != null)

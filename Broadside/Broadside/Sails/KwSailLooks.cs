@@ -68,7 +68,10 @@ namespace Broadside
                     name = "broadside_sail_" + pattern, wrapMode = TextureWrapMode.Clamp, filterMode = source.filterMode, anisoLevel = source.anisoLevel,
                 };
                 texture.SetPixels32(pixels);
-                texture.Apply(true, true);
+                bool awaited = pattern.HasEmblem && KwPictures.Awaited(pattern.Art);
+                texture.Apply(true, !awaited);
+                if (awaited)
+                    KwPictures.Wait(pattern.Art, () => Again(texture, source, cloth, pattern, frame));
                 return new Material(plain) { name = plain.name + " (" + pattern + ")", mainTexture = texture };
             }
             catch (Exception e)
@@ -76,6 +79,15 @@ namespace Broadside
                 Log.Warn($"Broadside: the sail pattern {pattern} could not be painted ({e.Message}); the sail is plain.");
                 return null;
             }
+        }
+
+        // A sail whose picture has come painted again in its own texture, which every sail and ship's copy alike wears.
+        private static void Again(Texture2D texture, Texture source, string cloth, KwSailPattern pattern, KwSailFrame frame)
+        {
+            if (texture == null || source == null)
+                return;
+            texture.SetPixels32(Pixels(source, cloth, pattern, frame));
+            texture.Apply(true, true);
         }
 
         // The cloth's texture read, its pattern painted on, and a worn cloth's wear over both (holes cut through the dye).

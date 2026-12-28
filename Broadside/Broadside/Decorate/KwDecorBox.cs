@@ -39,6 +39,9 @@ namespace Broadside
         /// <summary>The same box grown on every side.</summary>
         public KwDecorBox Grown(float grow) => new KwDecorBox(Centre, Right, HalfX + grow, HalfZ + grow);
 
+        /// <summary>A corner's place (0 to 3, round the box).</summary>
+        public Vector3 Corner(int c) => Centre + Right * (c == 1 || c == 2 ? HalfX : -HalfX) + Forward * (c >= 2 ? HalfZ : -HalfZ);
+
         /// <summary>Level metres from a point to the box (0 inside it).</summary>
         public float Distance(Vector3 point)
         {

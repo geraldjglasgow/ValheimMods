@@ -6,7 +6,7 @@ namespace Broadside
     /// What a cabin costs a ship built from the hammer (<see cref="KwBiomeCost"/>, <see cref="KwBpCost"/>), in its tier's
     /// materials at the planking's and deck's rates (one of the bulk every 2 m², one of the fittings every 4 m²,
     /// <see cref="KwBiomeCost.For"/>): its roof in the tier's deck materials by its area; its own walls and the hull's
-    /// raised sides in the tier's hull materials by their area; one wood for each corner post. Worked out from the saved
+    /// raised sides in the tier's hull materials by their area; one of its timber for each corner post. Worked out from the saved
     /// text alone, so every peer, the hammer's requirements and the click agree. Nothing for a text that does not read.
     /// </summary>
     public static class KwHouseCost
@@ -20,7 +20,7 @@ namespace Broadside
             Add(cost, KwBiomeCost.For(KwPart.Hull, tier, KwCabinShape.WallArea(spec)));
             int posts = KwCabinPosts.Count(spec);
             if (posts > 0)
-                KwBpCost.Add(cost, "Wood", posts);
+                KwBpCost.Add(cost, tier.Timber, posts);
             return cost;
         }
 

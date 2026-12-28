@@ -10,7 +10,7 @@ namespace Broadside
     /// </summary>
     public static class KwDecorHud
     {
-        private const float Size = 0.5f, Below = 124f, Width = 1400f, Height = 240f;
+        private const float Size = 0.5f, Below = 124f, Width = 1400f, Height = 300f;
         private static TextMeshProUGUI? label;
         private static string said = "";
 
@@ -39,8 +39,11 @@ namespace Broadside
                 return label;
             GameObject made = new GameObject("BS_DecorateLines", typeof(RectTransform));
             made.transform.SetParent(centre.canvas.rootCanvas.transform, false);
+            // asleep until it has its font: a text that wakes without one warns in the log
+            made.SetActive(false);
             label = made.AddComponent<TextMeshProUGUI>();
             (label.font, label.fontSharedMaterial, label.color) = (centre.font, centre.fontSharedMaterial, centre.color);
+            made.SetActive(true);
             (label.fontSize, label.alignment, label.raycastTarget, label.textWrappingMode) = (centre.fontSize * Size, TextAlignmentOptions.Top, false, TextWrappingModes.Normal);
             (label.richText, label.alpha) = (true, 1f);
             RectTransform rect = label.rectTransform;

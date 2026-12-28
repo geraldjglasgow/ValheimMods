@@ -95,6 +95,8 @@ namespace Broadside
             (listed, listedParts, listedAt) = (ship, parts, Time.time);
             list.Clear();
             list.AddRange(ship.GetComponentsInChildren<KwArm>());
+            // a harpoon mount is its gunner's alone: never fired, loaded or counted with the broadside
+            list.RemoveAll(static arm => KwArmory.Arm(arm.Id)?.Harpoon != null);
             Vector3 at = ship.transform.position, ahead = ship.transform.forward;
             list.Sort((a, b) => Vector3.Dot(b.transform.position - at, ahead).CompareTo(Vector3.Dot(a.transform.position - at, ahead)));
             return list;

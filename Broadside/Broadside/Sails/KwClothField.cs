@@ -5,8 +5,7 @@ namespace Broadside
 {
     /// <summary>
     /// The cloth choice on the sail and bowsprit windows (<see cref="KwForm"/>): the cloths offered for new work by name
-    /// (<see cref="KwSailCloth.Offered"/>: raw hide), and a sail's or jib's own cloth after them when it is another (linen or
-    /// scale hide saved before), picked, so an edit keeps it unless the player picks an offered one. A cloth the list does not
+    /// (<see cref="KwSailCloth.Offered"/>: all of them, worse to better), opening on the sail's or jib's own. A cloth the list does not
     /// know is shown as the plain one. Read back by the option's name, whichever options the window has.
     /// </summary>
     internal static class KwClothField

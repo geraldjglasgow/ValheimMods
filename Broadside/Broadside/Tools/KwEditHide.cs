@@ -39,7 +39,7 @@ namespace Broadside
         public static void Hide(string tool, IEnumerable<Piece> pieces)
         {
             ShowAll();
-            held = KwToolPieces.ToolPrefix + tool;
+            held = KwEditKinds.For(tool) is KwFittingEdit ? InHand() : KwToolPieces.ToolPrefix + tool;
             foreach (Piece piece in pieces)
             {
                 if (piece != null)
@@ -147,12 +147,15 @@ namespace Broadside
             ShowAll();
         }
 
-        // The local player, alive, holding the edit's tool in the hammer.
-        private static bool Holding()
+        // The local player, alive, holding the edit's tool in the hammer (a deck fitting's edit: whatever it was opened with).
+        private static bool Holding() => InHand() is string piece && piece.Length > 0 && piece == held;
+
+        // The piece selected in the living local player's hammer, by name; empty for none.
+        private static string InHand()
         {
             Player player = Player.m_localPlayer;
             Piece? piece = player != null && !player.IsDead() && player.InPlaceMode() ? player.GetSelectedPiece() : null;
-            return piece != null && piece.name == held;
+            return piece != null ? piece.name : "";
         }
 
         // Every renderer under the parts still there switched off, once (the parts gone dropped).

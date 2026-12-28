@@ -19,7 +19,7 @@ namespace Broadside
     /// </summary>
     public sealed class KwPier : MonoBehaviour
     {
-        /// <summary>The material's id, set on each of the three prefabs.</summary>
+        /// <summary>The material's id, set on each material's prefab.</summary>
         public string Kind = "wood";
 
         private static readonly List<KwPier> loaded = new List<KwPier>();

@@ -18,7 +18,7 @@ undo, the dock waterline), and these are land pieces.
 | What | Names |
 | --- | --- |
 | Pieces (hammer, Misc tab, at a workbench) | `KWC_cargo_crane` (30 wood, 10 stone, 4 deer hide, 6 leather scraps; a copy of `piece_workbench` without its crafting station), `KWC_cargo_crate` (10 wood, 4 leather scraps; a copy of `piece_chest_wood`, 6 x 4) |
-| Crates it lifts | `KWC_cargo_crate` and the four storage crates `BS_crate_small`, `BS_crate_large`, `BS_crate_slat_small`, `BS_crate_slat_large` (`Storage/`, when their bundles are embedded): each has `KwCrate`, `KwCrateLook` and `KwCrateLid`. No other chest, nor the ammunition piles |
+| Crates it lifts | `KWC_cargo_crate` and the four storage crates `BS_crate_small`, `BS_crate_large`, `BS_crate_slat_small`, `BS_crate_slat_large` (`Storage/`, when their bundles are embedded): and the sea chests `BS_crate_sea_*` (`Storage/STORAGE.md`, always): each has `KwCrate`, `KwCrateLook` and `KwCrateLid`. No other chest, nor the ammunition piles |
 | Bundles (ValheimAssets) | `kw_cargocrane` (`Assets/Ships/Keelwright/CargoCrane`), `kw_cargocrate` (`Assets/Ships/Keelwright/CargoCrate`), embedded by `LabBundle` lines |
 | Crane model contract | parts `turn` (turret, about Y), `boom` (slides along the turret's +Z, 0 to 8.5 m: the hook 3.5 to 12 m out from the mast; 4.5 m until 2026-11-02, when the user asked for 50% more reach), `drum` (windlass, spins about X; winding in, the head going up, is +X), `head` (hangs under the tip); points `operator`, `mast_pulley`, `tip`, `drum_rope`, `hook` (the bowl's top, where a rope rests; the hook lies in the turret's Y-Z plane); boxes `col_box_base`, `turn/col_box_mast`. The works (2026-11-03, the workshop's `HANDOFF.md` has pivots and ratios): controls `ctl_slew`, `ctl_boom`, `ctl_hook` (levers and latch, about local X, pushed forward +X, clear to ±30°), `ctl_hoist` (the crank, about X), gears `gear_drum`, `gear_crank` (about X), `gear_slew` (about Y), `gear_boom` (about X); points `grip_slew`, `grip_boom`, `grip_hoist`, `grip_hook` (where the fists go). `KwCraneRig.Arrange` hangs boom, drum, the works and the points under `turn`, `tip` under `boom`, `hook` under `head`, each grip under its control (all keeping their world pose) |
 | Crate model contract | box `col_box_body` (needed: the crate's box, its sling, its hooking area); part `lid` (opens `Euler(-100, 0, 0)` about its hinge); point `lift` (optional: where the hook holds it; without it, over the middle of the box's top, `KwCrateSling.LiftOver`). The cargo crate's `sling_0`..`sling_3` corner loops are model only: no code reads them since the sling came (2026-11-02) |
@@ -51,6 +51,8 @@ undo, the dock waterline), and these are land pieces.
   game's (the longship's rope material, as the crane's own rope).
 - Set down: the crate goes straight down onto what is under it (ground, floor, a dock, a deck, another piece), or
   floats where that would be under water (its bottom 0.35 m under the calm surface, riding the waves on every screen).
+  Lowered into a launched ship's hold it goes aboard even where the hold's floor lies under the waterline (until 2026-12-25
+  it floated up over the ship instead, never riding it; its spilled goods likewise).
   A floating crate can be hooked again. Lowering stops where the hook, or the crate's bottom, meets something.
 - Ships: a crate riding a launched Broadside ship (built on its deck, or set down there) can be hooked; it leaves the
   ship and hangs as any crate. Set down on a launched Broadside ship (its deck, cabins, or a piece riding it), it rides
@@ -71,7 +73,8 @@ undo, the dock waterline), and these are land pieces.
   `ItemDrop.DropItem`: quality, durability, variant, crafter and custom data kept) within 1.5 m of the landing, on the
   surface there, in sight of it (not through a wall), clear of anything solid, floating where that is water; then the
   crate is broken the game's way (its destroyed effect, sound and fragments, its build resources dropped as any broken
-  piece's). 2 m or less sets it down as before. Onto water it never breaks: it floats, from any height. While it falls
+  piece's). 2 m or less sets it down as before. A sea chest takes more (`KwCrateBreak.Takes`, its def's `Drop`: bronze 6 m, iron 10 m,
+  silver and up any). Onto water it never breaks: it floats, from any height. While it falls
   nobody opens, hooks or removes it ("The crate is falling"). Only the crane's let-go breaks a crate: one settling after
   the floor under it went, unloaded off a cart or dropped by a cart that went, never does.
 - A stack spilled from a broken crate shows as a stack (`KwCrateHeap`): the drop wears copies of its own model beside and

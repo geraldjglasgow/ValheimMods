@@ -28,7 +28,7 @@ namespace Broadside
             {
                 emblems = KwSailEmblems.Choices();
                 if (pattern.Art.Length > 0 && !emblems.Exists(e => e.Id == pattern.Art))
-                    emblems.Add((pattern.Art, "Missing picture"));
+                    emblems.Add((pattern.Art, KwSailEmblems.Travels(pattern.Art) ? "The picture on it" : "Missing picture"));
                 string[] labels = emblems.Count > 0 ? emblems.ConvertAll(e => e.Label).ToArray() : new[] { "None" };
                 fields.Add(KwField.Choice(EmblemKey, "Emblem", labels, emblems.FindIndex(e => e.Id == pattern.Art)));
             }
@@ -56,8 +56,8 @@ namespace Broadside
         }
 
         /// <summary>What the window's note line says about a pattern: where the player's own pictures come from and who sees them.</summary>
-        public static string Note(KwSailPattern pattern) => pattern.HasEmblem
-            ? "Pictures of your own: PNG files in BepInEx/config/Broadside.Sails. Other players see them only with the same file."
-            : "";
+        public static string Note(KwSailPattern pattern) => !pattern.HasEmblem ? ""
+            : KwSettings.PlayerPictures ? "Pictures of your own: PNG files in BepInEx/config/Broadside.Sails, shown to every player (at 128 pixels)."
+            : "Pictures of your own: PNG files in BepInEx/config/Broadside.Sails. This server shows them only to players with the same file.";
     }
 }

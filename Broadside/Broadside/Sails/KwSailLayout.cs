@@ -30,11 +30,17 @@ namespace Broadside
         {
             List<KwSailLayout> sails = new List<KwSailLayout>();
             foreach (KwSailSpec sail in mast.Sails)
-                sails.Add(new KwSailLayout(sail));
+                sails.Add(new KwSailLayout(sail) { Tops = mast.Tops });
             return sails;
         }
 
         public KwSailSpec Spec { get; }
+
+        /// <summary>What its mast carries besides its sails (<see cref="Of"/>): its ropes are laid by its platforms and its rigging.</summary>
+        public KwMastTops Tops { get; private set; }
+
+        /// <summary>Its mast's climbable rigging as laid (<see cref="KwRigPlan.Webs"/>), which a square sail blown back lies against (<see cref="KwSailClear"/>); none for plain rigging.</summary>
+        public IReadOnlyList<KwRatWeb> Webs { get; set; } = new KwRatWeb[0];
         public float Mast { get; }
         public float Radius { get; }
         public float Spar { get; }

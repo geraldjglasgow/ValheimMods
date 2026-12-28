@@ -16,8 +16,17 @@ namespace Broadside
         public KwDockDef(string id, string label, string blurb, float metalGloss, params (string Item, int Amount)[] cost)
         {
             (Prefab, Bundle, Label, Blurb) = (KwDockside.Prefix + id, "bs_dock_" + id, label, blurb);
-            (MetalGloss, Cost) = (metalGloss, cost);
+            (MetalGloss, Cost, Plain) = (metalGloss, cost, id);
         }
+
+        // A piece of another kind that comes in the woods as they do.
+        private KwDockDef(string prefab, string label, string blurb, (string Item, int Amount)[] cost)
+        {
+            (Prefab, Bundle, Label, Blurb, Cost, Plain) = (prefab, "", label, blurb, cost, prefab);
+        }
+
+        /// <summary>What <see cref="KwDockWoods"/> needs of a piece that is no decoration (the hammock, the net winch): its prefab, its words and its recipe.</summary>
+        public static KwDockDef Other(string prefab, string label, string blurb, (string Item, int Amount)[] cost) => new KwDockDef(prefab, label, blurb, cost);
 
         // A plain decoration's copy in a wood tier: its wood (the plain Wood) the tier's, the rest the same.
         private KwDockDef(KwDockDef plain, KwDockTier tier)
@@ -25,6 +34,7 @@ namespace Broadside
             (Prefab, Bundle, Label, Blurb, Tier) = (tier.Prefab(plain.Prefab), plain.Bundle, $"{plain.Label} ({tier.Words})", plain.Blurb, tier);
             (MetalGloss, Cost) = (plain.MetalGloss, Array.ConvertAll(plain.Cost, c => c.Item == "Wood" ? (tier.Item, c.Amount) : c));
             (Base, Usage, KeepsComfort, NotOnWood, Fit, Decor) = (plain.Base, plain.Usage, plain.KeepsComfort, plain.NotOnWood, plain.Fit, plain.Decor);
+            (Made, Plain) = (plain.Made, plain.Plain);
         }
 
         public string Prefab { get; }
@@ -37,8 +47,20 @@ namespace Broadside
         /// <summary>Its id: the prefab without <c>BS_dock_</c> (a tier copy's ends in <c>_core</c> or <c>_fine</c>).</summary>
         public string Id => Prefab.Substring(KwDockside.Prefix.Length);
 
+        /// <summary>Its id in plain wood: its own, or the one its tier copy was made from.</summary>
+        public string Plain { get; }
+
+        /// <summary>How its model is made in code; null for one from a workshop bundle.</summary>
+        public KwDockMade? Made { get; set; }
+
         /// <summary>The wood tier of a copy made in one (<see cref="KwDockTiers"/>); null for the plain decoration.</summary>
         public KwDockTier? Tier { get; }
+
+        /// <summary>
+        /// Never offered in the docks' woods (<see cref="KwDockWoods"/>): nothing of it to be seen is wood (rope, sacks, a wicker
+        /// basket), or its wood goes with the dock it stands beside (the dock lantern).
+        /// </summary>
+        public bool OneWood { get; set; }
 
         /// <summary>This decoration in a wood tier: the same piece wearing the tier's albedo and costing its wood.</summary>
         public KwDockDef In(KwDockTier tier) => new KwDockDef(this, tier);

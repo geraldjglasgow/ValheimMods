@@ -33,12 +33,14 @@ namespace Broadside
         private static void Cabin(Transform holder, int index, KwBpPiece piece, KwCabinSpec spec)
         {
             List<(float X, float Left, float Right)> roof = KwCabinOutline.Roof(spec);
+            KwLevelBoxes level = new KwLevelBoxes();
             foreach ((float a, float c, Vector2 sideA, Vector2 sideC) in KwCabinRoof.Pieces(roof))
             {
                 float lo = Mathf.Max(sideA.x, sideC.x), hi = Mathf.Min(sideA.y, sideC.y);
                 if (c - a >= 0.05f && hi - lo >= 0.2f)
-                    Box(holder, piece, RoofBox, new Vector3((a + c) / 2f, (lo + hi) / 2f, spec.Top - Slab / 2f), new Vector3(hi - lo, Slab, c - a), Quaternion.identity);
+                    level.Add(piece, new Vector3((a + c) / 2f, (lo + hi) / 2f, spec.Top - Slab / 2f), new Vector3(hi - lo, Slab, c - a));
             }
+            KwShipColliders.Level(holder, level, RoofBox);
             KwShipColliders.Skin(holder, piece, KwShipTransomWall.Raised(spec), KwShipColliders.DeckName);
             KwSeaOpeningBoxes.Keep(holder, index, Opened(holder, piece, spec));
         }
@@ -63,18 +65,8 @@ namespace Broadside
                 (Vector2 along, Vector2 _) = wall.Way(segment);
                 Vector3 mid = wall.At((u0 + u1) / 2f, (z0 + z1) / 2f, KwCabinWall.Thick / 2f);
                 Quaternion turn = Quaternion.LookRotation(KwMesh.ToUnity(new Vector3(along.x, along.y, 0f)), Vector3.up);
-                made.Add(Box(holder, piece, "deck", mid, new Vector3(KwCabinWall.Thick, z1 - z0, u1 - u0), turn));
+                made.Add(KwShipColliders.Box(holder, piece, mid, new Vector3(KwCabinWall.Thick, z1 - z0, u1 - u0), turn));
             }
-        }
-
-        // A box at a kit point of a piece (its centre), sized in its own Unity axes (across, up, along), turned on the piece.
-        private static GameObject Box(Transform holder, KwBpPiece piece, string name, Vector3 kit, Vector3 size, Quaternion turn)
-        {
-            GameObject box = new GameObject(name) { layer = holder.gameObject.layer };
-            box.transform.SetParent(holder, false);
-            box.transform.SetLocalPositionAndRotation(piece.Position + piece.Rotation * KwMesh.ToUnity(kit), piece.Rotation * turn);
-            box.AddComponent<BoxCollider>().size = size;
-            return box;
         }
     }
 }

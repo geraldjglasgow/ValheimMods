@@ -85,6 +85,27 @@ namespace Broadside
             return false;
         }
 
+        /// <summary>The face at a place along its rows and up its points (row 2 and a half is 2.5).</summary>
+        public Vector3 At(float s, float t)
+        {
+            int i = Mathf.Clamp(Mathf.FloorToInt(s), 0, rows.Length - 2), j = Mathf.Clamp(Mathf.FloorToInt(t), 0, Width - 2);
+            return Point(i, j, s - i, t - j);
+        }
+
+        /// <summary>Whether a point lies within reach of the face drawn from quad (i0, j0) up to, not with, (i1, j1), or of a quad touching those.</summary>
+        public bool Near(Vector3 p, int i0, int i1, int j0, int j1, float reach)
+        {
+            for (int i = Mathf.Max(i0 - 1, 0); i <= Mathf.Min(i1, quads.Length - 1); i++)
+            {
+                for (int j = Mathf.Max(j0 - 1, 0); j <= Mathf.Min(j1, quads[i].Length - 1); j++)
+                {
+                    if (quads[i][j].Near(p, reach))
+                        return true;
+                }
+            }
+            return false;
+        }
+
         // The rows with one carried on past either end that goes on into another part (the last gap again).
         private static Vector3[][] Carried(Vector3[][] rows, bool before, bool after)
         {

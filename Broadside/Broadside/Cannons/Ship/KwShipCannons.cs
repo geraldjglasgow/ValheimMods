@@ -10,7 +10,7 @@ namespace Broadside
     /// stretch) that reaches back over the carriage and overhangs well past its front, as a naval gun's does, each a piece
     /// of its own (<c>BS_cannon_bronze</c>, Black Forest, the small iron cannon's design cast in bronze on fine wood and
     /// firing stone shot; <c>BS_cannon_small_iron</c>, Swamp; <c>BS_cannon_small</c>, Plains; <c>BS_cannon_large</c>,
-    /// Ashlands; only the bronze and small iron ones offered for now, <see cref="KwTiers.Offered"/>) built only on a launched Broadside
+    /// Ashlands; the Mountains', Mistlands' and Deep North's are <see cref="KwShipCannonsLater"/>) built only on a launched Broadside
     /// ship's deck (<see cref="KwArmPlace"/>). The whole carriage is levered round on its
     /// trucks only <see cref="Arc"/> each way, the gun elevating in it with the quoin following under the breech; further
     /// round it is hauled about the deck by its rear (<see cref="KwArmTow"/>). At each shot the carriage rolls back on its trucks until the breeching
@@ -100,7 +100,7 @@ namespace Broadside
         }
 
         // The small iron cannon's carriage in a wood and a metal (the bronze cannon's too).
-        private static KwShipSpec SmallIronSpec(KwLook wood, KwLook metal) => new KwShipSpec(wood, metal)
+        internal static KwShipSpec SmallIronSpec(KwLook wood, KwLook metal) => new KwShipSpec(wood, metal)
         {
             Size = 0.35f, Height = 0.68f, Width = 0.1f, Rope = 0.016f, Recoil = 0.7f, Down = -4f, Up = 14f, Slope = 0.9f,
             Bears = Bearing(KwSmallIronCannonShape.Long.X(-0.385f), 0.165f, 0.13f, KwSmallIronCannonShape.ShipBreech),
@@ -109,7 +109,7 @@ namespace Broadside
         // What the four share: the whole carriage the yaw part, its pivot on the deck under its middle; a narrow arc; the
         // trunnions, muzzle and elevation the carriage was drawn for; the gunner turned a little toward the gun and bending
         // further at its low breech.
-        private static KwArmDef Ship(string id, string label, int tier, KwShot shot, KwShipSpec ship, float muzzle) =>
+        internal static KwArmDef Ship(string id, string label, int tier, KwShot shot, KwShipSpec ship, float muzzle) =>
             new KwArmDef(id, label, tier, shot)
             {
                 Ship = ship,
@@ -126,7 +126,7 @@ namespace Broadside
 
         // The gunner's stand point behind the breech, and how far he bends over it to aim and to reload (the gun's shape
         // gave its grips a breech-loader's leans, for a breech up at his waist).
-        private static void Stance(KwArmDef arm, Vector3 stand)
+        internal static void Stance(KwArmDef arm, Vector3 stand)
         {
             arm.Stand = stand;
             if (arm.Hands != null)
@@ -138,7 +138,7 @@ namespace Broadside
         // The breech's underside the quoin bears on: the ring (behind the trunnions, its radius), then the barrel's back
         // edge (the back face's radius), the breech door's foot and the T-handle's lower knob (the quoin drawn out under
         // the low breech at full elevation stays under them all).
-        private static Vector2[] Bearing(float x, float radius, float back, KwBreech breech) => new[]
+        internal static Vector2[] Bearing(float x, float radius, float back, KwBreech breech) => new[]
         {
             new Vector2(x, radius), new Vector2(breech.Rear, back), new Vector2(breech.Rear - breech.Thick, breech.Block), new Vector2(breech.Tee.x, Knob),
         };

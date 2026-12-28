@@ -130,7 +130,8 @@ namespace Broadside
 
     /// <summary>
     /// Every kind of part the tools edit, one per tool. A new tool's edit plugs in here: a <see cref="KwEditKind"/> for its
-    /// part, one more line in <see cref="All"/>; <see cref="KwEdit"/> then takes that tool's clicks on its parts.
+    /// part, one more line in <see cref="All"/>; <see cref="KwEdit"/> then takes that tool's clicks on its parts. The deck
+    /// fittings, which no tool makes, are edited with whatever is in hand (<see cref="KwFittingEdit"/>).
     /// </summary>
     public static class KwEditKinds
     {
@@ -140,6 +141,10 @@ namespace Broadside
             new KwCabinEdit(),
             new KwRailEdit(),
             new KwCapEdit(),
+            new KwFittingEdit("hatch", "hatch", "hatches", prefab => KwHatch.Opening(prefab) != null),
+            new KwFittingEdit("helm", "captain's wheel", "captain's wheels", KwWheel.Is),
+            new KwFittingEdit("windlass", "anchor windlass", "anchor windlasses", KwAnchor.Is),
+            new KwFittingEdit("nameboard", "name board", "name boards", prefab => prefab == KwNameBoard.Prefab),
         };
 
         /// <summary>The kind a tool edits; null for a tool that edits nothing.</summary>

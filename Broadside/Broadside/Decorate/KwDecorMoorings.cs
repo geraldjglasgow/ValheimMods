@@ -15,6 +15,7 @@ namespace Broadside
         private const string Piece = "mooringpost";
         private const float Level = 0.35f, Shrink = 0.04f, Lift = 0.06f;
         private static readonly Collider[] found = new Collider[16];
+        private static readonly List<KwDecorPlan> none = new List<KwDecorPlan>();
         private static int mask;
 
         private static int Mask => mask != 0 ? mask : mask = LayerMask.GetMask("Default", "static_solid", "Default_small", "piece", "piece_nonsolid", "vehicle", "character", "character_net", "character_noenv");
@@ -28,6 +29,7 @@ namespace Broadside
             if (deck == null)
                 return KwDecorQuay.Against(layout, run, t, Piece, KwDecorPlace.Shore, level, -1);
             KwDecorKind? kind = KwDecorKind.Find(Piece);
+            kind = kind != null ? KwDecorVariety.Pick(layout, none, kind) : null;
             (Vector3 At, Quaternion Turn)? pose = kind != null ? KwDockMooring.Over(deck, point, Planned(layout), kind.Name) : null;
             if (pose == null)
                 return false;

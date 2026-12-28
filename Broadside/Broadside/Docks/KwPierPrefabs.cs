@@ -10,8 +10,8 @@ namespace Broadside
     /// The Dock tool and the dock sections it builds, made once when the network scene first wakes, on every peer (the
     /// dedicated server too), registered every time it wakes; then the hammer is refreshed (<see cref="KwPierHammer"/>).
     /// Each is a copy of the game's wood floor (its Piece, WearNTear, network view, place and break effects), stripped of
-    /// its look and colliders (<see cref="KwPrefabs.Strip"/>). A section (<c>BS_pier_wood</c>, <c>_corewood</c>,
-    /// <c>_finewood</c>, never in the hammer) has an empty model its shape fills (<see cref="KwPier"/>), its material's health
+    /// its look and colliders (<see cref="KwPrefabs.Strip"/>). A section (<c>BS_pier_wood</c>, <c>_corewood</c>, ...,
+    /// one a material, never in the hammer) has an empty model its shape fills (<see cref="KwPier"/>), its material's health
     /// and support rules, its wear states on the model and no flying fragments when it breaks, at a workbench for removal
     /// as the game's pieces are. The tool (<c>BS_tool_pier</c>) wears a small wood dock as its look and hammer icon, at a
     /// workbench, never placed itself (<see cref="KwPierTool"/>), its wheel the tool's (it never turns). The dock ladders
@@ -25,7 +25,7 @@ namespace Broadside
         private static KwPierPlan? shownFor;
         private static Piece.Requirement[] shown = new Piece.Requirement[0];
 
-        /// <summary>The tool and the three section prefabs, once made.</summary>
+        /// <summary>The tool, the section prefabs and the ladders, once made.</summary>
         public static IReadOnlyList<GameObject> All => built;
 
         public static GameObject? ToolPrefab { get; private set; }
@@ -68,9 +68,10 @@ namespace Broadside
             GameObject copy = PrefabBench.Copy(source, kind.Prefab);
             KwPrefabs.Strip(copy);
             GameObject model = Model(copy);
-            Configure(copy.GetComponent<Piece>(), $"Dock ({kind.Label.ToLowerInvariant()})", bench);
+            Configure(copy.GetComponent<Piece>(), $"Dock ({kind.Words})", bench);
             WearNTear wear = copy.GetComponent<WearNTear>();
             (wear.m_health, wear.m_materialType, wear.m_noSupportWear, wear.m_autoCreateFragments) = (kind.Health, kind.Wear, true, false);
+            kind.Hardy.Apply(wear);
             (wear.m_new, wear.m_worn, wear.m_broken, wear.m_wet, wear.m_fragmentRoots) = (model, model, model, null, null);
             copy.AddComponent<KwPier>().Kind = kind.Id;
             return copy;
@@ -103,7 +104,7 @@ namespace Broadside
         public static Piece.Requirement[] Shown(KwPierPlan plan)
         {
             if (plan != shownFor)
-                (shownFor, shown) = (plan, KwPierCost.Requirements(plan.Kind, plan.Cost, false));
+                (shownFor, shown) = (plan, KwPierCost.Requirements(plan.Cost, false));
             return shown;
         }
 

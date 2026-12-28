@@ -42,14 +42,14 @@ namespace Broadside
             if (KwShipBody.Drawn)
                 Frames(holder, tool, saved, tier, seat);
             foreach (KwLeafPlan leaf in KwOpeningLeaves.Of(walls))
-                KwOpeningLeaf.Hang(holder, leaf, owner, tier);
+                KwOpeningLeaf.Hang(holder, leaf, owner, tier, saved);
         }
 
         // The frames' wood and iron, each its own drawn object (planking seated where it stands, as its mesh is).
         private static void Frames(Transform holder, string tool, string saved, KwBiomeTier tier, KwSeatAt seat)
         {
             foreach ((bool iron, Mesh mesh) in KwOpeningLooks.Of(tool, saved, false, seat))
-                Drawn(holder, iron ? "iron" : "frames", mesh, iron ? KwOpeningLooks.Iron : KwOpeningLooks.Wood(tier));
+                Drawn(holder, iron ? "iron" : "frames", mesh, iron ? KwOpeningLooks.Iron : KwPaintLooks.Coat(saved, KwCoat.Frames, KwOpeningLooks.Wood(tier)));
         }
 
         /// <summary>A drawn child holding a mesh of its own (let go with it) in a material.</summary>

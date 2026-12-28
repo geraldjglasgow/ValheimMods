@@ -7,15 +7,11 @@ namespace Broadside
     /// A masthead pennant's colours (<see cref="KwPennant"/>): none, the mast's sails' own cloth (its first sail's), or a
     /// colour dyed into the linen sail's cloth (the game's own sail material, tinted, made once each and kept). Saved by
     /// its code in the mast's text (<see cref="KwMastTops.Pennant"/>); a code this list does not know shows as the sails'
-    /// cloth. New work is offered none and the sails' cloth only (<see cref="Offered"/>): a dyed pennant is linen, a Plains
-    /// cloth (<see cref="KwSailCloth.Offered"/>), shown only on a mast saved with one and kept unless changed.
+    /// cloth. New work is offered every colour; a dyed pennant is linen and costs linen thread.
     /// </summary>
     public static class KwPennantLook
     {
         public const string Cloth = "cloth";
-
-        // How many of the colours, from the first, new work is offered: none and the sails' cloth.
-        private const int Offered = 2;
 
         private static readonly (string Code, string Label, Color Tint)[] Colours =
         {
@@ -31,16 +27,12 @@ namespace Broadside
 
         private static readonly Dictionary<string, Material> Dyed = new Dictionary<string, Material>();
 
-        /// <summary>The window's names for the colours offered (the first is none), and a pennant's own colour after them when it is another.</summary>
+        /// <summary>The window's names for the colours (the first is none).</summary>
         public static string[] Choices(string code)
         {
-            int own = Index(code);
             List<string> labels = new List<string>();
-            for (int i = 0; i < Colours.Length; i++)
-            {
-                if (i < Offered || i == own)
-                    labels.Add(Colours[i].Label);
-            }
+            foreach (var colour in Colours)
+                labels.Add(colour.Label);
             return labels.ToArray();
         }
 

@@ -4,34 +4,49 @@ using UnityEngine;
 namespace Broadside
 {
     /// <summary>
-    /// A dock's material (DOCKS.md): the one item it costs, how strong its piece is and the sizes it is made to. Wood: plain
-    /// plank boards on square timbers and posts in the game's wood floor planks; core wood: wide split-pine boards on
-    /// round-log joists, cap beams, pilings and curbs in the core wood log pieces' look, heavier and harder; fine wood:
-    /// narrow, tight boards of planed fine wood on square timbers in the fine wood stack's look. Plain data; sizes in metres,
-    /// the dock's own frame (x across, y up from the deck's top, z along).
+    /// A dock's material (DOCKS.md): the item it costs (and what binds it, for the two whose biome has no wood of its own), how
+    /// strong its piece is and the sizes it is made to. Wood: plain plank boards on square timbers and posts in the game's
+    /// wood floor planks; core wood: wide split-pine boards on round-log joists, cap beams, pilings and curbs in the core wood
+    /// log pieces' look, heavier and harder; fine wood: narrow, tight boards of planed fine wood on square timbers in the fine
+    /// wood stack's look; the later biomes' each in a way of its own (<see cref="Style"/>). Plain data; sizes in metres, the
+    /// dock's own frame (x across, y up from the deck's top, z along).
     /// </summary>
     public sealed class KwPierKind
     {
         public KwPierKind(string id, string label, string item, float health, bool round)
         {
             (Id, Label, Item, Health, Round) = (id, label, item, health, round);
+            (Words, Wear) = (label.ToLowerInvariant(), round ? WearNTear.MaterialType.HardWood : WearNTear.MaterialType.Wood);
         }
 
-        /// <summary>Its id, the end of its prefab's name: <c>wood</c>, <c>corewood</c>, <c>finewood</c>.</summary>
+        /// <summary>Its id, the end of its prefab's name and what saved texts name it by: <c>wood</c>, <c>corewood</c>, <c>finewood</c>, <c>elderbark</c>, ...</summary>
         public string Id { get; }
 
+        /// <summary>What it is called before "dock": "Wood", "Ancient bark", "Tarred".</summary>
         public string Label { get; }
 
-        /// <summary>The one item it costs, by the game's prefab name.</summary>
+        /// <summary>What it is called on its own: "core wood", "tarred wood".</summary>
+        public string Words { get; set; }
+
+        /// <summary>The item it costs, by the game's prefab name.</summary>
         public string Item { get; }
+
+        /// <summary>What binds it as well, and how many for each of its item (<see cref="KwPierCost"/>); none for most.</summary>
+        public (string Item, float Share)[] Bound { get; set; } = new (string Item, float Share)[0];
 
         public float Health { get; }
 
         /// <summary>Round-log joists, cap beams, pilings and curbs (core wood); square timbers otherwise.</summary>
         public bool Round { get; }
 
-        /// <summary>The game's support rules for it: core wood is hard wood, as the game's core wood pieces.</summary>
-        public WearNTear.MaterialType Wear => Round ? WearNTear.MaterialType.HardWood : WearNTear.MaterialType.Wood;
+        /// <summary>The game's support rules for it: core wood is hard wood, as the game's core wood pieces, and so are the later ones; timberwood its own.</summary>
+        public WearNTear.MaterialType Wear { get; set; }
+
+        /// <summary>What weather and fire do to it (<see cref="KwPierHardy"/>).</summary>
+        public KwPierHardy Hardy { get; set; } = KwPierHardy.Plain;
+
+        /// <summary>How a later material's docks, posts and ladders are built; null for the first three (<see cref="KwPierShape"/>, <see cref="KwPierRough"/>).</summary>
+        public KwPierStyle? Style { get; set; }
 
         public string Prefab => KwPierPrefabs.Prefix + Id;
 
@@ -57,38 +72,8 @@ namespace Broadside
 
         /// <summary>How far in from a deck edge a piling's centre stands (under the edge, inside the deck's width).</summary>
         public float PostIn => Post * 0.5f + 0.02f;
-    }
 
-    /// <summary>The three dock materials, in the order the wheel steps through them (Meadows and Black Forest only).</summary>
-    public static class KwPierKinds
-    {
-        public static readonly KwPierKind Wood = new KwPierKind("wood", "Wood", "Wood", 1000f, false);
-
-        public static readonly KwPierKind CoreWood = new KwPierKind("corewood", "Core wood", "RoundLog", 1500f, true)
-        {
-            Board = 0.3f, Gap = 0.015f, Thick = 0.08f, BoardRun = 2f, Joist = new Vector2(0.2f, 0.2f), Cap = new Vector2(0.24f, 0.24f),
-            Curb = new Vector2(0.16f, 0.16f), Post = 0.3f,
-        };
-
-        public static readonly KwPierKind FineWood = new KwPierKind("finewood", "Fine wood", "FineWood", 1200f, false)
-        {
-            Board = 0.18f, Gap = 0.006f, Thick = 0.05f, BoardRun = 2f, Joist = new Vector2(0.1f, 0.16f), Cap = new Vector2(0.14f, 0.16f),
-            Curb = new Vector2(0.1f, 0.09f), Post = 0.2f,
-        };
-
-        public static readonly KwPierKind[] All = { Wood, CoreWood, FineWood };
-
-        /// <summary>A material by its id; wood for one unknown.</summary>
-        public static KwPierKind Of(string id) => Array.Find(All, k => k.Id == id) ?? Wood;
-
-        /// <summary>A material by its dock prefab's name; null for any other prefab.</summary>
-        public static KwPierKind? OfPrefab(string prefab) => Array.Find(All, k => k.Prefab == prefab);
-
-        /// <summary>The material a number of wheel notches on from this one, round the three.</summary>
-        public static KwPierKind Step(KwPierKind kind, int steps)
-        {
-            int i = Array.IndexOf(All, kind) + steps;
-            return All[(i % All.Length + All.Length) % All.Length];
-        }
+        /// <summary>Half a dock lantern's post (a pole's or log's radius): all fit the lantern head's 0.306 m cap.</summary>
+        public float LanternHalf { get; set; } = 0.13f;
     }
 }

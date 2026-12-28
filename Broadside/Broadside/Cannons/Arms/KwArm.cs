@@ -35,6 +35,7 @@ namespace Broadside
         private KwArmTow? tow;
         private KwShipRider? rider;
         private Transform? riderOn;
+        private KwHarpoonLine? line;
         private bool broken, greeted;
 
         public KwArmDef Def { get; private set; } = null!;
@@ -55,6 +56,9 @@ namespace Broadside
         public int Pulled { get; set; }
 
         public override WeaponDesign Design => design ??= KwArmDesigns.Of(KwArmory.Arm(Id));
+
+        /// <summary>A harpoon mount's line; null on a cannon.</summary>
+        public KwHarpoonLine? Line => Def?.Harpoon == null ? null : line != null ? line : line = GetComponent<KwHarpoonLine>();
 
         /// <summary>Who hauls it by its rear (none when nobody does).</summary>
         public ZDOID Tower => Link != null && Link.Valid ? Link.Zdo.GetZDOID(Link.Tower) : ZDOID.None;
@@ -156,16 +160,20 @@ namespace Broadside
             return true;
         }
 
-        protected override void Buttons(Player player, bool attack, bool attackHold, bool secondaryAttack, bool secondaryAttackHold) =>
-            KwArmTrigger.Buttons(this, player, attack, attackHold, secondaryAttack, secondaryAttackHold);
+        protected override void Buttons(Player player, bool attack, bool attackHold, bool secondaryAttack, bool secondaryAttackHold)
+        {
+            if (Line == null || !Line.Buttons(player, attack, attackHold, secondaryAttack))
+                KwArmTrigger.Buttons(this, player, attack, attackHold, secondaryAttack, secondaryAttackHold);
+        }
 
-        protected override ItemDrop.ItemData? FindAmmo(Player player) => KwArmReload.Find(this, player);
+        protected override ItemDrop.ItemData? FindAmmo(Player player) => Line != null && Line.Out ? null : KwArmReload.Find(this, player);
 
         protected override void TakeAmmo(Player player, ItemDrop.ItemData ammo, int step) => KwArmReload.Take(this, player);
 
         protected override OperatorPose Pose(in WeaponState s, OperatorRig rig, Transform body) => KwArmHands.Pose(this, s, rig);
 
-        protected override string HoverText(in WeaponState s, bool mine, bool takeable, string? barred) => KwArmWords.Hover(this, s, mine, takeable, barred);
+        protected override string HoverText(in WeaponState s, bool mine, bool takeable, string? barred) =>
+            Line != null ? KwHarpoonWords.Hover(this, Line, s, mine, takeable, barred) : KwArmWords.Hover(this, s, mine, takeable, barred);
 
         // A throw is reported once and stops this cannon's look, rather than once a frame.
         protected override void Draw(in WeaponState s)
@@ -186,7 +194,7 @@ namespace Broadside
             if (mine && !greeted)
             {
                 Want = 0;
-                me!.Message(MessageHud.MessageType.TopLeft, Localization.instance.Localize(KwArmWords.Hint(Def)));
+                me!.Message(MessageHud.MessageType.TopLeft, Localization.instance.Localize(Def.Harpoon != null ? KwHarpoonWords.Hint(Def.Harpoon) : KwArmWords.Hint(Def)));
             }
             greeted = mine;
         }

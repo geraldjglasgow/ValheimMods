@@ -30,6 +30,7 @@ namespace Broadside
         private Transform? leaf0, leaf1;
         private float stage;
         private bool listed, broken;
+        private string title = "Hatch", perk = "";
 
         public bool IsOpen => view != null && view.IsValid() && view.GetZDO().GetBool(Key);
 
@@ -72,6 +73,8 @@ namespace Broadside
                 return;
             }
             view.Register(RpcAsk, sender => Guard.Run("Broadside hatch toggle", Flip));
+            KwBiomeTier? tier = KwFitted.Saved(view.GetZDO());
+            (title, perk) = (KwFitted.Title("Hatch", tier), KwFitted.Perk(Utils.GetPrefabName(gameObject), tier));
             stage = IsOpen ? 1f : 0f;
             Pose();
             All.Add(this);
@@ -148,7 +151,7 @@ namespace Broadside
         public bool UseItem(Humanoid user, ItemDrop.ItemData item) => false;
 
         public string GetHoverText() =>
-            Localization.instance.Localize($"Hatch\n[<color=yellow><b>$KEY_Use</b></color>] {(IsOpen ? "Shut" : "Open")}");
+            Localization.instance.Localize($"{title}\n[<color=yellow><b>$KEY_Use</b></color>] {(IsOpen ? "Shut" : "Open")}{perk}");
 
         public string GetHoverName() => "Hatch";
 

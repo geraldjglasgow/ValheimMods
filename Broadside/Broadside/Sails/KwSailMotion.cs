@@ -9,28 +9,29 @@ namespace Broadside
     /// with the wind from ahead or along it, or the sail reefed to half; easing and filling again as the game's wind drops
     /// and rises (<see cref="KwSailWind"/>); and a little swing after the ship as it rolls and pitches
     /// (<see cref="KwSailSwing"/>). Its cloth at a hoist is built twice, slack (hanging, hardly bellied) and full
-    /// (<see cref="KwSailLayout.Fill"/>), and drawn between them thirty times a second, each point as free as it is
+    /// (<see cref="KwSailLayout.Fill"/>), and drawn between them up to thirty times a second, each point as free as it is
     /// (<see cref="KwSailPoints"/>: what holds the cloth, the yard, mast, boom and clews, stays put), shaded smooth
     /// (<see cref="KwSailWeld"/>), its bolt rope with it. Every motion is broad and slow: nothing jitters point by point.
     /// However it moves, a square sail's cloth and bolt rope never come into its mast (<see cref="KwSailClear"/>).
     /// Local to every client (nothing is sent: the wind is the same everywhere), only for sails in view within
-    /// <see cref="Range"/> (half as often beyond <see cref="Near"/>), never on a dedicated server.
+    /// <see cref="Range"/>: thirty times a second near, half as often beyond <see cref="Near"/>, a quarter as often beyond
+    /// <see cref="Middle"/>, the sails' turns spread over the frames; never on a dedicated server. The cloth's points are
+    /// worked out off the main thread (<see cref="KwClothStep"/>), which feels the wind and writes the mesh a frame later.
     /// </summary>
     public sealed class KwSailMotion : MonoBehaviour
     {
-        private const float Every = 1f / 30f, Near = 35f, Range = 80f;
+        private const float Every = 1f / 30f, Near = 35f, Middle = 60f, Range = 100f;
+        private const int Turns = 4;
+        private static int made;
 
         private KwSailLayout? s;
         private float hoist, wait, period = Every;
         private Mesh? mesh;
         private LineRenderer? bolt;
         private Renderer? look;
-        private KwSailWeld? weld;
-        private KwSailClear? clear;
+        private KwClothStep? step;
         private KwSailWind? wind;
         private readonly KwSailSwing swing = new KwSailSwing();
-        private KwSailPoint[] points = new KwSailPoint[0], edge = new KwSailPoint[0];
-        private Vector3[] placed = new Vector3[0], vertices = new Vector3[0], normals = new Vector3[0], edgeWork = new Vector3[0];
         private Vector3 lean;
         private Rigidbody? ship;
         private bool looked;
@@ -51,18 +52,17 @@ namespace Broadside
             Mesh still = Built(layout, f, 0f), full = Built(layout, f, 1f);
             Vector3[] slack = still.vertices, filled = full.vertices;
             int[] triangles = full.triangles;
-            weld = new KwSailWeld(slack, triangles);
-            clear = KwSailClear.Of(layout, slack, filled, triangles);
+            KwSailWeld weld = new KwSailWeld(slack, triangles);
             float most = KwSailPoints.Most(slack, filled);
-            points = KwSailPoints.Of(layout, f, weld.Pick(slack), weld.Pick(filled), most);
-            (placed, vertices, normals) = (new Vector3[points.Length], new Vector3[slack.Length], new Vector3[slack.Length]);
+            KwSailPoint[] points = KwSailPoints.Of(layout, f, weld.Pick(slack), weld.Pick(filled), most);
+            step = new KwClothStep(points, Edges(layout, f, most), weld, KwSailClear.Of(layout, slack, filled, triangles), slack.Length);
             Destroy(still);
             Swap(full);
-            Edges(layout, f, most);
             look = GetComponent<Renderer>();
             if (wind == null)
                 Begin();
-            Draw();
+            step.Do(wind!.Now(layout, f, lean), Bend, Time.time);
+            Wear();
         }
 
         // The cloth at a hoist and a fill (the layout set back to full after).
@@ -86,12 +86,11 @@ namespace Broadside
         }
 
         // The bolt rope's points, moved as the cloth's edge they lie on.
-        private void Edges(KwSailLayout layout, float f, float most)
+        private KwSailPoint[] Edges(KwSailLayout layout, float f, float most)
         {
             Transform? line = transform.Find(KwSailRigging.BoltName);
             bolt = line != null ? line.GetComponent<LineRenderer>() : null;
-            edge = KwSailPoints.Of(layout, f, EdgeAt(layout, f, 0f), EdgeAt(layout, f, 1f), most);
-            edgeWork = new Vector3[edge.Length];
+            return KwSailPoints.Of(layout, f, EdgeAt(layout, f, 0f), EdgeAt(layout, f, 1f), most);
         }
 
         private static Vector3[] EdgeAt(KwSailLayout layout, float f, float fill)
@@ -102,28 +101,40 @@ namespace Broadside
             return made;
         }
 
-        // The wind as it is when the sail first comes, taken at once rather than eased into.
+        // The wind as it is when the sail first comes, taken at once rather than eased into; its turn among the sails'.
         private void Begin()
         {
             wind = new KwSailWind(Random.value);
             wind.Feel(KwSailAir.Here(transform, Vector3.zero), s!.Square, hoist, 0f);
+            wait = Every * (made++ % Turns) / Turns;
+            enabled = KwIcons.CanRender;
         }
 
         private void Update()
         {
-            if (s == null || mesh == null || wind == null || !KwIcons.CanRender)
+            if (step == null || mesh == null)
                 return;
+            long began = KwPerfClock.Begin();
+            Turn(step);
+            KwPerfClock.End(KwPerfClock.Sails, began);
+        }
+
+        // The cloth worked out since taken; when its turn comes, the wind felt and the next asked for.
+        private void Turn(KwClothStep step)
+        {
+            if (step.Take())
+                Wear();
             wait -= Time.deltaTime;
-            if (wait > 0f)
+            if (wait > 0f || !step.Free)
                 return;
             float dt = Mathf.Min(period - wait, 0.25f);
             Camera? eye = Utils.GetMainCamera();
             float far = eye != null ? (eye.transform.position - transform.position).sqrMagnitude : float.MaxValue;
-            wait = period = far > Near * Near ? 2f * Every : Every;
+            wait = period = far > Middle * Middle ? 4f * Every : far > Near * Near ? 2f * Every : Every;
             if ((look != null && !look.isVisible) || far > Range * Range)
                 return;
             Feel(dt);
-            Draw();
+            step.Ask(wind!.Now(s!, hoist, lean), Bend, Time.time);
         }
 
         // The wind on the sail and the ship's pull on it. The sail's speed is its ship's body's (its physics, not where it
@@ -139,25 +150,20 @@ namespace Broadside
             lean = swing.Feel(transform.rotation, speed, Time.time, length, slack, s.Square, dt);
         }
 
-        private void Draw()
+        // The cloth as last worked out written into its mesh and its bolt rope; a throw told once and this sail still from then on.
+        private void Wear()
         {
-            KwSailNow now = wind!.Now(s!, hoist, lean);
-            for (int k = 0; k < points.Length; k++)
-                placed[k] = now.At(points[k]);
-            Bend?.Bend(points, placed);
-            clear?.Keep(placed);
-            weld!.Spread(placed, vertices);
-            weld.Spread(weld.Normals(placed, now.Normal), normals);
-            mesh!.SetVertices(vertices);
-            mesh.SetNormals(normals);
-            mesh.RecalculateBounds();
-            if (bolt == null || bolt.positionCount != edge.Length)
+            if (step!.Error != null)
+            {
+                Log.Warn($"Broadside: a sail's cloth stopped moving: {step.Error}");
+                enabled = false;
                 return;
-            for (int i = 0; i < edge.Length; i++)
-                edgeWork[i] = now.At(edge[i]);
-            Bend?.Bend(edge, edgeWork);
-            clear?.Keep(edgeWork);
-            bolt.SetPositions(edgeWork);
+            }
+            mesh!.SetVertices(step.Vertices);
+            mesh.SetNormals(step.Normals);
+            mesh.bounds = step.Box;
+            if (bolt != null && bolt.positionCount == step.Edge.Length)
+                bolt.SetPositions(step.Edge);
         }
     }
 }

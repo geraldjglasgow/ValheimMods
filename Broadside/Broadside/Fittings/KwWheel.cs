@@ -10,9 +10,10 @@ namespace Broadside
     /// as handles. The wheel is the "wheel" child, turned about the axle. On the dock E takes its helm and A and D turn it
     /// (<see cref="KwWheelHelm"/>); on a launched ship it turns with the ship's helm and the helmsman stands at it
     /// (<see cref="KwShipWheel"/>). With a rudder on the same ship it steers the rudder through a steering gear under its
-    /// deck (<see cref="KwRudderGear"/>), and the rudder has no deck tiller. It costs what a post cap does
-    /// (<see cref="KwBpCost"/>). Kit axes: x forward (the bow), y left, z up; the origin on the deck under the stand's
-    /// middle.
+    /// deck (<see cref="KwRudderGear"/>, in the rudder's own wood and metal), and the rudder has no deck tiller. Its material
+    /// is a biome tier's (<see cref="KwFittedPiece"/>), which swings the helm quicker (<see cref="KwFitted.Swing"/>) and is
+    /// what it costs (<see cref="KwFittedCost"/>). Kit axes: x forward (the bow), y left, z up; the origin on the deck under
+    /// the stand's middle.
     /// </summary>
     public static class KwWheel
     {
@@ -44,9 +45,10 @@ namespace Broadside
             attach.SetParent(prefab.transform, false);
             attach.localPosition = KwMesh.ToUnity(Stand);
             prefab.AddComponent<KwWheelHelm>();
+            prefab.AddComponent<KwFittedPiece>();
             prefab.GetComponent<Piece>().m_description = "Place on a deck or a cabin's roof, facing the bow. It steers the ship's rudder through a steering gear under the deck "
                 + "(a shaft with gears to a quadrant on the rudder's stock; up the cabin's back wall and under its roof to a wheel on the roof) in place of a deck tiller. "
-                + "E takes the helm; A and D turn the wheel.";
+                + "E takes the helm; A and D turn the wheel. Alt + wheel: its material.";
         }
 
         // A drawn part of its own under a parent (no collider), in the plank wood.

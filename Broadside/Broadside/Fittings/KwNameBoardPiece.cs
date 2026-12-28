@@ -26,6 +26,7 @@ namespace Broadside
             if (view == null || view.GetZDO() == null)
                 return;
             texts = KwNameText.Add(transform);
+            KwNameInk.Wear(texts, KwFitted.Saved(view.GetZDO()));
             InvokeRepeating(nameof(Refresh), 0f, 1f);
         }
 

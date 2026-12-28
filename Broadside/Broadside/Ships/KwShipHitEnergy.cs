@@ -11,7 +11,7 @@ namespace Broadside
     /// <see cref="Reference"/>)² × e^(−range ÷ <see cref="Slowing"/>): the game's ball keeps its speed, a real one is
     /// slowed by the air, so a close shot carries more, and a faster, heavier gun's ball further.</item>
     /// <item>What a wall it goes through takes (<see cref="Wall"/>): planking <see cref="Planking"/>, a deck
-    /// <see cref="Decking"/>, a cabin's wall <see cref="CabinWall"/>, each 5% more a biome tier of its wood and more the
+    /// <see cref="Decking"/>, a cabin's wall <see cref="CabinWall"/>, each as much more as its wood's tier is tougher (<see cref="KwBiomeTiers.Strength"/>) and more the
     /// slanter it strikes (÷ the cosine, at most <see cref="Slant"/> times). Less than that left, it stops in the wall.</item>
     /// <item>What the other kinds take when nobody registered a taker for them (<see cref="Default"/>).</item>
     /// </list>
@@ -22,7 +22,7 @@ namespace Broadside
     {
         public const float HeavyBlunt = 50f, HeavyPierce = 300f;
         public const float Reference = 48f, Slowing = 45f;
-        public const float Planking = 35f, Decking = 22f, CabinWall = 25f, PerTier = 0.05f, Slant = 3f;
+        public const float Planking = 35f, Decking = 22f, CabinWall = 25f, Slant = 3f;
 
         /// <summary>Whether a projectile's damage makes it a heavy shot.</summary>
         public static bool Heavy(HitData.DamageTypes damage) => damage.m_blunt >= HeavyBlunt || damage.m_pierce >= HeavyPierce;
@@ -43,14 +43,14 @@ namespace Broadside
         }
 
         /// <summary>
-        /// What a wall of a kind takes from a shot going through it: its own toughness, by its biome tier (0 to 6) and how
+        /// What a wall of a kind takes from a shot going through it: its own toughness, by its biome tier (0 to 7) and how
         /// slant the shot strikes it (the surface's normal and the flight).
         /// </summary>
         public static float Wall(string kind, float tier, Vector3 normal, Vector3 way)
         {
             float tough = kind == KwShipHitRouter.Deck ? Decking : kind == KwShipHitRouter.Cabin ? CabinWall : Planking;
             float square = Mathf.Abs(Vector3.Dot(normal.normalized, way.normalized));
-            return tough * (1f + PerTier * Mathf.Max(0f, tier)) / Mathf.Max(1f / Slant, square);
+            return tough * KwBiomeTiers.Strength(tier) / Mathf.Max(1f / Slant, square);
         }
 
         /// <summary>What a kind with no taker takes from the energy it meets.</summary>

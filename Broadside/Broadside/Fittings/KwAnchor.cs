@@ -13,8 +13,9 @@ namespace Broadside
     /// as the piece is made, and the hover says why. On a launched ship E at it drops or weighs the ship's anchor
     /// (<see cref="KwShipWindlass"/>, <see cref="KwShipAnchor"/>): dropped, it lies on the sea floor under the fairlead and
     /// the ship rides to it there. The windlass wears the plank wood, the coil the game's rope (<see cref="KwAnchorCoil"/>),
-    /// the anchor the iron wall's metal. It costs what a post cap or a hatch does (<see cref="KwBpCost"/>). Kit axes: x
-    /// forward, y left, z up; the origin on the deck's top at the windlass's middle.
+    /// the anchor the iron wall's metal; both a biome tier's timber and metal when it has one (<see cref="KwFittedPiece"/>),
+    /// which holds the ship closer to its anchor (<see cref="KwMooring"/>) and is what it costs (<see cref="KwFittedCost"/>).
+    /// Kit axes: x forward, y left, z up; the origin on the deck's top at the windlass's middle.
     /// </summary>
     public static class KwAnchor
     {
@@ -36,8 +37,9 @@ namespace Broadside
             Part(prefab, CoilName, Vector3.zero, KwAnchorCoil.ToMesh(), KwSailCloth.Rope);
             Part(prefab, AnchorName, Stowed, Built(prefab, AnchorName, KwAnchorShapes.Anchor), KwTierMaterials.Of(KwLook.Iron));
             prefab.AddComponent<KwAnchorDock>();
+            prefab.AddComponent<KwFittedPiece>();
             prefab.GetComponent<Piece>().m_description =
-                "Place on a deck: the anchor hangs over the nearest side, its cable led through a fairlead. On a launched ship, E drops or weighs the anchor: anchored, the ship holds its place and only swings round it.";
+                "Place on a deck: the anchor hangs over the nearest side, its cable led through a fairlead. On a launched ship, E drops or weighs the anchor: anchored, the ship holds its place and only swings round it. Alt + wheel: its material.";
         }
 
         private static Mesh Built(GameObject prefab, string name, System.Action<MeshBuilder> shape)

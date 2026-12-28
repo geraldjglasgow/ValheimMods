@@ -9,8 +9,9 @@ namespace Broadside
     /// name on both faces (<see cref="KwNameText"/>). Its origin is the middle of its back face, its front (+x) is the side
     /// turned out of the ship; the rotate key turns it. E on it opens the game's own text box (<c>TextInput</c>, as a sign
     /// does) for the ship's name, saved in its ZDO (<see cref="Key"/>; on the dock <see cref="KwNameBoardPiece"/>, on a
-    /// launched ship in the ship's, <see cref="KwShipName"/>) and in blueprints with it. Costs one wood built with a ship,
-    /// as a post cap does. Kit axes: x out of the face, y across, z up, metres.
+    /// launched ship in the ship's, <see cref="KwShipName"/>) and in blueprints with it. Its material is a biome tier's
+    /// (<see cref="KwFittedPiece"/>), its looks and its cost (<see cref="KwFittedCost"/>) only, the name in an ink that reads
+    /// on that wood (<see cref="KwNameInk"/>). Kit axes: x out of the face, y across, z up, metres.
     /// </summary>
     public static class KwNameBoard
     {
@@ -23,7 +24,12 @@ namespace Broadside
         /// <summary>The board's front face (x), and the space for the name inside the frame (across, up).</summary>
         public const float Face = 0.05f, TextWide = 1.3f, TextHigh = 0.24f;
 
-        private const float HalfWide = 0.7f, HalfHigh = 0.18f, Point = 0.12f, Rim = 0.045f, Raised = 0.018f;
+        /// <summary>The frame's child under the piece.</summary>
+        public const string FrameName = "frame";
+
+        /// <summary>Half the board's width to where its ends run to points and half its height, how far the points go on, the frame's width and how far it stands off the faces.</summary>
+        public const float HalfWide = 0.7f, HalfHigh = 0.18f, Point = 0.12f, Rim = 0.045f, Raised = 0.018f;
+
         private static Material? stain;
 
         public static IEnumerable<KwDef> All()
@@ -79,7 +85,7 @@ namespace Broadside
         // The frame in its darker stain, the board's E (KwNameBoardPiece) and its description.
         private static void Setup(GameObject prefab)
         {
-            GameObject frame = new GameObject("frame") { layer = prefab.layer };
+            GameObject frame = new GameObject(FrameName) { layer = prefab.layer };
             frame.transform.SetParent(prefab.transform, false);
             MeshBuilder b = new MeshBuilder(Vector3.zero);
             Frame(b);
@@ -88,7 +94,8 @@ namespace Broadside
             if (Stain() is Material dark)
                 renderer.sharedMaterial = dark;
             prefab.AddComponent<KwNameBoardPiece>();
-            prefab.GetComponent<Piece>().m_description = "Hang it on the stern, its front turned out (the rotate key turns it). E on it names the ship.";
+            prefab.AddComponent<KwFittedPiece>();
+            prefab.GetComponent<Piece>().m_description = "Hang it on the stern, its front turned out (the rotate key turns it). E on it names the ship. Alt + wheel: its material.";
         }
 
         // The plank wood stained dark for the frame (made once).

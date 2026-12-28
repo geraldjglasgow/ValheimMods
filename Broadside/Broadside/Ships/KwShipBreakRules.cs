@@ -6,13 +6,13 @@ namespace Broadside
     /// Who may break up a launched ship with the hammer's remove (<see cref="KwShipBreak"/>): the game's own checks for its
     /// ships, in its own order (the piece removable and outside a no-build location, the ward's access, the ship's station,
     /// the karve's workbench, in range unless the no-cost cheat or the world's no-workbench key says otherwise), and
-    /// nobody aboard (<see cref="Aboard"/>), the remover included, so nobody is dropped in the sea. The hover asks all of
-    /// it, the click only whether anyone is aboard (the game says its own words for the rest), and the ship's owner asks
+    /// nobody aboard (<see cref="Aboard"/>), the remover included, so nobody is dropped in the sea, and no chest aboard locked to a crew he is
+    /// not of (<see cref="LockedAway"/>). The hover asks all of it, the click only these last two (the game says its own words for the rest), and the ship's owner asks
     /// that again before it breaks the ship up.
     /// </summary>
     public static class KwShipBreakRules
     {
-        public const string Everyone = "Everyone must leave the ship first";
+        public const string Everyone = "Everyone must leave the ship first", Locked = "A sea chest aboard is locked to its crew";
         private const float Margin = 1f, Above = 25f;
 
         /// <summary>Why the player may not break up the ship now, in words; null when they may.</summary>
@@ -25,7 +25,23 @@ namespace Broadside
                 return "A ward keeps you from breaking up the ship";
             if (!Station(player, piece))
                 return "A workbench must be near to break up the ship";
-            return Aboard(ship, hull) ? Everyone : null;
+            return Aboard(ship, hull) ? Everyone : LockedAway(player, ship) ? Locked : null;
+        }
+
+        /// <summary>
+        /// Whether a chest riding the ship is locked to a crew this player is not of (<see cref="KwCrewLock"/>): breaking up the
+        /// ship would put its goods into open crates. Its crew, its builder and an admin may.
+        /// </summary>
+        public static bool LockedAway(Player player, Ship ship)
+        {
+            if (KwCrewLock.Loaded == 0 || !ship.TryGetComponent(out KwShipRiders riders))
+                return false;
+            foreach (KwShipRider rider in riders.Riders)
+            {
+                if (rider != null && rider.TryGetComponent(out KwCrewLock crew) && !crew.Allows(player.GetPlayerID()) && !crew.Mine())
+                    return true;
+            }
+            return false;
         }
 
         // The game's station check for removing a piece: the ship's (the karve's workbench) in range of the player.

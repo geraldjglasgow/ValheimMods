@@ -25,6 +25,10 @@ namespace Broadside
         /// <summary>On a launched ship: its jibs' stay found in its blueprint, not among the dock's masts (<see cref="KwSeaRigWindows"/>); null on the dock.</summary>
         internal static Func<KwJibStay?>? StayElsewhere;
 
+        /// <summary>The timber the open window's bowsprit is of (its Material row); set before the window opens on one already built.</summary>
+        internal static KwBiomeTier Timber = KwBiomeTiers.Meadows;
+        private static KwBiomeTier lastTimber = KwBiomeTiers.Meadows;
+
         /// <summary>A last row the window shows while set (a launched ship's Remove button); null for none.</summary>
         internal static KwField? Extra;
 
@@ -34,7 +38,11 @@ namespace Broadside
         /// <summary>The stay its jibs would set on, found when the window opened; null with no foremast.</summary>
         public static KwJibStay? Stay { get; private set; }
 
-        public static void Open(KwSite site, Action<KwBowsprit?> done) => Start(site, last, Title, null, values => Finish(values, done, true));
+        public static void Open(KwSite site, Action<KwBowsprit?> done)
+        {
+            Timber = lastTimber;
+            Start(site, last, Title, null, values => Finish(values, done, true));
+        }
 
         /// <summary>
         /// The window on a bowsprit already built, for an edit (<see cref="KwBowspritEdit"/>): under that title, every change
@@ -58,6 +66,7 @@ namespace Broadside
             {
                 KwField.Number("length", "Length", Spec.Length, KwBowsprit.MinLength, KwBowsprit.MaxLength, 0.25f),
                 KwField.Number("rise", "Rise", Spec.Rise, 0f, KwBowsprit.MaxRise, 1f, "°"),
+                KwBiomeField.Field(KwPart.Keel, Timber),
                 KwField.Choice("jibs", "Jibs", JibLabels, Spec.Jibs),
                 KwClothField.Field("cloth", "Jib cloth", Spec.Cloth),
             };
@@ -70,6 +79,7 @@ namespace Broadside
         // The rows' values taken; a new pattern builds the window again (its rows follow it), which reports them again.
         private static void Changed(KwFormValues values)
         {
+            Timber = KwBiomeField.Shown(values);
             KwSailPattern was = Spec.Pattern, pattern = KwPatternField.Read(values, was);
             Spec = new KwBowsprit(values.Number("length"), values.Number("rise"), values.ChoiceIndex("jibs"), KwClothField.Read(values, "cloth"), pattern);
             if (pattern.Kind != was.Kind)
@@ -103,7 +113,9 @@ namespace Broadside
                 Changed(values);
             edited = null;
             if (values != null && keep)
-                last = Spec;
+                (last, lastTimber) = (Spec, Timber);
+            if (values != null)
+                KwPictures.Share(Spec.ToString());
             done(values != null ? Spec : (KwBowsprit?)null);
         }
     }

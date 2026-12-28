@@ -115,6 +115,9 @@ namespace Broadside
         /// <summary>The four-truck naval carriage it stands on, hauled about the deck by its rear (<see cref="KwDeckHaul"/>).</summary>
         public KwShipSpec Ship { get; set; } = null!;
 
+        /// <summary>A harpoon mount's numbers (<see cref="KwHarpoons"/>), on a post in place of a carriage (then <see cref="Ship"/> is null); null on a cannon.</summary>
+        public KwHarpoonTier? Harpoon { get; set; }
+
         /// <summary>Degrees the gunner turns from the way the weapon points, toward its left, once at his stand point (behind its breech on its right, he turns a little toward it); 0, he faces where it points.</summary>
         public float Facing { get; set; }
 

@@ -72,8 +72,8 @@ namespace Broadside
                 return;
             }
             KwMastSpec mast = KwSailForm.Mast;
-            string key = Tool + "|" + KwSailForm.Saved + "|" + at.Point.ToString("F2");
-            KwPreview.Show(key, at.Point, at.Turn, preview => KwSailShapes.Whole(mast), false);
+            string key = Tool + "|" + KwSailForm.Timber.Id + "|" + KwSailForm.Saved + "|" + at.Point.ToString("F2");
+            KwPreview.Show(key, at.Point, at.Turn, preview => KwSailShapes.Whole(mast), KwTimber.For(KwSailForm.Timber));
             KwSailPreview.Show(key, at.Point, at.Turn, () => KwRigGhost.Preview(Cloths(mast), mast, at.Point, at.Turn));
         }
 
@@ -94,7 +94,7 @@ namespace Broadside
             Hide();
             if (mast == null || at == null || player == null)
                 return;
-            KwTools.Spawn(player, Tool, at.Point, at.Turn, mast.ToString());
+            KwTools.Spawn(player, Tool, at.Point, at.Turn, mast.ToString(), KwSailForm.Timber);
             KwSailSpec first = mast.Sails[0];
             Say(player, mast.Sails.Count == 1
                 ? $"Mast and sail built ({first.Width:0.#} × {first.Height:0.#} m sail)"

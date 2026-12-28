@@ -13,7 +13,7 @@ namespace Broadside
 
         public static readonly string Description =
             "Build a dock: click the shore (or a dock's end or side to carry it on), then the water where it ends. "
-            + $"Wheel: wood, core wood or fine wood. Alt + wheel: width, {KwPierTool.MinWidth:0.0} to {KwPierTool.MaxWidth:0} m. "
+            + $"Wheel: its material, one for every biome, wood to timberwood. Alt + wheel: width, {KwPierTool.MinWidth:0.0} to {KwPierTool.MaxWidth:0} m. "
             + "Costs its material by its size, at a workbench; all of it comes back when it is removed.";
 
         /// <summary>The panel's lines while the tool is in hand: what it builds, then the click's (note) or the dock planned.</summary>
@@ -22,7 +22,7 @@ namespace Broadside
             string head = $"{KwPierTool.Kind.Label} dock, {KwPierTool.Width:0.0} m wide (wheel: material, Alt + wheel: width {KwPierTool.MinWidth:0.0} to {KwPierTool.MaxWidth:0} m)";
             if (!waiting || plan == null)
                 return head + "\n" + note;
-            string line = plan.Why ?? $"{Size(plan)}: {plan.Cost} {Item(plan.Kind)}. Click to build it; right click or Esc cancels.";
+            string line = plan.Why ?? $"{Size(plan)}: {KwBpCost.Words(plan.Cost)}. Click to build it; right click or Esc cancels.";
             return head + "\n" + line;
         }
 
@@ -39,15 +39,8 @@ namespace Broadside
 
         public static string Built(KwPierPlan plan, int made)
         {
-            string text = $"{plan.Kind.Label} dock built, {plan.Length:0.#} m long: {plan.Cost} {Item(plan.Kind)}";
+            string text = $"{plan.Kind.Label} dock built, {plan.Length:0.#} m long: {KwBpCost.Words(plan.Cost)}";
             return made < plan.Sections.Count ? text + $" ({made} of {plan.Sections.Count} sections; the log says why)" : text;
-        }
-
-        /// <summary>The material's item as the game names it.</summary>
-        public static string Item(KwPierKind kind)
-        {
-            ItemDrop? drop = ObjectDB.instance != null ? ObjectDB.instance.GetItemPrefab(kind.Item)?.GetComponent<ItemDrop>() : null;
-            return drop != null && Localization.instance != null ? Localization.instance.Localize(drop.m_itemData.m_shared.m_name) : kind.Label;
         }
     }
 }

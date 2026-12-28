@@ -21,6 +21,9 @@ namespace Broadside
         /// <summary>The energy that cuts a square metre of spar section; a small iron ball's half-width at its 108 damage.</summary>
         public const float Wood = 1190f, Ball = 0.1f;
 
+        /// <summary>The same for a piece's own timber: tougher by its tier (<see cref="KwBiomeTiers.Strength"/>); Meadows for one saving none.</summary>
+        public static float WoodOf(KwRigPiece piece) => Wood * KwBiomeTiers.Strength(Mathf.Max(0, KwBiomeTiers.IndexOf(KwBiomeTiers.Of(piece.Piece.Data))));
+
         public const float SailTakes = 2f, GrazeTakes = 5f, CapTakes = 20f, RudderTakes = 30f, WholeBlade = 60f;
         private static bool installed;
 

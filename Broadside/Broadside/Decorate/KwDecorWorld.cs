@@ -4,13 +4,29 @@ namespace Broadside
 {
     /// <summary>
     /// What the layout asks of the world itself, past the read cells (DECORATE.md, "What a decoration needs"): the game's
-    /// building rules and what stands in a decoration's way (<see cref="Allows"/>), and where a floor's edge really lies
-    /// (<see cref="Line"/>). The only part of the layout that casts rays; the rest is plain arithmetic on the reading.
+    /// building rules and what stands in a decoration's way (<see cref="Allows"/>), where a floor's edge really lies
+    /// (<see cref="Line"/>), and the terrain's own points and whether they may be changed (<see cref="Vertex"/>,
+    /// <see cref="MayChange"/>). The only part of the layout that asks the game; the rest is plain arithmetic on the reading.
     /// </summary>
     public static class KwDecorWorld
     {
         /// <summary>The game's rules allow it there and nothing solid is in its way.</summary>
         public static bool Allows(KwDecorGrid grid, KwDecorPlan plan) => KwDecorRules.Allowed(grid, plan) && KwDecorSolids.Clear(plan);
+
+        /// <summary>The game's terrain at a whole world metre, where it has a point of its own; null where no ground is loaded.</summary>
+        public static float? Vertex(int x, int z) => Heightmap.GetHeight(new Vector3(x, 0f, z), out float y) ? y : (float?)null;
+
+        /// <summary>Whether the player may change the ground under and round a footprint: in no no-build place, no ward he may not build in.</summary>
+        public static bool MayChange(KwDecorBox box)
+        {
+            float round = Mathf.Sqrt(box.HalfX * box.HalfX + box.HalfZ * box.HalfZ) + KwDecorPad.Flat + KwDecorPad.Soft;
+            for (int c = 0; c < 4; c++)
+            {
+                if (Location.IsInsideNoBuildLocation(box.Corner(c)))
+                    return false;
+            }
+            return PrivateArea.CheckAccess(box.Centre, round, false, false);
+        }
 
         /// <summary>
         /// Where the floor under a cell's middle really ends one way, to 2 cm (the grid's rows need not meet a floor's edge
@@ -85,7 +101,7 @@ namespace Broadside
             Matrix4x4 pose = Matrix4x4.TRS(plan.Position + nudge, plan.Rotation, Vector3.one);
             var solids = plan.Kind.Solids;
             if (solids.Count == 0)
-                return Free(pose, new Vector3(0f, fit.Height / 2f, fit.Hangs ? fit.Depth / 2f : 0f), new Vector3(fit.Width, fit.Height, fit.Depth));
+                return Free(pose, new Vector3((fit.MinX + fit.MaxX) / 2f, fit.Height / 2f, (fit.MinZ + fit.MaxZ) / 2f), new Vector3(fit.Width, fit.Height, fit.Depth));
             foreach ((Matrix4x4 at, Vector3 centre, Vector3 size) in solids)
             {
                 if (!Free(pose * at, centre, size))

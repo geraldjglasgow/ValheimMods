@@ -18,7 +18,7 @@ namespace Broadside
     /// </summary>
     public sealed class KwPierLadder : MonoBehaviour
     {
-        /// <summary>The material's id, set on each of the three prefabs.</summary>
+        /// <summary>The material's id, set on each material's prefab.</summary>
         public string Kind = "wood";
 
         private const float Holds = 0.12f;

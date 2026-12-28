@@ -24,7 +24,13 @@ namespace Broadside
 
         /// <summary>A saved cabin in its looks (one: every look in one builder); null when its text does not read.</summary>
         public static KwHouseLayers? Layers(string tool, string saved, KwBiomeTier tier, bool one = false) =>
-            Owns(tool) && KwCabinSpec.TryParse(saved, out KwCabinSpec spec) ? KwCabinShape.Layers(spec, tier, one) : null;
+            Owns(tool) && KwCabinSpec.TryParse(saved, out KwCabinSpec spec) ? Painted(KwCabinShape.Layers(spec, tier, one), saved) : null;
+
+        private static KwHouseLayers Painted(KwHouseLayers layers, string saved)
+        {
+            layers.Saved = saved;
+            return layers;
+        }
 
         /// <summary>A saved cabin as one mesh (its looks together); null when it does not read.</summary>
         public static Mesh? Whole(string tool, string saved, KwBiomeTier tier) => Layers(tool, saved, tier, true)?.Whole("KW_gen_" + tool);

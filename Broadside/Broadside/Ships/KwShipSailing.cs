@@ -20,6 +20,7 @@ namespace Broadside
             if (game == null || hydro == null)
                 return;
             ship.gameObject.AddComponent<KwShipKeys>();
+            ship.gameObject.AddComponent<KwFitOut>();
             ship.gameObject.AddComponent<KwShipCargo>().Set(game, hydro, hull);
             KwBpPiece? first = blueprint.Pieces.Find(p => KwAnchor.Is(p.Prefab));
             if (first == null)
@@ -28,6 +29,7 @@ namespace Broadside
             Transform holder = ship.Find(KwShipPrefab.Fittings);
             Vector3? hawse = lead.Found ? ship.InverseTransformPoint(holder.TransformPoint(first.Position + first.Rotation * KwMesh.ToUnity(lead.Hawse))) : (Vector3?)null;
             KwShipAnchor anchor = ship.gameObject.AddComponent<KwShipAnchor>();
+            anchor.Rank = KwFitted.Rank(KwFitted.Saved(first.Data));
             anchor.Set(game, hydro, hawse, ship.InverseTransformPoint(holder.TransformPoint(first.Position)));
             if (KwShipBody.Drawn)
                 KwShipBody.Step("Broadside ship windlass", () => Windlasses(holder, blueprint, anchor, lead));
@@ -56,7 +58,7 @@ namespace Broadside
                 if (!KwAnchor.Is(piece.Prefab))
                     continue;
                 Transform made = KwShipParts.Copy(holder, piece, "windlass");
-                KwShipWindlass.Make(made, anchor, shown);
+                KwShipWindlass.Make(made, piece, anchor, shown);
                 shown = null;
             }
         }

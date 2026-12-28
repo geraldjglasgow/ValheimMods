@@ -108,6 +108,9 @@ namespace Broadside
         public int Extra { get; }
         public KwDecorPlace Place { get; }
         public bool Ends { get; }
+
+        /// <summary>Its turn from the scene's front, degrees: its own, mirrored in a mirrored scene, or turned round there when its ends differ.</summary>
+        public float Turned(bool mirror) => !mirror ? Yaw : Ends ? 180f - Yaw : -Yaw;
     }
 
     /// <summary>

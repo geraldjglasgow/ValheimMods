@@ -12,6 +12,9 @@ namespace Broadside
     {
         private const string Wood = "Wood";
 
+        /// <summary>How far under the deck a mast's column begins.</summary>
+        internal const float Under = 0.1f;
+
         public static KwRigPiece? Of(KwBlueprint blueprint, int index)
         {
             KwBpPiece piece = KwCapEdit.AsBuilt(blueprint.Pieces[index]);
@@ -31,8 +34,8 @@ namespace Broadside
             if (!KwMastSpec.TryParse(saved, out KwMastSpec mast))
                 return null;
             float r = KwSailLayout.RadiusOf(mast.Mast);
-            KwRigSpar column = new KwRigSpar(KwRigSpar.Column, new Vector3(0f, 0f, -0.1f), new Vector3(0f, 0f, mast.Mast), r, r * 0.72f);
-            KwRigPiece made = new KwRigPiece(index, KwRigPiece.MastKind, piece, column) { Mast = mast, Cost = KwRigCost.Mast(saved), Way = Way(piece) };
+            KwRigSpar column = new KwRigSpar(KwRigSpar.Column, new Vector3(0f, 0f, -Under), new Vector3(0f, 0f, mast.Mast), r, r * 0.72f);
+            KwRigPiece made = new KwRigPiece(index, KwRigPiece.MastKind, piece, column) { Mast = mast, Cost = KwRigCost.Mast(saved, KwBiomeTiers.Of(piece.Data)), Way = Way(piece) };
             made.Sails.AddRange(KwSailLayout.Of(mast));
             return made;
         }
@@ -66,7 +69,7 @@ namespace Broadside
                 spec = new KwCapSpec(KwCapSpec.Old(piece.Prefab, out string style) ? style : KwCaps.Styles[0].Id, KwCapForm.PostWidth, KwCapForm.PostDepth, 1f);
             float r = Mathf.Sqrt(spec.Width * spec.Depth / Mathf.PI);
             KwRigSpar upright = new KwRigSpar(KwRigSpar.Column, Vector3.zero, new Vector3(0f, 0f, Height(spec)), r, r * 0.8f);
-            List<(string Item, int Amount)> cost = tool ? spec.Cost() : new List<(string Item, int Amount)> { (Wood, 1) };
+            List<(string Item, int Amount)> cost = tool ? KwBpCost.Cut(spec.Cost(), KwBiomeTiers.Of(piece.Data)) : new List<(string Item, int Amount)> { (Wood, 1) };
             return new KwRigPiece(index, KwRigPiece.CapKind, piece, upright) { Cap = spec, Cost = cost };
         }
 

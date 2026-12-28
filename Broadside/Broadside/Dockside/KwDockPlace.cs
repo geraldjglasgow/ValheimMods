@@ -10,7 +10,7 @@ namespace Broadside
     /// at the length it would have in the dock's wood, the hammer showing what it would cost (<see cref="KwDockLanternClick.Hover"/>);
     /// a mooring post or the lantern pole aimed on a dock near a side snaps over the nearest piling station
     /// (<see cref="KwDockMooring.Hover"/>).
-    /// Runs after the game has placed the ghost; any other piece is left alone at once. The game places the piece where the
+    /// Every wooden decoration's ghost wears the wood in hand (<see cref="KwDockWoodHand"/>). Runs after the game has placed the ghost; any other piece is left alone at once. The game places the piece where the
     /// ghost then stands (its click asks for the ghost again first).
     /// </summary>
     [HarmonyPatch(typeof(Player), "UpdatePlacementGhost")]
@@ -22,6 +22,7 @@ namespace Broadside
         private static void Fit(Player player)
         {
             GameObject? ghost = player.m_placementGhost;
+            KwDockWoodHand.Hover(player, ghost, player.GetSelectedPiece());
             Piece? selected = ghost != null && ghost.activeSelf ? player.GetSelectedPiece() : null;
             if (selected != null && selected.name == KwDockLanternPiece.Prefab)
             {

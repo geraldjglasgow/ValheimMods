@@ -13,13 +13,13 @@ namespace Broadside
     public static class KwOpeningLooks
     {
         /// <summary>
-        /// The wood every frame, lining board, lid and shutter wears, whatever the tier: the railings' plank wood
+        /// The wood every frame, lining board, lid and shutter wears: the railings' plank wood in the tier's timber
         /// (<see cref="KwRailLooks.Look"/>, the game's <c>woodwall</c> at its own texture scale), its grain laid along each
         /// board (<see cref="KwPlankGrain"/>). The tier's deck look drew the deck's boards and patches over every frame (the
-        /// user's words, 2026-10-25: "so they don't look like the deck texture was reused"); a tier is a door's look and an
-        /// opening's cost only. Null before the kit is made.
+        /// user's words, 2026-10-25: "so they don't look like the deck texture was reused"); a tier is a door's
+        /// look, a frame's timber and an opening's cost. Null before the kit is made.
         /// </summary>
-        public static Material? Wood(KwBiomeTier tier) => KwRailLooks.Look;
+        public static Material? Wood(KwBiomeTier tier) => KwRailLooks.Look(tier);
 
         /// <summary>The iron the bands and straps wear: the game's iron wall's.</summary>
         public static Material? Iron => KwTierMaterials.Of(KwLook.Iron);
@@ -57,15 +57,20 @@ namespace Broadside
             List<KwOpeningWall> walls = KwOpeningSurfaces.Of(tool, saved, seat);
             if (walls.Count == 0)
                 return made;
-            MeshBuilder wood = new MeshBuilder(Vector3.zero), door = new MeshBuilder(Vector3.zero), iron = new MeshBuilder(Vector3.zero);
+            MeshBuilder wood = new MeshBuilder(Vector3.zero), lid = new MeshBuilder(Vector3.zero), door = new MeshBuilder(Vector3.zero), iron = new MeshBuilder(Vector3.zero);
             KwOpeningFrames.Draw(wood, iron, walls);
             foreach (KwLeafPlan leaf in shut ? KwOpeningLeaves.Of(walls) : new List<KwLeafPlan>())
-                KwOpeningLeafMesh.Draw(leaf.Door ? door : wood, iron, leaf, Placed(leaf), tier);
-            Dress(made, wood.ToMesh("KW_opening_frames"), () => Wood(tier));
-            Dress(made, door.ToMesh("KW_opening_doors"), () => KwDoorLooks.Wood(tier));
+                KwOpeningLeafMesh.Draw(leaf.Door ? door : lid, iron, leaf, Placed(leaf), tier);
+            Dress(made, wood.ToMesh("KW_opening_frames"), () => KwPaintLooks.Coat(saved, KwCoat.Frames, Wood(tier)));
+            Dress(made, lid.ToMesh("KW_opening_lids"), () => Leaf(false, tier, saved));
+            Dress(made, door.ToMesh("KW_opening_doors"), () => Leaf(true, tier, saved));
             Dress(made, iron.ToMesh("KW_opening_iron"), () => Iron);
             return made;
         }
+
+        /// <summary>What a leaf wears: a door the game's door wood, a lid or shutter the plank wood, in the coat its part's saved text gives them.</summary>
+        public static Material? Leaf(bool door, KwBiomeTier tier, string saved) =>
+            door ? KwPaintLooks.Coat(saved, KwCoat.Doors, KwDoorLooks.Wood(tier)) : KwPaintLooks.Coat(saved, KwCoat.Lids, Wood(tier));
 
         // A mesh with what it wears, kept when it has anything in it.
         private static void Dress(List<(Material? Material, Mesh Mesh)> made, Mesh mesh, System.Func<Material?> look)

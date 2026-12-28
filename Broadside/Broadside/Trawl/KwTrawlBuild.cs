@@ -24,6 +24,7 @@ namespace Broadside
             Turning(copy.transform);
             Configure(copy, model);
             copy.AddComponent<KwTrawlWinch>();
+            KwDockWood.Fit(copy, KwDockWoods.Def(KwTrawl.Prefab));
             return copy;
         }
 

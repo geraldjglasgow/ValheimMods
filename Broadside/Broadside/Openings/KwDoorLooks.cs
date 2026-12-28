@@ -30,7 +30,7 @@ namespace Broadside
 
         // Each tier's wood over the game's door wood: Meadows as the game has it, Black Forest's fine wood warmer and darker,
         // the Swamp's ancient bark greyer and darker still, the Mountains weathered grey, the Plains tarred brown,
-        // Yggdrasil's red-brown, Ashlands' blackwood nearly black.
+        // Yggdrasil's red-brown, Ashlands' blackwood nearly black, the Deep North's timberwood light and peach.
         private static readonly Dictionary<string, Color> Tints = new Dictionary<string, Color>
         {
             ["meadows"] = Color.white,
@@ -40,6 +40,7 @@ namespace Broadside
             ["plains"] = new Color(0.62f, 0.49f, 0.37f),
             ["mistlands"] = new Color(0.62f, 0.47f, 0.44f),
             ["ashlands"] = new Color(0.34f, 0.3f, 0.29f),
+            ["deepnorth"] = new Color(1.5f, 1.4f, 1.9f),
         };
 
         private static readonly Dictionary<string, Material> made = new Dictionary<string, Material>();

@@ -22,6 +22,9 @@ namespace Broadside
             Hard = new MeshBuilder(Vector3.zero);
         }
 
+        /// <summary>The cabin's saved text, whose coats of paint its walls and roof wear (<see cref="KwPaintLooks.Coat"/>); "" for bare wood.</summary>
+        public string Saved { get; set; } = "";
+
         public MeshBuilder Hull { get; }
         public MeshBuilder Deck { get; }
         public MeshBuilder Wood { get; }
@@ -39,8 +42,8 @@ namespace Broadside
         public List<(Material Material, Mesh Mesh)> Looks(KwBiomeTier tier)
         {
             List<(Material, Mesh)> looks = new List<(Material, Mesh)>();
-            Look(looks, KwBiomeLooks.For(KwPart.Hull, tier) ?? KwPrefabs.Planks, Hull, "KW_house_hull");
-            Look(looks, KwBiomeLooks.For(KwPart.Deck, tier) ?? KwPrefabs.Planks, Deck, "KW_house_deck");
+            Look(looks, KwPaintLooks.Coat(Saved, KwCoat.Walls, KwBiomeLooks.For(KwPart.Hull, tier) ?? KwPrefabs.Planks), Hull, "KW_house_hull");
+            Look(looks, KwPaintLooks.Coat(Saved, KwCoat.Roof, KwBiomeLooks.For(KwPart.Deck, tier) ?? KwPrefabs.Planks), Deck, "KW_house_deck");
             Look(looks, KwPrefabs.Planks, Wood, "KW_house_wood");
             return looks;
         }

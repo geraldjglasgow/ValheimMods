@@ -21,6 +21,7 @@ namespace Broadside
     public static class KwCannons
     {
         public const string Bronze = "cannon_bronze", SmallIron = "cannon_small_iron", Small = "cannon_small", Large = "cannon_large";
+        public const string Silver = "cannon_silver", Dvergr = "cannon_dvergr", Gold = "cannon_gold";
 
         private const string Ball = "Catapult_Ammo_Projectile", Blast = "siegebomb_explosion", Bang = "sfx_bombdynamite_explosion";
 
@@ -68,6 +69,35 @@ namespace Broadside
             (shot.Speed, shot.Gravity, shot.Spread, shot.Push, shot.Stagger, shot.Reload) = (62f, 5.5f, 0.6f, 120f, 3f, 10f);
             shot.Effects[1] = "fx_dynamite_explosion";
             shot.EffectScale = 0.45f;
+            return shot;
+        }
+
+        // An iron ball on one powder from a silver barrel (Mountains): 70 blunt and a 2.75 m burst of 30, every 7.5 seconds.
+        public static KwShot SilverShot()
+        {
+            KwShot shot = Shot(Silver, KwCannonballs.Iron, 1, 70f, Burst(2.75f, 30f, 0f, 25f));
+            (shot.Speed, shot.Gravity, shot.Spread, shot.Push, shot.Stagger, shot.Reload) = (52f, 4.8f, 0.9f, 70f, 1.8f, 7.5f);
+            shot.EffectScale = 0.38f;
+            return shot;
+        }
+
+        // An iron ball on two powder and eitr (Mistlands): the flattest and quickest shot, 125 blunt and a 3.5 m burst of 55, every 7 seconds.
+        public static KwShot DvergrShot()
+        {
+            KwShot shot = Shot(Dvergr, KwCannonballs.Iron, 2, 125f, Burst(3.5f, 55f, 0f, 40f));
+            (shot.Speed, shot.Gravity, shot.Spread, shot.Push, shot.Stagger, shot.Reload) = (66f, 4f, 0.5f, 95f, 2.5f, 7f);
+            shot.EffectScale = 0.42f;
+            return shot;
+        }
+
+        // A bloodgold ball on three powder (Deep North): 240 blunt and a 4.5 m burst of 100 blunt and 45 frost, every 9.5 seconds.
+        public static KwShot GoldShot()
+        {
+            KwBurst burst = Burst(4.5f, 100f, 0f, 60f);
+            burst.Damage = new HitData.DamageTypes { m_blunt = 100f, m_frost = 45f };
+            KwShot shot = Shot(Gold, KwCannonballs.Gold, 3, 240f, burst);
+            (shot.Speed, shot.Gravity, shot.Spread, shot.Push, shot.Stagger, shot.Reload) = (64f, 5.5f, 0.5f, 140f, 3.5f, 9.5f);
+            shot.EffectScale = 0.48f;
             return shot;
         }
 

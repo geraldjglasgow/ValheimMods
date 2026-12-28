@@ -19,11 +19,15 @@ namespace Broadside
         // The full health last written here, and the karve-sized health it stands for (Hold).
         private float written = float.NaN, basis = KwShipStats.KarveHealth;
 
-        /// <summary>The sails' push, the drag along the ship and the steering against the karve's; the helm's swing.</summary>
+        /// <summary>The sails' push, the drag along the ship and the steering against the karve's.</summary>
         public float Sail { get; set; } = 1f;
         public float Drag { get; set; } = 1f;
         public float Steer { get; set; } = 1f;
+
+        /// <summary>How much quicker the helm swings for the rudder's tier, for the captain's wheel steering it, and for both (<see cref="KwHelmSwing"/>).</summary>
         public float Helm { get; set; } = 1f;
+        public float Wheel { get; set; } = 1f;
+        public float Swing => Helm * Wheel;
 
         /// <summary>The load's extra drag (1 unladen) and the share of the steering the rudders' damage leaves (1 whole).</summary>
         public float Cargo { get; set; } = 1f;
@@ -44,21 +48,6 @@ namespace Broadside
         public float RowForce(Ship ship) => ship.m_backwardForce * KwSettings.Speed;
         public float SteerPush(Ship ship) => ship.m_stearVelForceFactor * Steer * Rig;
         public float RowTurn(Ship ship) => ship.m_stearForce * Steer * Rig;
-
-        /// <summary>The game's rudder swing, at the helm's share of the ship's rudder speed for that call only.</summary>
-        public void UpdateRudder(Ship ship, float dt, bool controlled)
-        {
-            float kept = ship.m_rudderSpeed;
-            ship.m_rudderSpeed = kept * Helm * Rig;
-            try
-            {
-                ship.UpdateRudder(dt, controlled);
-            }
-            finally
-            {
-                ship.m_rudderSpeed = kept;
-            }
-        }
 
         /// <summary>
         /// The full health its build gives, times the karve-sized health set on this ship against the karve's: its copy of

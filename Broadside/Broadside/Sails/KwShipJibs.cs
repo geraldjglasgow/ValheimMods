@@ -34,6 +34,7 @@ namespace Broadside
             Transform made = new GameObject("bowsprit") { layer = holder.gameObject.layer }.transform;
             made.SetParent(holder, false);
             made.SetLocalPositionAndRotation(piece.Position, piece.Rotation);
+            KwTimber.Mark(made.gameObject, KwBiomeTiers.Of(piece.Data));
             KwShipJibs set = made.gameObject.AddComponent<KwShipJibs>();
             Ship? game = holder.GetComponentInParent<Ship>();
             set.dressed = game != null ? KwShipSail.Share(stay.Mast, 0, game.GetSpeedSetting()) : 1f;

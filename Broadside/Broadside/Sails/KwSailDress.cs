@@ -37,7 +37,7 @@ namespace Broadside
                 KwSailLayout s = sails[i];
                 Part(piece, Cloth(i), KwSailCanvas.Cloth(s, 1f), KwSailLooks.Of(s.Spec), s.ClothOrigin);
                 if (s.Spec.Shape == 2)
-                    Part(piece, Gaff(i), KwSailShapes.GaffSpar(s), KwPrefabs.Planks, s.ClothOrigin);
+                    Part(piece, Gaff(i), KwSailShapes.GaffSpar(s), KwTimber.Under(piece), s.ClothOrigin);
             }
             Part(piece, LashingsName, KwSailShapes.Lashings(sails), rope, Vector3.zero);
             KwSailRigging.Rig(piece, sails, rope);
@@ -61,6 +61,7 @@ namespace Broadside
         {
             KwSailLayout s = sails[i];
             KwSailRigging.Bolt(cloth, s, f, KwSailCloth.Rope);
+            s.Webs = KwRigState.Of(piece, sails).Webs;
             KwSailMotion.Pose(cloth, s, f);
             Transform? gaff = piece.Find(Gaff(i));
             if (gaff != null)

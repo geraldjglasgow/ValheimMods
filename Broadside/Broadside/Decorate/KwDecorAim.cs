@@ -12,7 +12,7 @@ namespace Broadside
     /// </summary>
     public static class KwDecorAim
     {
-        private const float Reach = 30f, Ray = 80f, Snap = 15f;
+        private const float Reach = 30f, Ray = 80f, Snap = 15f, NotDock = 1e6f;
         private static readonly List<Piece> near = new List<Piece>();
         private static int mask;
 
@@ -36,7 +36,7 @@ namespace Broadside
         public static float Quick(Piece? piece) => piece != null && Building(piece) ? Of(piece) : Heading();
 
         /// <summary>
-        /// The frame when an area is locked: the piece aimed at, the nearest building piece in the area, the camera; and the
+        /// The frame when an area is locked: the piece aimed at, the nearest dock section in the area, else building piece, the camera; and the
         /// point the area's cells are laid out from (that piece's edge or middle, so its edges fall on the cells' sides; the aim
         /// with no piece).
         /// </summary>
@@ -50,11 +50,15 @@ namespace Broadside
         private static Piece? Nearest(Vector3 at, float half)
         {
             Piece.GetAllPiecesInRadius(at, half, near);
-            Piece? best = null;
+            (Piece? best, float least) = (null, float.MaxValue);
             foreach (Piece other in near)
             {
-                if (other != null && Building(other) && (best == null || Flat(other.transform.position - at) < Flat(best.transform.position - at)))
-                    best = other;
+                if (other == null || !Building(other))
+                    continue;
+                // a dock's edges are what the cells must run along, so a dock section goes before any other piece
+                float away = Flat(other.transform.position - at) + (other.GetComponent<KwPier>() != null ? 0f : NotDock);
+                if (away < least)
+                    (best, least) = (other, away);
             }
             near.Clear();
             return best;

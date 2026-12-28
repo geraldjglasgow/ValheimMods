@@ -5,18 +5,18 @@ using UnityEngine;
 namespace Broadside
 {
     /// <summary>
-    /// The three sails a player makes, worse to better as the game goes on: a raw hide sail (the Meadows sail, one even
-    /// hide as the raft's sail is, worn through: holed, patched and torn, <see cref="KwSailWear"/>), a linen thread sail
-    /// and a scale hide sail. Each is the game's own sail material (the
+    /// The sails a player makes, one a biome, worse to better as the game goes on: a raw hide sail (the Meadows sail, one even
+    /// hide as the raft's sail is, worn through: holed, patched and torn, <see cref="KwSailWear"/>), troll hide, beaten bark cloth, wolf pelt, linen thread,
+    /// scale hide, asksvin hide and moose hide. Each is the game's own sail material (the
     /// longship's <c>sail_white</c>: its cloth shader, alpha cut out, both sides drawn) wearing that sail's texture: the
-    /// raw hide the game's own hide from the raft's sail, copied at runtime (<see cref="KwSailHide"/>), the scale hide
+    /// raw hide the game's own hide from the raft's sail, copied at runtime (<see cref="KwSailHide"/>), the other hides that
+    /// hide whole and dyed their own colour, the bark cloth the linen dyed, the scale hide
     /// painted in the asset workshop (<c>ValheimAssets/Assets/Ships/Keelwright</c>) and embedded here; a texture that cannot
-    /// be had leaves the linen tinted toward its sail's colour. A better sail draws harder (<see cref="Drive"/>). Each is made of the game's
+    /// be had leaves the linen tinted toward its sail's colour. A better sail draws harder (<see cref="Drive"/>)
+    /// and stands more wind (<see cref="Hold"/>). Each is made of the game's
     /// own item, what a ship built from the hammer pays for it (<see cref="Item"/>): deer hide, linen thread, scale hide.
     /// Saved by type; a sail saved with one of the game's cloth names before the types came wears linen. The rigging is
-    /// drawn in the game's rope (<see cref="Rope"/>). New work is offered raw hide only for now (<see cref="Offered"/>):
-    /// linen needs the Plains' flax and scale hide the Mistlands, and only Meadows and Black Forest things are offered yet;
-    /// sails saved in either still load, draw, drive and cost as before.
+    /// drawn in the game's rope (<see cref="Rope"/>). All eight are offered since 2026-12-25 (<see cref="Offered"/>).
     /// </summary>
     public static class KwSailCloth
     {
@@ -26,17 +26,22 @@ namespace Broadside
         /// <summary>The cloth a new sail or bowsprit's jibs start in: raw hide, the Meadows cloth.</summary>
         public const string Default = "rawhide";
 
-        private const string Linen = "sail_white";
+        private const string Linen = "sail_white", Dyed = "dyed";
 
         /// <summary>
-        /// The sails, worse to better: what is saved, what the form shows, how hard each draws, the game item it is made of
+        /// The sails, worse to better: what is saved, what the form shows, how hard each draws, how much harder a wind it stands, the game item it is made of
         /// (its prefab name), its texture and stand-in tint.
         /// </summary>
-        private static readonly (string Type, string Label, float Drive, string Item, string Texture, Color Tint)[] Sails =
+        private static readonly (string Type, string Label, float Drive, float Hold, string Item, string Texture, Color Tint)[] Sails =
         {
-            ("rawhide", "Raw hide", 0.8f, "DeerHide", KwSailHide.Game, new Color(0.62f, 0.46f, 0.32f)),
-            ("linen", "Linen thread", 1f, "LinenThread", "", Color.white),
-            ("scalehide", "Scale hide", 1.25f, "ScaleHide", "sail_scale.png", new Color(0.5f, 0.55f, 0.47f)),
+            ("rawhide", "Raw hide", 0.8f, 1f, "DeerHide", KwSailHide.Game, new Color(0.62f, 0.46f, 0.32f)),
+            ("trollhide", "Troll hide", 0.86f, 1.04f, "TrollHide", KwSailHide.Game, new Color(0.55f, 0.7f, 0.86f)),
+            ("barkcloth", "Bark cloth", 0.92f, 1.08f, "ElderBark", Dyed, new Color(0.56f, 0.45f, 0.33f)),
+            ("wolfpelt", "Wolf pelt", 0.96f, 1.12f, "WolfPelt", KwSailHide.Game, new Color(0.86f, 0.88f, 0.94f)),
+            ("linen", "Linen thread", 1f, 1.16f, "LinenThread", "", Color.white),
+            ("scalehide", "Scale hide", 1.25f, 1.26f, "ScaleHide", "sail_scale.png", new Color(0.5f, 0.55f, 0.47f)),
+            ("askhide", "Asksvin hide", 1.35f, 1.38f, "AskHide", KwSailHide.Game, new Color(0.72f, 0.38f, 0.3f)),
+            ("moosehide", "Moose hide", 1.45f, 1.5f, "MooseHide", KwSailHide.Game, new Color(1.1f, 1f, 0.88f)),
         };
 
         private static readonly Dictionary<string, Material> Made = new Dictionary<string, Material>();
@@ -45,14 +50,12 @@ namespace Broadside
         public static Material? Rope { get; private set; }
 
         /// <summary>The sail types in the form's order (worse to better), as they are saved.</summary>
-        public static List<string> Names => new List<string> { Sails[0].Type, Sails[1].Type, Sails[2].Type };
+        public static List<string> Names => new List<string>(System.Array.ConvertAll(Sails, s => s.Type));
 
         /// <summary>
-        /// The sail types the windows offer for new work: raw hide only, the one cloth of the Meadows and Black Forest (the
-        /// user's words, 2026-10-26: "right now we should only be supporting the Meadows and Black Forest textures and sails
-        /// and everything like that"); a sail saved in another keeps it (<see cref="KwClothField"/>).
+        /// The sail types the windows offer for new work: every one (raw hide alone from 2026-10-26 to 2026-12-25).
         /// </summary>
-        public static List<string> Offered => new List<string> { Default };
+        public static List<string> Offered => Names;
 
         /// <summary>A new sail's cloth taken from one beside it: that cloth when new work may pick it, else the default.</summary>
         public static string ForNew(string type) => Offered.Contains(type) ? type : Default;
@@ -95,10 +98,12 @@ namespace Broadside
         {
             if (texture.Length == 0)
                 return linen;
+            if (texture == Dyed)
+                return new Material(linen) { name = "broadside_sail_" + type, color = linen.color * tint };
             Material made = new Material(linen) { name = "broadside_sail_" + type };
             bool dressed = texture == KwSailHide.Game ? raft != null && KwSailHide.Dress(made, raft) : Embedded(made, texture);
-            if (!dressed)
-                made.color = linen.color * tint;
+            if (!dressed || (texture == KwSailHide.Game && type != Default))
+                made.color = (dressed ? Color.white : linen.color) * tint;
             return made;
         }
 
@@ -158,17 +163,30 @@ namespace Broadside
         /// <summary>How hard a sail of this type draws, against linen's.</summary>
         public static float Drive(string type) => Sail(type).Drive;
 
+        /// <summary>How much harder a full rig of this type pushes at most than raw hide's (<see cref="KwShipStats"/>).</summary>
+        public static float Hold(string type) => Sail(type).Hold;
+
+        /// <summary>The same for a ship's sails together, by their area; 1 with none.</summary>
+        public static float HoldOf(KwBlueprint blueprint)
+        {
+            (float area, float sum) = (0f, 0f);
+            foreach (KwBpPiece piece in blueprint.Pieces)
+            {
+                if (piece.Prefab != KwSailTool.Made || !KwMastSpec.TryParse(KwShipParts.Saved(piece), out KwMastSpec mast))
+                    continue;
+                foreach (KwSailSpec sail in mast.Sails)
+                    (area, sum) = (area + sail.Area, sum + sail.Area * Hold(sail.Cloth));
+            }
+            return area > 0f ? sum / area : 1f;
+        }
+
         /// <summary>The game item (its prefab name) a sail of this type is made of; linen thread for a type this list does not know.</summary>
         public static string Item(string type) => Sail(type).Item;
 
-        private static (string Type, string Label, float Drive, string Item, string Texture, Color Tint) Sail(string type)
+        private static (string Type, string Label, float Drive, float Hold, string Item, string Texture, Color Tint) Sail(string type)
         {
-            foreach (var sail in Sails)
-            {
-                if (sail.Type == type)
-                    return sail;
-            }
-            return Sails[1];
+            int at = System.Array.FindIndex(Sails, s => s.Type == type);
+            return Sails[at >= 0 ? at : System.Array.FindIndex(Sails, s => s.Type == Plain)];
         }
     }
 }

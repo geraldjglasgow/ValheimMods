@@ -45,6 +45,9 @@ namespace Broadside
         public static string Hung(KwHammockPlan plan) => $"Hammock hung, {plan.Says}";
 
         /// <summary>The build panel's lines while the hammock is in hand.</summary>
+        /// <summary>The last of the live lines: the wood it would be made in.</summary>
+        public static string Wood(KwPierKind kind) => $"\nIn {kind.Words} (Alt + wheel: another wood)";
+
         public static string Live(KwHammockClick? first, KwHammockClick? aim, KwHammockPlan? plan)
         {
             if (first == null)
