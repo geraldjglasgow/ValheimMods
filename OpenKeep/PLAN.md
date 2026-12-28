@@ -29,7 +29,7 @@ module codes against, the rules every implementing agent follows, and the build 
   is not yours is not yours to fix; wait a minute and retry, up to five times, then report it. Your module must
   compile with zero warnings before you finish.
 - **Report** at the end: what is built, what is not, every decision the spec left open, the game methods patched,
-  and what the tester has to look at. Do not launch or kill the game.
+  and what the tester has to look at. Launch or kill the game only when the user says you can.
 
 ## Layout
 

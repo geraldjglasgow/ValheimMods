@@ -280,6 +280,11 @@ While it exists, mods are developed black-box, the way Elite Creatures Reborn wa
 
 ### Always
 
+- **No running Valheim unless the user says so** (user, 2026-12-25: "no running valheim unless I say so. We can't test in
+  valheim right now"). Never start, restart or close the game, r2modman or a server, from a script or by hand, and do not
+  offer to or ask for it: wait until the user brings it up. A yes covers that one piece of work only. This holds for every
+  agent, so say it in a subagent's prompt. Until then check offline (build, harnesses, pictures) and say plainly what has
+  not been seen in game.
 - **Multiplayer is not optional.** Every feature in every mod must work on a dedicated server, not only for a
   host or in single player, and it must work when it is first built rather than in a later pass. Decide world
   changes on the owner, draw on every client, keep persistent state in the ZDO so the game replicates it, and
@@ -310,9 +315,9 @@ While it exists, mods are developed black-box, the way Elite Creatures Reborn wa
 - `dotnet build <Mod>/<Mod>/<Mod>.csproj -c Release`. Override `-p:GamePath=...`, `-p:BepInExCore=...`,
   `-p:ModLibsPath=...` when the layout differs.
 - The build merges the libraries into one DLL, writes it to the mod's `dist/`, and copies it to the r2modman profile
-  `LocalTesting` (`%APPDATA%\r2modmanPlus-local\Valheim\profiles\LocalTesting\BepInEx\plugins`). Test by launching
-  that profile from r2modman; starting the Steam executable directly does not inject BepInEx on this machine. Never
-  launch or kill the game from a script.
+  `LocalTesting` (`%APPDATA%\r2modmanPlus-local\Valheim\profiles\LocalTesting\BepInEx\plugins`). No running Valheim
+  unless the user says so ("Always" above). When they do: launch that profile from r2modman; starting the Steam
+  executable directly does not inject BepInEx on this machine.
 - Prefer prefix/postfix patches over transpilers. Verify game signatures by decompiling `assembly_valheim.dll` with
   `ilspycmd` into the scratch folder, never into a repository.
 - 3D models, textures, particle effects, sounds and asset bundles come from `../ValheimAssets` (Blender and Unity
@@ -324,10 +329,12 @@ While it exists, mods are developed black-box, the way Elite Creatures Reborn wa
   the full-size views only for detail). The workshop's `README.md` indexes its guides (`Documentation\Guides`, the
   conventions in `making-an-asset.md`); read only the guide for the job. Keeping asset work cheap in tokens: the
   `valheim-asset` skill, "Keep token use low".
-- Test in the running game through `DevBridge` (here installed in `LocalTesting` only): once the user has started the
-  profile, `curl -s http://127.0.0.1:7780/help` lists endpoints for screenshots, the UI tree, clicks, keys, mouse,
+- `LESSONS.md` holds what took more than one try (characters, animation, checking work, this PC). Read the part for the
+  job before starting, and add to it when something new is learned (user, 2026-12-25).
+- Only when the user has said Valheim may run ("Always" above): test in the running game through `DevBridge` (here
+  installed in `LocalTesting` only). Once the profile is running, `curl -s http://127.0.0.1:7780/help` lists endpoints for screenshots, the UI tree, clicks, keys, mouse,
   console commands, the log, reflection and ZDOs. `DevBridge/REFERENCE.md` has the test loop and the limits. A rebuilt
-  mod loads only after the user restarts the game. Before building, editing terrain or taking screenshots through it,
+  mod loads only after the game restarts. Before building, editing terrain or taking screenshots through it,
   read `DevBridge/AGENT-NOTES.md`: placing real pieces, piece measurements, support, and the traps (`/frame` moves the
   player), with working scripts in `DevBridge/examples/castle/`.
 

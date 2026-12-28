@@ -263,8 +263,8 @@ words get an `fm_` key there. A translation is `FeastMaster.translations.<Langua
 
 ## Test checklist (LocalTesting profile)
 
-Launch through the r2modman profile `LocalTesting` (the build copies the DLL there). Never start or kill the game
-from a script.
+Launch through the r2modman profile `LocalTesting` (the build copies the DLL there). Launch or kill the game
+only when the user says you can.
 
 1. Fresh config: the log says `Every setting is at its default: no gameplay patches installed.`; no vanilla behaviour
    changes. Change one setting (e.g. `Dodge Cost` 0.5) and save: within a few seconds the log names `DodgeCostPatch`;

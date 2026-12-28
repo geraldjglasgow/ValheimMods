@@ -45,7 +45,7 @@ Rules that still apply to every change:
   only while the local client owns the vehicle.
 - Nullable is off. Zero compiler warnings from the mod's own code. Build from the workspace root with
   `"/c/Program Files/dotnet/dotnet" build OpenKeep/OpenKeep/OpenKeep.csproj -c Release`; the build copies the
-  merged DLL to `dist/` and to the r2modman profile `LocalTesting`. Never launch or kill the game from a script.
+  merged DLL to `dist/` and to the r2modman profile `LocalTesting`. Launch or kill the game only when the user says you can.
 
 ## Layout
 
@@ -2357,8 +2357,8 @@ Mímir's Chest (2026-10-06, never run in game yet):
   inventory: one normal stack moves, the rest stays; shift click, Take all and a ground drop the same; Reach crafts
   from it; dragging a big stack onto a different item in the inventory does nothing.
 
-Launch through the r2modman profile `LocalTesting` (the build copies the DLL there). Never start or kill the game
-from a script.
+Launch through the r2modman profile `LocalTesting` (the build copies the DLL there). Launch or kill the game
+only when the user says you can.
 
 1. Log shows `Loading [OpenKeep 5.3.0]` without failed patches; `milkyteam.openkeep.cfg` and the seven YAML files
    appear in `BepInEx/config`; after a world loads `OpenKeep.Items.txt` is written and `OpenKeep.Containers.yml`

@@ -265,7 +265,7 @@ The Crypt Executioner: `assets/ecp_headsman/build.ps1 -Bundle -Install` (icons, 
 
 ## Testing
 
-Build, then the user restarts the LocalTesting profile (never launch or kill the game). With DevBridge
+Build, then restart the LocalTesting profile (launch or kill the game only when the user says you can). With DevBridge
 (`curl -s http://127.0.0.1:7780/help`): `devcommands`, then `spawn ECP_CryptMimic`, `spawn ECP_GreydwarfSlinger`,
 `spawn ECP_RimeGiant` (by day it comes asleep), `spawn ECP_Kraken` (at sea beside a ship with someone aboard),
 `spawn ECP_SkeletonCrossbowman`, `spawn ECP_BoneCrossbow`, `spawn ECP_BoltBoneBlunt 20`, the arsenal's

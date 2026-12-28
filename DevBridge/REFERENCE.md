@@ -83,7 +83,7 @@ a screenshot is shrunk (`maxWidth`), scale by `screen / image` from its reply be
 
 ### A test loop
 
-1. Build the mod; ask the user to start (or restart) the `LocalTesting` profile.
+1. Build the mod; wait until the user says Valheim may run (the workspace `CLAUDE.md`, "Always"), then the `LocalTesting` profile.
 2. `wait?for=menu&timeout=300`, then either the user loads a world or the agent clicks through the menu.
 3. `wait?for=player&timeout=300`, then `status`.
 4. Set up the scene with `console` (`devcommands`, `god`, `spawn`, `pos`) and `eval`.
@@ -841,7 +841,7 @@ until it reconnects, and SyncedConfig looks for YAML files beside the cache copy
   for that (drags, camera, world interaction).
 - Text typed into input fields is set with `/type`; key presses from `/key` do not type characters into them.
 - Release anything held with `/key?up=all` when done.
-- The bridge never launches or closes the game. Starting and restarting it stays with the user.
+- The bridge never launches or closes the game. Nobody runs it unless the user says so.
 - Listening on 127.0.0.1 only, with no authentication: any local process can drive the game while it runs. Requests
   from a web browser (an `Origin`, `Referer` or `Sec-Fetch-Site` header) or naming another host than 127.0.0.1 or
   localhost are refused with 403, so a web page cannot reach `/eval` or `/reload`. The one page answered is DevBridge's

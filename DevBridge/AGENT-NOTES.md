@@ -57,8 +57,12 @@ skill is the short guide to all of it:
 
 ## Ground rules
 
-- The user starts and closes the game. Never launch or kill it from a script. A rebuilt mod DLL loads only after
-  the user restarts (`/reload` aside).
+- No running Valheim unless the user says so (the workspace `CLAUDE.md`, "Always"): never start, restart or close it before,
+  and do not ask for it. A rebuilt mod DLL loads only after a restart (`/reload` aside).
+- `killall` has no attacker, so loot that needs a player's hit (EliteCrafting's runes and essences) never drops. Hit the
+  creature for real, or mark it first: `$zdo("id").Set(ZDOVars.s_attackers, 1)` (2026-12-25).
+- A creature's loot lies in its corpse until that dissolves, about 8 s: wait before counting drops or `removedrops`.
+- Several sessions share `LocalTesting`: another one may close the game or put its own DLL in (2026-12-25).
 - Turn god mode on for any automated session, and put it back afterwards. `/status` reports it as a JSON bool:
   `if not status()["player"]["god"]: console("god")`.
 - Run `console("killall")` every ~80 placements and before screenshots. Creatures wander in and kill the player.

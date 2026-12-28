@@ -26,7 +26,7 @@ Rules that apply to every change:
   `Lock Configuration`; the look (`5. Look`) is bound with `synced: false`.
 - Nullable is off. Zero compiler warnings. Build from the workspace root with
   `"/c/Program Files/dotnet/dotnet" build PackPanel/PackPanel/PackPanel.csproj -c Release`; the build copies the merged
-  DLL to `dist/` and to the r2modman profile `LocalTesting`. Never launch or kill the game from a script.
+  DLL to `dist/` and to the r2modman profile `LocalTesting`. Launch or kill the game only when the user says you can.
 
 ## With OpenKeep
 
