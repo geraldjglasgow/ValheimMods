@@ -69,8 +69,10 @@ snap points, support and health), a door and a double door copied from the wood 
 from its state). Since 2026-12-25 ten more sets (85 pieces) on a kit of its own that shapes pieces in code from the game's
 materials and meshes, no Blender or bundles: darkwood, log house, stone castle with a portcullis and winch, crystal
 windows, Timberwood, rope bridge and waterwheel, fireplaces with smoking chimneys, hidden doors, furnishings (a weapon
-rack, a pantry that shows its food) and monuments (a runestone with the player's words, boss statues). Required on the
-server and every client. Design in `EliteBuildingPieces/CLAUDE.md` and `features/`.
+rack, a pantry that shows its food) and monuments (a runestone with the player's words, boss statues). Since 0.4.0 every basic
+shape comes in all ten woods and stones and metal parts in seven metals (791 pieces, one hammer entry a shape, Y switches the
+material), with round towers, roofs, doors, stained glass, greenhouses, a lift, a rope ferry, a zip line, a market stall and castle
+works. Required on the server and every client. Design in `EliteBuildingPieces/CLAUDE.md` and `features/`.
 
 **FeastMaster**: configure every food and mead. Global multipliers, a section per food and per mead, and a switch
 that stops food from degrading. Foods and meads are discovered from the item database.
@@ -210,7 +212,7 @@ versions. `ValheimModLibs/CLAUDE.md` carries the design rules and per-library do
 | BuildCamera | a free build camera for the local player: flies in the mod's bounds (ball, capsule or its own), body at rest, the game's build, remove and repair reach from it, Esc and death bring it back |
 | LimbIk | two-bone IK for a character's limbs after the animator: an arm or leg bent so its end reaches a target, the elbow or knee toward a hint |
 | MannedWeapons | a placed weapon manned with E: the hold handed to the operator, aim within its arcs (the view stops there too, or all round), his walk round it and hands on its grips, the reload and the shot |
-| PieceIcons | hammer icons rendered from pieces made at runtime, in their own materials under a light of their own; clients only |
+| PieceIcons | hammer icons rendered from pieces made at runtime, in their own materials under a light of their own, kept on disk between starts; clients only |
 | StatusTemplates | a mod's own status effects: template made once and kept loaded, held on or dropped from a character, game icons borrowed, hit effects in every ObjectDB |
 
 Using a library from a new mod: add a `ProjectReference` to the library project, list its DLL (and its

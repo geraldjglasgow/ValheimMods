@@ -51,21 +51,28 @@ namespace EliteBuildingPieces.Kit
                 if (Priced(piece, database) && piece.Whole)
                     priced.Add(piece);
             }
+            Dictionary<string, string> last = new Dictionary<string, string>();
             foreach (PieceSet set in PieceSets.All.Where(s => s.On))
-                Insert(table, set, priced);
+                Insert(table, set, priced, last);
         }
 
-        private static void Insert(List<GameObject> table, PieceSet set, HashSet<PieceDef> priced)
+        // One shape's materials stand together whatever set each is of: the menu shows them as one entry, in the first's place.
+        private static void Insert(List<GameObject> table, PieceSet set, HashSet<PieceDef> priced, Dictionary<string, string> last)
         {
             string after = null;
             foreach (PieceDef piece in set.Pieces)
             {
                 if (!priced.Contains(piece))
                     continue;
-                after = piece.After ?? after;
-                int at = table.FindIndex(p => p != null && p.name == after);
+                string family = piece.Family != null ? piece.Family + "/" + piece.Stuff : null;
+                string sister = family != null && last.TryGetValue(family, out string found) ? found : null, beside = sister ?? piece.After ?? after;
+                int at = table.FindIndex(p => p != null && p.name == beside);
                 table.Insert(at < 0 ? table.Count : at + 1, piece.Built);
-                after = piece.Prefab;
+                if (family != null)
+                    last[family] = piece.Prefab;
+                // Put beside a sister of another set, it does not move the place this set goes on from.
+                if (after == null || sister == null || sister == after)
+                    after = piece.Prefab;
             }
         }
 

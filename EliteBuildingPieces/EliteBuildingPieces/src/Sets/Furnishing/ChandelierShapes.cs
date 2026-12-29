@@ -45,16 +45,19 @@ namespace EliteBuildingPieces.Sets.Furnishing
         // ---- Iron ----
 
         /// <summary>A forged hoop on two crossed bars, hung on four chains, eight candles round it.</summary>
-        public static void Iron(Shape s)
+        public static void Iron(Shape s) => Ring(s, FurnishingSwatches.Forged);
+
+        /// <summary>The same in any metal.</summary>
+        public static void Ring(Shape s, Swatch metal)
         {
-            ChandelierParts.Hoop(s, 0f, 0.5f, 0.085f, 0.028f, FurnishingSwatches.Forged);
-            s.Beam(new Vector3(-0.48f, -0.01f, 0f), new Vector3(0.48f, -0.01f, 0f), 0.045f, 0.03f, FurnishingSwatches.Forged, 0.006f, new Vector3(0f, 1f, 0f));
-            s.Beam(new Vector3(0f, -0.012f, -0.48f), new Vector3(0f, -0.012f, 0.48f), 0.045f, 0.03f, FurnishingSwatches.Forged, 0.006f);
+            ChandelierParts.Hoop(s, 0f, 0.5f, 0.085f, 0.028f, metal);
+            s.Beam(new Vector3(-0.48f, -0.01f, 0f), new Vector3(0.48f, -0.01f, 0f), 0.045f, 0.03f, metal, 0.006f, new Vector3(0f, 1f, 0f));
+            s.Beam(new Vector3(0f, -0.012f, -0.48f), new Vector3(0f, -0.012f, 0.48f), 0.045f, 0.03f, metal, 0.006f);
             for (int i = 0; i < IronCandles; i++)
-                ChandelierParts.Candle(s, IronFoot(i), IronHigh(i), FurnishingSwatches.Forged);
+                ChandelierParts.Candle(s, IronFoot(i), IronHigh(i), metal);
             for (int i = 0; i < 4; i++)
-                ChandelierParts.Chain(s, ChandelierParts.Round(i, 4, 0.47f, 0.04f), ChandelierParts.Round(i, 4, 0.03f, 0.72f), FurnishingSwatches.Forged);
-            Hanger(s, 0.72f, FurnishingSwatches.Forged);
+                ChandelierParts.Chain(s, ChandelierParts.Round(i, 4, 0.47f, 0.04f), ChandelierParts.Round(i, 4, 0.03f, 0.72f), metal);
+            Hanger(s, 0.72f, metal);
             Body(s, 0.55f, 0.3f);
         }
 

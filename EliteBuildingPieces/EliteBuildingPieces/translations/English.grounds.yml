@@ -1,0 +1,61 @@
+# EliteBuildingPieces - English words: 20. Land and Water (how to translate: see English.yml)
+
+# The well ($1: minutes and seconds)
+ebp_grounds_well: "Well"
+ebp_grounds_well_desc: "A drink refreshes your stamina, and the water washes off tar, fire and wet."
+ebp_grounds_well_use: "Drink and wash"
+ebp_grounds_well_wait: "Refreshes you again in $1"
+ebp_grounds_well_drunk: "Cold and clear"
+ebp_grounds_well_washed: "Washed clean"
+ebp_grounds_well_enough: "You are not thirsty"
+ebp_grounds_refreshed: "Well water"
+ebp_grounds_refreshed_desc: "Fresh from the well: your stamina comes back faster."
+
+# The fountain and the raised bed: a material's name stands before these
+ebp_grounds_fountain: "fountain"
+ebp_grounds_fountain_desc: "Running water for a courtyard. Adds a little comfort."
+ebp_grounds_raisedbed: "raised bed"
+ebp_grounds_raisedbed_desc: "Room for four crops on any floor, a roof terrace too. Plant in it with the cultivator. The crops need sun and their own biome."
+
+# Lines between two posts ($1, $2: metres, items, or which post of how many)
+ebp_grounds_line_far: "Too far: $1 m, and it reaches $2 m"
+ebp_grounds_line_next: "Another post ($1 of $2)"
+ebp_grounds_line_needs: "It needs $1"
+
+# The rope ferry: its post and its raft
+ebp_grounds_ferrypost: "Rope ferry post"
+ebp_grounds_ferrypost_desc: "One on each bank, close to the water. Use either one to hang a rope between them with a raft on it, which players pull across."
+ebp_grounds_ferrypost_hang: "Build the ferry, $1 m"
+ebp_grounds_ferrypost_alone: "Needs another post across the water, $1 to $2 m away"
+ebp_grounds_ferrypost_taken: "That post has a ferry already"
+ebp_grounds_ferrypost_dry: "Both posts must stand low and close to the water"
+ebp_grounds_ferrypost_narrow: "There is too little water between the posts"
+ebp_grounds_ferrypost_shallow: "The water is too shallow on the way"
+ebp_grounds_ferrypost_blocked: "Something stands in the raft's way"
+ebp_grounds_raft: "Rope ferry"
+ebp_grounds_raft_desc: "A raft on a rope between two posts."
+ebp_grounds_raft_pull: "Pull along, the way you look (hold)"
+ebp_grounds_raft_aboard: "Step onto the raft to pull it along"
+ebp_grounds_raft_call: "Call the raft"
+ebp_grounds_raft_here: "The raft is here"
+ebp_grounds_raft_taken: "Somebody is on the raft"
+
+# The zip line: its post and its rope ($1, $2: metres or degrees)
+ebp_grounds_zippost: "Zip line post"
+ebp_grounds_zippost_desc: "One up high and one lower down, facing each other. Use either one to hang the line, then use the upper one to slide down."
+ebp_grounds_zippost_hang: "Hang a zip line, $1 m"
+ebp_grounds_zippost_alone: "Needs another post, higher or lower, $1 to $2 m away"
+ebp_grounds_zippost_end: "The zip line ends here"
+ebp_grounds_zippost_flat: "Too flat to slide: one post must be higher, by $1 degrees at least"
+ebp_grounds_zippost_steep: "Too steep: $1 degrees, $2 at most"
+ebp_grounds_zippost_turned: "The posts do not face each other"
+ebp_grounds_zippost_blocked: "Something is in the way of the rope or the rider"
+ebp_grounds_zipline: "Zip line"
+ebp_grounds_zipline_desc: "A rope to slide down, from a high post to a low one."
+ebp_grounds_zipline_ride: "Slide down (jump lets go)"
+
+# The tree platform
+ebp_grounds_treeplatform: "Tree platform"
+ebp_grounds_treeplatform_desc: "A round deck held by a living tree, with a gap for a ladder. Aim at the trunk. Too small for an oak. Fell the tree and it comes down."
+ebp_grounds_oakplatform: "Oak platform"
+ebp_grounds_oakplatform_desc: "A wide round deck for an oak or another stout tree, with a gap for a ladder. Aim at the trunk. Fell the tree and it comes down."

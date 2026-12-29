@@ -21,6 +21,16 @@ namespace EliteBuildingPieces.Kit
             Sets.Hidden.HiddenSet.Set,
             Sets.Furnishing.FurnishingSet.Set,
             Sets.Monuments.MonumentsSet.Set,
+            Sets.WoodBasics.WoodBasicsSet.Set,
+            Sets.StoneBasics.StoneBasicsSet.Set,
+            Sets.Rounds.RoundsSet.Set,
+            Sets.Doors.DoorsSet.Set,
+            Sets.Glazing.GlazingSet.Set,
+            Sets.Roofing.RoofingSet.Set,
+            Sets.Metalwork.MetalworkSet.Set,
+            Sets.Defences.DefencesSet.Set,
+            Sets.Grounds.GroundsSet.Set,
+            Sets.Town.TownSet.Set,
         };
 
         public static void Initialize(SyncedConfiguration synced)

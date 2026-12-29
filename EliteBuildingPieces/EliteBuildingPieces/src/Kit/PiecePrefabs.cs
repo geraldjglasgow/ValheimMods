@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using BepInEx;
 using BundlePrefabs;
 using HarmonyLib;
 using PieceIcons;
@@ -17,6 +19,9 @@ namespace EliteBuildingPieces.Kit
     [HarmonyPatch(typeof(ZNetScene), nameof(ZNetScene.Awake))]
     public static class PiecePrefabs
     {
+        /// <summary>Where the rendered icons are kept between launches.</summary>
+        private static string IconFolder => Path.Combine(Paths.CachePath, "EliteBuildingPieces.Icons");
+
         [HarmonyPrefix]
         private static void Prefix(ZNetScene __instance)
         {
@@ -33,33 +38,36 @@ namespace EliteBuildingPieces.Kit
 
         private static void AddTo(List<GameObject> prefabs)
         {
-            GameMeshes.Read = (prefab, child) => GameMeshes.FromScene(prefabs, prefab, child);
-            LookMaterials materials = new LookMaterials(prefabs);
-            List<(GameObject, bool)> made = new List<(GameObject, bool)>();
+            ScenePrefabs scene = new ScenePrefabs(prefabs);
+            GameMeshes.Read = (prefab, child) => GameMeshes.FromScene(scene, prefab, child);
+            LookMaterials materials = new LookMaterials(scene);
+            List<IconRequest> made = new List<IconRequest>();
             foreach (PieceDef piece in PieceSets.All.SelectMany(set => set.Pieces))
             {
-                if (piece.Built == null && (piece.Built = Build(prefabs, piece, materials)) != null)
-                    made.Add((piece.Built, piece.IconFromBehind));
-                if (piece.Built != null && !prefabs.Contains(piece.Built))
+                if (piece.Built == null && (piece.Built = Build(scene, piece, materials)) != null)
+                    made.Add(new IconRequest(piece.Built, piece.IconFromBehind, piece.Stamp));
+                if (piece.Built != null && scene.Add(piece.Built))
                     prefabs.Add(piece.Built);
             }
             GameMeshes.Clear();
-            IconRenderer.RenderAll(made, message => Plugin.Log.LogWarning($"EliteBuildingPieces: {message}"));
+            Families.Learn();
+            FamilyKey.Describe();
+            IconRenderer.RenderAll(made, IconFolder, message => Plugin.Log.LogWarning($"EliteBuildingPieces: {message}"));
         }
 
-        private static GameObject Build(List<GameObject> prefabs, PieceDef piece, LookMaterials materials)
+        private static GameObject Build(ScenePrefabs scene, PieceDef piece, LookMaterials materials)
         {
             GameObject copy = null;
             try
             {
-                GameObject source = prefabs.Find(p => p != null && p.name == piece.Source);
+                GameObject source = scene.Find(piece.Source);
                 if (source == null || source.GetComponent<Piece>() == null)
                 {
                     Plugin.Log.LogWarning($"EliteBuildingPieces: the game's {piece.Source} was not found: there is no {piece.Prefab}");
                     return null;
                 }
                 copy = PrefabBench.Copy(source, piece.Prefab);
-                Make(copy, piece, materials);
+                Make(copy, piece, materials, scene);
             }
             catch (Exception e)
             {
@@ -69,11 +77,14 @@ namespace EliteBuildingPieces.Kit
             return copy;
         }
 
-        private static void Make(GameObject copy, PieceDef piece, LookMaterials materials)
+        private static void Make(GameObject copy, PieceDef piece, LookMaterials materials, ScenePrefabs scene)
         {
             Shape shape = piece.Shaped();
             PieceModel.Wear(copy, shape, materials, piece.Keep);
+            piece.Stamp = PieceStamp.Of(shape, piece.IconFromBehind);
             Configure(copy, piece);
+            if (piece.Traits != null)
+                Traits.Give(copy, scene, piece.Traits);
             piece.Dress?.Invoke(copy);
             PieceModel.Loosen(copy.transform, shape);
             piece.Whole = true;

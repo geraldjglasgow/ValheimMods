@@ -44,7 +44,8 @@ namespace EliteBuildingPieces.Sets.Hearthside
         private static PieceDef Iron(string prefab, string word, System.Action<Shape> build, int iron, Vents vents) =>
             new PieceDef(prefab, "stone_pillar", "ebp_hearthside_" + word, build)
             {
-                Cost = new[] { ("Iron", iron) }, Station = PieceDef.Forge, Usage = Chimney, Holds = WearNTear.MaterialType.Iron, Dress = vents.Cut,
+                Cost = new[] { ("Iron", iron) }, Station = PieceDef.Forge, Usage = Chimney, Holds = WearNTear.MaterialType.Iron, Health = 1000f, Traits = "iron_wall_2x2",
+                Dress = vents.Cut,
             };
     }
 }

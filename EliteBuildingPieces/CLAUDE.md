@@ -20,6 +20,29 @@ One `PieceSet` a folder, one .cfg switch each; `PieceSets` lists them. How each 
 | 9. Hidden Doors | `Hidden` | bookcase, bookcase door, stone door |
 | 10. Furnishings | `Furnishing` | weapon rack, bookshelf, pantry shelves, chandeliers, mead barrel rack |
 | 11. Monuments | `Monuments` | runestone, waystone, plinth, a statue of each boss |
+| 12. Wood Basics | `WoodBasics` | every basic shape in every wood that lacked it: walls, gables, floors, beams, stairs, ladders, parapets, fences |
+| 13. Stone Basics | `StoneBasics` | the same for stone, black marble and grausten |
+| 14. Round Towers | `Rounds` | spiral stairs both ways, round walls, floors, battlements, cone and dome roofs |
+| 15. Doors | `Doors` | small, large and double doors, shuttered windows, round door, trapdoor, livestock gate |
+| 16. Windows and Greenhouses | `Glazing` | crystal windows and skylights in every material, stained glass, bay and dormer, greenhouse pieces |
+| 17. Roofs | `Roofing` | 26, 45 and 67 degree roofs with ridges and corners, turf roofs |
+| 18. Metalwork | `Metalwork` | grates, gateways, gates, bars, railings, braziers, chandeliers, torches, lanterns, flues in seven metals |
+| 19. Castle Works | `Defences` | overhanging battlement, tar cauldron, alarm bell, secret levers, bridge arches |
+| 20. Land and Water | `Grounds` | well, fountain, raised bed, rope ferry, zip line, tree platforms |
+| 21. Houses and Trade | `Town` | balcony, lift, market stall, sundial, moon dial |
+
+791 pieces, 221 entries in the hammer (sets 12 to 21 made 2026-12-28, released in 0.4.0 without a run in the game).
+
+- **Materials.** `Tier` (seven woods, three stones) and `Metal` (seven) say what a material costs, where it is worked, its health, hold and
+  the game piece whose damage rules, weathering and sounds it takes (`Traits`). `Timber` and `Mason` say how it looks. `Shaped.Wood`, `.Stone` and
+  `.InMetal` make one shape in many materials: `EBP_<Shape>_<Material>`, named by two words ("Finewood" + "wall 2x2").
+- **Families** (`Kit/Families`): the build menu shows one entry a shape and a key (Y, Shift+Y back) switches its material, for every shape of the same stuff
+  at once. Only the menu's lists are narrowed; the hammer's table keeps every piece, so copying, favourites and the material tabs
+  work on each. Finding a material gives one message, not one a shape. Released pieces join by `Shaped.Joined`.
+- **Health** goes by material, not by biome or size, as in the game (grausten alone by size): doors half as much again, gates and grates the
+  metal's own (copper 1000 to bloodgold 3500), bars half, small lights a tenth.
+- **Icons** are kept in `BepInEx/cache/EliteBuildingPieces.Icons` under a stamp of the shape (`PieceStamp`); only a changed piece is rendered again.
+- **Symmetry** (user, 2026-12-28): what can look the same from both sides does. Mirror stones (a negative size in `Masonry.Block`), do not turn them.
 
 - **`PieceDef`**: a piece as data: prefab name (a save key), the game piece it copies (choose it by what it does: Door,
   Container, Fireplace, Sign), words, cost, station, place in the hammer, the shape, the game piece's children to keep,
@@ -36,8 +59,8 @@ One `PieceSet` a folder, one .cfg switch each; `PieceSets` lists them. How each 
 
 Rules learned making them:
 
-- **No prefab name may start with another one's**: the game will not snap a piece to where one stands whose name starts
-  with its own (`Player.IsOverlappingOtherPiece`).
+- **No prefab name may start with another one's** where both can stand on the same spot, turned the same: the game does not place
+  one there whose name the other's starts with (`Player.IsOverlappingOtherPiece`). `EBP_TowerWall` and its materials are harmless.
 - Borrow only from prefabs in `ZNetScene`'s list (not location parts such as runestones), and only readable meshes.
 - **A piece is weighed from its pivot.** With the pivot at the foot that point lies on the piece below, which the game then
   does not see as below: stone loses all its hold and falls within a second. `PieceModel.Weigh` raises
@@ -102,6 +125,9 @@ waterwheel with a windmill in no wind, a cottage and a two storey round tower cl
 to the world, a statue's refund with its set switched off.
 
 ## Not checked yet
+
+Everything in sets 12 to 21, the reworked crystal windows, the fireplace, the material key and the new health values: each set's
+`features/<set>.md` ends with what to try. Known only from pictures, the game's support formula and its code.
 
 A dedicated server and a second player (the rack used by two at once, a bridge owned by another, hidden doors seen by a
 stranger), rain on the skylights, damage and fragments, the Ashlands' fire at the fireplace, placing and snapping by hand.

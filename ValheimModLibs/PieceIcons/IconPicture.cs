@@ -14,9 +14,9 @@ namespace PieceIcons
         private const float Clear = 0.02f;
 
         /// <summary>
-        /// The sprite from two square renders of width samples, step samples to the icon's pixel.
+        /// The icon's pixels from two square renders of width samples, step samples to the icon's pixel.
         /// </summary>
-        public static Sprite? Sprite(Color32[] black, Color32[] white, int width, int step, string name)
+        public static Color32[]? Pixels(Color32[] black, Color32[] white, int width, int step)
         {
             int size = width / step;
             Color[] pixels = new Color[size * size];
@@ -27,7 +27,7 @@ namespace PieceIcons
             }
             if (!Fill(pixels))
                 return null;
-            return Make(System.Array.ConvertAll(pixels, c => (Color32)c), size, name);
+            return System.Array.ConvertAll(pixels, c => (Color32)c);
         }
 
         /// <summary>An icon's sprite from its pixels (bottom row first): mipmapped, smoothly filtered, not kept readable.</summary>

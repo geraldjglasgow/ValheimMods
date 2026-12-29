@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BundlePrefabs;
+using EliteBuildingPieces.Kit;
 using HarmonyLib;
 using UnityEngine;
 
@@ -66,8 +67,12 @@ namespace EliteBuildingPieces.CoreWood
             if (door != null)
                 door.m_name = piece.NameToken;
             WearNTear wear = copy.GetComponent<WearNTear>();
-            if (wear != null)
-                wear.m_health *= piece.Width;
+            if (wear == null)
+                return;
+            // The gate it copies is plain wood; the doors are as strong as the game's log beams and hold like them.
+            if (piece.IsDoor)
+                (wear.m_health, wear.m_materialType) = (Tier.CoreWood.Health, Tier.CoreWood.Holds);
+            wear.m_health *= piece.Width;
         }
     }
 }

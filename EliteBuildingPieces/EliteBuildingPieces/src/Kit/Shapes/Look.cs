@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace EliteBuildingPieces.Kit
 {
@@ -20,6 +21,25 @@ namespace EliteBuildingPieces.Kit
         public string Material { get; }
         public string Worn { get; }
         public string WornPrefab { get; }
+
+        /// <summary>The look this one is a coloured copy of; null for the game's own material as it is.</summary>
+        public Look Base { get; private set; }
+
+        /// <summary>What the copy's colour is multiplied by, how metallic it is and how smooth.</summary>
+        public Color Tint { get; private set; } = new Color(1f, 1f, 1f, 1f);
+        public float Metallic { get; private set; }
+        public float Smooth { get; private set; }
+
+        /// <summary>
+        /// A game material in another colour, under a name of its own: forged copper out of forged iron. The copy is made
+        /// when the pieces are, so the game's own pieces keep theirs.
+        /// </summary>
+        public static Look Tinted(string name, Look from, Color tint, float metallic, float smooth)
+        {
+            if (!all.TryGetValue(name, out Look look))
+                all[name] = look = new Look(from.Prefab, name, from.Worn, from.WornPrefab) { Base = from, Tint = tint, Metallic = metallic, Smooth = smooth };
+            return look;
+        }
 
         /// <summary>The look of a material on a game prefab; the first one made for a material name is kept.</summary>
         public static Look Of(string prefab, string material, string worn = null, string wornPrefab = null)

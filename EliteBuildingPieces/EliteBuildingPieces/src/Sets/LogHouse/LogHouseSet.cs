@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using EliteBuildingPieces.Kit;
 
 namespace EliteBuildingPieces.Sets.LogHouse
@@ -10,7 +11,21 @@ namespace EliteBuildingPieces.Sets.LogHouse
     /// </summary>
     public static class LogHouseSet
     {
-        private const float LogBeamHealth = 500f;
+        // Which shape each is, among those made in every wood (the hammer's one entry a shape).
+        private static readonly Dictionary<string, string> families = new Dictionary<string, string>
+        {
+            ["EBP_LogWall2x2"] = "Wall2x2",
+            ["EBP_LogWall2x1"] = "Wall2x1",
+            ["EBP_LogWall1x1"] = "Wall1x1",
+            ["EBP_LogGable26"] = "Gable26",
+            ["EBP_LogGable45"] = "Gable45",
+            ["EBP_LogGable67"] = "Gable67",
+            ["EBP_LogWindow"] = "Window",
+            ["EBP_LogFloor2x2"] = "Floor2x2",
+            ["EBP_LogFloor1x1"] = "Floor1x1",
+            ["EBP_PalisadeWalkway"] = "Walkway",
+            ["EBP_LogLadder"] = "Ladder",
+        };
 
         public static readonly PieceSet Set = new PieceSet("3. Log House", "Log House Pieces",
             "Core wood floors, half walls, gables, a shuttered window and a palisade walkway, to go with the core wood walls and the stakewall.",
@@ -27,12 +42,11 @@ namespace EliteBuildingPieces.Sets.LogHouse
             Walkway(Make("EBP_PalisadeWalkway", "stake_wall", "walkway", Palisade.Walkway, 5)),
             Ladder(Make("EBP_LogLadder", "wood_stepladder", "ladder", Palisade.Ladder, 2)));
 
-        private static PieceDef Make(string prefab, string source, string word, Action<Shape> shape, int logs) =>
-            new PieceDef(prefab, source, "ebp_loghouse_" + word, shape)
-            {
-                Cost = new[] { ("RoundLog", logs) }, Health = LogBeamHealth, Holds = WearNTear.MaterialType.HardWood,
-                Category = Piece.PieceCategory.BuildingWorkbench,
-            };
+        private static PieceDef Make(string prefab, string source, string word, Action<Shape> shape, int logs)
+        {
+            PieceDef piece = new PieceDef(prefab, source, "ebp_loghouse_" + word, shape) { Cost = new[] { ("RoundLog", logs) } };
+            return families.TryGetValue(prefab, out string family) ? Shaped.Joined(piece, Tier.CoreWood, family) : Shaped.Made(piece, Tier.CoreWood);
+        }
 
         // The set follows the last of the game's own log pieces.
         private static PieceDef First(PieceDef wall)
@@ -51,7 +65,7 @@ namespace EliteBuildingPieces.Sets.LogHouse
         // The stakewall's copy: as strong as it, placed by its foot and not worn by rain either.
         private static PieceDef Walkway(PieceDef walkway)
         {
-            walkway.Health = null;
+            (walkway.Health, walkway.Traits) = (null, null);
             walkway.Usage = Piece.UsageTagFlags.Defense | Piece.UsageTagFlags.Floor;
             walkway.Dress = Palisade.Weigh;
             return walkway;

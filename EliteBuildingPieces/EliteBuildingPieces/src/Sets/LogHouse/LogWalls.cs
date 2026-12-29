@@ -46,29 +46,35 @@ namespace EliteBuildingPieces.Sets.LogHouse
         /// </summary>
         private static void Gable(Shape s, int rise)
         {
-            const float lift = 0.03f;
-            float run = 2f / rise;
-            for (int i = 0; i < rise * 2; i++)
-            {
-                float y = Half + i * Logs.Course, at = (y - lift) * run - 1f;
-                Logs.Lay(s, Frame.At(0f, y, 0f), new Cut(at, run), 1f, 1f, 0f);
-                float left = Mathf.Max(-1f, at);
-                s.Collider(Frame.At((left + 1f) * 0.5f, y, 0f), new Vector3(1f - left, Logs.Course, Thick), true);
-            }
-            Slope(s, rise);
+            Logged(s, rise, Frame.Identity);
             s.Snap("top", 1f, rise, 0f);
             s.Snap("bottom", -1f, 0f, 0f);
             s.Snap("bottom", 1f, 0f, 0f);
         }
 
+        /// <summary>The gable's logs and colliders laid at a frame (turned over: the inverted gable).</summary>
+        public static void Logged(Shape s, int rise, Frame piece)
+        {
+            const float lift = 0.03f;
+            float run = 2f / rise;
+            for (int i = 0; i < rise * 2; i++)
+            {
+                float y = Half + i * Logs.Course, at = (y - lift) * run - 1f;
+                Logs.Lay(s, Frame.At(0f, y, 0f).In(piece), new Cut(at, run), 1f, 1f, 0f);
+                float left = Mathf.Max(-1f, at);
+                s.Collider(Frame.At((left + 1f) * 0.5f, y, 0f).In(piece), new Vector3(1f - left, Logs.Course, Thick), true);
+            }
+            Slope(s, rise, piece);
+        }
+
         // One more box along the slant, just under it, for the roof to rest on; its ends stop short of the foot and the ridge.
-        private static void Slope(Shape s, float rise)
+        private static void Slope(Shape s, float rise, Frame piece)
         {
             const float deep = 0.2f;
             Vector3 foot = new Vector3(-1f, 0f, 0f), ridge = new Vector3(1f, rise, 0f), way = (ridge - foot).normalized;
             Vector3 low = foot + way * (deep * 2f / rise), high = ridge - way * (deep * rise * 0.5f);
             Vector3 inward = new Vector3(way.y, -way.x, 0f) * (deep * 0.5f);
-            s.Collider(Frame.Between(low + inward, high + inward, new Vector3(0f, 0f, 1f)), new Vector3(deep, Vector3.Distance(low, high), Thick), true);
+            s.Collider(Frame.Between(low + inward, high + inward, new Vector3(0f, 0f, 1f)).In(piece), new Vector3(deep, Vector3.Distance(low, high), Thick), true);
         }
 
         /// <summary>

@@ -1,0 +1,18 @@
+# EliteBuildingPieces - English words: 15. Doors (how to translate: see English.yml). A material's word stands before the
+# names: "Finewood" + "small door".
+ebp_doors_small: "small door"
+ebp_doors_small_desc: "Fills the place of a 2 m by 2 m wall. Banded with metal, so stronger than the wall beside it."
+ebp_doors_large: "large door"
+ebp_doors_large_desc: "A tall door with one leaf, 2 m wide. Banded with metal."
+ebp_doors_double: "double doors"
+ebp_doors_double_desc: "Two leaves that open together, 4 m wide. A cart fits through."
+ebp_doors_window: "shuttered window"
+ebp_doors_window_desc: "Two shutters that open together, from either side."
+ebp_doors_round: "round door"
+ebp_doors_round_desc: "A round leaf in a 2 m by 2 m panel, to go with the round window. Mind the step."
+ebp_doors_trapdoor: "trapdoor"
+ebp_doors_trapdoor_desc: "A 2 m by 2 m floor with a hatch and a ladder that hangs 2 m down. Shut, it is walked on like any floor."
+ebp_doors_livestock: "livestock gate"
+ebp_doors_livestock_desc: "You push through it, animals and monsters do not. Carts and mounts have to go round. A ward keeps strangers out."
+ebp_doors_ladder: "Ladder"
+ebp_doors_climb: "Climb"

@@ -5,8 +5,9 @@ namespace EliteBuildingPieces.Sets.Hearthside
 {
     /// <summary>
     /// The stone fireplace: 2 m wide and 2 m tall, its foot on the floor and its back to the wall (+z). A hearthstone, two
-    /// stone cheeks round a sooty firebox, a heavy tarred mantel on stone corbels, and a hood of ever narrower courses
-    /// that ends in the flue the chimney stands on.
+    /// stone cheeks round a sooty firebox, a heavy tarred mantel on stone corbels that runs on round both sides, and a hood of
+    /// ever narrower courses that ends in the flue the chimney stands on. Its left half is its right half mirrored, stone for
+    /// stone, so it looks the same from either side.
     /// </summary>
     public static class FireplaceShape
     {
@@ -41,8 +42,9 @@ namespace EliteBuildingPieces.Sets.Hearthside
             {
                 for (int i = 0; i < 2; i++)
                 {
+                    // Turned end for end from one course to the next, and mirrored from one side to the other.
                     Frame at = Frame.At(side * (Half + wide * 0.5f), 0.1f + tall * (i + 0.5f), (Front + Rear) * 0.5f);
-                    Masonry.Block(s, i == 0 ? at : at.TurnY(180f), new Vector3(wide, tall, deep));
+                    Masonry.Block(s, at, new Vector3(side * wide, tall, i == 0 ? deep : -deep));
                 }
             }
         }
@@ -62,25 +64,36 @@ namespace EliteBuildingPieces.Sets.Hearthside
         {
             foreach (float side in new[] { -1f, 1f })
                 s.Box(Frame.At(side * 0.8f, 1.05f, -0.58f), new Vector3(0.26f, 0.2f, 0.26f), Swatches.Stone, 0, 0.05f);
-            s.Beam(new Vector3(-1.08f, MantelTop - 0.14f, -0.5f), new Vector3(1.08f, MantelTop - 0.14f, -0.5f), 0.28f, 0.46f, Swatches.DarkTimber, 0.035f);
-            Masonry.Block(s, Frame.At(0f, MantelTop - 0.15f, 0.08f), new Vector3(1.84f, 0.3f, 0.72f));
+            // A beam across the front between two that run back along the sides, as far out all round.
+            const float out_ = 1.08f, front = -0.72f, thick = 0.3f, y = MantelTop - 0.14f;
+            s.Beam(new Vector3(-out_, y, front + 0.23f), new Vector3(out_, y, front + 0.23f), 0.28f, 0.46f, Swatches.DarkTimber, 0.035f);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                float x = side * (out_ - thick * 0.5f);
+                s.Beam(new Vector3(x, y - 0.006f, front + 0.4f), new Vector3(x, y - 0.006f, Rear + 0.03f), thick - 0.012f, 0.268f, Swatches.DarkTimber, 0.035f);
+                Masonry.Block(s, Frame.At(side * 0.4f, MantelTop - 0.15f, 0.08f), new Vector3(side * 0.8f, 0.29f, 0.7f));
+            }
         }
 
-        // Two courses of leaning blocks, from the mantel's width in to the flue's.
+        // Two courses of leaning blocks, from the mantel's width in to the flue's: a pair with the joint in the middle, and
+        // over the joint a middle stone between two sides.
         private static void Hood(Shape s)
         {
             const float top = Height - Masonry.CollarTall;
             float half = MantelTop + (top - MantelTop) * 0.52f;
-            Course(s, MantelTop - 0.02f, half, 0.14f);
-            Course(s, half, top, -0.1f);
+            const float middle = 0.24f;
+            Course(s, MantelTop - 0.02f, half, 0f);
+            Course(s, half, top, middle);
+            foreach (float side in new[] { -1f, 1f })
+                Masonry.Tapered(s, new Vector4(0f, side * middle, HoodFront(half) - 0.01f, Rear), half, new Vector4(0f, side * middle, HoodFront(top) - 0.01f, Rear), top);
             Masonry.Mouth(s, Height);
         }
 
         private static void Course(Shape s, float low, float high, float joint)
         {
             float a = Lean(low), b = Lean(high);
-            Masonry.Tapered(s, new Vector4(-a, joint, HoodFront(low), Rear), low, new Vector4(-b, joint, HoodFront(high), Rear), high);
-            Masonry.Tapered(s, new Vector4(joint, a, HoodFront(low), Rear), low, new Vector4(joint, b, HoodFront(high), Rear), high);
+            foreach (float side in new[] { -1f, 1f })
+                Masonry.Tapered(s, new Vector4(side * joint, side * a, HoodFront(low), Rear), low, new Vector4(side * joint, side * b, HoodFront(high), Rear), high);
         }
 
         private static float Along(float y) => (y - MantelTop) / (Height - Masonry.CollarTall - MantelTop);
@@ -92,9 +105,8 @@ namespace EliteBuildingPieces.Sets.Hearthside
         private static void Logs(Shape s)
         {
             float y = Floor + 0.1f;
-            s.Log(new Vector3(-0.42f, y, 0.04f), new Vector3(0.40f, y + 0.02f, 0.10f), 0.085f, 0.075f, Swatches.Bark, 7);
-            s.Log(new Vector3(-0.38f, y, -0.16f), new Vector3(0.43f, y, -0.11f), 0.08f, 0.085f, Swatches.Bark, 7);
-            s.Log(new Vector3(-0.27f, y + 0.13f, -0.12f), new Vector3(0.30f, y + 0.15f, 0.06f), 0.075f, 0.065f, Swatches.Bark, 7);
+            foreach ((float half, float up, float z, float thick) in new[] { (0.42f, 0f, 0.06f, 0.085f), (0.42f, 0f, -0.14f, 0.085f), (0.32f, 0.135f, -0.04f, 0.075f) })
+                s.Log(new Vector3(-half, y + up, z), new Vector3(half, y + up, z), thick, thick, Swatches.Bark, 8);
         }
 
         // Hollow where the fire burns: the game asks for half a metre of air over it, and a roof somewhere above that.

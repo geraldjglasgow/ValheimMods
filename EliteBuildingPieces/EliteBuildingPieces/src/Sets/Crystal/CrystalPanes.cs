@@ -53,6 +53,9 @@ namespace EliteBuildingPieces.Sets.Crystal
             s.Part(Looks.Crystal).Polygon(laid, map, at.Way(normal));
         }
 
+        /// <summary>The see-through looks: the crystal and its coloured copies, all named after it.</summary>
+        public static bool IsPane(string look) => look.StartsWith("crystal", System.StringComparison.Ordinal);
+
         /// <summary>
         /// Lets the sun through: the panes throw no shadow, where the game's crystal wall throws a thin one. In the game
         /// only, on the prefab.
@@ -61,7 +64,7 @@ namespace EliteBuildingPieces.Sets.Crystal
         {
             foreach (MeshRenderer renderer in piece.GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (renderer.name == Looks.Crystal.Material)
+                if (IsPane(renderer.name))
                     renderer.shadowCastingMode = ShadowCastingMode.Off;
             }
         }

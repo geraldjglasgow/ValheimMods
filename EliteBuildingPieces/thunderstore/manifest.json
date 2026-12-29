@@ -1,8 +1,8 @@
 {
     "name": "EliteBuildingPieces",
-    "version_number": "0.3.0",
+    "version_number": "0.4.0",
     "website_url": "https://github.com/geraldjglasgow/ValheimMods/tree/main/EliteBuildingPieces",
-    "description": "85 new building pieces in the game's own materials: darkwood, log house, stone castle with a portcullis, crystal windows, rope bridge, waterwheel, chimneys, hidden doors, weapon rack, pantry, boss statues. Required on server and all clients.",
+    "description": "795 building pieces: every basic shape in ten woods and stones, metalwork in seven metals, round towers, roofs, doors, stained glass, greenhouses, a lift, ferry, zip line, market stall and more. Required on server and all clients.",
     "dependencies": [
         "denikson-BepInExPack_Valheim-5.4.2350"
     ]

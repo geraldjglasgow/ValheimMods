@@ -21,14 +21,26 @@ namespace PieceIcons
         /// </summary>
         public static int RenderAll(IEnumerable<(GameObject Prefab, bool Behind)> prefabs, Action<string> warn)
         {
+            List<IconRequest> requests = new List<IconRequest>();
+            foreach ((GameObject prefab, bool behind) in prefabs)
+                requests.Add(new IconRequest(prefab, behind));
+            return RenderAll(requests, null, warn);
+        }
+
+        /// <summary>
+        /// As above, the icons with a stamp kept in a folder and read back from it at the next launch (<see cref="IconCache"/>).
+        /// </summary>
+        public static int RenderAll(IEnumerable<IconRequest> requests, string? folder, Action<string> warn)
+        {
+            IconCache? kept = folder != null ? new IconCache(folder) : null;
             if (!CanRender)
                 return 0;
             int set = 0;
             IconRig? rig = null;
             try
             {
-                foreach ((GameObject prefab, bool behind) in prefabs)
-                    set += Render(ref rig, prefab, behind, warn) ? 1 : 0;
+                foreach (IconRequest request in requests)
+                    set += Render(ref rig, request, kept, warn) ? 1 : 0;
             }
             finally
             {
@@ -37,15 +49,23 @@ namespace PieceIcons
             return set;
         }
 
-        private static bool Render(ref IconRig? rig, GameObject prefab, bool behind, Action<string> warn)
+        private static bool Render(ref IconRig? rig, IconRequest request, IconCache? kept, Action<string> warn)
         {
+            GameObject prefab = request.Prefab;
             Piece? piece = prefab.GetComponent<Piece>();
             if (piece == null)
                 return false;
             try
             {
-                rig ??= new IconRig();
-                Sprite? icon = rig.Shoot(prefab.transform, prefab.name, behind);
+                Sprite? icon = request.Stamp != null ? kept?.Find(prefab.name, request.Stamp) : null;
+                if (icon == null)
+                {
+                    rig ??= new IconRig();
+                    Color32[]? pixels = rig.Pixels(prefab.transform, request.Behind);
+                    icon = pixels != null ? IconPicture.Make(pixels, IconRig.Size, prefab.name) : null;
+                    if (pixels != null && request.Stamp != null)
+                        kept?.Keep(prefab.name, request.Stamp, pixels, IconRig.Size, warn);
+                }
                 if (icon != null)
                     piece.m_icon = icon;
                 else

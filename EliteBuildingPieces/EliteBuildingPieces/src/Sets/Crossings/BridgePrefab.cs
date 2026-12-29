@@ -30,7 +30,7 @@ namespace EliteBuildingPieces.Sets.Crossings
             try
             {
                 List<GameObject> prefabs = __instance.m_prefabs;
-                Materials = new LookMaterials(prefabs);
+                Materials = new LookMaterials(new ScenePrefabs(prefabs));
                 if (built == null)
                     built = Make(prefabs.Find(p => p != null && p.name == Source));
                 if (built != null && !prefabs.Contains(built))

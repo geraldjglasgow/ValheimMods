@@ -26,13 +26,20 @@ namespace EliteBuildingPieces.Sets.Monuments
             Statue("EBP_StatueBonemass", "bonemass", BossStatues.Bonemass, ("TrophyBonemass", 1), ("Stone", 25), ("BoneFragments", 10)),
             Statue("EBP_StatueModer", "moder", BossStatues.Moder, ("TrophyDragonQueen", 1), ("Stone", 25), ("Crystal", 5)),
             Statue("EBP_StatueYagluth", "yagluth", BossStatues.Yagluth, ("TrophyGoblinKing", 1), ("Stone", 25), ("BlackMetal", 2)),
-            Statue("EBP_StatueQueen", "queen", BossStatues.Queen, ("TrophySeekerQueen", 1), ("BlackMarble", 25)),
-            Statue("EBP_StatueFader", "fader", BossStatues.Fader, ("TrophyFader", 1), ("Grausten", 25)),
+            In(Tier.Marble, Statue("EBP_StatueQueen", "queen", BossStatues.Queen, ("TrophySeekerQueen", 1), ("BlackMarble", 25))),
+            In(Tier.Grausten, Statue("EBP_StatueFader", "fader", BossStatues.Fader, ("TrophyFader", 1), ("Grausten", 25))),
             Statue("EBP_StatueFrozenKing", "frozenking", BossStatues.King, ("FrozenKingDrop", 1), ("Stone", 25), ("Chain", 2)));
 
         // A statue: known (and so in the hammer) only once its boss's trophy was held.
         private static PieceDef Statue(string prefab, string word, Action<Shape> build, params (string, int)[] cost) =>
             Stone(prefab, word, build, 1, cost);
+
+        // Of another stone than the pillar it copies: as strong as that stone, holding and breaking like it.
+        private static PieceDef In(Tier tier, PieceDef piece)
+        {
+            (piece.Holds, piece.Health, piece.Traits) = (tier.Holds, tier.Health, tier.Traits);
+            return piece;
+        }
 
         // A piece of dressed stone: the game's stone pillar does the rest.
         private static PieceDef Stone(string prefab, string word, Action<Shape> build, int comfort, params (string, int)[] cost) =>

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EliteBuildingPieces.Kit;
 using Translations;
 using UnityEngine;
 
@@ -15,6 +16,7 @@ namespace EliteBuildingPieces.Sets.Castle
 
         private static readonly List<GateWinch> standing = new List<GateWinch>();
 
+        private readonly List<MeshRenderer> fittings = new List<MeshRenderer>();
         private Transform drum;
 
         /// <summary>Makes a prefab a winch.</summary>
@@ -38,6 +40,12 @@ namespace EliteBuildingPieces.Sets.Castle
         private void Awake()
         {
             drum = transform.Find(CastleWinch.Drum);
+            foreach (MeshRenderer part in GetComponentsInChildren<MeshRenderer>(true))
+            {
+                // Not those it shows when worn, which keep their rust.
+                if (part.name == Swatches.Iron.Look.Material && part.transform.parent.name != PieceModel.WornName)
+                    fittings.Add(part);
+            }
             // Not the ghost in a builder's hands: it has no ZDO.
             if (TryGetComponent(out ZNetView view) && view.GetZDO() != null)
                 standing.Add(this);
@@ -54,6 +62,16 @@ namespace EliteBuildingPieces.Sets.Castle
         private void OnDestroy() => standing.Remove(this);
 
         private Portcullis Gate() => Portcullis.Nearest(transform.position, Reach);
+
+        /// <summary>Its bands and cranks are of the metal of the grate it works: iron, as it was made, for the iron one.</summary>
+        public void Match(Material metal)
+        {
+            foreach (MeshRenderer part in fittings)
+            {
+                if (metal != null && part != null)
+                    part.sharedMaterial = metal;
+            }
+        }
 
         /// <summary>Shows the drum as it stands with the grate this far up.</summary>
         public void Turn(float lift)

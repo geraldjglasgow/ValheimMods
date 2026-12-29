@@ -10,15 +10,6 @@ namespace EliteBuildingPieces.Sets.Castle
     /// </summary>
     public static class CastleStone
     {
-        /// <summary>The paved stone floor (the 4 m one: tiles of a metre).</summary>
-        public static readonly Look PavingLook = Look.Of("stone_floor", "stonefloor", "stonefloor_worn");
-
-        /// <summary>The paved floor's side, 1 m high.</summary>
-        public static readonly Swatch PavingSide = new Swatch(PavingLook, Rect.MinMaxRect(0.006f, 0.004f, 0.245f, 0.053f), false, 4f, 1f);
-
-        /// <summary>A cut through the wall stone.</summary>
-        public static readonly Swatch Face = Swatches.Stone;
-
         /// <summary>Snap points at both faces of a wall 1 m thick.</summary>
         public static void Snaps(Shape s, string place, float x, float y)
         {
@@ -34,12 +25,12 @@ namespace EliteBuildingPieces.Sets.Castle
         /// A coping stone along x round the origin, its underside at y 0: a rough slab falling from its ridge to all four
         /// sides, so rain runs off. Rough is how much of the stone's own lumps its top keeps.
         /// </summary>
-        public static Hewn Coping(float length, float deep, float high, float rough = 0.8f)
+        public static Hewn Coping(Mason m, float length, float deep, float high, float rough = 0.8f)
         {
             const float slab = 0.3f;
             bool isLong = length > 1.4f;
             float x = length * 0.5f, z = deep * 0.5f, eaves = high * 0.45f;
-            Hewn stone = (isLong ? Hewn.Long() : Hewn.Block()).Between(1, 0.5f - slab, 2f, Face);
+            Hewn stone = (isLong ? m.Long() : m.Block()).Between(1, 0.5f - slab, 2f, m.Face);
             stone.Map(p => new Vector3(p.x * (isLong ? x : length), p.y < 0.5f ? (p.y - 0.5f + slab) / slab : 1f + (p.y - 0.5f) / slab * rough, p.z * deep));
             foreach (float side in isLong ? new[] { 1f, -1f } : new[] { 1f })
             {

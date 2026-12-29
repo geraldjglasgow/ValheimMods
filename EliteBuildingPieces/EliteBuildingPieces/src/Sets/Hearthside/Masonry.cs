@@ -31,9 +31,13 @@ namespace EliteBuildingPieces.Sets.Hearthside
         public static void Slab(Shape s, Frame at, Vector3 size) =>
             s.Carve("stone_floor_2x2", "new/high", at, new Vector3(size.x * 0.5f, size.y, size.z * 0.5f), Swatches.Stone);
 
-        /// <summary>The stone block stretched between a foot and a head of other sizes (x, z ranges at two heights).</summary>
+        /// <summary>
+        /// The stone block stretched between a foot and a head of other sizes (x, z ranges at two heights). A range from its high
+        /// end to its low one lays the block mirrored.
+        /// </summary>
         public static void Tapered(Shape s, Vector4 foot, float low, Vector4 head, float high) =>
-            RockMesh.Lay(s, Rock, RockChild, p => Between(p, foot, low, head, high), (p, n) => Turned(p, n, foot, low, head, high));
+            RockMesh.Lay(s, Rock, RockChild, p => Between(p, foot, low, head, high), (p, n) => Turned(p, n, foot, low, head, high) * (foot.y < foot.x ? -1f : 1f), foot.y < foot.x);
+
         private static Vector3 Between(Vector3 p, Vector4 foot, float low, Vector4 head, float high)
         {
             float up = p.y + 0.5f;

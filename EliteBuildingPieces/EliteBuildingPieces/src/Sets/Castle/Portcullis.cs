@@ -33,6 +33,9 @@ namespace EliteBuildingPieces.Sets.Castle
         /// <summary>Whether it is up or on its way up.</summary>
         public bool Raised { get; private set; }
 
+        /// <summary>What its grate is made of, for the winches; null where nothing is drawn.</summary>
+        private Material Metal => bands[0] != null && bands[0].GetComponentInChildren<MeshRenderer>(true) is MeshRenderer grate ? grate.sharedMaterial : null;
+
         /// <summary>Makes a gate prefab a portcullis. Its stone does not rot in the rain as the iron gate does.</summary>
         public static void Fit(GameObject gate)
         {
@@ -74,6 +77,8 @@ namespace EliteBuildingPieces.Sets.Castle
                 return;
             Raised = raised;
             GateWinch.On(this, winches);
+            foreach (GateWinch winch in winches)
+                winch.Match(Metal);
             enabled = shown;
             if (!shown)
                 Show(raised ? CastleGate.Lift : 0f);
@@ -87,6 +92,7 @@ namespace EliteBuildingPieces.Sets.Castle
         {
             if (!winches.Contains(winch))
                 winches.Add(winch);
+            winch.Match(Metal);
             winch.Turn(Lift);
         }
 

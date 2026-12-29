@@ -72,13 +72,20 @@ namespace PieceIcons
         /// </summary>
         public Sprite? Shoot(Transform piece, string name, bool behind = false)
         {
+            Color32[]? pixels = Pixels(piece, behind);
+            return pixels != null ? IconPicture.Make(pixels, Size, name) : null;
+        }
+
+        /// <summary>The icon's pixels, bottom row first; null when nothing draws.</summary>
+        public Color32[]? Pixels(Transform piece, bool behind = false)
+        {
             using (IconSubject? subject = IconSubject.Make(piece, Stage, layer))
             {
                 if (subject == null)
                     return null;
                 Aim(subject, behind);
                 Color32[] black = Grab(Color.black), white = Grab(Color.white);
-                return IconPicture.Sprite(black, white, Size * Supersample, Supersample, name);
+                return IconPicture.Pixels(black, white, Size * Supersample, Supersample);
             }
         }
 

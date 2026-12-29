@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- 706 new pieces: every basic shape in all ten woods and stones, metal parts in seven metals.
+- One hammer entry a shape; Y switches its material.
+- Spiral stairs both ways, round towers, roofs, and small, large and double doors in every material.
+- Stained glass, bay and dormer windows, greenhouses, turf roofs.
+- Lift, rope ferry, zip line, tree platforms, livestock gate, market stall.
+- Tar cauldron, alarm bell, secret levers, bridge arches, wells, fountains, raised beds, sundials.
+- Crystal windows: the bars and the frame are one piece now. The fireplace is symmetrical.
+- Changed: health and weathering of the darkwood, Timberwood and core wood doors, the iron flue and chandelier, the Queen's and Fader's statues and the pantry follow their material.
+
 ## 0.3.0
 
 - 85 new pieces in ten sets, each with a switch in the .cfg.

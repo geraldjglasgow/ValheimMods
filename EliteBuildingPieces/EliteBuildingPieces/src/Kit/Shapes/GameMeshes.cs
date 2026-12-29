@@ -43,9 +43,9 @@ namespace EliteBuildingPieces.Kit
         public static void Clear() => read.Clear();
 
         /// <summary>The game's reader: the child of a prefab in the scene's list, its mesh and materials.</summary>
-        public static IReadOnlyList<GameMesh> FromScene(List<GameObject> prefabs, string prefab, string child)
+        public static IReadOnlyList<GameMesh> FromScene(ScenePrefabs scene, string prefab, string child)
         {
-            GameObject source = prefabs.Find(p => p != null && p.name == prefab);
+            GameObject source = scene.Find(prefab);
             Transform part = source == null ? null : string.IsNullOrEmpty(child) ? source.transform : source.transform.Find(child);
             Mesh mesh = part != null && part.TryGetComponent(out MeshFilter filter) ? filter.sharedMesh : null;
             if (mesh == null || !mesh.isReadable)

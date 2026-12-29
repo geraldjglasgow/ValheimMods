@@ -12,13 +12,13 @@ namespace EliteBuildingPieces.Sets.Darkwood
     {
         private const float Tread = 0.5f, Thick = 0.11f, Rise = 0.26f, First = 0.25f, Stringer = 0.16f;
 
-        public static void Stair(Shape s)
+        public static void Stair(Shape s, Timber t)
         {
             for (int i = 0; i < 4; i++)
-                Step(s, First + Rise * i, 1f - Tread * (i + 0.5f));
+                Step(s, t, First + Rise * i, 1f - Tread * (i + 0.5f));
             foreach (float x in new[] { -0.78f, 0.78f })
-                Side(s, x);
-            Ramp(s);
+                Side(s, t, x);
+            Ramp(s, t);
             foreach (float x in new[] { -1f, 1f })
                 s.Snap("top", x, 1f, -1f);
             foreach (float x in new[] { -1f, 1f })
@@ -26,22 +26,22 @@ namespace EliteBuildingPieces.Sets.Darkwood
         }
 
         // A tread, its nose a little over the one below, and the blocks that carry it on the stringers.
-        private static void Step(Shape s, float top, float z)
+        private static void Step(Shape s, Timber t, float top, float z)
         {
             const float nose = 0.03f;
             float back = z - Tread * 0.5f, front = Mathf.Min(1f, z + Tread * 0.5f + nose);
             Vector3 size = new Vector3(2f, Thick, front - back);
-            s.Box(Frame.At(0f, top - Thick * 0.5f, (front + back) * 0.5f), size, Swatches.TimberBoard, 0, 0.02f);
+            s.Box(Frame.At(0f, top - Thick * 0.5f, (front + back) * 0.5f), size, t.Board, 0, 0.02f);
             foreach (float x in new[] { -0.78f, 0.78f })
             {
                 Vector3 block = new Vector3(Stringer - 0.02f, 0.24f, Tread - 0.05f);
                 Solid wedge = Solid.Box(block).Cut(new Vector3(0f, -0.12f, 0.2f), new Vector3(0f, -1f, -0.55f));
-                s.Add(wedge, Frame.At(x, top - Thick + 0.01f - 0.12f, z), Swatches.DarkTimber, 2);
+                s.Add(wedge, Frame.At(x, top - Thick + 0.01f - 0.12f, z), t.Frame, 2);
             }
         }
 
         // A stringer down the slope, sawn upright at both ends and level at the foot.
-        private static void Side(Shape s, float x)
+        private static void Side(Shape s, Timber t, float x)
         {
             Frame at = Frame.At(x, 0.36f, 0f).TurnX(27.5f);
             Vector3 size = new Vector3(Stringer, 0.26f, 2.7f);
@@ -49,14 +49,14 @@ namespace EliteBuildingPieces.Sets.Darkwood
             Saw(beam, at, new Vector3(0f, 0f, 0.985f), new Vector3(0f, 0f, 1f));
             Saw(beam, at, new Vector3(0f, 0f, -0.985f), new Vector3(0f, 0f, -1f));
             Saw(beam, at, new Vector3(0f, -0.1f, 0f), new Vector3(0f, -1f, 0f));
-            s.Add(beam, at, Swatches.DarkTimber, 2);
+            s.Add(beam, at, t.Frame, 2);
         }
 
         private static void Saw(Solid timber, Frame at, Vector3 point, Vector3 off) =>
-            timber.Cut(DarkwoodTimber.Into(at, point - at.Origin), DarkwoodTimber.Into(at, off));
+            timber.Cut(Joinery.Into(at, point - at.Origin), Joinery.Into(at, off));
 
-        // The four boxes of the game's wood stairs: the ramp and the slab under it, the top edge, the foot.
-        private static void Ramp(Shape s)
+        /// <summary>The four boxes of the game's wood stairs: the ramp and the slab under it, the top edge, the foot.</summary>
+        public static void Ramp(Shape s, Timber t)
         {
             const float slope = 26.5f;
             s.Collider(Frame.At(0f, 0.5f, 0f).TurnX(slope).Move(0f, 0.038f, 0.008f), new Vector3(2f, 0.0842f, 2.149f), true);

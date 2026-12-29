@@ -18,7 +18,7 @@ namespace EliteBuildingPieces.Sets.Darkwood
         /// <paramref name="twists"/> - 1 times between, swinging this far off the line. Their ends are cut the way the
         /// timber's are (<paramref name="end"/>, a way in its side).
         /// </summary>
-        public static void Carve(Shape s, Vector3 a, Vector3 b, Vector3 face, Vector3 end, int twists, float swing)
+        public static void Carve(Shape s, Timber t, Vector3 a, Vector3 b, Vector3 face, Vector3 end, int twists, float swing)
         {
             Vector3 across = Vector3.Cross(face, (b - a).normalized), cut = end / Vector3.Dot(end, across);
             foreach (float way in new[] { 1f, -1f })
@@ -32,13 +32,13 @@ namespace EliteBuildingPieces.Sets.Darkwood
                 }
                 for (int i = 0; i < line.Length; i++)
                     sides[i] = i == 0 || i == line.Length - 1 ? cut : Vector3.Cross(face, (line[i + 1] - line[i - 1]).normalized);
-                Strand(s, line, sides, face);
+                Strand(s, t, line, sides, face);
             }
         }
 
-        private static void Strand(Shape s, Vector3[] line, Vector3[] sides, Vector3 face)
+        private static void Strand(Shape s, Timber t, Vector3[] line, Vector3[] sides, Vector3 face)
         {
-            Swatch swatch = Swatches.TimberBoard;
+            Swatch swatch = t.Board;
             MeshPart part = s.Part(swatch.Look);
             int last = line.Length - 1, first = part.Points.Count;
             Vector2 size = new Vector2(Vector3.Distance(line[0], line[last]), Wide), place = swatch.Place(size.x, size.y, s.Random);

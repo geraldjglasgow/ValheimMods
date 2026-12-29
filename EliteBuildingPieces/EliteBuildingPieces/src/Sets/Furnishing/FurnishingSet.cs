@@ -25,7 +25,7 @@ namespace EliteBuildingPieces.Sets.Furnishing
             },
             new PieceDef("EBP_PantryShelves", "piece_chest", "ebp_furnishing_pantry", PantryShape.Stand)
             {
-                After = "piece_chest", Cost = new[] { ("FineWood", 14), ("Iron", 2) }, Usage = Storage, Dress = FurnishingDress.Pantry,
+                After = "piece_chest", Cost = new[] { ("FineWood", 14), ("Iron", 2) }, Usage = Storage, Health = 400f, Dress = FurnishingDress.Pantry,
             },
             new PieceDef("EBP_MeadBarrelRack", "piece_chest_barrel", "ebp_furnishing_barrels", BarrelRackShape.Rack)
             {
@@ -39,7 +39,7 @@ namespace EliteBuildingPieces.Sets.Furnishing
             },
             new PieceDef("EBP_ChandelierIron", "piece_brazierceiling01", "ebp_furnishing_chandelier_iron", ChandelierShapes.Iron)
             {
-                Cost = new[] { ("Iron", 4), ("Chain", 1), ("Resin", 8) }, Station = PieceDef.Forge,
+                Cost = new[] { ("Iron", 4), ("Chain", 1), ("Resin", 8) }, Station = PieceDef.Forge, Health = 200f,
                 Comfort = 1, ComfortGroup = Piece.ComfortGroup.Lantern, Keep = ChandelierLight.Keep,
                 Dress = piece => ChandelierLight.Warm(piece, ChandelierShapes.IronFlames()),
             },
