@@ -1,0 +1,7 @@
+# EliteBuildingPieces - English words: 9. Hidden Doors (how to translate: see English.yml)
+ebp_hidden_bookcase: "Bookcase"
+ebp_hidden_bookcase_desc: "A wall of old books. Snaps like the wood wall."
+ebp_hidden_bookcasedoor: "Bookcase door"
+ebp_hidden_bookcasedoor_desc: "A bookcase that swings open. Under a ward only those it permits can tell or use it; without one only you see that it is a door."
+ebp_hidden_stonedoor: "Hidden stone door"
+ebp_hidden_stonedoor_desc: "Stone wall that sinks back and slides aside: leave a metre of room behind it. Under a ward only those it permits can tell or use it."

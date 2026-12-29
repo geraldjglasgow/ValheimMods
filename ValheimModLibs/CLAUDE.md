@@ -232,6 +232,11 @@ Shared libraries for Valheim BepInEx mods, extracted from Elite Creatures Reborn
   movement, model, hand items and input by `AccessTools`), `Safe` (PatchGuard reports). Depends on LimbIk and PatchGuard
   (merge both). Consumers: Elite Creatures Pack (the Bone Ballista, `Ballista/`, keys `ecp_bal_*`) and Broadside's
   ship cannons (`Broadside/Broadside/Cannons/Arms`, `KwArm`, keys `bs_arm_*`; graduated from AssetLab on 2026-10-26).
+- `PieceIcons/`: hammer icons rendered from pieces made at runtime (made 2026-12-25 for EliteBuildingPieces from Broadside's
+  `Pieces/KwIcon*`, which stay there for now: they also cache saved ships' icons). `IconRenderer.RenderAll((prefab, behind)
+  pairs, warn)` once after the prefabs are made, inside `ZNetScene.Awake` if need be; `IconRig` (the camera, on a layer the
+  game leaves unnamed, from the front (-z) or behind), `IconSubject` (a copy of what draws), `IconLight` (the game's sun, fog
+  and wetness set aside for the one render), `IconPicture` (alpha from a render on black and one on white).
 - `StatusTemplates/`: a mod's own status effects (made 2026-10-25 from a dozen copies of the same code in five mods).
   `StatusTemplate<T>(name, setup, icon)`: `Get()` makes the template on first use (`StatusTemplate.Make<T>`: named,
   `HideFlags.DontUnloadUnusedAsset`, since every copy the game adds is a MemberwiseClone sharing its native object),

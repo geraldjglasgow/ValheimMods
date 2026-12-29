@@ -4,6 +4,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using EliteBuildingPieces.CoreWood;
+using EliteBuildingPieces.Kit;
 using HarmonyLib;
 using PatchGuard;
 using SyncedConfig;
@@ -20,7 +21,7 @@ namespace EliteBuildingPieces
     {
         public const string PluginGuid = "milkyteam.elitebuildingpieces";
         public const string PluginName = "EliteBuildingPieces";
-        public const string PluginVersion = "0.2.2";
+        public const string PluginVersion = "0.3.0";
 
         public static ManualLogSource Log { get; private set; }
         public static SyncedConfiguration Synced { get; private set; }
@@ -37,6 +38,7 @@ namespace EliteBuildingPieces
             // The player-facing words, in the game's language (translations/English.yml and any translation files).
             Translations.Lang.Install(harmony, Assembly.GetExecutingAssembly(), "EliteBuildingPieces", Logger);
             CoreWoodModule.Initialize(Synced);
+            PieceSets.Initialize(Synced);
             int failed = PatchEverything(harmony);
 
             // Writes the .cfg, hot reloads it on edit; Charter pushes reloaded values to clients.

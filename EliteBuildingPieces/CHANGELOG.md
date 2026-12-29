@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+- 85 new pieces in ten sets, each with a switch in the .cfg.
+- Darkwood, log house and Timberwood walls, gables, floors, doors and windows; a palisade walkway.
+- Stone castle: battlements, arrow slits, a round tower with a spiral stair, a portcullis and its winch.
+- Crystal windows and roof skylights.
+- A rope bridge hung between two posts, and a waterwheel that drives windmills without wind.
+- A stone fireplace and chimneys that carry the smoke out.
+- Hidden doors: a bookcase and a stone wall.
+- A weapon rack, a bookshelf, pantry shelves that show their food, a mead barrel rack and three chandeliers.
+- A runestone with your own words and a statue of each boss.
+
 ## 0.2.2
 
 - Fixed: translated text no longer turns back to English with OdinHorse or similar mods installed.

@@ -1,0 +1,32 @@
+using System.Collections.Generic;
+using SyncedConfig;
+
+namespace EliteBuildingPieces.Kit
+{
+    /// <summary>
+    /// Every set built on the kit, in the order of their .cfg sections. The core wood walls and doors
+    /// (<see cref="CoreWood.CoreWoodPieces"/>, section 1) came first and keep their own code and bundles.
+    /// </summary>
+    public static class PieceSets
+    {
+        public static readonly IReadOnlyList<PieceSet> All = new[]
+        {
+            Sets.Darkwood.DarkwoodSet.Set,
+            Sets.LogHouse.LogHouseSet.Set,
+            Sets.Castle.CastleSet.Set,
+            Sets.Crystal.CrystalSet.Set,
+            Sets.Timberwood.TimberwoodSet.Set,
+            Sets.Crossings.CrossingsSet.Set,
+            Sets.Hearthside.HearthsideSet.Set,
+            Sets.Hidden.HiddenSet.Set,
+            Sets.Furnishing.FurnishingSet.Set,
+            Sets.Monuments.MonumentsSet.Set,
+        };
+
+        public static void Initialize(SyncedConfiguration synced)
+        {
+            foreach (PieceSet set in All)
+                set.Bind(synced);
+        }
+    }
+}

@@ -1,7 +1,53 @@
 # CLAUDE.md - EliteBuildingPieces
 
-New building pieces for the hammer, each a copy of the closest game piece wearing its own model from `../ValheimAssets`.
-Version 0.1.0, unreleased. Required on the server and every client (the pieces are networked prefabs).
+New building pieces for the hammer, each a copy of the closest game piece. The core wood set wears models from
+`../ValheimAssets`; every set since is shaped in code (the kit, below) and wears the game's own materials. Required on the
+server and every client (the pieces are networked prefabs).
+
+## The kit (`src/Kit`) and its sets (`src/Sets`, made 2026-12-25)
+
+One `PieceSet` a folder, one .cfg switch each; `PieceSets` lists them. How each works is in `features/<set>.md`.
+
+| Section | Set | Pieces |
+| --- | --- | --- |
+| 2. Darkwood | `Darkwood` | walls, gables both ways up, floors, stairs, door, window |
+| 3. Log House | `LogHouse` | log walls, corner, gables, floors, window, palisade walkway and ladder |
+| 4. Stone Castle | `Castle` | battlements, arrow slit, gables, round tower (wall, battlement, floor, spiral stair), portcullis, winch |
+| 5. Crystal Windows | `Crystal` | 1x1, 1x2, 2x2 and round windows in two woods, skylights |
+| 6. Timberwood | `Timberwood` | half and quarter wall, window, door, floors |
+| 7. Bridges and Wheels | `Crossings` | rope bridge posts (and the bridge they hang), waterwheel |
+| 8. Fireplaces | `Hearthside` | fireplace, chimney sections, iron flue, log basket |
+| 9. Hidden Doors | `Hidden` | bookcase, bookcase door, stone door |
+| 10. Furnishings | `Furnishing` | weapon rack, bookshelf, pantry shelves, chandeliers, mead barrel rack |
+| 11. Monuments | `Monuments` | runestone, waystone, plinth, a statue of each boss |
+
+- **`PieceDef`**: a piece as data: prefab name (a save key), the game piece it copies (choose it by what it does: Door,
+  Container, Fireplace, Sign), words, cost, station, place in the hammer, the shape, the game piece's children to keep,
+  and `Dress` (what the copy gets beyond that, once, on the prefab).
+- **`Shape`** (`Kit/Shapes`): timbers, logs, swept and turned work, planes cut from blocks (`Solid`), the game's own meshes
+  as they are (`Borrow`) or in another material (`Carve`), colliders, snap points, moving parts (`Node`). Plain arithmetic
+  only, no native Unity calls: the same code runs outside the game to draw previews. Random choices are seeded by the
+  piece's name, so every peer builds the same.
+- **`Look`, `Swatch`**: the game's materials by the prefab that wears them, and where in their textures each kind of timber or
+  stone lies, measured from the game's pieces. No game art is shipped.
+- **`PiecePrefabs`** builds them all before `ZNetScene.Awake` registers them, switched on or not, so built pieces always load.
+  `PieceModel` puts the shape on the copy (a new and a worn look) and gives each moving part a kinematic body, as the
+  game's door leaves have. `PieceHammer` prices them and puts them in. Icons: the PieceIcons library.
+
+Rules learned making them:
+
+- **No prefab name may start with another one's**: the game will not snap a piece to where one stands whose name starts
+  with its own (`Player.IsOverlappingOtherPiece`).
+- Borrow only from prefabs in `ZNetScene`'s list (not location parts such as runestones), and only readable meshes.
+- **A piece is weighed from its pivot.** With the pivot at the foot that point lies on the piece below, which the game then
+  does not see as below: stone loses all its hold and falls within a second. `PieceModel.Weigh` raises
+  `WearNTear.m_comOffset` for such pieces; a set's Dress may set a better one. Every piece was worked through the game's
+  support formula on a floor of its kind (2026-12-25).
+- **A prefab that fails to build is still registered** (`PieceDef.Whole` false, not in the hammer): a server deletes placed
+  pieces, and what they hold, whose prefab is missing. Costs are set for switched off sets too, or their pieces would
+  give back the copied game piece's materials.
+- The front is -z (the player who has just placed it unturned looks along +z).
+- Several sets patch `Door.SetState` and `ZNetScene.Awake`: each patch acts on its own component only.
 
 ## Core wood (section `1. Core Wood`, switch `Core Wood Pieces`, on)
 
@@ -47,7 +93,20 @@ Patched: `ZNetScene.Awake` (prefix: build and add prefabs; postfix: hammer), `Ob
 `Door.SetState` (postfix), `Player.IsOverlappingOtherPiece` (postfix); the Translations library adds its own postfix on
 `Localization.SetupLanguage` (the words).
 
+## Checked in game (2026-12-28, single player, through DevBridge)
+
+All 85 pieces are made with their own icons and stand, stone ones on stone floors. Worked: doors and shutters, portcullis
+and winch, both hidden doors, the weapon rack (hang, take, broken full), the pantry's food, the fireplace with a chimney
+(also with the flue shut), chandeliers, the runestone's words, the rope bridge (hung, crossed, taken down, refunded), the
+waterwheel with a windmill in no wind, a cottage and a two storey round tower climbed to the top, leaving and coming back
+to the world, a statue's refund with its set switched off.
+
 ## Not checked yet
+
+A dedicated server and a second player (the rack used by two at once, a bridge owned by another, hidden doors seen by a
+stranger), rain on the skylights, damage and fragments, the Ashlands' fire at the fireplace, placing and snapping by hand.
+
+The core wood set, as noted when it was made:
 
 Never run in game (2026-10-08): placement and snapping against stakewalls and each other, collisions, the leaves'
 swing direction, the double door's centre, hover text, wear/destruction fragments, a dedicated server. No

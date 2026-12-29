@@ -1,0 +1,17 @@
+# EliteBuildingPieces - English words: 10. Furnishings (how to translate: see English.yml)
+ebp_furnishing_weaponrack: "Weapon rack"
+ebp_furnishing_weaponrack_desc: "Holds six weapons, shields or tools. Look at a place to hang one or take it back."
+# Hover text of an empty place, after the use key
+ebp_furnishing_weaponrack_hang: "Hang what is in your hands"
+ebp_furnishing_bookshelf: "Bookshelf"
+ebp_furnishing_bookshelf_desc: "Old books, a scroll and somebody's skull."
+ebp_furnishing_pantry: "Pantry shelves"
+ebp_furnishing_pantry_desc: "Stores as much as a reinforced chest and shows what is on its shelves, food first."
+ebp_furnishing_barrels: "Mead barrel rack"
+ebp_furnishing_barrels_desc: "Three barrels in a cradle. Stores as much as three barrels."
+ebp_furnishing_chandelier_antler: "Antler chandelier"
+ebp_furnishing_chandelier_antler_desc: "Hangs from a ceiling. Its candles burn resin."
+ebp_furnishing_chandelier_iron: "Iron chandelier"
+ebp_furnishing_chandelier_iron_desc: "A ring of eight candles on chains. Hangs from a ceiling and burns resin."
+ebp_furnishing_chandelier_crystal: "Crystal chandelier"
+ebp_furnishing_chandelier_crystal_desc: "A bright, cold light among cut crystals. Hangs from a ceiling and burns greydwarf eyes."

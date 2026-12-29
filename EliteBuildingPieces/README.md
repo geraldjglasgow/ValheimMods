@@ -1,25 +1,34 @@
 # Elite Building Pieces
 
-New building pieces for the hammer, made to sit beside the game's own.
+New building pieces for the hammer, made to sit beside the game's own: the same materials, sizes and snap points.
 
 ## Features
 
-- **Core wood wall**: core wood logs laid between two posts, the size of a stakewall and snapping like one. 4 core wood.
-- **Large core wood wall**: the same wall twice as wide, in one piece. 8 core wood.
-- **Core wood door**: a core wood gate the width of a wall, opening away from you like the wood gate. 6 core wood.
-- **Core wood double door**: two gates that open together, the width of a large wall. 12 core wood.
-
-All four are in the hammer's Building tab after the wood gate and need a workbench. They use the game's own core wood
-look, wear and break like the stakewall and wood gate, and the doors open, lock to wards and sound like the game's.
+- **Core wood**: a wall, a wall twice as wide, a door and a double door.
+- **Darkwood**: walls, gables both ways up, floors, stairs, a door and a shuttered window.
+- **Log house**: stacked log walls, corner, gables, floors and window; a palisade walkway to fight from and its ladder.
+- **Stone castle**: battlements, arrow slits, gables, a round tower with floors and a spiral stair, and a portcullis with a
+  winch that raises it.
+- **Crystal windows**: framed windows in darkwood or wood, a round one, and roof skylights that let light in and keep
+  rain out.
+- **Timberwood**: half and quarter walls, a window, a door and floors.
+- **Rope bridge**: a post at each end; look at one, see the ropes in the air, press use and it hangs, up to 30 m.
+- **Waterwheel**: turns in water and drives windmills nearby when there is no wind.
+- **Fireplaces**: a stone fireplace, and a chimney in stone or iron that carries its smoke out through the roof.
+- **Hidden doors**: a bookcase and a stone wall that open. Only their builder, or those your ward lets in, see that they do.
+- **Furnishings**: a rack for six weapons, a bookshelf, pantry shelves that show the food in them, a mead barrel rack, and
+  antler, iron and crystal chandeliers.
+- **Monuments**: a runestone and a waystone with your own words, a plinth, and statues of Eikthyr, the Elder, Bonemass, Moder,
+  Yagluth, the Queen, Fader and the Frozen King. Each costs what its boss drops.
 
 ## Install
 Needed on the server and every client. Install with r2modman or the Thunderstore app, or put
 `EliteBuildingPieces.dll` in `BepInEx/plugins`.
 
 ## Configuration
-`BepInEx/config/milkyteam.elitebuildingpieces.cfg`: one switch puts the core wood pieces in the hammer or takes them
+`BepInEx/config/milkyteam.elitebuildingpieces.cfg`: one switch for each set puts its pieces in the hammer or takes them
 out (pieces already built stay). It applies without a restart; the server's values bind every player.
-Translate: save a copy of [English.yml](https://github.com/geraldjglasgow/ValheimMods/blob/main/EliteBuildingPieces/EliteBuildingPieces/translations/English.yml) as `EliteBuildingPieces.translations.<Language>.yml` in `BepInEx/config`.
+Translate: save a copy of [English.yml](https://github.com/geraldjglasgow/ValheimMods/blob/main/EliteBuildingPieces/EliteBuildingPieces/translations/English.yml) (and the `English.<set>.yml` files beside it) as `EliteBuildingPieces.translations.<Language>.yml` in `BepInEx/config`.
 
 ## Links
 Discord: https://discord.gg/Q2sMPGQ4T3

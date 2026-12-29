@@ -70,7 +70,7 @@ out what stops being true. Working in the running game has its own file: `DevBri
 - Paint for the sun: Valheim's daylight and bloom blow anything lighter than about 0.5 out to white, and full metal in shade
   draws black. Hold light paint back, bring metal to the middle and make it three quarters metal (seen in game, 2026-12-25).
 
-## Building pieces (EliteBuildingPieces, 2026-12-25; checked offline, not yet seen in game)
+## Building pieces (EliteBuildingPieces, 2026-12-25; seen in game 2026-12-28)
 
 - **The game builds its own pieces from a few shared meshes**: a unit plank stretched to size (`woodwall`
   `New/high/plank`), a log, a stake, a stone block; the crystal wall is the stone block in another material. New pieces made
@@ -159,3 +159,9 @@ out what stops being true. Working in the running game has its own file: `DevBri
 - Name ships and pieces by their ZDO id, never by their place in a list; ids change on a reload. Moving a ship over about 100 m
   unloads it: go there first.
 - Something odd in one spot may be the test's own doing: two ships moved into each other looked like three bugs.
+- The use key does nothing while the character holds a hammer: put it away first (`UnequipAllItems`), or every `E` seems broken.
+- The crosshair's ray starts at the camera over the shoulder and the camera lags a second behind a moved player: aim from the camera,
+  wait, aim again. Aim at the front of a thing, not at its pivot.
+- The game ignores a teleport asked for too soon after another: check the place before trusting what is "missing" there.
+- Walk through what you build. A tower's stair looked right and passed every check; a head hit the floor above it at 1.2 m.
+- Someone watching the game wants captions and a slow pace, not screenshots (user, 2026-12-28).

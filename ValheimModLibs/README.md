@@ -18,6 +18,7 @@ Small, focused libraries for Valheim BepInEx mods, extracted from Elite Creature
 | [WindowInput](WindowInput/) | A mod's own window treated like the game's while open: free cursor, no attacks or mouse look or zoom, Esc closes it | Harmony, game, Unity |
 | [HaloRing](HaloRing/) | A radial ring the mod opens itself: the pointer's or stick's direction picks, hover look, input held back while open | WindowInput, game, Unity |
 | [Translations](Translations/) | A mod's player-facing words in the game's language: English embedded as YAML, translations embedded or dropped in as files, written into the game's word table on every language setup; text for other peers sent as keys | YamlDotNet, BepInEx, Harmony, game |
+| [PieceIcons](PieceIcons/) | Build menu icons for pieces made at runtime, rendered from the pieces themselves under a light of their own, see-through where they are; clients only | game, Unity |
 | [StatusTemplates](StatusTemplates/) | A mod's own status effects: the template made once and kept loaded, the copy on a character found, held or dropped, icons borrowed from the game's items and effects, and the effects a hit carries in every object database on every peer | Harmony, game, Unity |
 
 ## Building

@@ -1,0 +1,13 @@
+# EliteBuildingPieces - English words: 6. Timberwood (how to translate: see English.yml)
+ebp_timberwood_half_wall: "Timber half wall"
+ebp_timberwood_half_wall_desc: "The timber wall at half its height, 2 m wide and 1 m high."
+ebp_timberwood_quarter_wall: "Timber quarter wall"
+ebp_timberwood_quarter_wall_desc: "A small timber wall, 1 m by 1 m."
+ebp_timberwood_window: "Timber shutter window"
+ebp_timberwood_window_desc: "A 2 m timber wall with a window and a pair of shutters that open away from you."
+ebp_timberwood_door: "Timber door"
+ebp_timberwood_door_desc: "A heavy door, 2 m by 2 m, scaled like the great timberwood gate on one side."
+ebp_timberwood_floor: "Timber floor 2x2"
+ebp_timberwood_floor_desc: "Thick pegged boards on rounded bearers."
+ebp_timberwood_floor_small: "Timber floor 1x1"
+ebp_timberwood_floor_small_desc: "A small floor of thick pegged boards."

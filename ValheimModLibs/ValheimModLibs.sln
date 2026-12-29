@@ -51,6 +51,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MannedWeapons", "MannedWeap
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HaloRing", "HaloRing\HaloRing.csproj", "{C168A8A4-6BF0-4466-B667-CE20F841903A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PieceIcons", "PieceIcons\PieceIcons.csproj", "{DC278D61-9B4B-48F4-81EF-14E900FB051A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -156,5 +158,9 @@ Global
 		{C168A8A4-6BF0-4466-B667-CE20F841903A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C168A8A4-6BF0-4466-B667-CE20F841903A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C168A8A4-6BF0-4466-B667-CE20F841903A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DC278D61-9B4B-48F4-81EF-14E900FB051A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DC278D61-9B4B-48F4-81EF-14E900FB051A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DC278D61-9B4B-48F4-81EF-14E900FB051A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DC278D61-9B4B-48F4-81EF-14E900FB051A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

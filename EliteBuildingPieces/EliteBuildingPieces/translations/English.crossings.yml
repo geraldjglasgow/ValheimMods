@@ -1,0 +1,27 @@
+# EliteBuildingPieces - English words: 7. Bridges and Wheels (how to translate: see English.yml)
+
+# The rope bridge: the post (hammer, hover text) and the bridge it hangs
+ebp_crossings_post: "Rope bridge post"
+ebp_crossings_post_desc: "One at each end of a gap, facing each other. Use either one to hang a bridge between them, paid by the metre."
+ebp_crossings_bridge: "Rope bridge"
+ebp_crossings_bridge_desc: "Planks on ropes between two posts."
+
+# What the post says ($1, $2: metres, degrees, or which post of how many)
+ebp_crossings_hang: "Hang a rope bridge, $1 m"
+ebp_crossings_next: "Another post ($1 of $2)"
+ebp_crossings_alone: "Needs another post facing it, $1 to $2 m away"
+ebp_crossings_taken: "A bridge already hangs here"
+ebp_crossings_far: "Too far: $1 m, and a bridge reaches $2 m"
+ebp_crossings_steep: "Too steep: $1 degrees, $2 at most"
+ebp_crossings_turned: "The posts do not face each other"
+ebp_crossings_blocked: "Something stands in the way"
+ebp_crossings_needs: "The bridge needs $1"
+ebp_crossings_hung: "Rope bridge hung, $1 m"
+
+# The waterwheel ($1: how many mills, or metres)
+ebp_crossings_wheel: "Waterwheel"
+ebp_crossings_wheel_desc: "Place it on the bed of a river or the sea, its paddles in the water. While it turns, windmills within 10 m run without wind."
+ebp_crossings_wheel_drives: "Turning. Windmills driven: $1"
+ebp_crossings_wheel_idle: "Turning. No windmill within $1 m"
+ebp_crossings_wheel_dry: "Still: its paddles do not reach the water"
+ebp_crossings_wheel_deep: "Still: the water is over its axle"
