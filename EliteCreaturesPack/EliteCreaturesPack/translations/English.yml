@@ -36,6 +36,24 @@ item_ecp_executionergreataxe_description: "The Crypt Executioner's greataxe, its
 item_ecp_executioneraxehead: "Executioner's axehead"
 item_ecp_executioneraxehead_description: "The bone head of the Crypt Executioner's axe. Set on a haft of spines at the workbench, it swings again."
 
+# The Outlaws
+enemy_ecp_outlaw_lookout: "Outlaw lookout"
+enemy_ecp_outlaw_shieldman: "Outlaw shieldman"
+enemy_ecp_outlaw_archer: "Outlaw archer"
+enemy_ecp_outlaw_chief: "Outlaw chief"
+# Their attacks (never shown)
+item_ecp_outlaw_stab: "Outlaw's knife"
+item_ecp_outlaw_slash: "Outlaw's knife"
+item_ecp_outlaw_horn: "Lookout's horn"
+item_ecp_outlaw_club: "Outlaw's club"
+item_ecp_outlaw_bash: "Outlaw's shield"
+item_ecp_outlaw_shoot: "Outlaw's bow"
+item_ecp_outlaw_kick: "Outlaw's boot"
+item_ecp_outlaw_hopback: "Outlaw's boot"
+item_ecp_outlaw_cleave: "Outlaw's greataxe"
+item_ecp_outlaw_chop: "Outlaw's greataxe"
+item_ecp_outlaw_rally: "Chief's bellow"
+
 # The Rime Giant
 enemy_ecp_rimegiant: "Rime Giant"
 # Its attacks

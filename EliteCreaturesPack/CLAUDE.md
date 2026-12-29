@@ -72,6 +72,8 @@ EliteCreaturesPack/
     Sound/                cues from the game's clips by the generated HeadsmanSoundTable (sfx_table.py writes it)
     Greataxe/             the players' axehead and greataxe (skeleton arsenal): items, recipe, swing sounds, animator
                           override, left-hand grip
+  Outlaws/                the Meadows outlaws (features/outlaws.md; since 0.13.0, spawn command only): Data (our shapes, meshes and
+                          clips, no bundle), Build (body from the player's mesh), Fight (attack clock, numbers), Look (posing)
   Custom/                 custom creatures (features/custom-creatures.md), see "Custom creatures" below:
     Definitions/          the definition model, plain data, one block per area of the spec
     Files/                the YAML set and its readers (one entry left out per mistake, file and line), the server's built files

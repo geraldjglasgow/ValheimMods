@@ -56,6 +56,19 @@ out what stops being true. Working in the running game has its own file: `DevBri
 - Moves that chain must lie in one clip: changing the clip in a slot while its state still fades out makes the body jump.
 - The animator steps with the physics, not every frame. Bones turned by hand add up on the frames between: put them back first.
 
+## Making a creature fight fairly (Outlaws, 2026-12-28)
+
+- **Read the game's creatures before giving numbers** (`..\ValheimAssets\Tools\creature_study`; user: under- or overpowered, "people
+  will notice and get mad"). What makes one hard is a mix: a blow's share of health after armour, seconds of warning, attacks a
+  minute, speed against the player's 7, how many come at once. Troll 56% but 1.15 s; Wolf 23%, 0.43 s, speed 8, in packs;
+  Fuling 27%, 0.65 s, every 2 s, in threes; Skeleton 17%, 0.80 s, every 3 s; Greydwarf 7%, 0.85 s, in groups.
+- Early people warn 0.8 to 0.9 s. Only beasts bite within 0.5 s, and then rest 4 to 5 s. A clip that looks good is usually too quick.
+- `GetTotalDamage` counts damage to trees and rocks: a Skeleton's or a Troll's real damage is the sum of the other kinds.
+- **Set the hit shape from the weapon's path, not by eye.** Guessed shapes hit players the weapon passed by 40 to 70 cm; the slash
+  did its damage when the knife was already 61 degrees past.
+- His AI range must be a little under the attack's range, and he must stand inside it: 5 cm too far and the bash was never used.
+- A blow that takes no health looks like a miss. Show the number and the game's hit effect even in a trial.
+
 ## Painting textures (Broadside, 2026-12-25)
 
 - **Read the game's own texture before choosing a colour; a name misleads.** Timberwood was painted pale and grey from its
@@ -132,7 +145,9 @@ out what stops being true. Working in the running game has its own file: `DevBri
   Linux; its `README.md`). They load in the game.
 - `ValheimAssets` was missing and `..\ValheimAssets` was made new for the Outlaws; the real one is elsewhere. The workshop as
   it was on 2026-10-02 was put back into it from this repository's history (`6784070c~1:AssetWorkshop`). No git there: back it up.
-- `dotnet` is `%USERPROFILE%\.dotnet\dotnet.exe`, not in Program Files.
+- `dotnet` is `%USERPROFILE%\.dotnet\dotnet.exe`, not in Program Files. `tcli` needs `DOTNET_ROOT` set to that folder, and
+  `pack.ps1` the folder on `PATH` and `BepInExCore` set to the `LocalTesting` profile's `BepInEx\core`. With the game open, set
+  `TestPluginsPath` to a folder that does not exist: the build then leaves the profile's DLL alone.
 - The game's characters are in the bundle `StreamingAssets\SoftRef\Bundles\c4210710`; `manifest_extended` lists every
   asset with its bundle. UnityPy reads it in about 15 seconds.
 - PowerShell drops the quotes inside an argument to `curl.exe`: an `/eval` with a string in it goes through Python.
@@ -150,6 +165,18 @@ out what stops being true. Working in the running game has its own file: `DevBri
 
 ## Testing in the running game (Broadside, 2026-12-28)
 
+- **A new creature can be seen in the open game without Unity, a bundle or a restart** (Outlaws, 2026-12-28): a small DLL built
+  under a new name each time, loaded with `/eval` `Assembly.LoadFile("...")` (not `System.Reflection...`: a type called
+  `System` hides it), makes the meshes, bones and clips from our own data. `ValheimAssets/.../ecp_outlaws/bench` is the pattern.
+- **A creature with its own skeleton and clips can ship without Unity or a bundle** (Outlaws): the player's prefab made hostile,
+  its animator left running unseen for stagger, water and falling, our bones posed over it, and InAttack and the hit moment given
+  by our own clock (`EliteCreaturesPack/Outlaws`). The player's swimming and falling come free: the bones are the same.
+- The console's `goto x z` put the player at height 30, under a hill. Set `$player.transform.position` with the ground's height,
+  and put creatures on the ground too: one set down inside a hill falls to sea level first and spoils the test.
+- **Look where the player looks before showing anything.** The Outlaws stood behind the user for the first minutes. Give the user
+  keys to start it themselves, and take check pictures with a camera of your own, so their view is never touched.
+- Measure contact instead of judging it from a picture: seats that looked slightly off were 10 to 14 cm above their logs.
+- Several attackers need a place each round the player, or they queue behind the first.
 - **Unity's Destroy switches off every component under an object at once**, not at the frame's end. Take children out before
   the call, or they stay in the scene dead. Offline checks and two code reviews missed this; the game showed it in minutes.
 - Test what players do between features: leave and come back, save and reload. Those found the worst faults, not the features.

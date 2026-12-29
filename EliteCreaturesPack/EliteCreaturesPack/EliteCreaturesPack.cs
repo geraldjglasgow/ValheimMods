@@ -11,6 +11,7 @@ using EliteCreaturesPack.Custom;
 using EliteCreaturesPack.Headsman;
 using EliteCreaturesPack.Kraken;
 using EliteCreaturesPack.Mimic;
+using EliteCreaturesPack.Outlaws;
 using EliteCreaturesPack.RimeGiant;
 using EliteCreaturesPack.Slinger;
 using HarmonyLib;
@@ -23,7 +24,7 @@ namespace EliteCreaturesPack
     /// The plugin entry point. It binds the settings (synced from the server and lockable), applies every patch, has
     /// each creature build its prefabs whenever the game's network scene wakes, and starts the .cfg hot reload. The
     /// creatures live in their own folders: <c>Mimic</c>, <c>Slinger</c>, <c>RimeGiant</c>, <c>Kraken</c>,
-    /// <c>Crossbow</c>, <c>Arsenal</c>, <c>Headsman</c>. The skeleton arsenal, every bone weapon, is built in
+    /// <c>Crossbow</c>, <c>Arsenal</c>, <c>Headsman</c>, <c>Outlaws</c>. The skeleton arsenal, every bone weapon, is built in
     /// <c>Arsenal</c> and, for the Bone Crossbow and the Executioner's Greataxe, beside their creatures (see
     /// <see cref="Arsenal.ArsenalItems"/>). Elite Crafting is optional: loaded first when present, it is told about the
     /// mod's gear and creatures (<see cref="CraftingHandOff"/>). Custom creatures, defined by server admins in YAML, are
@@ -36,7 +37,7 @@ namespace EliteCreaturesPack
     {
         public const string PluginGuid = "com.EliteCreaturesPack";
         public const string PluginName = "Elite Creatures Pack";
-        public const string PluginVersion = "0.12.11";
+        public const string PluginVersion = "0.13.0";
 
         public static SyncedConfiguration Synced { get; private set; } = null!;
 
@@ -76,6 +77,7 @@ namespace EliteCreaturesPack
             XbowPrefabs.Install(harmony);
             HeadsmanPrefabs.Install(harmony);
             BallistaPrefabs.Install(harmony);
+            OutlawPrefabs.Install(harmony);
         }
     }
 }

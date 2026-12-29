@@ -26,6 +26,8 @@ Watch the trailer: https://www.youtube.com/watch?v=75P_wgenA2w
 - Skeleton Crossbowman (Black Forest): a fast bolt, then a long reload; close in while it reloads.
 - Crypt Executioner (burial chambers, mini boss): a bone greataxe that slams, spins and flies, raising skeletons where
   it lands.
+- Outlaws (new; by the `spawn` command only for now): a Lookout whose horn wakes the rest, a Shieldman, an Archer and a
+  fat Chief with a greataxe.
 
 ## Weapons and gear
 - Spine: dropped by arsenal skeletons, the key material of the bone weapons.

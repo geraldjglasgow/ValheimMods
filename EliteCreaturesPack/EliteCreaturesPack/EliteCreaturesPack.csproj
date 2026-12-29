@@ -6,7 +6,7 @@
     <RootNamespace>EliteCreaturesPack</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <Version>0.12.11</Version>
+    <Version>0.13.0</Version>
     <Product>Elite Creatures Pack</Product>
     <Authors>Gerald Glasgow</Authors>
     <Company>Gerald Glasgow</Company>
@@ -81,6 +81,9 @@
          their icons (ValheimAssets Assets/Props/BoneBallista: build.ps1 -Asset ecp_bone_ballista,ecp_bone_missile
          -Bundle ecp_boneballista), one bundle per platform. -->
     <EmbeddedResource Include="assets\bundles\ecp_boneballista.*" LogicalName="EliteCreaturesPack.assets.%(Filename)%(Extension)" />
+    <!-- The Meadows outlaws' shapes, clothes, weapons, clips and paint, all our own (ValheimAssets Assets/Creatures/Outlaws/ecp_outlaws:
+         src/bench_export.py writes out/mod, the pictures come from out); no bundle, read by Outlaws/Data. -->
+    <EmbeddedResource Include="assets\outlaws\*" LogicalName="EliteCreaturesPack.outlaws.%(Filename)%(Extension)" />
     <!-- Custom creatures: the main file written when none exists (Custom/Files/CreatureFiles). -->
     <!-- The words, read by the Translations library as EliteCreaturesPack.translations.<Language>[.<part>].yml. -->
     <EmbeddedResource Include="translations\*.yml" LogicalName="EliteCreaturesPack.translations.%(Filename)%(Extension)" />

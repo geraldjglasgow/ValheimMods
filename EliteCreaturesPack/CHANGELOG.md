@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0
+
+- New: the Outlaws, four robbers for the Meadows with bodies, clothes and moves of their own: a Lookout with a knife, a
+  Shieldman who bashes, an Archer who kicks and springs back, and a Chief with a greataxe.
+- The Lookout's horn and the Chief's bellow rouse every outlaw within 40 m.
+- They do not appear in the world by themselves yet: spawn them with `ECP_OutlawLookout`, `ECP_OutlawShieldman`,
+  `ECP_OutlawArcher` and `ECP_OutlawChief`. Their camps come later; their loot and some sounds may still change.
+
 ## 0.12.11
 
 - Fixed: abandoning ship no longer makes the Kraken let go. With nobody aboard for 5 seconds, it drags the ship under.

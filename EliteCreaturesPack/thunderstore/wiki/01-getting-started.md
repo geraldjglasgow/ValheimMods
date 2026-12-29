@@ -13,6 +13,7 @@ This wiki describes version 0.7.2.
 | [Arsenal Skeletons](wiki:Skeletons) | Black Forest | Skeletons with bone weapons |
 | [Skeleton Crossbowman](wiki:Skeletons) | Black Forest | Reloads after every shot |
 | [Crypt Executioner](wiki:Skeletons) | Burial chambers | A mini boss with a bone greataxe |
+| Outlaws (from 0.13.0) | Spawn command only for now | A Lookout, a Shieldman, an Archer and a Chief |
 
 Players can make the [Bone Weapons](wiki:Bone Weapons) and the kraken's food and shield.
 
@@ -46,7 +47,7 @@ With `devcommands`, `spawn <prefab> [amount] [level]` makes any of these (level 
 
 - Creatures: `ECP_CryptMimic`, `ECP_GreydwarfSlinger`, `ECP_RimeGiant`, `ECP_Kraken` (at sea near a crewed ship),
   `ECP_Headsman` (Crypt Executioner), `ECP_SkeletonCutthroat` (also `Swordsman`, `Axeman`, `Bonebreaker`,
-  `Spearman`, `Halberdier`, `Bowman`, `Crossbowman`).
+  `Spearman`, `Halberdier`, `Bowman`, `Crossbowman`), `ECP_OutlawLookout` (also `Shieldman`, `Archer`, `Chief`).
 - Items: `ECP_Spine`, `ECP_BoneDagger` (also `Sword`, `Axe`, `Mace`, `Spear`, `Atgeir`, `Bow`), `ECP_ArrowBone`,
   `ECP_BoneCrossbow`, `ECP_BoltBoneBlunt`, `ECP_ExecutionerGreataxe`, `ECP_ExecutionerAxehead`, `ECP_KrakenBeak`,
   `ECP_KrakenMeat`, `ECP_KrakenMeatCooked`, `ECP_ShieldKraken`.
