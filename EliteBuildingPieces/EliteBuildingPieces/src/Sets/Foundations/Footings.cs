@@ -13,8 +13,8 @@ namespace EliteBuildingPieces.Sets.Foundations
         public const float Top = 0.5f, Foot = -1f;
         private const float Under = 0.41f, Stand = 0.28f, Widest = -0.45f, Tuck = 0.08f, Slab = 0.2f;
 
-        private static readonly (float, float)[] Face = { (0.52f, 0.72f), (0.48f, 0.62f), (0.34f, 0.5f) };
-        private static readonly (float, float)[] Back = { (0.52f, 0.85f), (0.48f, 0.75f), (0.34f, 0.62f) };
+        private static readonly (float, float)[] Face = { (0.54f, 0.8f), (0.44f, 0.76f), (0.36f, 0.64f) };
+        private static readonly (float, float)[] Back = { (0.54f, 0.9f), (0.44f, 0.8f), (0.36f, 0.66f) };
         private static readonly (float, float)[] Heart = { (0.56f, 0.6f), (0.46f, 0.6f), (0.32f, 0.6f) };
 
         private static readonly Vector3 South = new Vector3(0f, 0f, -1f), North = new Vector3(0f, 0f, 1f),
@@ -31,7 +31,7 @@ namespace EliteBuildingPieces.Sets.Foundations
             lay.Courses(new Laying.Run { From = P(-1f, 0.5f), To = P(1f, 0.5f), Out = North }, Foot, Back);
             lay.End(P(-1f, -0.3f), P(-1f, 0.3f), West, Foot, Heart);
             lay.End(P(1f, -0.3f), P(1f, 0.3f), East, Foot, Heart);
-            lay.Core(new Vector3(-0.8f, -0.95f, -0.31f), new Vector3(0.8f, Under, 0.25f));
+            lay.Core(new Vector3(-0.87f, -0.95f, -0.31f), new Vector3(0.87f, Under, 0.3f));
             lay.Top(-1f, 1f, -0.5f, 0.5f, Top);
             Body(s, -1f, 1f, -0.5f, 0.5f);
             Sloped(s, P(-1f, -0.5f), P(1f, -0.5f), South);
@@ -46,7 +46,7 @@ namespace EliteBuildingPieces.Sets.Foundations
             lay.Courses(new Laying.Run { From = P(-1f, 1f), To = P(1f, 1f), Out = North }, Foot, Back);
             foreach (float x in new[] { -1f, 1f })
                 lay.Courses(new Laying.Run { From = P(x, -0.55f), To = P(x, 0.55f), Out = x < 0f ? West : East }, Foot, Back);
-            lay.Core(new Vector3(-0.8f, -0.95f, -0.8f), new Vector3(0.8f, Under, 0.8f));
+            lay.Core(new Vector3(-0.87f, -0.95f, -0.86f), new Vector3(0.87f, Under, 0.86f));
             lay.Top(-1f, 1f, -1f, 1f, Top);
             Body(s, -1f, 1f, -1f, 1f);
             Sloped(s, P(-1f, -1f), P(1f, -1f), South);
@@ -65,8 +65,8 @@ namespace EliteBuildingPieces.Sets.Foundations
             lay.Courses(new Laying.Run { From = P(-0.5f, 0.3f), To = P(-0.5f, 1f), Out = West }, Foot, Back);
             lay.End(P(-1f, -0.3f), P(-1f, 0.3f), West, Foot, Heart);
             lay.End(P(-0.3f, 1f), P(0.3f, 1f), North, Foot, Heart);
-            lay.Core(new Vector3(-0.8f, -0.95f, -0.3f), new Vector3(0.28f, Under, 0.25f));
-            lay.Core(new Vector3(-0.24f, -0.95f, 0.25f), new Vector3(0.24f, Under, 0.8f));
+            lay.Core(new Vector3(-0.87f, -0.95f, -0.31f), new Vector3(0.3f, Under, 0.27f));
+            lay.Core(new Vector3(-0.27f, -0.95f, 0.27f), new Vector3(0.28f, Under, 0.87f));
             lay.Top(-1f, 0.53f, -0.5f, 0.5f, Top);
             lay.Top(-0.5f, 0.53f, 0.5f, 1f, Top, 0f);
             Body(s, -1f, 0.5f, -0.5f, 0.5f);
@@ -87,8 +87,8 @@ namespace EliteBuildingPieces.Sets.Foundations
             lay.Courses(new Laying.Run { From = P(0.5f, -1f), To = P(0.5f, 0.5f), Out = East }, Foot, Back);
             lay.End(P(-1f, -0.3f), P(-1f, 0.3f), West, Foot, Heart);
             lay.End(P(-0.3f, -1f), P(0.3f, -1f), South, Foot, Heart);
-            lay.Core(new Vector3(-0.8f, -0.95f, -0.28f), new Vector3(0.26f, Under, 0.26f));
-            lay.Core(new Vector3(-0.28f, -0.95f, -0.8f), new Vector3(0.26f, Under, -0.28f));
+            lay.Core(new Vector3(-0.87f, -0.95f, -0.31f), new Vector3(0.3f, Under, 0.3f));
+            lay.Core(new Vector3(-0.31f, -0.95f, -0.87f), new Vector3(0.28f, Under, -0.31f));
             lay.Top(-1f, 0.5f, -0.5f, 0.5f, Top);
             lay.Top(-0.5f, 0.5f, -1f, -0.5f, Top, 0f);
             Body(s, -1f, 0.5f, -0.5f, 0.5f);

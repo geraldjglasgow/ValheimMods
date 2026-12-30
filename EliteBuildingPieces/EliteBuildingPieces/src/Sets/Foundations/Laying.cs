@@ -76,7 +76,7 @@ namespace EliteBuildingPieces.Sets.Foundations
             bool half = course % 2 == 1 && length > wanted * 1.4f;
             for (int i = 0; i < count + (half ? 1 : 0); i++)
             {
-                float one = half && (i == 0 || i == count) ? s.Vary(0.65f, 0.85f) : s.Vary(0.75f, 1.3f);
+                float one = half && (i == 0 || i == count) ? s.Vary(0.8f, 1f) : s.Vary(0.75f, 1.3f);
                 wide.Add(one);
                 sum += one;
             }
