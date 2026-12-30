@@ -21,31 +21,57 @@ namespace EliteBuildingPieces.Sets.Roofing
             Boards(p, t.Board);
             if (t.Round)
             {
-                Round(p, t.Frame, new Vector3(0f, p.Low, -0.04f), new Vector3(0f, p.High, -0.04f), 0.1f);
+                Round(p, t.Frame, new Vector3(0f, p.Low - p.Hair, -0.04f), new Vector3(0f, p.High + p.Hair, -0.04f), 0.1f);
                 if (!p.Peak)
-                    Round(p, t.Frame, new Vector3(-1f, 0f, -0.07f), new Vector3(1f, 0f, -0.07f), 0.125f);
+                {
+                    // An eave's is seen from in front: it lies against the boards.
+                    float x = p.Half + p.Hair, z = p.Purlin == 0f ? -0.07f : Bottom;
+                    Round(p, t.Frame, new Vector3(-x, p.Purlin, z), new Vector3(x, p.Purlin, z), 0.125f);
+                }
                 return;
             }
-            Bar(p, t.Frame, false, 0f, p.Low, p.High, 0.16f, -0.125f);
+            Bar(p, t.Frame, false, 0f, p.Low - p.Hair, p.High + p.Hair, 0.16f, -0.125f);
             if (!p.Peak)
-                Bar(p, t.Frame, true, 0f, -1f, 1f, 0.2f, -0.165f);
+                Bar(p, t.Frame, true, p.Purlin, -p.Half - p.Hair, p.Half + p.Hair, 0.2f, -0.165f);
         }
 
-        /// <summary>Under the line two sides meet on: a rafter that hides where their boards end.</summary>
-        public static void Spine(RoofSpine spine, Swatch swatch, float wide, float deep)
+        /// <summary>The roofs of the game's two woods from inside: boards, and one beam across them.</summary>
+        public static void Plain(RoofPlane p, Swatch boards, Swatch beam)
         {
-            float half = wide * 0.5f, low = spine.Height(0f, Bottom) - deep, high = spine.Height(half, 0f);
-            Vector2[] outline = { new Vector2(half, high), new Vector2(half, low + 0.02f), new Vector2(half - 0.02f, low), new Vector2(0.02f - half, low), new Vector2(-half, low + 0.02f), new Vector2(-half, high), new Vector2(half, high) };
-            spine.Carry(swatch, outline, 0f, spine.Length);
+            Boards(p, boards);
+            if (!p.Peak)
+                Bar(p, beam, true, p.Purlin, -p.Half - p.Hair, p.Half + p.Hair, 0.18f, -0.165f);
         }
 
-        /// <summary>The boards alone, seen from below, four side by side.</summary>
+        /// <summary>
+        /// Under the line two sides meet on: a rafter that hides where their boards end. A ridge's ends show only what hangs
+        /// below the edge of the deck, whose lower side lies here.
+        /// </summary>
+        public static void Spine(RoofSpine spine, Swatch swatch, float wide, float deep, float under = Groove)
+        {
+            float half = Mathf.Max(wide * 0.5f, spine.Least.x), low = Mathf.Min(spine.Height(0f, Bottom) - deep, spine.Least.y > 0f ? -spine.Least.y : 0f), high = spine.Height(half, 0f);
+            Vector2[] outline = { new Vector2(half, high), new Vector2(half, low + 0.02f), new Vector2(half - 0.02f, low), new Vector2(0.02f - half, low), new Vector2(-half, low + 0.02f), new Vector2(-half, high), new Vector2(half, high) };
+            spine.Carry(swatch, outline, 0f, spine.Length, 0f, spine.Past > 0f ? Hanging(spine, outline, under) : null);
+        }
+
+        // What of a timber's end hangs below the two sides of the deck.
+        private static Vector2[] Hanging(RoofSpine spine, Vector2[] outline, float under)
+        {
+            float top = spine.Height(0f, under), fall = top - spine.Height(1f, under);
+            Vector2[] end = System.Array.ConvertAll(outline, p => new Vector2(Mathf.Sign(p.x) * Mathf.Clamp((top - p.y) / fall, 0f, Mathf.Abs(p.x)), p.y));
+            (end[0], end[5]) = (new Vector2(end[1].x, spine.Height(end[1].x, under)), new Vector2(end[4].x, spine.Height(end[4].x, under)));
+            end[6] = new Vector2(0f, top);
+            return end;
+        }
+
+        /// <summary>The boards alone, seen from below, four side by side in a whole tile.</summary>
         public static void Boards(RoofPlane p, Swatch swatch)
         {
-            float from = -1f;
-            for (int i = 1; i <= 4; i++)
+            float from = -p.Half;
+            int count = Mathf.RoundToInt(p.Half * 2f / Board);
+            for (int i = 1; i <= count; i++)
             {
-                float to = i == 4 ? 1f : -1f + Board * i + p.Shape.Vary(-0.045f, 0.045f), low = Bottom - p.Shape.Vary(0f, 0.009f);
+                float to = i == count ? p.Half : -p.Half + Board * i + p.Shape.Vary(-0.045f, 0.045f), low = Bottom - p.Shape.Vary(0f, 0.009f);
                 float left = from + Chamfer, right = to - Chamfer;
                 p.Face(swatch, outward * -1f, up, new Vector3(left, p.Low, low), new Vector3(right, p.Low, low), new Vector3(right, p.High, low), new Vector3(left, p.High, low));
                 foreach ((float edge, float inner, float way) in new[] { (from, left, -1f), (to, right, 1f) })
@@ -58,10 +84,10 @@ namespace EliteBuildingPieces.Sets.Roofing
         /// <summary>The deck's own edges round the tile, from its upper face down to here at its ends and at its sides.</summary>
         public static void Rim(RoofPlane p, Swatch swatch, float bottom, float side)
         {
-            p.Face(swatch, up * -1f, across, new Vector3(-1f, p.Low, bottom), new Vector3(1f, p.Low, bottom), new Vector3(1f, p.Low, Top), new Vector3(-1f, p.Low, Top));
+            p.Face(swatch, up * -1f, across, new Vector3(-p.Half, p.Low, bottom), new Vector3(p.Half, p.Low, bottom), new Vector3(p.Half, p.Low, Top), new Vector3(-p.Half, p.Low, Top));
             if (!p.Peak)
-                p.Face(swatch, up, across, new Vector3(-1f, p.High, bottom), new Vector3(1f, p.High, bottom), new Vector3(1f, p.High, Top), new Vector3(-1f, p.High, Top));
-            foreach (float x in new[] { -1f, 1f })
+                p.Face(swatch, up, across, new Vector3(-p.Half, p.High, bottom), new Vector3(p.Half, p.High, bottom), new Vector3(p.Half, p.High, Top), new Vector3(-p.Half, p.High, Top));
+            foreach (float x in new[] { -p.Half, p.Half })
                 p.Face(swatch, across * x, up, new Vector3(x, p.Low, side), new Vector3(x, p.High, side), new Vector3(x, p.High, Top), new Vector3(x, p.Low, Top));
         }
 

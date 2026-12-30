@@ -56,8 +56,8 @@ namespace EliteBuildingPieces.Sets.Diagonals
         private static IEnumerable<PieceDef> Roofs(RoofPitch pitch)
         {
             string shape = "DiagonalRoof" + pitch.Name;
-            return Wood(shape, pitch.Outer, 1, (s, t) => DiagonalRoof.Lay(s, pitch, GameCovers.Of(t.Tier)), Roof)
-                .Concat(Stone(shape, pitch.Outer, 3, (s, m) => DiagonalRoof.Lay(s, pitch, GameCovers.Of(m.Tier)), Roof));
+            return Wood(shape, pitch.Outer, 1, (s, t) => DiagonalRoof.Lay(s, pitch, RoofCovers.Of(t.Tier)), Roof)
+                .Concat(Stone(shape, pitch.Outer, 3, (s, m) => DiagonalRoof.Lay(s, pitch, RoofCovers.Of(m.Tier)), Roof));
 
             void Roof(PieceDef piece, Tier tier)
             {

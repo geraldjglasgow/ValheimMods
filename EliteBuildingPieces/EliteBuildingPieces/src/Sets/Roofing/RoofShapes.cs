@@ -11,35 +11,46 @@ namespace EliteBuildingPieces.Sets.Roofing
     /// </summary>
     public static class RoofShapes
     {
-        private const float Solid = 0.2f, Out = 0.05f;
+        internal const float Solid = 0.2f, Out = 0.05f, Hair = 0.0015f;
 
-        public static void Slope(Shape s, RoofPitch pitch, RoofCover cover)
+        // Half a tile: a roof of an odd length needs one 1 m wide.
+        private const float Narrow = 0.5f;
+
+        public static void Slope(Shape s, RoofPitch pitch, RoofCover cover) => Slope(s, pitch, cover, 1f);
+
+        public static void NarrowSlope(Shape s, RoofPitch pitch, RoofCover cover) => Slope(s, pitch, cover, Narrow);
+
+        public static void Ridge(Shape s, RoofPitch pitch, RoofCover cover) => Ridge(s, pitch, cover, 1f);
+
+        public static void NarrowRidge(Shape s, RoofPitch pitch, RoofCover cover) => Ridge(s, pitch, cover, Narrow);
+
+        private static void Slope(Shape s, RoofPitch pitch, RoofCover cover, float side)
         {
-            RoofPlane side = new RoofPlane(s, Front(pitch, 0f, pitch.Foot + pitch.Rise * 0.5f), pitch.Length);
-            cover.Lay(side, pitch.Length);
-            s.Collider(side.At.Move(0f, 0f, Out), new Vector3(2f, pitch.Length, Solid));
-            foreach (float x in new[] { 1f, -1f })
+            RoofPlane slope = new RoofPlane(s, Front(pitch, 0f, pitch.Foot + pitch.Rise * 0.5f), pitch.Length) { Half = side, Hair = Hair };
+            cover.Lay(slope, pitch.Length);
+            s.Collider(slope.At.Move(0f, 0f, Out), new Vector3(side * 2f, pitch.Length, Solid));
+            foreach (float x in new[] { side, -side })
             {
                 s.Snap("top", x, pitch.Foot + pitch.Rise, -1f);
                 s.Snap("bottom", x, pitch.Foot, 1f);
             }
         }
 
-        public static void Ridge(Shape s, RoofPitch pitch, RoofCover cover)
+        private static void Ridge(Shape s, RoofPitch pitch, RoofCover cover, float side)
         {
             float half = pitch.Length * 0.5f, top = pitch.Rise * 0.5f;
             foreach (float way in new[] { 1f, -1f })
             {
                 Frame front = Front(pitch, 0.5f, top * 0.5f);
-                Frame at = way > 0f ? front : new Frame(Turned(front.Origin), Turned(front.X), Turned(front.Y), Turned(front.Z));
-                cover.Lay(new RoofPlane(s, at, half, Vector3.zero, new Vector3(0f, 0f, -way)) { Peak = true }, pitch.Length);
-                s.Collider(at.Move(0f, 0f, Out), new Vector3(2f, half, Solid));
+                Frame at = way > 0f ? front : Turned(front);
+                cover.Lay(new RoofPlane(s, at, half, Vector3.zero, new Vector3(0f, 0f, -way)) { Peak = true, Half = side, Hair = Hair }, pitch.Length);
+                s.Collider(at.Move(0f, 0f, Out), new Vector3(side * 2f, half, Solid));
             }
-            RoofSpine spine = new RoofSpine(s, new Vector3(-1f, top, 0f), new Vector3(1f, top, 0f), Front(pitch, 0f, 0f).Z, false);
+            RoofSpine spine = new RoofSpine(s, new Vector3(-side, top, 0f), new Vector3(side, top, 0f), Front(pitch, 0f, 0f).Z, false) { Hair = Hair };
             cover.Beam(spine);
             cover.Cap(spine);
-            s.Collider(Frame.At(0f, top - 0.05f, 0f), new Vector3(2f, 0.4f, 0.36f));
-            foreach (float x in new[] { 1f, -1f })
+            s.Collider(Frame.At(0f, top - 0.05f, 0f), new Vector3(side * 2f, 0.4f, 0.36f));
+            foreach (float x in new[] { side, -side })
             {
                 s.Snap("bottom", x, 0f, -1f);
                 s.Snap("bottom", x, 0f, 1f);
@@ -67,20 +78,20 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         private static void Corner(Shape s, RoofPitch pitch, RoofCover cover, bool inner)
         {
-            Frame front = Front(pitch, 0f, pitch.Rise * 0.5f), right = new Frame(Swapped(front.Origin), Swapped(front.X), Swapped(front.Y), Swapped(front.Z));
+            Frame front = Front(pitch, 0f, pitch.Rise * 0.5f), right = Swapped(front);
             float lap = cover.Lap(pitch.Length);
             foreach (Frame at in new[] { front, right })
             {
                 // The front side keeps what lies to the right of the line in a valley, to the left on a hip; the other the rest.
                 float keep = (at.X.x > 0.5f ? 1f : -1f) * (inner ? 1f : -1f);
-                RoofPlane side = new RoofPlane(s, at, pitch.Length, Vector3.zero, new Vector3(-keep, 0f, keep)) { LeftSide = !inner, RightSide = inner, Reach = inner ? 1f : 1f + lap * pitch.Over };
+                RoofPlane side = new RoofPlane(s, at, pitch.Length, Vector3.zero, new Vector3(-keep, 0f, keep)) { LeftSide = !inner, RightSide = inner, Reach = inner ? 1f : 1f + lap * pitch.Over, Hair = Hair };
                 cover.Lay(side, pitch.Length);
                 Colliders(s, side, pitch, inner);
             }
             Vector3 foot = new Vector3(1f, 0f, 1f), head = new Vector3(-1f, pitch.Rise, -1f);
             float hang = lap * (inner ? 1.25f : 1f) + (inner ? 0f : 0.09f);
             Vector3 eave = foot + new Vector3(pitch.Over, -pitch.Up, pitch.Over) * hang;
-            RoofSpine under = new RoofSpine(s, foot, head, front.Z, inner), over = new RoofSpine(s, eave, head, front.Z, inner);
+            RoofSpine under = new RoofSpine(s, foot, head, front.Z, inner), over = new RoofSpine(s, eave, head, front.Z, inner) { Hair = Hair };
             cover.Beam(under);
             if (inner)
                 cover.Valley(over);
@@ -101,11 +112,14 @@ namespace EliteBuildingPieces.Sets.Roofing
         }
 
         // The side that looks to +z: x across it, y up its slope, z out of the roof.
-        private static Frame Front(RoofPitch pitch, float z, float y) =>
+        internal static Frame Front(RoofPitch pitch, float z, float y) =>
             new Frame(new Vector3(0f, y, z), new Vector3(1f, 0f, 0f), new Vector3(0f, pitch.Up, -pitch.Over), new Vector3(0f, pitch.Over, pitch.Up));
 
-        private static Vector3 Turned(Vector3 v) => new Vector3(-v.x, v.y, -v.z);
+        /// <summary>The side opposite, and the one that looks to +x: the front's mirror image in a corner's line.</summary>
+        internal static Frame Turned(Frame at) => Each(at, v => new Vector3(-v.x, v.y, -v.z));
 
-        private static Vector3 Swapped(Vector3 v) => new Vector3(v.z, v.y, v.x);
+        internal static Frame Swapped(Frame at) => Each(at, v => new Vector3(v.z, v.y, v.x));
+
+        internal static Frame Each(Frame at, Func<Vector3, Vector3> way) => new Frame(way(at.Origin), way(at.X), way(at.Y), way(at.Z));
     }
 }

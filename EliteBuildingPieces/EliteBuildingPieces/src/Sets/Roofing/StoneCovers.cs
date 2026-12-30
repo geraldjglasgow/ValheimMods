@@ -8,6 +8,7 @@ namespace EliteBuildingPieces.Sets.Roofing
     {
         private static readonly Mason mason = Mason.Of(Tier.Stone);
 
+        public override float Highest => Lift + 0.03f;
         protected override (int Low, int Mid, int Steep) Rows => (4, 4, 6);
         protected override float Wide => 0.5f;
         protected override float Thick => 0.09f;
@@ -16,6 +17,9 @@ namespace EliteBuildingPieces.Sets.Roofing
         protected override float Shifted => 0.22f;
         protected override float Tilted => 0.05f;
         protected override Swatch Skin => mason.Face;
+        protected override Swatch Cope => mason.Face;
+        public override Mason Stone => mason;
+        public override float Rafter => 0.22f;
 
         // One of the lower corners broken off.
         protected override Vector2[] Edge(RoofPlane p, RoofRow row, float left, float right, float longer, bool flatLeft, bool flatRight)
@@ -30,7 +34,7 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         protected override void Under(RoofPlane p) => StoneDeck.Rough(p, mason);
 
-        public override void Beam(RoofSpine spine) => RoofDeck.Spine(spine, mason.Face, 0.3f, 0.14f);
+        public override void Beam(RoofSpine spine) => RoofDeck.Spine(spine, mason.Face, 0.3f, 0.14f, StoneDeck.RoughEdge);
 
         public override void Cap(RoofSpine spine) => StoneDeck.Blocks(spine, mason.Face, Lift, Deep + 0.02f, 0.23f, 0.09f, 0.75f, 0.02f);
 
@@ -47,12 +51,16 @@ namespace EliteBuildingPieces.Sets.Roofing
         private static readonly Mason mason = Mason.Of(Tier.Marble);
         private static readonly Vector3 up = new Vector3(0f, 1f, 0f), across = new Vector3(1f, 0f, 0f);
 
+        public override float Highest => Lift - 0.02f + Crown;
         protected override (int Low, int Mid, int Steep) Rows => (4, 4, 6);
         protected override Swatch Skin => mason.Face;
+        protected override Swatch Cope => mason.Face;
+        public override Mason Stone => mason;
+        public override float Rafter => 0.22f;
 
         protected override void Under(RoofPlane p) => StoneDeck.Smooth(p, mason.Face);
 
-        public override void Beam(RoofSpine spine) => RoofDeck.Spine(spine, mason.Face, 0.3f, 0.14f);
+        public override void Beam(RoofSpine spine) => RoofDeck.Spine(spine, mason.Face, 0.3f, 0.14f, StoneDeck.SmoothEdge);
 
         public override void Cap(RoofSpine spine) => StoneDeck.Blocks(spine, mason.Face, Lift, RoofSpine.Skirt, 0.2f, 0.1f, Apart, 0f);
 
@@ -64,17 +72,20 @@ namespace EliteBuildingPieces.Sets.Roofing
         {
             Vector3 At(float x, float u, float more = 0f) => new Vector3(x, u, High(row, u) + more);
             Vector3 out_ = new Vector3(0f, Thick / row.Step, 1f);
-            float right = p.Reach;
-            p.Face(Skin, out_, up, At(-1f, row.Front), At(right, row.Front), At(right, row.Top), At(-1f, row.Top));
-            p.Face(Skin, up * -1f, across, At(-1f, row.Front), At(right, row.Front), At(right, row.Front, -Thick), At(-1f, row.Front, -Thick));
+            float right = p.Reach, left = -p.Back, apart = p.Even(Apart), first = p.First(apart);
+            p.Face(Skin, out_, up, At(left, row.Front), At(right, row.Front), At(right, row.Top), At(left, row.Top));
+            p.Face(Skin, up * -1f, across, At(left, row.Front), At(right, row.Front), At(right, row.Front, -Thick), At(left, row.Front, -Thick));
             if (row.Eave)
-                p.Face(Skin, new Vector3(0f, -0.3f, -1f), up, At(-1f, row.Front, -Thick), At(right, row.Front, -Thick), new Vector3(right, p.Low, Bed), new Vector3(-1f, p.Low, Bed));
-            for (float x = -Apart; x < right; x += Apart)
+                p.Face(Skin, new Vector3(0f, -0.3f, -1f), up, At(left, row.Front, -Thick), At(right, row.Front, -Thick), new Vector3(right, p.Low, Bed), new Vector3(left, p.Low, Bed));
+            while (first - apart > left)
+                first -= apart;
+            for (float x = first; x < right; x += apart)
                 Joint(p, row, x);
-            foreach (float x in new[] { -1f, 1f })
+            foreach (float way in new[] { -1f, 1f })
             {
-                if (x < 0f ? p.LeftSide : p.RightSide)
-                    p.Face(Skin, across * x, up, At(x, row.Front), At(x, row.Shown), new Vector3(x, row.Shown, Bed), new Vector3(x, row.Eave ? p.Low : row.Front, Bed), At(x, row.Front, -Thick));
+                float x = p.Side(way);
+                if (way < 0f ? p.LeftSide : p.RightSide)
+                    p.Face(Skin, across * way, up, At(x, row.Front), At(x, row.Shown), new Vector3(x, row.Shown, Bed), new Vector3(x, row.Eave ? p.Low : row.Front, Bed), At(x, row.Front, -Thick));
             }
         }
 
@@ -104,6 +115,7 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         // The heads of the game's grausten tiles stand higher than those of its other roofs.
         protected override float Lift => 0.29f;
+        public override float Highest => Lift + 0.03f;
         protected override (int Low, int Mid, int Steep) Rows => (6, 8, 8);
         protected override float Wide => 0.4f;
         protected override float Uneven => 0.02f;
@@ -111,10 +123,13 @@ namespace EliteBuildingPieces.Sets.Roofing
         protected override float Shifted => 0.2f;
         protected override float Tilted => 0.11f;
         protected override Swatch Skin => slab;
+        protected override Swatch Cope => slab;
+        public override Mason Stone => mason;
+        public override float Rafter => 0.22f;
 
         protected override void Under(RoofPlane p) => StoneDeck.Vault(p, mason.Face);
 
-        public override void Beam(RoofSpine spine) => RoofDeck.Spine(spine, mason.Face, 0.34f, spine.Valley ? 0.12f : 0.3f);
+        public override void Beam(RoofSpine spine) => RoofDeck.Spine(spine, mason.Face, 0.34f, spine.Valley ? 0.12f : 0.3f, StoneDeck.VaultEdge);
 
         public override void Cap(RoofSpine spine) => StoneDeck.Blocks(spine, slab, Lift, Deep + 0.02f, 0.24f, 0.075f, 0.6f, 0.02f);
 

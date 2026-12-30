@@ -93,21 +93,32 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         private List<Shingle> Split(RoofPlane p, RoofRow row)
         {
-            int count = Mathf.RoundToInt(2f / Wide);
-            float wide = 2f / count, left = -1f, next = -1f + (row.Odd ? wide * 0.5f : wide);
+            float side = p.Half, wide = p.Even(Wide), left = -side, next = -side + (row.Odd ? wide * 0.5f : wide);
             List<Shingle> all = new List<Shingle>();
             while (left < p.Reach - 0.01f)
             {
-                bool first = left == -1f, last = Mathf.Abs(next - 1f) < 0.01f, still = row.Odd && (first || last);
-                bool fixedEnd = last || (row.Odd && (first || Mathf.Abs(next + wide * 0.5f - 1f) < 0.01f));
-                float right = last ? 1f : next + (fixedEnd ? 0f : p.Shape.Vary(-Shifted, Shifted) * wide);
+                bool first = left == -side, last = Mathf.Abs(next - side) < 0.01f, still = row.Odd && (first || last);
+                bool fixedEnd = last || (row.Odd && (first || Mathf.Abs(next + wide * 0.5f - side) < 0.01f));
+                float right = last ? side : next + (fixedEnd ? 0f : p.Shape.Vary(-Shifted, Shifted) * wide);
                 float high = still ? 0.5f : p.Shape.Vary(0f, 1f), longer = still ? 0f : high * Ragged;
                 Vector2[] edge = Edge(p, row, left, right, longer, still || (first && p.LeftSide), still || (last && p.RightSide));
                 all.Add(new Shingle(left, right, (high - 0.5f) * 2f * Uneven, still ? 0f : p.Shape.Vary(-Tilted, Tilted), still, edge));
                 left = right;
-                next += row.Odd && Mathf.Abs(next - 1f) < wide * 0.6f ? wide * 0.5f : wide;
+                next += row.Odd && Mathf.Abs(next - side) < wide * 0.6f ? wide * 0.5f : wide;
             }
+            Back(p, row, wide, all);
             return all;
+        }
+
+        // Past the left side, where a hip begins there too.
+        private void Back(RoofPlane p, RoofRow row, float wide, List<Shingle> all)
+        {
+            for (float right = -p.Half; right > 0.01f - p.Back;)
+            {
+                float left = right - (row.Odd && right == -p.Half ? wide * 0.5f : wide), high = p.Shape.Vary(0f, 1f);
+                all.Insert(0, new Shingle(left, right, (high - 0.5f) * 2f * Uneven, p.Shape.Vary(-Tilted, Tilted), false, Edge(p, row, left, right, high * Ragged, false, false)));
+                right = left;
+            }
         }
 
         /// <summary>How far out of the roof a shingle's upper face lies.</summary>
@@ -115,6 +126,10 @@ namespace EliteBuildingPieces.Sets.Roofing
             Lift + s.Rise + s.Tilt * (x - s.Middle) - Thick / row.Step * (u - row.Front);
 
         private Vector3 On(RoofRow row, Shingle s, float x, float u, float under = 0f) => new Vector3(x, u, Surface(row, s, x, u) - under);
+
+        // Where an eave shingle's underside meets the deck. A scale's shoulder lies right before the deck's foot already.
+        private static Vector3 Back(RoofPlane p, Vector3 corner) =>
+            p.Hair > 0f && corner.y > p.Low - 0.01f ? corner : new Vector3(corner.x, p.Low, Bed);
 
         protected virtual void One(RoofPlane p, RoofRow row, Shingle s)
         {
@@ -133,8 +148,8 @@ namespace EliteBuildingPieces.Sets.Roofing
                 return;
             foreach (Vector2 e in s.Edge)
                 under.Add(On(row, s, e.x, row.Front + e.y, Thick));
-            under.Add(new Vector3(s.Right, p.Low, Bed));
-            under.Add(new Vector3(s.Left, p.Low, Bed));
+            under.Add(Back(p, under[under.Count - 1]));
+            under.Add(Back(p, under[0]));
             p.Face(Skin, new Vector3(0f, -0.3f, -1f), up, under.ToArray());
         }
 
@@ -175,15 +190,18 @@ namespace EliteBuildingPieces.Sets.Roofing
         }
 
         // At the tile's own side: from the shingle down to the boards, as far up as the row shows.
-        private void Side(RoofPlane p, RoofRow row, Shingle s, float x)
+        private void Side(RoofPlane p, RoofRow row, Shingle s, float way)
         {
-            float edge = (x < 0f ? s.Edge[0] : s.Edge[s.Edge.Length - 1]).y, front = row.Front + edge, shown = row.Shown + Above(row, edge);
+            float x = p.Side(way), edge = (way < 0f ? s.Edge[0] : s.Edge[s.Edge.Length - 1]).y, front = row.Front + edge, shown = row.Shown + Above(row, edge);
+            // A long row of scales would stand out over the tile's head.
+            if (p.Hair > 0f && !p.Peak)
+                shown = Mathf.Min(shown, Mathf.Max(p.High, row.Shown));
             List<Vector3> face = new List<Vector3> { On(row, s, x, front), On(row, s, x, shown), new Vector3(x, shown, Bed) };
-            if (row.Eave)
+            if (row.Eave && (p.Hair == 0f || front < p.Low + 0.01f))
                 face.AddRange(new[] { new Vector3(x, p.Low, Bed), On(row, s, x, front, Thick) });
             else
                 face.Add(new Vector3(x, front, Bed));
-            p.Face(Skin, across * x, up, face.ToArray());
+            p.Face(Skin, across * way, up, face.ToArray());
         }
     }
 }

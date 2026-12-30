@@ -15,6 +15,7 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         /// <summary>What the boards over the ridge and in the valley are of.</summary>
         protected virtual Swatch Trim => Timber.Frame;
+        protected override Swatch Cope => Trim;
 
         /// <summary>How deep the boards over a ridge reach, to the covering's lowest parts.</summary>
         protected virtual float Reach => Deep + 0.03f;
@@ -23,7 +24,7 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         public override void Beam(RoofSpine spine) => RoofDeck.Spine(spine, Timber.Frame, 0.22f, 0.13f);
 
-        public override void Cap(RoofSpine spine) => spine.Carry(Trim, spine.Saddle(0.19f, Lift, 0.05f, Reach), 0f, spine.Length, 0.025f);
+        public override void Cap(RoofSpine spine) => spine.Carry(Trim, spine.Saddle(0.19f, Lift, 0.05f, Reach), -spine.Past, spine.Length + spine.Past, 0.025f);
 
         public override void Valley(RoofSpine spine) => spine.Carry(Trim, spine.Trough(0.17f, Lift - 0.05f, 0.1f), 0f, spine.Length, 0.025f);
     }
@@ -45,7 +46,7 @@ namespace EliteBuildingPieces.Sets.Roofing
             base.Cap(spine);
             const float wide = 0.065f;
             float foot = spine.Height(wide, Lift) + 0.02f, top = spine.Height(0f, Lift) + 0.05f;
-            spine.Carry(Trim, new[] { new Vector2(-wide, foot), new Vector2(-wide, top), new Vector2(-wide * 0.5f, top + 0.05f), new Vector2(wide * 0.5f, top + 0.05f), new Vector2(wide, top), new Vector2(wide, foot) }, 0f, spine.Length, 0.025f);
+            spine.Carry(Trim, new[] { new Vector2(-wide, foot), new Vector2(-wide, top), new Vector2(-wide * 0.5f, top + 0.05f), new Vector2(wide * 0.5f, top + 0.05f), new Vector2(wide, top), new Vector2(wide, foot) }, -spine.Past - spine.Hair, spine.Length + spine.Past + spine.Hair, 0.025f);
         }
     }
 
@@ -96,6 +97,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         protected override float Deep => Thick + Crease + 0.01f;
         protected override float Reach => Thick * 2f + Crease;
         protected override bool Stepped => false;
+        protected override bool Open => true;
         protected override Swatch Skin => scales;
 
         protected override float Above(RoofRow row, float edge) => row.Step - edge;
@@ -103,11 +105,11 @@ namespace EliteBuildingPieces.Sets.Roofing
         // A row's points hang over the shoulders of the row below: the scales show whole, as on the walls.
         protected override Vector2[] Edge(RoofPlane p, RoofRow row, float left, float right, float longer, bool flatLeft, bool flatRight)
         {
-            if (row.Odd && left == -1f)
+            if (row.Odd && left == -p.Half)
                 return new[] { new Vector2(left, 0f), new Vector2(right, row.Step) };
-            if (row.Odd && Mathf.Abs(right - 1f) < 0.01f)
+            if (row.Odd && (right == -p.Half || Mathf.Abs(right - p.Half) < 0.01f))
                 return new[] { new Vector2(left, row.Step), new Vector2(right, 0f) };
-            if (row.Odd && Mathf.Abs(left - 1f) < 0.01f)
+            if (row.Odd && Mathf.Abs(left - p.Half) < 0.01f)
                 return new[] { new Vector2(left, 0f), new Vector2(right, row.Step) };
             return new[] { new Vector2(left, row.Step), new Vector2((left + right) * 0.5f, 0f), new Vector2(right, row.Step) };
         }
