@@ -17,7 +17,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
         // Heights over the piece's middle: the breastwork's rail, where the arches spring, and the plate over them.
         internal const float Foot = -1f, Rail = -0.25f, Spring = 0.42f, Plate = 0.85f, Top = 1f;
         internal const float Thick = 0.088f;
-        private const float Deep = 0.2f, High = 0.13f, End = 1f - 0.0005f, Behind = 0.0012f;
+        private const float Deep = 0.2f, High = 0.13f, End = 1f + 0.0011f, Behind = 0.0016f, Off = 0.003f;
 
         // The arches: half their opening, their edge band, and how deep band and panel are.
         internal const float Open = 0.35f;
@@ -44,7 +44,8 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             }
         }
 
-        // The timbers along the bay reach its ends, what stands between them ends a hair before: no two faces in one plane.
+        // The timbers along the bay reach a hair past its ends, what stands between them ends before: an eave over it, or a wall, lies in a
+        // plane between them, and no light comes in where two bays meet.
         private static void Lying(Shape s, Timber t, float y, float high, float deep) =>
             s.Add(Joints.Edged(new Vector3(deep, End * 2f, high), 0.02f), Frame.At(0f, y, 0f).TurnZ(90f).TurnY(90f), Heavy(t));
 
@@ -64,8 +65,8 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             foreach (float turn in new[] { 0f, 180f })
             {
                 Frame side = Frame.Identity.TurnY(turn);
-                s.Box(side.Move(End - Behind - wide * 0.25f, (low + high) * 0.5f, 0f), new Vector3(wide * 0.5f, high - low, wide), Heavy(t));
-                Turned.Half(s, side.Move(End, Rail, 0f), outline, t.Board, 10);
+                s.Box(side.Move(End - Behind - wide * 0.27f, (low + high) * 0.5f, 0f), new Vector3(wide * 0.54f, high - low, wide), Heavy(t));
+                Turned.Half(s, side.Move(End - Behind, Rail, 0f), outline, t.Board, 10);
                 float over = Plate - Spring + 0.01f;
                 s.Box(side.Move(End - Behind - 0.03f, Spring + over * 0.5f, 0f), new Vector3(0.06f, over, PanelDeep - 0.004f), t.Board);
             }
@@ -135,7 +136,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
         {
             const float wide = 0.3f, thick = Thick * 1.4f, over = 0.004f;
             float low = Rail + 0.03f, high = Spring + 0.1f;
-            s.Box(Frame.At(0f, (Foot + low) * 0.5f, 0f), new Vector3(wide, low - Foot, wide), Heavy(t), 1, 0.03f);
+            s.Box(Frame.At(0f, (Foot + Off + low) * 0.5f, 0f), new Vector3(wide, low - Foot - Off, wide), Heavy(t), 1, 0.03f);
             // A hair higher than the plates of the bays, which cross in it.
             s.Box(Frame.At(0f, (high + Top + over) * 0.5f, 0f), new Vector3(wide, Top + over - high, wide), Heavy(t), 1, 0.03f);
             Turned.Whole(s, Frame.At(0f, low, 0f), Turned.Column(high - low, thick), t.Board, 12);

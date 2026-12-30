@@ -89,7 +89,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             if (!gable)
             {
                 Joinery.Boards(s, t, side, 0.006f - half, half - 0.006f, Under - half, top);
-                Lying(s, t, side, Saddle - half - 0.24f, Saddle - half - 0.04f, half, 0.31f);
+                Lying(s, t, side, Saddle - half - 0.24f, Saddle - half - 0.04f, half - 0.01f, 0.31f);
                 return;
             }
             foreach (float way in new[] { 1f, -1f })

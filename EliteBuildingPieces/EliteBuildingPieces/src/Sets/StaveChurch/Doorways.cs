@@ -46,8 +46,10 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             foreach (float side in new[] { 1f, -1f })
             {
                 s.Add(Solid.Box(jamb), Frame.At(side * middle, 0f, 0f), Plain.Under(t));
-                Vector3 plinth = new Vector3(wide + 0.05f, Plinth, deep * 2f + 0.12f);
-                s.Box(Frame.At(side * middle, Foot + Plinth * 0.5f, 0f), plinth, Galleries.Heavy(t), 0, 0.025f);
+                // A hair off the floor, on which the walls beside it stand.
+                const float off = 0.003f;
+                Vector3 plinth = new Vector3(wide + 0.05f, Plinth - off, deep * 2f + 0.12f);
+                s.Box(Frame.At(side * middle, Foot + (Plinth + off) * 0.5f, 0f), plinth, Galleries.Heavy(t), 0, 0.025f);
             }
             Solid head = Solid.Box(new Vector3(-Outer, Lintel - Down, -deep), new Vector3(Outer, Top, deep));
             foreach (float side in new[] { 1f, -1f })

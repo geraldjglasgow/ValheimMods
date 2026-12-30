@@ -69,7 +69,8 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             for (int i = 0; i < 4; i++)
             {
                 Vector3 in_ = Quarter(new Vector3(-0.5f, 0f, -0.5f), i) * Rooted, a = Quarter(new Vector3(low.x, low.y, low.x), i) + in_, b = Quarter(new Vector3(head.x, head.y, head.x), i) + in_;
-                shape.Beam(a, b, thick + Rooted, thick, cover.Verge, thick * 0.2f, Quarter(new Vector3(1f, 0f, -1f), i));
+                // Two that face each other cross at the point: not in one plane.
+                shape.Beam(a, b, thick + Rooted, thick + i / 2 * 0.004f, cover.Verge, thick * 0.2f, Quarter(new Vector3(1f, 0f, -1f), i));
             }
         }
 

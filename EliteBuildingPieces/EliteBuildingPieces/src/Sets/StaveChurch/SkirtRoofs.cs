@@ -20,14 +20,18 @@ namespace EliteBuildingPieces.Sets.StaveChurch
         // Along the wall from a corner. The covering ends this far behind the wall's middle.
         private const float Along = 1f, Behind = 0.02f;
 
-        // Where what runs along the wall ends: inside the covering's side, not in its plane.
-        private const float End = 1f - 0.003f;
+        // Where what runs along the wall ends: between the planes of its boards' sides and its covering's.
+        private const float End = 1f - 0.002f;
+
+        // It is laid this much aside, the same way in every piece, so neighbours meet and none ends in the plane of a wall that ends there
+        // too; its covering stops a hair inside its boards.
+        private const float Aside = 0.0051f, Hair = 0.004f;
 
         // Its purlin lies so far before the wall, and the struts meet it there.
         private const float Purlin = 0.8f, Beam = 0.16f, Strut = 0.13f, Down = 0.68f;
 
-        // The board along the wall: so high over the roof's line, so thick before the wall's face.
-        private const float FlashLow = -0.12f, FlashHigh = 0.36f, Flash = 0.075f;
+        // The board along the wall: so high over the roof's line, so thick before the wall's face, from the face of the thinnest walls on.
+        private const float FlashLow = -0.12f, FlashHigh = 0.36f, Flash = 0.075f, FlashIn = 0.152f;
 
         // The two walls of a corner: one looks to +z, the other to +x.
         private static readonly Frame[] Walls = { Frame.Identity, new Frame(Vector3.zero, new Vector3(0f, 0f, 1f), new Vector3(0f, 1f, 0f), new Vector3(1f, 0f, 0f)) };
@@ -119,8 +123,9 @@ namespace EliteBuildingPieces.Sets.StaveChurch
 
         private static RoofPlane Side(Shape s, RoofPitch pitch, RoofCover cover, Frame at, float half)
         {
-            Vector3 wall = at.Z.z > at.Z.x ? new Vector3(0f, 0f, 1f) : new Vector3(1f, 0f, 0f);
-            return new RoofPlane(s, at, Reach / pitch.Over, wall * -Behind, wall * -1f) { Peak = true, Half = half, Hair = RoofShapes.Hair, Share = Share(cover, pitch) };
+            bool front = at.Z.z > at.Z.x;
+            Vector3 wall = front ? new Vector3(0f, 0f, 1f) : new Vector3(1f, 0f, 0f);
+            return new RoofPlane(s, at.Move(front ? -Aside : Aside, 0f, 0f), Reach / pitch.Over, wall * -Behind, wall * -1f) { Peak = true, Half = half, Hair = Hair, Share = Share(cover, pitch) };
         }
 
         private static void Lay(RoofCover cover, RoofPitch pitch, RoofPlane side) => cover.Lay(side, pitch.Length);
@@ -152,6 +157,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
         // A purlin under its foot from here to there, and struts to it from the wall.
         private static void Carry(Shape s, Timber t, RoofPitch pitch, Frame wall, float from, float to, params float[] struts)
         {
+            wall = Shifted(wall);
             // Where two cross on a corner, one lies a little lower.
             float high = Purlin * pitch.Rise * -0.5f - 0.05f / pitch.Over - Beam * 0.5f - wall.X.z * 0.005f;
             Woodwork.Post(s, t, wall.Point(new Vector3(from, high, Purlin)), wall.Point(new Vector3(to, high, Purlin)), Beam, Beam, wall.Z);
@@ -159,11 +165,15 @@ namespace EliteBuildingPieces.Sets.StaveChurch
                 Woodwork.Post(s, t, wall.Point(new Vector3(x, high - Down, 0.05f)), wall.Point(new Vector3(x, high, Purlin)), Strut, Strut, wall.X);
         }
 
+        // Laid aside with the covering.
+        private static Frame Shifted(Frame wall) => wall.Move(wall.X.x > 0.5f ? -Aside : Aside, 0f, 0f);
+
         // The board where roof and wall meet, its upper edge sloped; mitred with the other wall's round a corner (1) or in one (-1).
         private static void Flashing(Shape s, Timber t, Frame wall, float from, float to, float corner)
         {
+            wall = Shifted(wall);
             float face = Wall(t) + Flash;
-            Solid board = Solid.Box(new Vector3(from, FlashLow, 0.02f), new Vector3(to, FlashHigh, face));
+            Solid board = Solid.Box(new Vector3(from, FlashLow, FlashIn), new Vector3(to, FlashHigh, face));
             board.Cut(new Vector3(0f, FlashHigh - 0.05f, face), new Vector3(0f, 1f, 1f));
             if (corner != 0f)
                 board.Cut(Vector3.zero, new Vector3(corner, 0f, -corner));
