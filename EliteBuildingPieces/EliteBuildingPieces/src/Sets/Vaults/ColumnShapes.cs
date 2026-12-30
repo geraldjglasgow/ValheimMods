@@ -33,12 +33,14 @@ namespace EliteBuildingPieces.Sets.Vaults
         private static void Moulding(Shape s, Mason m, Section section)
         {
             Line round = Line.Square(Thick);
-            if (m.Sawn)
-                SawnFace.Draw(s, m, round, section, round.Even(4), false);
-            else
-                new HewnRib(round, section, round.Even(4)) { Deep = HewnRib.Corner }.Lay(s, m);
-            float half = Thick + section.Corner(section.Sides).y + (m.Sawn ? 0f : 0.03f);
-            Cap(s, m, m.Sawn ? End : End - 0.004f, new[] { (-half, half), (half, half), (half, -half), (-half, -half) });
+            if (!m.Sawn)
+            {
+                new HewnRib(round, section, round.Even(4)) { Deep = HewnRib.Corner, Capped = true }.Lay(s, m);
+                return;
+            }
+            SawnFace.Draw(s, m, round, section, round.Even(4), false);
+            float half = Thick + section.Corner(section.Sides).y;
+            Cap(s, m, End, new[] { (-half, half), (half, half), (half, -half), (-half, -half) });
         }
 
         public static Action<Shape, Mason> Round(float high) => (s, m) =>
@@ -68,7 +70,9 @@ namespace EliteBuildingPieces.Sets.Vaults
             {
                 Line up = Line.Upright(high);
                 SawnFace.Draw(s, m, up, new Section(Plan(m).ToArray()), up.Even(Mathf.RoundToInt(high * (m.Tier == Tier.Grausten ? 1f : 2f))));
-                Caps(s, m, high, Plan(m).Skip(1));
+                // The end stones' chamfers go once round.
+                foreach (float end in new[] { high * 0.5f, high * -0.5f })
+                    Cap(s, m, end, Plan(m).Skip(1).Select(p => (p.Item1 * (1f - SawnFace.Edge / Thick), p.Item2 * (1f - SawnFace.Edge / Thick))));
             }
             else
             {
@@ -100,20 +104,12 @@ namespace EliteBuildingPieces.Sets.Vaults
         {
             Line up = Line.Upright(high);
             new HewnRib(up, new Section(plan.ToArray()), up.Even(Mathf.RoundToInt(high * 2f))).Lay(s, m);
-            Caps(s, m, high, plan.Skip(1));
-        }
-
-        // The ends, seen only while nothing stands on them.
-        private static void Caps(Shape s, Mason m, float high, IEnumerable<(float X, float Z)> plan)
-        {
-            foreach (float way in new[] { 0.5f, -0.5f })
-                Cap(s, m, high * way, plan);
         }
 
         // A level face over the plan, looking up over the middle and down under it.
         private static void Cap(Shape s, Mason m, float y, IEnumerable<(float X, float Z)> plan)
         {
-            List<Vector2> outline = plan.Select(p => new Vector2(p.X, p.Z) * (m.Sawn ? 1f : 0.96f)).ToList();
+            List<Vector2> outline = plan.Select(p => new Vector2(p.X, p.Z)).ToList();
             s.Part(m.Face.Look).Polygon(outline.ConvertAll(p => new Vector3(p.x, y, p.y)), outline.ConvertAll(p => m.Face.At(p.x + 0.6f, p.y + 0.6f, Vector2.one, Vector2.zero)), new Vector3(0f, y, 0f));
         }
 

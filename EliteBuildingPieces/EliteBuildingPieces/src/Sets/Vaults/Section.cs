@@ -40,10 +40,14 @@ namespace EliteBuildingPieces.Sets.Vaults
             return new Vector2(-way.y, way.x);
         }
 
+        /// <summary>It ends where it began: a plan, all round.</summary>
+        public bool Closed => (points[0] - points[Sides]).sqrMagnitude < 1e-6f;
+
         /// <summary>The way a corner moves when both sides beside it stand out by one.</summary>
         public Vector2 Mitre(int corner)
         {
-            Vector2 a = Facing(Mathf.Max(0, corner - 1)), b = Facing(Mathf.Min(Sides - 1, corner));
+            bool turn = Closed && (corner == 0 || corner == Sides);
+            Vector2 a = Facing(turn ? Sides - 1 : Mathf.Max(0, corner - 1)), b = Facing(turn ? 0 : Mathf.Min(Sides - 1, corner));
             return (a + b) / (1f + Vector2.Dot(a, b));
         }
 

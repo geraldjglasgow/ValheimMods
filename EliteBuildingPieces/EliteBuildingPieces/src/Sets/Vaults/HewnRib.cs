@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using EliteBuildingPieces.Kit;
 using UnityEngine;
 
@@ -42,10 +43,32 @@ namespace EliteBuildingPieces.Sets.Vaults
         /// <summary>The line's two ends are no joints: the next piece's stone goes on from them.</summary>
         public bool Joined { get; set; }
 
+        /// <summary>A flat face over the last corner of a moulding that goes all round.</summary>
+        public bool Capped { get; set; }
+
+        // All round a column the line ends where it began.
+        private bool Round => (line.At(0f, 0f, 0f) - line.At(line.Length, 0f, 0f)).sqrMagnitude < 1e-6f;
+
         public void Lay(Shape s, Mason m)
         {
-            Vector3[,] points = new Vector3[rows.Count, section.Sides + 1], out_ = new Vector3[rows.Count, section.Sides + 1];
-            int edge = section.Sides;
+            Vector3[,] points = Corners(s, out int edge);
+            Vector2 place = m.Face.Place(line.Length, section.Length, s.Random);
+            Skin(s, m, points, 0, edge, place);
+            Skin(s, m, points, edge, section.Sides, place);
+            int last = rows.Count - 1;
+            if (Capped)
+                Cap(s, m, Enumerable.Range(0, last).Select(row => points[row, section.Sides]));
+            if (!section.Closed)
+                return;
+            Cap(s, m, Enumerable.Range(0, section.Sides).Select(i => points[0, i]));
+            Cap(s, m, Enumerable.Range(0, section.Sides).Select(i => points[last, i]));
+        }
+
+        // Every corner of the skin, along the line and across it, and the corner where it turns sharply.
+        private Vector3[,] Corners(Shape s, out int edge)
+        {
+            Vector3[,] points = new Vector3[rows.Count, section.Sides + 1];
+            edge = section.Sides;
             for (int i = 0; i <= section.Sides; i++)
             {
                 Vector2 way = section.Mitre(i);
@@ -55,13 +78,12 @@ namespace EliteBuildingPieces.Sets.Vaults
                 for (int row = 0; row < rows.Count; row++)
                 {
                     Vector2 at = section.Corner(i) + way * Proud(s, row, stays);
-                    points[row, i] = line.At(rows[row], at.x, at.y);
-                    out_[row, i] = line.At(rows[row], at.x + way.x * 0.01f, at.y + way.y * 0.01f) - points[row, i];
+                    points[row, i] = section.Closed && i == section.Sides ? points[row, 0] : line.At(rows[row], at.x, at.y);
                 }
+                if (Round)
+                    points[rows.Count - 1, i] = points[0, i];
             }
-            Vector2 place = m.Face.Place(line.Length, section.Length, s.Random);
-            Skin(s, m, points, out_, 0, edge, place);
-            Skin(s, m, points, out_, edge, section.Sides, place);
+            return points;
         }
 
         // How far a corner stands out of the true section: in at a joint, out on a stone's middle.
@@ -74,7 +96,7 @@ namespace EliteBuildingPieces.Sets.Vaults
         }
 
         // The skin between two of the section's corners, soft in between, sharp at both.
-        private void Skin(Shape s, Mason m, Vector3[,] points, Vector3[,] out_, int from, int to, Vector2 place)
+        private void Skin(Shape s, Mason m, Vector3[,] points, int from, int to, Vector2 place)
         {
             if (to <= from)
                 return;
@@ -84,7 +106,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             for (int row = 0; row < rows.Count; row++)
             {
                 for (int i = from; i <= to; i++)
-                    part.Vertex(points[row, i], Normal(points, row, i, from, to, out_[row, i]), m.Face.At(rows[row], section.Corners[i], size, place));
+                    part.Vertex(points[row, i], Normal(points, row, i, from, to), m.Face.At(rows[row], section.Corners[i], size, place));
             }
             for (int row = 0; row + 1 < rows.Count; row++)
             {
@@ -97,14 +119,23 @@ namespace EliteBuildingPieces.Sets.Vaults
             }
         }
 
-        // The way the skin faces at a corner, from its neighbours along and across.
-        private static Vector3 Normal(Vector3[,] points, int row, int i, int from, int to, Vector3 out_)
+        // The way the skin faces at a corner, from its neighbours along and across, on the side of its own face.
+        private Vector3 Normal(Vector3[,] points, int row, int i, int from, int to)
         {
-            int last = points.GetLength(0) - 1;
+            int last = rows.Count - 1;
+            bool turn = section.Closed && (i == from || i == to);
             Vector3 along = points[Mathf.Min(last, row + 1), i] - points[Mathf.Max(0, row - 1), i];
-            Vector3 over = points[row, Mathf.Min(to, i + 1)] - points[row, Mathf.Max(from, i - 1)];
+            Vector3 over = points[row, turn ? from + 1 : Mathf.Min(to, i + 1)] - points[row, turn ? to - 1 : Mathf.Max(from, i - 1)];
             Vector3 normal = Vector3.Cross(along, over);
-            return Vector3.Dot(normal, out_) < 0f ? normal * -1f : normal;
+            Vector2 at = section.Corner(i), off = at + section.Facing(Mathf.Clamp(i, from, to - 1)) * 0.01f;
+            return Vector3.Dot(normal, line.At(rows[row], off.x, off.y) - line.At(rows[row], at.x, at.y)) < 0f ? normal * -1f : normal;
+        }
+
+        // A level face over an outline: up at the top of a piece, down at its foot.
+        private static void Cap(Shape s, Mason m, IEnumerable<Vector3> outline)
+        {
+            Vector3[] corners = outline.ToArray();
+            s.Part(m.Face.Look).Polygon(corners, corners.Select(p => m.Face.At(p.x + 0.6f, p.z + 0.6f, Vector2.one, Vector2.zero)).ToArray(), new Vector3(0f, Mathf.Sign(corners[0].y), 0f));
         }
     }
 }
