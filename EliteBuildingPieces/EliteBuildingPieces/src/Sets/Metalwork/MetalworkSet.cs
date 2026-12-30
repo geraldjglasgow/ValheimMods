@@ -59,7 +59,8 @@ namespace EliteBuildingPieces.Sets.Metalwork
         // They stand among the cage walls: the panel copies one, the gate the iron gate.
         private static IEnumerable<PieceDef> Railings() =>
             Make("MetalRailing", "iron_wall_2x2", 2, Small, RailingShapes.Panel, Metal.All, Building | Architecture)
-                .Concat(Make("MetalRailingGate", "iron_grate", 2, Small, RailingShapes.Gate, Metal.All, Building | Doors, Swing.Dress));
+                .Concat(Make("MetalRailingGate", "iron_grate", 2, Small, RailingShapes.Gate, Metal.All, Building | Doors, Swing.Dress))
+                .Concat(Make("MetalStairRail", "iron_wall_2x2", 2, Small, MetalStairRails.Straight, Metal.All, Building | Architecture));
 
         private static IEnumerable<PieceDef> Braziers() =>
             Burning("BrazierStanding", "piece_brazierfloor01", 5, BrazierShapes.Standing, But(Metal.Bronze), MetalFires.BrazierParts, MetalFires.Brazier, Piece.ComfortGroup.Fire, ("Coal", 2))

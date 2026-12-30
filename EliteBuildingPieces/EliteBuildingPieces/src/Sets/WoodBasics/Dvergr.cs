@@ -70,14 +70,20 @@ namespace EliteBuildingPieces.Sets.WoodBasics
                 Pyramid(s, at.TurnY(i * 90f).Move(0f, 0f, (i % 2 == 0 ? deep : wide) * -0.5f - Plate).TurnX(-90f));
         }
 
-        /// <summary>The game's pole laid from a to b, with its band.</summary>
-        public static void Pole(Shape s, Timber t, Vector3 a, Vector3 b)
+        /// <summary>
+        /// The game's pole laid from a to b, with its band: as much of its 4 m as the piece is long, the band too unless
+        /// its share of the game's height is given.
+        /// </summary>
+        public static void Pole(Shape s, Timber t, Vector3 a, Vector3 b, float? banded = null)
         {
             Frame middle = Frame.Between(a, b, new Vector3(0f, 0f, 1f)), foot = new Frame(a, middle.X, middle.Y, middle.Z);
             Vector3 scale = new Vector3(0.45f, Vector3.Distance(a, b) * 0.25f, 0.45f);
             s.Borrow(Source, "New/wood_high", foot, scale, t.Board.Look);
             // The game's band sits a little above the middle; here in the middle, so a beam looks the same from both ends.
-            s.Borrow(Source, "New/deco_high", foot.Move(0f, -0.5445f * scale.y, 0f), scale, metal);
+            float high = banded ?? scale.y;
+            // Where the game's own sits, over the middle of the length.
+            Frame band = foot.Move(0f, banded.HasValue ? scale.y * 2f - high * 2.5445f : -0.5445f * scale.y, 0f);
+            s.Borrow(Source, "New/deco_high", band, new Vector3(scale.x, high, scale.z), metal);
         }
     }
 }

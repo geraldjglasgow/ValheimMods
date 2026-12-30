@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using EliteBuildingPieces.Kit;
 using UnityEngine;
 
@@ -9,12 +10,24 @@ namespace EliteBuildingPieces.Sets.StoneBasics
     /// </summary>
     public static class StoneFences
     {
-        private const float High = 1f, RailHigh = 0.13f, FootHigh = 0.16f, Pier = 0.13f;
+        /// <summary>The balustrade's height, its rail's and its foot's.</summary>
+        public const float High = 1f, RailHigh = 0.13f, FootHigh = 0.16f;
+
+        private const float Pier = 0.13f;
 
         /// <summary>Four balusters between a foot and a rail; half a pier at each end, so two in a row share a whole one.</summary>
         public static void Balustrade(Shape s, Mason m)
         {
-            const int balusters = 4;
+            Blocks(s, m);
+            foreach (float x in Places())
+                Baluster(s, m, Frame.At(x, 0f, 0f));
+            s.Collider(Frame.At(0f, High * 0.5f, 0f), new Vector3(2f, High, 0.38f), true);
+            Ends(s);
+        }
+
+        /// <summary>The foot, the rail and the half piers, 2 m along x.</summary>
+        public static void Blocks(Shape s, Mason m)
+        {
             Ashlar.Block(s, m, Frame.Identity, new Vector3(-1f, 0f, -0.18f), new Vector3(1f, FootHigh, 0.18f));
             Ashlar.Block(s, m, Frame.Identity, new Vector3(-1f, High - RailHigh, -0.19f), new Vector3(1f, High, 0.19f));
             foreach (float side in new[] { -1f, 1f })
@@ -22,11 +35,15 @@ namespace EliteBuildingPieces.Sets.StoneBasics
                 float a = side, b = side * (1f - Pier);
                 Ashlar.Block(s, m, Frame.Identity, new Vector3(Mathf.Min(a, b), FootHigh, -0.145f), new Vector3(Mathf.Max(a, b), High - RailHigh, 0.145f));
             }
+        }
+
+        /// <summary>Where the four balusters stand along x.</summary>
+        public static IEnumerable<float> Places()
+        {
+            const int balusters = 4;
             float gap = 2f * (1f - Pier) / balusters;
             for (int i = 0; i < balusters; i++)
-                Baluster(s, m, -1f + Pier + gap * (i + 0.5f));
-            s.Collider(Frame.At(0f, High * 0.5f, 0f), new Vector3(2f, High, 0.38f), true);
-            Ends(s);
+                yield return -1f + Pier + gap * (i + 0.5f);
         }
 
         private static void Ends(Shape s)
@@ -38,16 +55,19 @@ namespace EliteBuildingPieces.Sets.StoneBasics
             }
         }
 
-        // Marble's is turned; grausten's is a square post set cornerwise, as the game's small grausten pillar.
-        private static void Baluster(Shape s, Mason m, float x)
+        /// <summary>
+        /// One baluster standing on this place. Marble's is turned; grausten's is a square post set cornerwise, as the game's
+        /// small grausten pillar.
+        /// </summary>
+        public static void Baluster(Shape s, Mason m, Frame at)
         {
             const float bottom = FootHigh - 0.01f, top = High - RailHigh + 0.01f;
             if (Ashlar.Thin(m))
             {
-                Frame post = Frame.At(x, (bottom + top) * 0.5f, 0f).TurnY(45f);
+                Frame post = Frame.At(0f, (bottom + top) * 0.5f, 0f).TurnY(45f).In(at);
                 s.Box(post, new Vector3(0.15f, top - bottom, 0.15f), m.Face, 1, 0.02f);
                 foreach (float y in new[] { bottom + 0.06f, top - 0.06f })
-                    s.Box(Frame.At(x, y, 0f), new Vector3(0.24f, 0.12f, 0.24f), m.Face, 0, 0.025f);
+                    s.Box(Frame.At(0f, y, 0f).In(at), new Vector3(0.24f, 0.12f, 0.24f), m.Face, 0, 0.025f);
                 return;
             }
             Vector2[] profile =
@@ -55,7 +75,7 @@ namespace EliteBuildingPieces.Sets.StoneBasics
                 new Vector2(0.11f, bottom), new Vector2(0.11f, bottom + 0.07f), new Vector2(0.065f, bottom + 0.12f), new Vector2(0.115f, bottom + 0.27f),
                 new Vector2(0.055f, bottom + 0.54f), new Vector2(0.09f, bottom + 0.62f), new Vector2(0.09f, top),
             };
-            s.Lathe(Frame.At(x, 0f, 0f), profile, m.Face, 8);
+            s.Lathe(at, profile, m.Face, 8);
         }
 
         private const float Post = 0.36f, PostHigh = 1.2f, Opening = 1f - Post, Bar = 0.055f;
