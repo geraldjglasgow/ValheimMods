@@ -50,6 +50,7 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
         /// </summary>
         public void Joined(int strake, float side, float from, float to)
         {
+            HullNails.Lay(this, strake, side, from, to);
             float rib = from + (Shape.Random.Next(2) == 0 ? 0.5f : 1.5f);
             if (to > 0f || (!Wood.Split && Shape.Random.Next(5) < 2))
             {
@@ -71,6 +72,19 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
             Strip(cuts, Wood.Strake, 2f, c => c.HighIn, c => c.HighOut);
             Close(cuts[0], cuts[1], face);
             Close(cuts[cuts.Count - 1], cuts[cuts.Count - 2], face);
+        }
+
+        /// <summary>
+        /// A place on a strake's outer face, this share of its width up from its foot: x along the ship, y out of the hull, z
+        /// across the board.
+        /// </summary>
+        public Frame On(int strake, float side, float past, float share)
+        {
+            // Toward the stem a strake's two edges end at different places: across it is from share to share, as it is drawn.
+            float along = Mathf.Max(0f, past - HullForm.Joint) / (HullForm.End(strake) - HullForm.Joint);
+            float high = past <= HullForm.Joint ? past : Mathf.Lerp(HullForm.Joint, HullForm.End(strake + 1), along);
+            Cut cut = At(strake, side, past, high, 0f);
+            return new Frame(Vector3.Lerp(cut.LowOut, cut.HighOut, share), cut.Along, cut.Out, Vector3.Cross(cut.Along, cut.Out).normalized);
         }
 
         /// <summary>The four edges of a board at one place along it, the ways out of the hull and up the board, and how far along it is.</summary>

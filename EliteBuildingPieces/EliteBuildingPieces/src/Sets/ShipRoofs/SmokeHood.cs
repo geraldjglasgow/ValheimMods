@@ -33,6 +33,11 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
             {
                 hull.Strake(i, side, from, middle - Half);
                 hull.Strake(i, side, middle + Half, to);
+                if (hull.Wood.Fastening == Fastening.Rivets)
+                {
+                    HullNails.Lay(hull, i, side, from, middle - Half);
+                    HullNails.Lay(hull, i, side, middle + Half, to);
+                }
             }
         }
 

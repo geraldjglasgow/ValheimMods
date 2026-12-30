@@ -52,5 +52,8 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
         public bool Split { get; }
 
         public Fastening Fastening { get; }
+
+        /// <summary>The rivets' metal: the wood's own, but dark iron where that is bloodgold, which would shine like lamps.</summary>
+        public Swatch Nail => Timber.Tier == Tier.Timberwood ? Metal.Iron.Swatch : Timber.Iron;
     }
 }
