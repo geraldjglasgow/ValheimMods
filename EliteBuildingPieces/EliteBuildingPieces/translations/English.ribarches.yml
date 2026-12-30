@@ -1,0 +1,13 @@
+# EliteBuildingPieces - English words: 31. Rib Arches (how to translate: see English.yml)
+ebp_ribarches_arch2m: "Rib arch 2 m reach"
+ebp_ribarches_arch2m_desc: "Half an arch of a giant's rib; two meet at the top and span 4 m. Stands on stone or the ground; a 26 degree roof from 2 m walls lies on it, the ridge at 3 m."
+ebp_ribarches_arch3m: "Rib arch 3 m reach"
+ebp_ribarches_arch3m_desc: "Half an arch of a giant's rib; two meet at the top and span 6 m. Stands on stone or the ground; a 26 degree roof from 2 m walls lies on it, the ridge at 3.5 m."
+ebp_ribarches_arch4m: "Rib arch 4 m reach"
+ebp_ribarches_arch4m_desc: "Half an arch of a giant's rib; two meet at the top and span 8 m. Stands on stone or the ground; a 26 degree roof from 2 m walls lies on it, the ridge at 4 m."
+ebp_ribarches_post: "Rib post"
+ebp_ribarches_post_desc: "A standing bone, 2 m. Holds an arch up or a spine where no arch stands; two stacked reach an 8 m hall's ridge."
+ebp_ribarches_spine: "Rib spine"
+ebp_ribarches_spine_desc: "2 m of backbone along the ridge, joining one arch to the next; it needs an arch or a post at each end."
+ebp_ribarches_jaw: "Jaw gateway"
+ebp_ribarches_jaw_desc: "A giant's jaw as a gateway, 4 m wide and 4 m high; walls can be built on its chin."
