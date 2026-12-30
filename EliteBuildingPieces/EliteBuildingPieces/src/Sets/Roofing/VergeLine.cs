@@ -11,8 +11,8 @@ namespace EliteBuildingPieces.Sets.Roofing
     public sealed class VergeLine
     {
         // The stem: straight so far past the ridge, then bent up to this steepness, then rolled up over so many degrees.
-        private const float Crossing = 0.26f, Bend = 0.5f, Steep = 76f, Roll = 520f, First = 0.215f, Last = 0.05f;
-        private const int Turns = 15;
+        private const float Crossing = 0.26f, Bend = 0.5f, Steep = 76f, Roll = 580f, First = 0.215f, Last = 0.032f;
+        private const int Turns = 16;
 
         private readonly RoofPitch pitch;
         private readonly Vector2 ridge;

@@ -43,8 +43,10 @@ namespace EliteBuildingPieces.Sets.Roofing
                 float share = Mathf.Lerp(left, right, way), x = Mathf.Lerp(-p.Back, p.Reach, way);
                 return new RoofPoint(new Vector3(x, u, lift + swell * share), new Vector3(0f, 0.1f, 1f), new Vector2(turn + x / Wide, v));
             });
-            RoofPoint[] foot = Line(row.Front, 0f, row.Eave ? 0.01f : 0.17f, 0.1f), bend = Line(row.Front + full, Swell, row.Eave ? 0.15f : 0.21f, 0.16f);
-            RoofPoint[] head = Line(row.Shown + full * 0.95f, 1f, 0.09f, 0.02f);
+            // The last sheet before a ridge sinks in under its timber.
+            bool last = p.Peak && row.Front > p.High - full;
+            RoofPoint[] foot = Line(row.Front, 0f, row.Eave ? 0.01f : 0.17f, 0.1f), bend = last ? Line(row.Front + full * 0.4f, Swell, 0.2f, 0.09f) : Line(row.Front + full, Swell, row.Eave ? 0.15f : 0.21f, 0.16f);
+            RoofPoint[] head = last ? Line(p.High + 0.1f, 1f, 0.05f, 0f) : Line(row.Shown + full * 0.95f, 1f, 0.09f, 0.02f);
             p.Strip(fringe, foot, bend);
             p.Strip(fringe, bend, head);
         }
@@ -60,9 +62,10 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         public override void Cap(RoofSpine spine)
         {
+            // Over an eave's short corner the sheets themselves meet, under the straw that hangs down from the hip above.
             if (spine.Level)
                 Ridge(spine);
-            else
+            else if (spine.Length > 1.6f)
                 Hip(spine);
         }
 
