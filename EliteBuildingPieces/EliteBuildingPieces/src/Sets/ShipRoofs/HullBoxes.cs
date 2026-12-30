@@ -39,7 +39,8 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
                 Extent(corners, x, y, z, out middle, out size);
                 if (size.x < Short)
                     continue;
-                hull.Shape.Collider(new Frame(middle, x, y, z), new Vector3(size.x, size.y, HullForm.Thick * 2f));
+                middle += z * (Vector3.Dot(Crown(hull, side, a, b, from, to) - middle, z) * 0.5f);
+                hull.Shape.Collider(new Frame(middle, x, y, z), size);
             }
         }
 
@@ -95,6 +96,15 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
             hull.Place(HullForm.Skin(b, from), side),
             hull.Place(HullForm.Skin(b, Mathf.Min(to, HullForm.End(b))), side),
         };
+
+        // The planking in the middle between the corners: it bulges past the flat box they make, which goes half the way with it.
+        private static Vector3 Crown(Hull hull, float side, int a, int b, float from, float to)
+        {
+            float low = (from + Mathf.Min(to, HullForm.End(a))) * 0.5f, high = (from + Mathf.Min(to, HullForm.End(b))) * 0.5f;
+            int middle = (a + b) / 2;
+            Vector3 at = middle > a ? HullForm.Skin(middle, (low + high) * 0.5f) : (HullForm.Skin(a, low) + HullForm.Skin(b, high)) * 0.5f;
+            return hull.Place(at, side);
+        }
 
         // The corners' full extent along x and y, the middle at the extent's middle in x and y and the mean in z.
         private static void Extent(Vector3[] corners, Vector3 x, Vector3 y, Vector3 z, out Vector3 middle, out Vector3 size)
