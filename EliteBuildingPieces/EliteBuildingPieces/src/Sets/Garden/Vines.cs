@@ -1,0 +1,69 @@
+using System;
+using EliteBuildingPieces.Kit;
+using UnityEngine;
+
+namespace EliteBuildingPieces.Sets.Garden
+{
+    /// <summary>
+    /// A flowering vine on timber: bare stems from the ground up, clumps of leaves that grow thicker the higher they climb, and
+    /// single flowers on top of them.
+    /// </summary>
+    internal static class Vines
+    {
+        // How far apart the clumps sit on a stem, and how far the lowest one is from the ground (a share of the climb).
+        private const float Step = 0.2f, Bare = 0.08f;
+
+        /// <summary>
+        /// One vine along a path, its leaves facing a way: they stand off its stem by as much as the spread, more so toward the top,
+        /// where they are also biggest.
+        /// </summary>
+        public static void Climb(Shape s, Vector3 way, float spread, float size, params Vector3[] path)
+        {
+            float length = 0f, run = 0f;
+            for (int i = 1; i < path.Length; i++)
+                length += Vector3.Distance(path[i - 1], path[i]);
+            for (int i = 1; i < path.Length; i++)
+            {
+                Vector3 along = path[i] - path[i - 1];
+                float stretch = along.magnitude;
+                Stem(s, path[i - 1], path[i], way);
+                Vector3 side = Vector3.Cross(way, along).normalized;
+                for (float at = s.Vary(0f, Step); at < stretch; at += Step * s.Vary(0.8f, 1.2f))
+                {
+                    float share = (run + at) / length;
+                    if (share < Bare)
+                        continue;
+                    Vector3 place = path[i - 1] + along * (at / stretch) + side * (s.Vary(-1f, 1f) * spread * (0.35f + 0.65f * share));
+                    Clump(s, place, way, size * (0.55f + 0.45f * share));
+                }
+                run += stretch;
+            }
+        }
+
+        /// <summary>A clump of leaves at a place, turned any way round and leaning a little.</summary>
+        public static void Clump(Shape s, Vector3 at, Vector3 way, float size)
+        {
+            Frame frame = Leafage.Facing(at + way * s.Vary(0f, 0.05f), way).TurnZ(s.Vary(0f, 360f)).TurnX(s.Vary(-16f, 16f)).TurnY(s.Vary(-16f, 16f));
+            Leafage.Card(s, Sprig.Clump, frame, size * s.Vary(0.88f, 1.12f), 0.05f);
+        }
+
+        /// <summary>So many flowers, each at a place asked for, some yellow and more white.</summary>
+        public static void Flowers(Shape s, int count, Func<(Vector3 At, Vector3 Out)> place)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                (Vector3 at, Vector3 way) = place();
+                Frame frame = Leafage.Facing(at, way).TurnZ(s.Vary(0f, 360f)).TurnX(s.Vary(-25f, 25f)).TurnY(s.Vary(-25f, 25f));
+                Leafage.Card(s, i % 3 == 0 ? Sprig.Yellow : Sprig.White, frame, s.Vary(0.85f, 1.15f), 0.03f);
+            }
+        }
+
+        // Bare stems from a to b, facing the way.
+        private static void Stem(Shape s, Vector3 a, Vector3 b, Vector3 way)
+        {
+            Vector3 along = (b - a).normalized, across = Vector3.Cross(way, along).normalized;
+            Frame frame = new Frame((a + b) * 0.5f, along, across, Vector3.Cross(along, across));
+            Leafage.Strip(s, Sprig.Stems, frame, new Vector2(Vector3.Distance(a, b) + 0.06f, s.Vary(0.13f, 0.18f)));
+        }
+    }
+}
