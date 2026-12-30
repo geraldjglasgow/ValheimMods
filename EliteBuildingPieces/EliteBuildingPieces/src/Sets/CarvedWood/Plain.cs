@@ -21,6 +21,9 @@ namespace EliteBuildingPieces.Sets.CarvedWood
         // The ground a log gives has its corners where the log has them.
         private const int LogSides = LogGround.Sides;
 
+        // A beam is this much thinner than a post on every side: laid on one, their faces would lie in one plane and flicker.
+        private const float Thinner = 0.004f;
+
         // The wood pole's own material (named as Wood Basics does, with the worn one of a damaged pole).
         private static readonly Look pole = Look.Of("wood_pole2", "woodpole2", "woodpole2_worn");
         private static readonly Swatch poled = new Swatch(pole, Rect.MinMaxRect(0f, 0f, 1f, 1f), false, 2f, 0.5f, true);
@@ -51,7 +54,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood
         public static Ground Pole(Shape s, Timber t)
         {
             float half = Long * 0.5f;
-            Ground ground = Timbered(s, t, Frame.Identity);
+            Ground ground = Timbered(s, t, Frame.Identity, Thick(t));
             s.Collider(Frame.Identity, t.Tier == Tier.Timberwood ? new Vector3(0.67f, Long, 0.66f) : new Vector3(0.4f, Long, 0.4f), true);
             s.Snap("top", 0f, half, 0f);
             s.Snap("bottom", 0f, -half, 0f);
@@ -64,9 +67,9 @@ namespace EliteBuildingPieces.Sets.CarvedWood
         /// </summary>
         public static Ground[] Beam(Shape s, Timber t)
         {
-            float half = Long * 0.5f, up = t.Tier == Tier.Darkwood ? 0.25f : 0f, thick = t.Round ? 0.5f : t.Tier == Tier.Timberwood ? 0.6f : 0.4f;
+            float half = Long * 0.5f, up = t.Tier == Tier.Darkwood ? 0.25f : 0f, wide = Thick(t) - Thinner * 2f, thick = t.Round ? 0.5f : t.Tier == Tier.Timberwood ? 0.6f : 0.4f;
             Frame middle = Frame.At(0f, up, 0f), along = middle.TurnZ(-90f), back = middle.TurnY(180f).TurnZ(-90f);
-            Ground round = Timbered(s, t, along);
+            Ground round = Timbered(s, t, along, wide);
             s.Collider(middle, new Vector3(Long, thick, thick), !t.Round);
             foreach (float x in new[] { half, -half })
             {
@@ -80,14 +83,13 @@ namespace EliteBuildingPieces.Sets.CarvedWood
                     s.Snap(t.Tier == Tier.Darkwood ? "end" : "edge", x, up, 0f);
                 }
             }
-            float deep = Thick(t) * -0.5f;
-            return t.Round ? new[] { round, Ground.Log(back, Long, Thick(t) * 0.5f) } : new[] { Ground.Face(along.Move(0f, 0f, deep)), Ground.Face(back.Move(0f, 0f, deep)) };
+            float deep = wide * -0.5f;
+            return t.Round ? new[] { round, Ground.Log(back, Long, wide * 0.5f) } : new[] { Ground.Face(along.Move(0f, 0f, deep)), Ground.Face(back.Move(0f, 0f, deep)) };
         }
 
         // A timber along the frame's y and the ground round it.
-        private static Ground Timbered(Shape s, Timber t, Frame at)
+        private static Ground Timbered(Shape s, Timber t, Frame at, float thick)
         {
-            float thick = Thick(t);
             if (t.Round)
             {
                 Log(s, t, at, Long, thick * 0.5f);

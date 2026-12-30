@@ -13,11 +13,17 @@ namespace EliteBuildingPieces.Sets.CarvedWood
     {
         private const float Sill = 0.17f, Field = 0.16f;
 
+        // The sills stop this much short of the panel's top and bottom, or they would lie in one plane with the ends of the posts
+        // beside it. Between the posts a tongue goes all the way, so no light comes through between two panels.
+        private const float Short = 0.0015f, Tongue = 1.2f;
+
         public static void Great(Shape s, Timber t)
         {
             Framing(s, t);
             if (t.Tier == Tier.Yggdrasil)
                 Studs(s);
+            if (!t.Round)
+                s.Box(Frame.Identity, new Vector3(Tongue, 2f, Field * 0.5f), Plain.Under(t));
             float room = 1f - Sill;
             s.Box(Frame.Identity, new Vector3(room * 2f + 0.04f, room * 2f + 0.04f, Field), Plain.Under(t));
             Ribbon ribbon = new Ribbon { Swatch = Plain.Relief(t), Wide = 0.13f, Proud = 0.036f, Slope = 0.026f, Sunk = 0.012f, Ramp = 0.07f };
@@ -56,7 +62,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood
                     Plain.Log(s, t, Frame.At(way * middle, 0f, 0f), 2f - Sill * 2f, Sill * 0.6f);
                     continue;
                 }
-                Joinery.Squared(s, Frame.Identity, Frame.At(0f, way * middle, 0f), new Vector3(2f - Joinery.Short * 2f, Sill, Joinery.FrameDeep), Woodwork.Heavy(t), 0, Woodwork.Edge(t));
+                Joinery.Squared(s, Frame.Identity, Frame.At(0f, way * (middle - Short * 0.5f), 0f), new Vector3(2f - Joinery.Short * 2f, Sill - Short, Joinery.FrameDeep), Woodwork.Heavy(t), 0, Woodwork.Edge(t));
                 Joinery.Squared(s, Frame.Identity, Frame.At(way * (middle - 0.002f), 0f, 0f), new Vector3(Sill, 2f - Sill * 2f + 0.02f, Joinery.FrameDeep - 0.02f), Woodwork.Heavy(t), 1, Woodwork.Edge(t));
             }
         }
