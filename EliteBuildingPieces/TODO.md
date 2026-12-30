@@ -19,9 +19,7 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
 
 **Grand halls**
 
-- [ ] **10. Columns and vaults** (M, set `Vaults`). In the three stones: round and square column (base, shafts of 1 and 2 m, capital), barrel vault and cross vault
-      over 4 x 4 m, a half vault for along a wall. Stone holds nothing sideways: weighed so that a vault stands on its walls or columns alone.
-- [ ] **11. Rib arches** (M, set `RibArches`). Giant ribs as hall supports: half arches of 2, 3 and 4 m reach that meet at the top (4 to 8 m wide), a rib post, a
+**11. Rib arches** (M, set `RibArches`). Giant ribs as hall supports: half arches of 2, 3 and 4 m reach that meet at the top (4 to 8 m wide), a rib post, a
       spine piece along the ridge, a jaw as a gateway. They carry a roof, cost bone fragments and look like the game's own giant bones.
 - [ ] **12. Saga stones** (M, set `SagaStones`). Wall blocks 2 x 2 and 1 x 2 m in the three stones with scenes cut into them: a ship, warriors, a hunt, a feast, and one for the
       fight with each of the eight bosses, a border of knotwork that runs on from block to block. A boss' block shows up in the hammer with its trophy, as its statue.
@@ -64,6 +62,8 @@ set's `features/<set>.md` ends with its own list; these first:
       and shoot out of it; the spire on a 45 degree ridge with and without posts below; low sun along the joints: any flicker?
 - [ ] Ship roofs: hull sections placed from inside aiming at the wall tops; the bow on the gable then stem and head, turned round for the other end;
       a hearth under the smoke opening, in rain; walk over the roof, the hood and the bow's deck; rivets and bands from 30 m in sun.
+- [ ] Vaults: base, shafts and capital snapped, a cross vault on four columns and a second beside it; stone walls with their inner face on the grid line, a barrel vault on them,
+      the end wall under its end; look up by torchlight for flicker; take out a column, then a wall; stone and wood floors over a vault, walked on and under.
 - [ ] A damaged 4 m wood pole, 4x2 wall and 4x4 floor look worn; a 4x4 marble floor held at one edge; 1 m beams snap.
 
 ## Left over
