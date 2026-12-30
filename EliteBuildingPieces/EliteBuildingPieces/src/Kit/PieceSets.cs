@@ -31,6 +31,12 @@ namespace EliteBuildingPieces.Kit
             Sets.Defences.DefencesSet.Set,
             Sets.Grounds.GroundsSet.Set,
             Sets.Town.TownSet.Set,
+            Sets.Diagonals.DiagonalsSet.Set,
+            Sets.Lines.LinesSet.Set,
+            Sets.Furniture.FurnitureSet.Set,
+            Sets.Garden.GardenSet.Set,
+            Sets.AnimalHouses.AnimalHousesSet.Set,
+            Sets.Sauna.SaunaSet.Set,
         };
 
         public static void Initialize(SyncedConfiguration synced)
