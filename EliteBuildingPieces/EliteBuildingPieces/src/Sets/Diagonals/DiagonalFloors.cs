@@ -14,9 +14,14 @@ namespace EliteBuildingPieces.Sets.Diagonals
         private const float Top = 0.081f, Thick = 0.1f, Past = 0.1f;
 
         /// <summary>The tile's two sides, and the cut.</summary>
-        private static readonly (Vector3 At, Vector3 Off)[] tile =
+        private static readonly (Vector3 At, Vector3 Off)[] tile = Sides(0f);
+
+        // For what lies in or under the boards: its sawn ends just inside theirs, not in one plane with them.
+        private static readonly (Vector3 At, Vector3 Off)[] inside = Sides(0.004f);
+
+        private static (Vector3 At, Vector3 Off)[] Sides(float in_) => new[]
         {
-            (new Vector3(1f, 0f, 0f), new Vector3(1f, 0f, 0f)), (new Vector3(0f, 0f, 1f), new Vector3(0f, 0f, 1f)), (Vector3.zero, new Vector3(-1f, 0f, -1f)),
+            (new Vector3(1f - in_, 0f, 0f), new Vector3(1f, 0f, 0f)), (new Vector3(0f, 0f, 1f - in_), new Vector3(0f, 0f, 1f)), (new Vector3(in_, 0f, in_), new Vector3(-1f, 0f, -1f)),
         };
 
         public static void Floor(Shape s, Timber t)
@@ -66,8 +71,9 @@ namespace EliteBuildingPieces.Sets.Diagonals
             for (int i = 0; i + 1 < joints.Length; i++)
             {
                 float wide = joints[i + 1] - joints[i], x = joints[i] + wide * 0.5f;
+                // The game's plain floors reach a centimetre over their tile: they lie over this one.
                 if (t.Tier == Tier.Wood)
-                    Plank(s, new Vector3(x, Top - Thick * 0.5f, 0f), new Vector3(wide, Thick, 2f + Past), false);
+                    Plank(s, new Vector3(x, Top - 0.002f - Thick * 0.5f, 0f), new Vector3(wide, Thick, 2f + Past), false);
                 else if (t.Round)
                     HalfLog(s, t, x, wide, 0.24f + s.Vary(-0.02f, 0.02f));
                 else
@@ -98,7 +104,7 @@ namespace EliteBuildingPieces.Sets.Diagonals
         {
             Hewn plank = Hewn.From("woodwall", "New/high/plank", Looks.Planks)
                 .Map(p => middle + (across ? new Vector3(p.z * size.x, p.x * size.y, p.y * size.z) : new Vector3(p.y * size.x, p.x * size.y, p.z * size.z)));
-            foreach ((Vector3 at, Vector3 off) in tile)
+            foreach ((Vector3 at, Vector3 off) in across ? inside : tile)
                 plank.Cut(at, off, Swatches.Plank);
             plank.Lay(s);
         }
@@ -107,12 +113,12 @@ namespace EliteBuildingPieces.Sets.Diagonals
         private static void HalfLog(Shape s, Timber t, float x, float wide, float deep)
         {
             const float flat = 0.05f, slice = 0.004f;
-            Vector3 cut = new Vector3(-1f, 0f, -1f), in_ = new Vector3(slice, 0f, slice);
+            Vector3 cut = new Vector3(-1f, 0f, -1f), out_ = new Vector3(slice, 0f, slice), in_ = out_ * 2f;
             Frame top = Frame.At(x, Top - flat * 0.5f, 0f).TurnX(90f), body = Frame.At(x, Top - flat - (deep - flat) * 0.5f + 0.004f, 0f).TurnX(90f);
             s.Add(Diagonal.Sawn(top, new Vector3(wide, 3f, flat), 0.014f, tile), top, t.Board);
             foreach (bool heart in new[] { false, true })
             {
-                Solid half = Diagonal.Sawn(body, new Vector3(wide, 3f, deep - flat), 0f, tile[0], tile[1], (heart ? Vector3.zero : in_, cut));
+                Solid half = Diagonal.Sawn(body, new Vector3(wide, 3f, deep - flat), 0f, inside[0], inside[1], (heart ? out_ : in_, cut));
                 if (heart)
                     half.Cut(Joinery.Into(body, in_ - body.Origin), Joinery.Into(body, cut * -1f));
                 foreach (float way in new[] { -1f, 1f })
@@ -137,7 +143,7 @@ namespace EliteBuildingPieces.Sets.Diagonals
             bool dvergr = t.Tier == Tier.Yggdrasil, pale = dvergr || t.Tier == Tier.Timberwood;
             float wide = dvergr || t.Tier == Tier.Darkwood ? 0.34f : t.Tier == Tier.Timberwood ? 0.2f : 0.23f;
             Frame at = Frame.At(0f, Top - Thick - 0.05f, z);
-            s.Add(Diagonal.Sawn(at, new Vector3(3f, 0.14f, wide), 0.025f, tile), at, pale ? t.Board : t.Frame, 0);
+            s.Add(Diagonal.Sawn(at, new Vector3(3f, 0.14f, wide), 0.025f, inside), at, pale ? t.Board : t.Frame, 0);
             if (dvergr || t.Tier == Tier.Finewood)
                 Key(s, t, z, dvergr);
             else if (t.Tier == Tier.Timberwood)
@@ -149,7 +155,7 @@ namespace EliteBuildingPieces.Sets.Diagonals
         {
             const float proud = 0.006f;
             Frame at = Frame.At(0f, Top + proud - 0.02f, z);
-            s.Add(Diagonal.Sawn(at, new Vector3(3f, 0.04f, dvergr ? 0.15f : 0.12f), 0f, tile), at, dvergr ? Dvergr.Metal : t.Frame, 0);
+            s.Add(Diagonal.Sawn(at, new Vector3(3f, 0.04f, dvergr ? 0.15f : 0.12f), 0f, inside), at, dvergr ? Dvergr.Metal : t.Frame, 0);
             if (!dvergr)
             {
                 Pegs(s, Joints(t), z, t.Board, 0.04f, proud);

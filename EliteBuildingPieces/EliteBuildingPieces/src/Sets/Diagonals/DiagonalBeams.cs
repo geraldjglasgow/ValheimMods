@@ -15,7 +15,7 @@ namespace EliteBuildingPieces.Sets.Diagonals
 
         public static void Beam(Shape s, Timber t)
         {
-            float thick = t.Tier == Tier.Timberwood ? 0.7f : t.Round ? 0.55f : Thick;
+            float thick = t.Tier == Tier.Timberwood ? 0.7f : t.Round ? 0.55f : t.Tier == Tier.Darkwood ? 0.416f : Thick;
             Length(s, t, new Vector3(-Half, 0f, 0f), new Vector3(Half, 0f, 0f));
             Ends(s, t, thick);
             s.Collider(Frame.Identity, new Vector3(Half * 2f, Mathf.Min(thick, 0.6f), Mathf.Min(thick, 0.6f)), true);
@@ -35,24 +35,18 @@ namespace EliteBuildingPieces.Sets.Diagonals
             else if (t.Tier == Tier.Timberwood)
                 s.Borrow("stave_beam_2m", "New/High", new Frame(a + hidden, new Vector3(0f, -1f, 0f), new Vector3(1f, 0f, 0f), new Vector3(0f, 0f, 1f)), new Vector3(1f, Half - 0.02f, 1f));
             else if (t.Tier == Tier.Finewood)
-                s.Add(Joints.Edged(new Vector3(Thick - 0.012f, Half * 2f - 0.4f, Thick - 0.012f), 0.075f), Frame.Between(a, b, new Vector3(0f, 0f, 1f)), t.Frame);
+                s.Add(Joints.Edged(new Vector3(Thick - 0.024f, Half * 2f - 0.4f, Thick - 0.024f), 0.075f), Frame.Between(a, b, new Vector3(0f, 0f, 1f)), t.Frame);
             else
                 Woodwork.Post(s, t, a + hidden, b - hidden, Thick, Thick);
         }
 
         private static void Ends(Shape s, Timber t, float thick)
         {
-            float half = thick * 0.5f;
-            if (!t.Round)
-            {
-                Diagonal.Posts(s, -half - 0.006f, half + 0.006f, half + 0.006f, Woodwork.Heavy(t), 0.02f);
-                return;
-            }
-            foreach (float way in new[] { -1f, 1f })
-            {
-                float radius = way < 0f ? 0.305f : 0.313f;
-                s.Log(new Vector3(way * Half, -0.285f, 0f), new Vector3(way * Half, 0.285f, 0f), radius, radius, t.Frame, 9);
-            }
+            float half = thick * 0.5f + 0.008f;
+            if (t.Round)
+                Diagonal.Logs(s, t, -0.285f, 0.285f, 0.017f);
+            else
+                Diagonal.Posts(s, -half, half, half, Woodwork.Heavy(t), 0.02f);
         }
     }
 }

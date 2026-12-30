@@ -18,16 +18,19 @@ namespace EliteBuildingPieces.Sets.Diagonals
 
         // ---- Floor ----
 
-        /// <summary>The game's 2 m floor block cut through, its new edge taken off like the others.</summary>
+        /// <summary>
+        /// The game's 2 m floor block cut through, its new edge taken off like the others. Grausten's is 2 cm wider than its tile:
+        /// this one is not, and a hair lower, so the whole tile beside it lies over it and not in one plane with it.
+        /// </summary>
         public static void Floor(Shape s, Mason m)
         {
             bool thin = Ashlar.Thin(m);
             float half = thin ? 0.25f : 0.5f, edge = thin ? 0.02f : 0.035f;
-            Hewn block = thin ? Hewn.From("Piece_grausten_floor_2x2", "new/high", m.Face.Look).Scale(1f, 1.25f, 1f) : Hewn.From("stone_floor_2x2", "new/high", Looks.StoneFloor);
+            Hewn block = thin ? Hewn.From("Piece_grausten_floor_2x2", "new/high", m.Face.Look).Scale(0.98f, 1.25f, 0.98f) : Hewn.From("stone_floor_2x2", "new/high", Looks.StoneFloor);
             Vector3 cut = new Vector3(-1f, 0f, -1f), in_ = new Vector3(edge, 0f, edge) * 0.7071f;
             foreach (float way in new[] { 1f, -1f })
                 block.Cut(in_ + new Vector3(0f, way * half, 0f), cut.normalized + new Vector3(0f, way, 0f), m.Face);
-            block.Cut(Vector3.zero, cut, m.Face).Lay(s);
+            block.Cut(Vector3.zero, cut, m.Face).Lay(s, Frame.At(0f, thin ? -0.002f : 0f, 0f));
             DiagonalFloors.Colliders(s, 0f, half * 2f, false);
             string side = thin ? " $hud_snappoint_edge" : "";
             foreach ((float x, float z) in new[] { (1f, 1f), (1f, -1f), (-1f, 1f) })
@@ -62,7 +65,7 @@ namespace EliteBuildingPieces.Sets.Diagonals
         private static void Bounds(Shape s, Mason m, float bottom, float top)
         {
             if (Ashlar.Thin(m))
-                Diagonal.Posts(s, bottom - Sunk, top - Sunk, 0.2f, m.Face, 0.022f);
+                Diagonal.Posts(s, bottom - Sunk * 2f, top - Sunk * 2f, 0.2f, m.Face, 0.022f);
             s.Collider(Frame.At(0f, (bottom + top) * 0.5f, 0f), new Vector3(Half * 2f, top - bottom, Ashlar.BoxDeep(m)));
             foreach (float x in new[] { Half, -Half })
             {

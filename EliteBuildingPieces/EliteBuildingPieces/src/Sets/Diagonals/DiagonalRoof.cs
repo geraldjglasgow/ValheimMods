@@ -12,7 +12,7 @@ namespace EliteBuildingPieces.Sets.Diagonals
     /// </summary>
     public static class DiagonalRoof
     {
-        private const float Solid = 0.2f, Out = 0.05f, EaveCap = 0.09f;
+        private const float Solid = 0.2f, Out = 0.05f, EaveCap = 0.09f, Hair = 0.004f;
         private const int Boxes = 6;
 
         public static void Lay(Shape s, RoofPitch pitch, RoofCover cover)
@@ -38,9 +38,12 @@ namespace EliteBuildingPieces.Sets.Diagonals
         {
             Vector3 foot = Sided(new Vector3(-1f, 0f, 1f), way), head = new Vector3(-1f, pitch.Rise, -1f);
             Vector3 down = Sided(new Vector3(0f, -pitch.Up, pitch.Over), way), slope = Sided(new Vector3(0f, pitch.Over, pitch.Up), way);
-            RoofSpine under = new RoofSpine(s, foot, head, normal, slope);
+            // Both lie half on the straight slope: a hair further down than its ends, and the right cap a hair higher than the left
+            // one, with which it meets at the head, or their faces would lie in one plane.
+            Vector3 lower = down * Hair, higher = normal * (way > 0f ? Hair : 0f);
+            RoofSpine under = new RoofSpine(s, foot + lower, head + lower, normal, slope);
             cover.Beam(under);
-            cover.Cap(new RoofSpine(s, foot + down * (cover.Lap(pitch.Length) + EaveCap), head, normal, slope));
+            cover.Cap(new RoofSpine(s, foot + down * (cover.Lap(pitch.Length) + EaveCap) + higher, head + lower + higher, normal, slope));
             s.Collider(under.Place(under.Length * 0.5f), new Vector3(0.3f, under.Length, 0.3f));
         }
 

@@ -11,8 +11,9 @@ namespace EliteBuildingPieces.Sets.Diagonals
     /// </summary>
     public static class DiagonalWalls
     {
-        // The boards end inside the posts. All of it stands a hair lower than the walls beside it: no two tops in one plane.
-        private const float End = Diagonal.Half - 0.02f, Sunk = 0.003f;
+        // The boards end inside the posts. They stand a hair lower than the walls beside them, the posts a hair higher: no two
+        // tops in one plane.
+        private const float End = Diagonal.Half - 0.02f, Sunk = 0.006f, Raised = 0.012f;
 
         /// <summary>2 m high, its middle at the origin.</summary>
         public static void Wall(Shape s, Timber t) => Panel(s, t, -1f, 1f);
@@ -25,9 +26,9 @@ namespace EliteBuildingPieces.Sets.Diagonals
             float low = bottom - Sunk, high = top - Sunk;
             Stretch.Wall(s, t, Frame.Identity, -End, End, low, high);
             if (t.Round)
-                Logs(s, t, low, high);
+                Diagonal.Logs(s, t, low + Raised, high + Raised);
             else
-                Diagonal.Posts(s, low, high, Thick(t), Woodwork.Heavy(t));
+                Diagonal.Posts(s, low + Raised, high + Raised, Thick(t), Woodwork.Heavy(t));
             Dressing(s, t, low, high);
             s.Collider(Frame.At(0f, (bottom + top) * 0.5f, 0f), new Vector3(Diagonal.Half * 2f, top - bottom, Stretch.Solid(t)), true);
             Diagonal.Corners(s, bottom, top);
@@ -35,16 +36,6 @@ namespace EliteBuildingPieces.Sets.Diagonals
 
         // Half as thick as its walls, and a little: the game's ashwood wall lies towards its back.
         private static float Thick(Timber t) => t.Tier == Tier.Ashwood || t.Tier == Tier.Yggdrasil ? 0.187f : t.Tier == Tier.Timberwood ? 0.15f : 0.165f;
-
-        // Upright logs, thick enough to take in the ends of the lying ones at any corner.
-        private static void Logs(Shape s, Timber t, float bottom, float top)
-        {
-            foreach (float way in new[] { -1f, 1f })
-            {
-                float radius = way < 0f ? 0.305f : 0.313f;
-                s.Log(new Vector3(way * Diagonal.Half, bottom, 0f), new Vector3(way * Diagonal.Half, top, 0f), radius, radius, t.Frame, 9);
-            }
-        }
 
         // The places and sizes of the battens, rails and bands are those of Stretch.Ties.
         private static void Dressing(Shape s, Timber t, float bottom, float top)
@@ -75,9 +66,9 @@ namespace EliteBuildingPieces.Sets.Diagonals
         // The dvergr's band goes on round the post: its plate and the lip along either edge.
         private static void Bands(Shape s, float y)
         {
-            Diagonal.Posts(s, y - 0.095f, y + 0.095f, 0.198f, Dvergr.Metal, 0f);
+            Diagonal.Posts(s, y - 0.099f, y + 0.099f, 0.198f, Dvergr.Metal, 0f);
             foreach (float way in new[] { 1f, -1f })
-                Diagonal.Posts(s, y + way * 0.095f - 0.025f, y + way * 0.095f + 0.025f, 0.22f, Dvergr.Metal, 0f);
+                Diagonal.Posts(s, y + way * 0.095f - 0.029f, y + way * 0.095f + 0.029f, 0.22f, Dvergr.Metal, 0f);
         }
 
         // The charred cross on the back of the game's ashwood wall.
