@@ -67,30 +67,24 @@ namespace EliteBuildingPieces.Sets.WoodBasics
         private static void Tile(Shape s, Timber t)
         {
             if (t.Tier == Tier.Wood)
-            {
-                s.Borrow("wood_floor", "New/_Combined Mesh [high]", Frame.At(0f, -52.55f, 1f), Vector3.one);
-                s.Collider(Frame.At(0f, 0.032f, 0f), new Vector3(2f, 0.13f, 2f), true);
-            }
+                Planked(s);
             else if (t.Tier == Tier.Ashwood)
-            {
                 AshFloor.Floor(s, t);
-            }
             else if (t.Tier == Tier.CoreWood)
-            {
                 LogFloors.Large(s);
-            }
             else if (t.Tier == Tier.Darkwood)
-            {
                 DarkwoodFloors.Floor(s, t);
-            }
             else if (t.Tier == Tier.Timberwood)
-            {
                 TimberFloors.Large(s);
-            }
             else
-            {
                 WoodFloors.Large(s, t);
-            }
+        }
+
+        // The game's wood floor, whose mesh lies far from its own origin.
+        private static void Planked(Shape s)
+        {
+            s.Borrow("wood_floor", "New/_Combined Mesh [high]", Frame.At(0f, -52.55f, 1f), Vector3.one);
+            s.Collider(Frame.At(0f, 0.032f, 0f), new Vector3(2f, 0.13f, 2f), true);
         }
     }
 }
