@@ -13,6 +13,9 @@ namespace EliteBuildingPieces.Sets.StaveChurch
     {
         // Rows are closer than on the great roofs; its sides are laid this wide by half and cut to the hips.
         private const float Closer = 0.8f, Wide = 2f / 3f;
+
+        // The hips reach this much deeper than they are thick, to the boards under the shingles: no light comes in beside them.
+        private const float Rooted = 0.09f;
         private static readonly float tile = RoofPitch.Low.Length;
 
         private readonly Shape shape;
@@ -56,7 +59,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
         private void Lining(RoofPlane side)
         {
             const float z = RoofDeck.Top;
-            side.Face(timber.Board, new Vector3(0f, 0f, 1f), new Vector3(0f, 1f, 0f), new Vector3(-side.Half, side.Low, z), new Vector3(side.Half, side.Low, z), new Vector3(side.Half, side.High, z), new Vector3(-side.Half, side.High, z));
+            side.Face(timber.Tier == Tier.Darkwood ? timber.Frame : timber.Board, new Vector3(0f, 0f, 1f), new Vector3(0f, 1f, 0f), new Vector3(-side.Half, side.Low, z), new Vector3(side.Half, side.Low, z), new Vector3(side.Half, side.High, z), new Vector3(-side.Half, side.High, z));
         }
 
         /// <summary>The four timbers over the hips of a stage, this thick, from their foot a little past the covering's.</summary>
@@ -65,8 +68,8 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             Vector2 way = (head - foot).normalized, low = foot - way * past;
             for (int i = 0; i < 4; i++)
             {
-                Vector3 a = Quarter(new Vector3(low.x, low.y, low.x), i), b = Quarter(new Vector3(head.x, head.y, head.x), i);
-                shape.Beam(a, b, thick, thick, cover.Verge, thick * 0.2f, Quarter(new Vector3(1f, 0f, -1f), i));
+                Vector3 in_ = Quarter(new Vector3(-0.5f, 0f, -0.5f), i) * Rooted, a = Quarter(new Vector3(low.x, low.y, low.x), i) + in_, b = Quarter(new Vector3(head.x, head.y, head.x), i) + in_;
+                shape.Beam(a, b, thick + Rooted, thick, cover.Verge, thick * 0.2f, Quarter(new Vector3(1f, 0f, -1f), i));
             }
         }
 
