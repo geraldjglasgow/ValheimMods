@@ -10,50 +10,87 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
     public static class ShipShapes
     {
         // How far past the gable the pivots lie: the hall's own sections end there, the bow begins there.
-        private const float Hall = -1f, Bow = 1f, Stem = 3f;
+        private const float Hall = -1f, Bow = 1f, End = 3f;
+
+        // The line of the hull a stringer runs along inside, and where the hall's sections begin.
+        private const int Inner = 3;
+        private const float Back = -2f;
 
         /// <summary>Two metres of the hull over the hall.</summary>
         public static void Middle(Shape s, Timber t)
         {
             Hull hull = new Hull(s, new HullWood(t), Hall);
-            hull.Strakes(-2f, 0f);
-            Snaps(s, hull, -2f, 0f);
+            hull.Strakes(Back, 0f);
+            Framed(hull);
         }
 
         /// <summary>The same with an opening on either side of the keel for the smoke, under a hood.</summary>
-        public static void Smoke(Shape s, Timber t) => Middle(s, t);
+        public static void Smoke(Shape s, Timber t)
+        {
+            Hull hull = new Hull(s, new HullWood(t), Hall);
+            foreach (float side in new[] { 1f, -1f })
+            {
+                for (int i = 0; i < SmokeHood.First; i++)
+                    hull.Joined(i, side, Back, 0f);
+                SmokeHood.Strakes(hull, side, Back, 0f);
+            }
+            Framed(hull);
+            SmokeHood.Lay(hull);
+        }
+
+        private static void Framed(Hull hull)
+        {
+            HullFrame frame = new HullFrame(hull);
+            frame.Keel(Back, 0f);
+            frame.Gunwale(Back, 0f);
+            frame.Stringer(Inner, Back, 0f);
+            frame.Rib(-1.5f);
+            frame.Rib(-0.5f);
+            frame.Thwart(-1f);
+            Snaps(hull, Back, 0f);
+        }
 
         /// <summary>The first two metres past the gable, drawing in, with the deck that closes them from below.</summary>
         public static void Narrowing(Shape s, Timber t)
         {
             Hull hull = new Hull(s, new HullWood(t), Bow);
             hull.Strakes(0f, HullForm.Joint);
-            Snaps(s, hull, 0f, HullForm.Joint);
+            HullFrame frame = new HullFrame(hull);
+            frame.Keel(0f, HullForm.Joint);
+            frame.Gunwale(0f, HullForm.Joint);
+            frame.Stringer(Inner, 0f, HullForm.Joint);
+            frame.Rib(0.5f);
+            frame.Rib(1.5f);
+            BowDeck.Beam(hull);
+            BowDeck.Boards(hull, 0.16f, HullForm.Joint);
+            Snaps(hull, 0f, HullForm.Joint);
         }
 
         /// <summary>The end of the ship: the strakes run into the stem, which rises to a neck for a head.</summary>
         public static void StemEnd(Shape s, Timber t)
         {
-            Hull hull = new Hull(s, new HullWood(t), Stem);
+            Hull hull = new Hull(s, new HullWood(t), End);
             hull.Strakes(HullForm.Joint, float.MaxValue);
-            Snaps(s, hull, HullForm.Joint);
-        }
-
-        /// <summary>A plain curl to end the stem in, on the block the beast heads stand on.</summary>
-        public static void Curl(Shape s, Timber t)
-        {
-            s.Snap("attach", 0f, 0f, 0f);
+            HullFrame frame = new HullFrame(hull);
+            frame.Keel(HullForm.Joint, HullForm.End(HullForm.Strakes) + 0.05f);
+            frame.Gunwale(HullForm.Joint, HullForm.End(0));
+            frame.Stringer(Inner, HullForm.Joint, HullForm.End(Inner) - 0.55f);
+            frame.Rib(2.5f);
+            frame.Stem();
+            BowDeck.Boards(hull, HullForm.Joint, HullForm.End(0));
+            Snaps(hull, HullForm.Joint);
+            s.Snap("top $hud_snappoint_center", 0f, HullFrame.Neck.y, HullFrame.Neck.z - End);
         }
 
         // At each end the feet on the walls (or where the bow's gunwales are by then) and the keel.
-        private static void Snaps(Shape s, Hull hull, params float[] ends)
+        private static void Snaps(Hull hull, params float[] ends)
         {
             foreach (float past in ends)
             {
                 Vector3 foot = past <= 0f ? new Vector3(HullForm.Wall, 0f, past) : HullForm.At(0, past), keel = HullForm.At(HullForm.Strakes, past);
                 foreach (float side in new[] { 1f, -1f })
-                    s.Snap("bottom", foot.x * side, foot.y, foot.z - hull.Start);
-                s.Snap("top", 0f, keel.y, keel.z - hull.Start);
+                    hull.Shape.Snap("bottom", foot.x * side, foot.y, foot.z - hull.Start);
+                hull.Shape.Snap("top", 0f, keel.y, keel.z - hull.Start);
             }
         }
     }

@@ -40,8 +40,24 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
             foreach (float side in new[] { 1f, -1f })
             {
                 for (int i = 0; i < HullForm.Strakes; i++)
-                    Strake(i, side, from, to);
+                    Joined(i, side, from, to);
             }
+        }
+
+        /// <summary>
+        /// One strake, over the hall now and then of two boards that meet on a rib (split logs always, their bark repeats): so
+        /// the joints every 2 m, where one piece ends, are not the only ones.
+        /// </summary>
+        public void Joined(int strake, float side, float from, float to)
+        {
+            float rib = from + (Shape.Random.Next(2) == 0 ? 0.5f : 1.5f);
+            if (to > 0f || (!Wood.Split && Shape.Random.Next(5) < 2))
+            {
+                Strake(strake, side, from, to);
+                return;
+            }
+            Strake(strake, side, from, rib);
+            Strake(strake, side, rib, to);
         }
 
         /// <summary>One strake on one side, both ends closed.</summary>
@@ -49,9 +65,8 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
         {
             List<Cut> cuts = Cuts(strake, side, from, to);
             (float Across, float Out)[] face = Wood.Split ? split : flat;
-            Swatch outside = Wood.Split ? Wood.Timber.Frame : Wood.Strake;
-            Strip(cuts, outside, 1f, face.Select(f => (System.Func<Cut, Vector3>)(c => Vector3.LerpUnclamped(c.LowOut, c.HighOut, f.Across) + c.Out * f.Out)).ToArray());
-            Strip(cuts, Wood.Inside, -1f, c => c.LowIn, c => c.HighIn);
+            Strip(cuts, Wood.Outside, 1f, face.Select(f => (System.Func<Cut, Vector3>)(c => Vector3.LerpUnclamped(c.LowOut, c.HighOut, f.Across) + c.Out * f.Out)).ToArray());
+            Strip(cuts, Wood.Strake, -1f, c => c.LowIn, c => c.HighIn);
             Strip(cuts, Wood.Strake, 0f, c => c.LowIn, c => face.Length > 2 ? c.LowOut - c.Out * 0.03f : c.LowOut);
             Strip(cuts, Wood.Strake, 2f, c => c.HighIn, c => c.HighOut);
             Close(cuts[0], cuts[1], face);
@@ -143,7 +158,8 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
             Swatch end = Wood.Strake.End;
             Vector2 size = new Vector2(Vector3.Distance(cut.LowOut, cut.HighOut), 0.2f);
             Vector3 way = Vector3.Dot(cut.LowOut - next.LowOut, cut.Along) < 0f ? cut.Along * -1f : cut.Along;
-            Shape.Part(end.Look).Polygon(corners, corners.ConvertAll(c => end.At(Vector3.Dot(c - cut.LowIn, cut.Up), Vector3.Dot(c - cut.LowIn, cut.Out), size, Vector2.zero)), way);
+            // Set back a little: where two pieces meet, neither's sawn end shows as a pale line.
+            Shape.Part(end.Look).Polygon(corners.ConvertAll(c => c - way * 0.004f), corners.ConvertAll(c => end.At(Vector3.Dot(c - cut.LowIn, cut.Up), Vector3.Dot(c - cut.LowIn, cut.Out), size, Vector2.zero)), way);
         }
     }
 }

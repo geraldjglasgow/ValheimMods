@@ -1,5 +1,6 @@
 using EliteBuildingPieces.Kit;
 using EliteBuildingPieces.Sets.CarvedWood;
+using UnityEngine;
 
 namespace EliteBuildingPieces.Sets.ShipRoofs
 {
@@ -22,12 +23,15 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
     /// </summary>
     public sealed class HullWood
     {
+        // The log's bark without the pale rims its picture has at both ends: a strake of the bow is as long as the whole of it.
+        private static readonly Swatch bark = new Swatch(Looks.Log, Rect.MinMaxRect(0.012f, 0.05f, 0.565f, 0.87f), true, 2f, 1.7f);
+
         public HullWood(Timber timber)
         {
             Timber = timber;
             bool dark = timber.Tier == Tier.Darkwood;
             Strake = dark ? timber.Frame : timber.Board;
-            Inside = Strake;
+            Outside = timber.Round ? bark : Strake;
             Beam = dark ? timber.Board : Plain.Under(timber);
             if (timber.Tier == Tier.Timberwood || timber.Tier == Tier.Yggdrasil)
                 Beam = Plain.Relief(timber);
@@ -37,9 +41,9 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
 
         public Timber Timber { get; }
 
-        /// <summary>The strakes' outer face (the bark of split ones is <see cref="Timber.Frame"/>) and their inner one.</summary>
+        /// <summary>The strakes, and their outer face (bark on split logs).</summary>
         public Swatch Strake { get; }
-        public Swatch Inside { get; }
+        public Swatch Outside { get; }
 
         /// <summary>Ribs, beams, keel, stem and gunwale.</summary>
         public Swatch Beam { get; }

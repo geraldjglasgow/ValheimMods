@@ -14,7 +14,7 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
                 .Concat(Shaped.Wood("ShipHullSmoke", "wood_roof", "ebp_shiproofs_smoke", 10, ShipShapes.Smoke, Tier.Woods))
                 .Concat(Shaped.Wood("ShipBow", "wood_roof", "ebp_shiproofs_bow", 10, ShipShapes.Narrowing, Tier.Woods))
                 .Concat(Shaped.Wood("ShipStem", "wood_roof", "ebp_shiproofs_stem", 8, ShipShapes.StemEnd, Tier.Woods))
-                .Concat(Shaped.Wood("StemCurl", "wood_dragon1", "ebp_shiproofs_curl", 4, ShipShapes.Curl, Tier.Woods))
+                .Concat(Shaped.Wood("StemCurl", "wood_dragon1", "ebp_shiproofs_curl", 4, StemCurl.Carve, Tier.Woods))
                 .ToArray());
     }
 }
