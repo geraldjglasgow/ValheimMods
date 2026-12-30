@@ -11,7 +11,7 @@ namespace EliteBuildingPieces.Sets.Garden
     internal static class Vines
     {
         // How far apart the clumps sit on a stem, and how far the lowest one is from the ground (a share of the climb).
-        private const float Step = 0.2f, Bare = 0.08f;
+        private const float Step = 0.16f, Bare = 0.08f;
 
         /// <summary>
         /// One vine along a path, its leaves facing a way: they stand off its stem by as much as the spread, more so toward the top,
@@ -43,8 +43,8 @@ namespace EliteBuildingPieces.Sets.Garden
         /// <summary>A clump of leaves at a place, turned any way round and leaning a little.</summary>
         public static void Clump(Shape s, Vector3 at, Vector3 way, float size)
         {
-            Frame frame = Leafage.Facing(at + way * s.Vary(0f, 0.05f), way).TurnZ(s.Vary(0f, 360f)).TurnX(s.Vary(-16f, 16f)).TurnY(s.Vary(-16f, 16f));
-            Leafage.Card(s, Sprig.Clump, frame, size * s.Vary(0.88f, 1.12f), 0.05f);
+            Frame frame = Leafage.Facing(at + way * s.Vary(0f, 0.05f), way).TurnZ(s.Vary(0f, 360f)).TurnX(s.Vary(-22f, 22f)).TurnY(s.Vary(-22f, 22f));
+            Leafage.Card(s, Sprig.Clump, frame, size * s.Vary(0.72f, 1.22f), 0.05f);
         }
 
         /// <summary>So many flowers, each at a place asked for, some yellow and more white.</summary>

@@ -20,7 +20,7 @@ namespace EliteBuildingPieces.Sets.Garden
         // The rows: how far in from the side line, how high, and how far the leaves there look up.
         private static readonly (float In, float Y, float Up)[] rows =
         {
-            (0.03f, 0.16f, -0.1f), (0f, 0.48f, 0f), (0f, 0.8f, 0f), (0f, 1.12f, 0f), (0f, 1.44f, 0.05f), (0.05f, 1.74f, 0.55f), (0.2f, 1.92f, 2.5f),
+            (0.01f, 0.1f, 0f), (0.03f, 0.27f, -0.1f), (0f, 0.52f, 0f), (0f, 0.8f, 0f), (0f, 1.12f, 0f), (0f, 1.44f, 0.05f), (0.05f, 1.74f, 0.55f), (0.2f, 1.92f, 2.5f),
         };
 
         private static readonly Leafage.Growth sides = new Leafage.Growth(0.3f, 1f, 20f, 0.09f);
@@ -82,6 +82,8 @@ namespace EliteBuildingPieces.Sets.Garden
             {
                 core.Cut(new Vector3(0f, CoreHigh, 0f), new Vector3(0f, 1f, z * 0.12f));
                 core.Cut(new Vector3(0f, CoreHigh - 0.16f, z * CoreHalf), new Vector3(0f, 1f, z * 1.3f));
+                // Narrower at the foot, so that no dark edge shows under the lowest leaves.
+                core.Cut(new Vector3(0f, 0.4f, z * CoreHalf), new Vector3(0f, -0.35f, z));
             }
             cut?.Invoke(core);
             s.Add(core, at, Shade);

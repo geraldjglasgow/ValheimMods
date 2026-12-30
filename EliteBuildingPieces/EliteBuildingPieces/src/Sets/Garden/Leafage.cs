@@ -13,6 +13,9 @@ namespace EliteBuildingPieces.Sets.Garden
         // How much a card's edge is shaded as turned away from its middle, and every leaf as turned up to the sky.
         private const float Round = 0.55f, Sky = 0.3f;
 
+        // How high the corners of an eight-sided card lie, in order round it (and, two further on, how far across).
+        private static readonly float[] eight = { -1f, -0.42f, 0.42f, 1f, 1f, 0.42f, -0.42f, -1f };
+
         /// <summary>How the clumps of a row lie: how far apart, how big, how much they lean, how deep some sink in.</summary>
         public readonly struct Growth
         {
@@ -47,14 +50,15 @@ namespace EliteBuildingPieces.Sets.Garden
             Vector2 half = sprig.Size * (scale * 0.5f);
             Vector3 up = new Vector3(0f, Sky, 0f);
             int middle = part.Vertex(at.Point(new Vector3(0f, 0f, cup * scale)), at.Z + up, sprig.At(0.5f, 0.5f));
-            for (int i = 0; i < 4; i++)
+            int rim = sprig.Rounded ? 8 : 4;
+            for (int i = 0; i < rim; i++)
             {
-                float x = i == 1 || i == 2 ? 1f : -1f, y = i >= 2 ? 1f : -1f;
+                (float x, float y) = sprig.Rounded ? (eight[(i + 2) % 8], eight[i]) : (i == 1 || i == 2 ? 1f : -1f, i >= 2 ? 1f : -1f);
                 Vector3 shaded = at.Z + (at.X * x + at.Y * y) * Round + up;
                 part.Vertex(at.Point(new Vector3(x * half.x, y * half.y, 0f)), shaded, sprig.At(x * 0.5f + 0.5f, y * 0.5f + 0.5f));
             }
-            for (int i = 0; i < 4; i++)
-                part.Triangle(middle, middle + 1 + i, middle + 1 + (i + 1) % 4);
+            for (int i = 0; i < rim; i++)
+                part.Triangle(middle, middle + 1 + i, middle + 1 + (i + 1) % rim);
         }
 
         /// <summary>One flat picture of a size of its own, its length along the frame's x, facing z.</summary>

@@ -32,8 +32,11 @@ namespace EliteBuildingPieces.Sets.Garden
                 foreach (float z in new[] { -1f, 1f })
                     s.Snap("top", side * 2f, Under + BeamHigh, z);
             }
-            foreach (float z in new[] { -0.75f, -0.25f, 0.25f, 0.75f })
-                Rafter(s, t, z + s.Vary(-0.03f, 0.03f));
+            foreach (float z in new[] { -0.67f, 0f, 0.67f })
+            {
+                Rafter(s, t, z);
+                Draped(s, z);
+            }
             s.Collider(Frame.At(0f, Under + 0.24f, 0f), new Vector3(4.3f, 0.4f, 2f), true);
             Overgrown(s);
         }
@@ -56,21 +59,37 @@ namespace EliteBuildingPieces.Sets.Garden
             s.Add(rafter, Frame.Between(a, b, up), t.Frame);
         }
 
+        // The roof of leaves: between and over the rafters, thicker toward the sides, with gaps the sun comes through.
         private static void Overgrown(Shape s)
         {
-            for (int row = 0; row < 5; row++)
+            for (int row = 0; row < 6; row++)
             {
-                Leafage.Row(s, Sprig.Clump, new Leafage.Growth(0.46f, 0.86f, 11f, 0.05f), 4.2f, t =>
-                    (new Vector3(Mathf.Lerp(-2.1f, 2.1f, t), Top + s.Vary(0.02f, 0.12f), -0.8f + row * 0.4f + s.Vary(-0.1f, 0.1f)), up));
+                float z = -0.85f + row * 0.34f, y = Top + (row % 2 == 0 ? 0.05f : -0.09f);
+                Leafage.Row(s, Sprig.Clump, new Leafage.Growth(0.5f, 0.8f, 20f, 0.08f), 4.3f, t =>
+                    (new Vector3(Mathf.Lerp(-2.15f, 2.15f, t), y + s.Vary(-0.04f, 0.09f), z + s.Vary(-0.1f, 0.1f)), up));
             }
             foreach (float side in new[] { -1f, 1f })
             {
                 Hanging(s, side);
                 Post(s, side);
             }
-            Vines.Flowers(s, 16, () => (new Vector3(s.Vary(-1.9f, 1.9f), Under + s.Vary(0.02f, 0.14f), s.Vary(-0.95f, 0.95f)), new Vector3(s.Vary(-0.5f, 0.5f), -0.4f, -1f)));
         }
 
+        // Leaves let down over a rafter's two sides, with a flower here and there.
+        private static void Draped(Shape s, float z)
+        {
+            foreach (float way in new[] { -1f, 1f })
+            {
+                Vector3 outward = new Vector3(0f, 0.15f, way);
+                for (int i = 0; i < 6; i++)
+                {
+                    Vector3 at = new Vector3(-1.75f + i * 0.7f + s.Vary(-0.3f, 0.3f), Under + s.Vary(0.1f, 0.24f), z + way * 0.075f);
+                    Vines.Clump(s, at, outward, s.Vary(0.42f, 0.62f));
+                    if (s.Random.Next(3) == 0)
+                        Vines.Flowers(s, 1, () => (at + new Vector3(s.Vary(-0.12f, 0.12f), s.Vary(-0.14f, 0.02f), way * 0.07f), outward));
+                }
+            }
+        }
         // What hangs over the side beams, out and in, with its flowers.
         private static void Hanging(Shape s, float side)
         {

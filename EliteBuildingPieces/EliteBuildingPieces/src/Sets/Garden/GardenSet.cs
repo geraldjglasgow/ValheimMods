@@ -12,11 +12,12 @@ namespace EliteBuildingPieces.Sets.Garden
     /// </summary>
     public static class GardenSet
     {
-        // Living, so rain does not wear it. (Before Set, which uses it.)
+        // (Before Set, which uses it.)
         private static readonly Action<GameObject> Planted = hedge =>
         {
             Calm.Leaves(hedge);
-            hedge.GetComponent<WearNTear>().m_noRoofWear = false;
+            // An axe goes through it as through any wood of the game; the rest is the vine's.
+            hedge.GetComponent<WearNTear>().m_damages.m_chop = HitData.DamageModifier.Weak;
         };
 
         // On the point aimed at, as the game's stone floor lies.
@@ -27,7 +28,7 @@ namespace EliteBuildingPieces.Sets.Garden
 
         private static IEnumerable<PieceDef> All() => new[]
             {
-                Hedge("EBP_HedgeStraight", "hedge", Hedges.Straight, 2, "stake_wall"),
+                Hedge("EBP_HedgeStraight", "hedge", Hedges.Straight, 2, "wood_gate"),
                 Hedge("EBP_HedgeCorner", "hedge_corner", Hedges.Corner, 2),
                 Hedge("EBP_HedgeEnd", "hedge_end", Hedges.End, 1),
                 Hedge("EBP_HedgeArch", "hedge_arch", HedgeArch.Arch, 4),
@@ -42,11 +43,13 @@ namespace EliteBuildingPieces.Sets.Garden
                     piece.Station = PieceDef.Workbench;
             }));
 
-        // As strong as the game's wood wall and holding like it.
+        // Set like the game's fence (its foot where one aims on the ground, spared by rain), as strong as its wood wall since it
+        // stands in for one; hurt, burnt and rustling as its green vine, so a blow knocks leaves off it.
         private static PieceDef Hedge(string prefab, string word, Action<Shape> build, int each, string after = null) =>
-            new PieceDef(prefab, "woodwall", "ebp_garden_" + word, build)
+            new PieceDef(prefab, "wood_fence", "ebp_garden_" + word, build)
             {
-                Cost = new[] { ("Wood", each), ("BeechSeeds", each) }, After = after, Dress = Planted,
+                Cost = new[] { ("Wood", each), ("BeechSeeds", each) }, Category = Piece.PieceCategory.BuildingWorkbench, After = after,
+                Health = 400f, Traits = "VineGreen", Dress = Planted,
             };
 
         // Timber with a vine on it, in every wood: copies of the game's fence, which rain spares.
