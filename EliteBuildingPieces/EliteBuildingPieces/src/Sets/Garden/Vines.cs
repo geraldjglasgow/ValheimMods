@@ -23,24 +23,27 @@ namespace EliteBuildingPieces.Sets.Garden
                 length += Vector3.Distance(path[i - 1], path[i]);
             for (int i = 1; i < path.Length; i++)
             {
-                Vector3 along = path[i] - path[i - 1];
+                Vector3 from = path[i - 1], along = path[i] - from;
                 float stretch = along.magnitude;
-                // Each a little before the last, so that where they cross at a bend no two lie in one plane.
-                Vector3 before = way * (0.004f * i);
-                Stem(s, path[i - 1] + before, path[i] + before, way);
-                Vector3 side = Vector3.Cross(way, along).normalized;
+                // Each stem a little before the last, so that where they cross at a bend no two lie in one plane.
+                Stem(s, from + way * (0.004f * i), path[i] + way * (0.004f * i), way);
                 for (float at = s.Vary(0f, Step); at < stretch; at += Step * s.Vary(0.8f, 1.2f))
                 {
                     float share = (run + at) / length;
-                    if (share < Bare)
-                        continue;
-                    Vector3 place = path[i - 1] + along * (at / stretch) + side * (s.Vary(-1f, 1f) * spread * (0.35f + 0.65f * share));
-                    Clump(s, place, way, size * (0.55f + 0.45f * share));
-                    if (s.Vary(0f, 1f) < blooming)
-                        Flower(s, place + way * (0.03f + size * 0.12f) + side * s.Vary(-0.1f, 0.1f), way + new Vector3(0f, 0.3f, 0f));
+                    if (share >= Bare)
+                        Leaf(s, from + along * (at / stretch), way, Vector3.Cross(way, along).normalized, spread * (0.35f + 0.65f * share), size * (0.55f + 0.45f * share), blooming);
                 }
                 run += stretch;
             }
+        }
+
+        // A clump somewhere beside its place on the stem, perhaps with a flower.
+        private static void Leaf(Shape s, Vector3 stem, Vector3 way, Vector3 side, float spread, float size, float blooming)
+        {
+            Vector3 at = stem + side * (s.Vary(-1f, 1f) * spread);
+            Clump(s, at, way, size);
+            if (s.Vary(0f, 1f) < blooming)
+                Flower(s, at + way * (0.03f + size * 0.12f) + side * s.Vary(-0.1f, 0.1f), way + new Vector3(0f, 0.3f, 0f));
         }
 
         /// <summary>A clump of leaves at a place, turned any way round and leaning a little.</summary>

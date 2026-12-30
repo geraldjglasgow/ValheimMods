@@ -59,7 +59,7 @@ namespace EliteBuildingPieces.Sets.Garden
             s.Add(rafter, Frame.Between(a, b, up), t.Frame);
         }
 
-        // The roof of leaves: between and over the rafters, thicker toward the sides, with gaps the sun comes through.
+        // The roof of leaves: between and over the rafters, with gaps the sun comes through.
         private static void Overgrown(Shape s)
         {
             for (int row = 0; row < 6; row++)
