@@ -9,7 +9,10 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
     /// </summary>
     public static class BowDeck
     {
-        private const float Board = 0.29f, Thick = 0.08f, Uneven = 0.007f;
+        private const float Board = 0.29f, Thick = 0.08f;
+
+        // Every other board lies higher, and each a little as it will: two neighbours never in one plane.
+        private const float Step = 0.005f, Uneven = 0.003f;
 
         // How far its boards end inside the hull's lowest line, within the gunwales, and how far over their feet they lie.
         private const float Inside = 0.2f, Over = 0.03f;
@@ -23,14 +26,14 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
         {
             int count = Mathf.RoundToInt((to - from) / Board);
             for (int i = 0; i < count; i++)
-                Lay(hull, Mathf.Lerp(from, to, (float)i / count), Mathf.Lerp(from, to, (i + 1f) / count));
+                Lay(hull, Mathf.Lerp(from, to, (float)i / count), Mathf.Lerp(from, to, (i + 1f) / count), i % 2 * Step + hull.Shape.Vary(0f, Uneven));
         }
 
         // A board across the ship, its ends sawn along the gunwales, its underside following their rise.
-        private static void Lay(Hull hull, float from, float to)
+        private static void Lay(Hull hull, float from, float to, float high)
         {
             Vector3 a = End(from), b = End(to), way = (b - a).normalized;
-            Vector3 middle = new Vector3(0f, (a.y + b.y) * 0.5f + Thick * 0.5f + hull.Shape.Vary(0f, Uneven), (from + to) * 0.5f - hull.Start);
+            Vector3 middle = new Vector3(0f, (a.y + b.y) * 0.5f + Thick * 0.5f + high, (from + to) * 0.5f - hull.Start);
             Vector3 along = new Vector3(0f, b.y - a.y, b.z - a.z).normalized, right = new Vector3(1f, 0f, 0f);
             Frame at = new Frame(middle, right, Vector3.Cross(along, right), along);
             Solid board = Solid.Box(new Vector3(a.x * 2f, Thick, Vector3.Distance(new Vector3(0f, a.y, a.z), new Vector3(0f, b.y, b.z))));

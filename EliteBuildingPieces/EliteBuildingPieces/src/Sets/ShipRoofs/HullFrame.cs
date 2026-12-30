@@ -93,7 +93,7 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
                     Vector3 at = HullForm.At(0, past), way = HullForm.Along(0, past), over = HullForm.Up(0, past), out_ = Vector3.Cross(up, way).normalized;
                     at.y = Mathf.Max(0f, at.y - 0.02f);
                     sill.Add(new Station(hull.Place(at - out_ * 0.12f + up * 0.09f, side), Mirror(out_, side), up, 0.36f, 0.18f));
-                    rail.Add(new Station(hull.Place(at + out_ * 0.17f + over * 0.1f, side), Mirror(out_, side), Mirror(over, side), 0.1f, 0.17f));
+                    rail.Add(new Station(hull.Place(at + out_ * (Hull.Lap(0, past) + HullForm.Thick + 0.03f) + over * 0.1f, side), Mirror(out_, side), Mirror(over, side), 0.1f, 0.17f));
                 }
                 if (to >= HullForm.End(0))
                     Into(rail);
@@ -130,17 +130,19 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
         /// <summary>A thwart from gunwale to gunwale, with a knee up either side.</summary>
         public void Thwart(float past)
         {
-            const float wide = 0.3f, high = 0.2f, reach = 3.08f;
+            const float wide = 0.3f, high = 0.2f, reach = 3.165f;
             float z = past - hull.Start;
-            S.Box(Frame.At(0f, Free + high * 0.5f, z), new Vector3(reach * 2f, high, wide), Beam, 0, Edge);
+            // Its ends stay square: they lie in the planks, where taken off edges would show.
+            BentTimber.Lay(S, Beam, new[] { reach, -reach }.Select(x => new Station(new Vector3(x, Free + high * 0.5f, z), ahead, up, wide, high)).ToList(), Edge);
             foreach (float side in new[] { 1f, -1f })
             {
-                Vector2[] knee = { new Vector2(2.2f, 0.57f), new Vector2(2.62f, 0.66f), new Vector2(2.89f, 0.93f), new Vector2(2.86f, 1.32f) };
+                Vector2[] knee = { new Vector2(1.95f, 0.54f), new Vector2(2.58f, 0.64f), new Vector2(2.88f, 0.96f), new Vector2(2.7f, 1.46f) };
                 List<Station> line = new List<Station>();
                 for (int i = 0; i < knee.Length; i++)
                 {
                     Vector2 way = (knee[Mathf.Min(i + 1, knee.Length - 1)] - knee[Mathf.Max(i - 1, 0)]).normalized;
-                    line.Add(new Station(new Vector3(knee[i].x * side, knee[i].y, z), ahead, new Vector3(way.y * side, -way.x, 0f), 0.14f, 0.16f));
+                    float deep = i == 1 || i == 2 ? 0.2f : 0.08f;
+                    line.Add(new Station(new Vector3(knee[i].x * side, knee[i].y, z), ahead, new Vector3(way.y * side, -way.x, 0f), 0.15f, deep));
                 }
                 BentTimber.Lay(S, Beam, line, Edge);
             }

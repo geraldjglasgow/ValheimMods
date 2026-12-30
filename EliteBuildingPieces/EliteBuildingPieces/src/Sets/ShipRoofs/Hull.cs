@@ -124,9 +124,12 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
             return cuts;
         }
 
+        /// <summary>How far a strake's foot stands off its line, over the head of the one below: a board's thickness, fading toward the stem.</summary>
+        public static float Lap(int strake, float past) => HullForm.Thick * Mathf.Lerp(1f, Faded, Mathf.Clamp01((past / HullForm.End(strake) - 0.5f) * 2f));
+
         private Cut At(int strake, float side, float low, float high, float run)
         {
-            float step = HullForm.Thick * Mathf.Lerp(1f, Faded, Mathf.Clamp01((low / HullForm.End(strake) - 0.5f) * 2f));
+            float step = Lap(strake, low);
             Vector3 foot = HullForm.At(strake, low), out_ = HullForm.Out(strake, low);
             Vector3 head = HullForm.At(strake + 1, high) + HullForm.Up(strake, high) * Behind, top = HullForm.Out(strake + 1, high);
             Vector3 way = HullForm.Along(strake, low) + HullForm.Along(strake + 1, high);
