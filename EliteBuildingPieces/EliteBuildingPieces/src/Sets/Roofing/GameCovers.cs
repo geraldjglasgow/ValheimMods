@@ -187,7 +187,7 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         protected override void Upper(RoofPlane p, RoofRow row, Shingle s, Vector3[] corners)
         {
-            float point = Point(s), top = Mathf.Min(row.Top + row.Step, p.High);
+            float point = Point(s), top = p.Peak ? Mathf.Max(row.Front + row.Step, Mathf.Min(row.Top + row.Step, p.High)) : Mathf.Min(row.Top + row.Step, p.High);
             foreach (float way in new[] { -1f, 1f })
             {
                 float side = way < 0f ? s.Left : s.Right;

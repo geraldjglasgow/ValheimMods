@@ -39,8 +39,7 @@ namespace EliteBuildingPieces.Sets.Roofing
                 cover.Cap(new RoofSpine(s, Way(foot + fall * (lap + Hang)) + higher, point + higher, Way(front.Z), false) { Hair = RoofShapes.Hair, Wide = 1.055f });
                 s.Snap("bottom", Way(foot).x, 0f, Way(foot).z);
             }
-            RoofSpine hip = new RoofSpine(s, foot, point, front.Z, false);
-            cover.Knob(s, point, hip.Height(0f, 0.25f), 0.26f);
+            cover.Knob(s, point, new RoofSpine(s, foot, point, front.Z, false).Height(0f, 0.25f), 0.26f);
             s.Snap("top", 0f, top, 0f);
         }
 
