@@ -21,9 +21,6 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
 
 **11. Rib arches** (M, set `RibArches`). Giant ribs as hall supports: half arches of 2, 3 and 4 m reach that meet at the top (4 to 8 m wide), a rib post, a
       spine piece along the ridge, a jaw as a gateway. They carry a roof, cost bone fragments and look like the game's own giant bones.
-- [ ] **12. Saga stones** (M, set `SagaStones`). Wall blocks 2 x 2 and 1 x 2 m in the three stones with scenes cut into them: a ship, warriors, a hunt, a feast, and one for the
-      fight with each of the eight bosses, a border of knotwork that runs on from block to block. A boss' block shows up in the hammer with its trophy, as its statue.
-
 **Outside**
 
 - [ ] **13. Garden** (M, set `Garden`). Hedge (straight, corner, end) and hedge arch, trellis with vines (wall and free standing),
@@ -64,6 +61,8 @@ set's `features/<set>.md` ends with its own list; these first:
       a hearth under the smoke opening, in rain; walk over the roof, the hood and the bow's deck; rivets and bands from 30 m in sun.
 - [ ] Vaults: base, shafts and capital snapped, a cross vault on four columns and a second beside it; stone walls with their inner face on the grid line, a barrel vault on them,
       the end wall under its end; look up by torchlight for flicker; take out a column, then a wall; stone and wood floors over a vault, walked on and under.
+- [ ] Saga stones: a wall with borders above and below by day, in rain and by torchlight - do the figures read at 10 m, is marble's ground too bright; snap blocks beside the game's walls and
+      turn one round: does the plait run on; pick up a boss trophy (one message, the block appears, the trophy stays); the Y key on a picture in all three stones; a damaged block of each stone.
 - [ ] A damaged 4 m wood pole, 4x2 wall and 4x4 floor look worn; a 4x4 marble floor held at one edge; 1 m beams snap.
 
 ## Left over
