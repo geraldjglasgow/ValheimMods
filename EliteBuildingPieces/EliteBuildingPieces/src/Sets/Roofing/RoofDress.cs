@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace EliteBuildingPieces.Sets.Roofing
@@ -20,6 +21,17 @@ namespace EliteBuildingPieces.Sets.Roofing
             if (piece.TryGetComponent(out WearNTear wear))
                 wear.m_noRoofWear = false;
         }
+
+        /// <summary>
+        /// The same for a board on a gable, weighed from this height: beside the middle of the tile that carries it, not from its
+        /// pivot, which on a steep roof lies metres below the board.
+        /// </summary>
+        public static Action<GameObject> DressBoard(float height) => piece =>
+        {
+            Dress(piece);
+            if (piece.TryGetComponent(out WearNTear wear))
+                wear.m_comOffset = new Vector3(0f, height, 0f);
+        };
 
         /// <summary>
         /// A turf roof's grass wears a copy of the game's material: the game's cuts away all that is not wholly opaque, which
