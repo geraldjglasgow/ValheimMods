@@ -27,7 +27,7 @@ namespace EliteBuildingPieces.Sets.Foundations
             new PieceDef(prefab, "stone_wall_2x1", "ebp_foundations_" + word, build)
             {
                 Cost = new[] { ("Stone", stone) },
-                Station = PieceDef.Workbench,
+                Station = PieceDef.Workbench, Category = Piece.PieceCategory.BuildingWorkbench,
                 After = after,
                 Dress = piece => Ground(piece, top),
             };
