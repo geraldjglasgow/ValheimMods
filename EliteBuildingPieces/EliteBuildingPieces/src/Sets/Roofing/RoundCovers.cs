@@ -14,8 +14,13 @@ namespace EliteBuildingPieces.Sets.Roofing
         private const int Parts = 6;
         private static readonly Timber timber = Timber.Of(Tier.CoreWood);
 
+        public override float Highest => Foot + High + 0.015f;
         protected override (int Low, int Mid, int Steep) Rows => (2, 2, 4);
         protected override Swatch Skin => timber.Frame;
+        protected override Swatch Cope => timber.Frame;
+
+        public override void Knob(Shape s, Vector3 point, float cap, float thick) =>
+            s.Log(point + new Vector3(0f, -0.1f, 0f), point + new Vector3(0f, cap + 0.2f, 0f), thick * 0.62f, thick * 0.58f, timber.Frame, 8);
 
         protected override void Under(RoofPlane p) => RoofDeck.Wood(p, timber);
 
@@ -85,8 +90,11 @@ namespace EliteBuildingPieces.Sets.Roofing
         private static readonly Timber timber = Timber.Of(Tier.Yggdrasil);
         private static readonly Vector3 up = new Vector3(0f, 1f, 0f), across = new Vector3(1f, 0f, 0f);
 
+        public override float Highest => Lift - 0.03f + Bulge;
         protected override (int Low, int Mid, int Steep) Rows => (4, 4, 6);
+        protected override bool Open => true;
         protected override Swatch Skin => timber.Board;
+        protected override Swatch Cope => timber.Frame;
 
         protected override void Under(RoofPlane p) => RoofDeck.Wood(p, timber);
 

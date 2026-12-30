@@ -20,9 +20,11 @@ namespace EliteBuildingPieces.Sets.Roofing
         // How high the straw over a hip lies along it, from its low end to its high one: just over the sheets.
         private static readonly Vector2[] hip = { new Vector2(0.05f, 0f), new Vector2(0.24f, 0.19f), new Vector2(0.44f, 0.26f), new Vector2(0.715f, 0.31f), new Vector2(1f, 0.15f) };
 
+        public override float Highest => 0.3f;
         protected override (int Low, int Mid, int Steep) Rows => (2, 2, 4);
         protected override float Lift => 0.2f;
         protected override Swatch Skin => bed;
+        protected override Swatch Cope => timber.Frame;
 
         protected override void Under(RoofPlane p)
         {
@@ -47,11 +49,36 @@ namespace EliteBuildingPieces.Sets.Roofing
             p.Strip(fringe, bend, head);
         }
 
-        public override void Beam(RoofSpine spine) => RoofDeck.Spine(spine, timber.Frame, 0.22f, 0.13f);
+        // A ridge's beam is its cap: one timber, as deep below the roof as above it.
+        public override void Beam(RoofSpine spine)
+        {
+            if (!spine.Level)
+                RoofDeck.Spine(spine, timber.Frame, 0.22f, 0.13f);
+        }
 
         public override void Valley(RoofSpine spine) => spine.Carry(timber.Frame, spine.Trough(0.17f, Lift - 0.05f, 0.1f), 0f, spine.Length, 0.025f);
 
         public override void Cap(RoofSpine spine)
+        {
+            if (spine.Level)
+                Ridge(spine);
+            else
+                Hip(spine);
+        }
+
+        // The heavy timber along the game's thatch ridges, a hair apart from it where the two run on into each other.
+        private static void Ridge(RoofSpine spine)
+        {
+            const float wide = 0.198f, edge = 0.025f;
+            float top = spine.Fall < 0.75f ? 0.308f : 0.148f, low = spine.Fall < 0.75f ? -0.37f : -0.47f;
+            spine.Carry(timber.Frame, new[]
+            {
+                new Vector2(edge - wide, low), new Vector2(-wide, low + edge), new Vector2(-wide, top - edge), new Vector2(edge - wide, top),
+                new Vector2(wide - edge, top), new Vector2(wide, top - edge), new Vector2(wide, low + edge), new Vector2(wide - edge, low), new Vector2(edge - wide, low),
+            }, -spine.Past, spine.Length + spine.Past);
+        }
+
+        private static void Hip(RoofSpine spine)
         {
             const float wide = 0.44f;
             MeshPart part = spine.Shape.Part(fringe);
@@ -73,7 +100,7 @@ namespace EliteBuildingPieces.Sets.Roofing
     /// <summary>The game's darkwood shingles: big pointed tarred boards, brown boards under them and a brown timber over the hips.</summary>
     public sealed class DarkShingles : WoodShingles
     {
-        private const float Crease = 0.045f;
+        private const float Crease = 0.045f, Bare = RoofDeck.Top + 0.002f;
         private static readonly Swatch tarred = new Swatch(Look.Of("darkwood_roof", "RoofShingles", "RoofShingles_worn"), Rect.MinMaxRect(0.02f, 0.45f, 0.3f, 0.98f), true, 3.7f, 1.85f);
 
         public DarkShingles() : base(Tier.Darkwood)
@@ -87,14 +114,46 @@ namespace EliteBuildingPieces.Sets.Roofing
         protected override float Shifted => 0f;
         protected override float Deep => Thick + Crease + 0.02f;
         protected override bool Stepped => false;
+        protected override bool Open => true;
         protected override Swatch Skin => tarred;
         protected override Swatch Trim => Timber.Board;
 
         protected override void Under(RoofPlane p) => RoofDeck.Plain(p, Timber.Board, Timber.Board);
 
-        public override void Beam(RoofSpine spine) => RoofDeck.Spine(spine, Timber.Board, 0.22f, 0.13f);
+        // Where a row is longer than its lap, the lowest one's shoulders lie above the deck's foot and show it bare between them.
+        public override void Lay(RoofPlane p, float tile)
+        {
+            base.Lay(p, tile);
+            float top = p.Low + Step(tile) - Lap(tile) + 0.05f;
+            if (p.Hair > 0f && p.Length > 0f && top > p.Low + 0.06f)
+                p.Face(Skin, new Vector3(0f, 0f, 1f), new Vector3(0f, 1f, 0f), new Vector3(-p.Back, p.Low, Bare), new Vector3(p.Reach, p.Low, Bare), new Vector3(p.Reach, top, Bare), new Vector3(-p.Back, top, Bare));
+        }
+
+        // The game's ridge has none.
+        public override void Beam(RoofSpine spine)
+        {
+            if (!spine.Level)
+                RoofDeck.Spine(spine, Timber.Board, 0.22f, 0.13f);
+        }
 
         public override void Cap(RoofSpine spine)
+        {
+            if (spine.Level)
+                Ridge(spine);
+            else
+                Hip(spine);
+        }
+
+        // Two brown boards leaning together, as on the game's shingle ridges.
+        private void Ridge(RoofSpine spine)
+        {
+            const float wide = 0.312f, thick = 0.11f;
+            float edge = spine.Height(wide, 0.175f), top = Mathf.Max(edge + 0.25f, spine.Height(0f, 0.11f) + 0.05f);
+            Vector2 left = new Vector2(-wide, edge), right = new Vector2(wide, edge), peak = new Vector2(0f, top), down = new Vector2(0f, -thick);
+            spine.Carry(Trim, new[] { left + down, left, peak, right, right + down }, -spine.Past, spine.Length + spine.Past, 0f, new[] { peak, right, right + down, peak + down * 1.2f, left + down, left });
+        }
+
+        private void Hip(RoofSpine spine)
         {
             const float wide = 0.19f, crown = 0.12f;
             float low = spine.Height(wide, Lift), top = spine.Height(0f, Lift) + 0.11f;
@@ -121,7 +180,7 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         protected override void Upper(RoofPlane p, RoofRow row, Shingle s, Vector3[] corners)
         {
-            float point = Point(s), top = Mathf.Min(row.Top + row.Step, p.High);
+            float point = Point(s), top = p.Peak ? row.Top + row.Step : Mathf.Min(row.Top + row.Step, p.High);
             foreach (float way in new[] { -1f, 1f })
             {
                 float side = way < 0f ? s.Left : s.Right;

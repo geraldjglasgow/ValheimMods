@@ -26,6 +26,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         protected override float Ragged => 0.1f;
         protected override float Tilted => 0.03f;
         protected override Swatch Skin => sod;
+        protected override Swatch Cope => sod;
 
         // Grass has no straight edge.
         protected override Vector2[] Edge(RoofPlane p, RoofRow row, float left, float right, float longer, bool flatLeft, bool flatRight)

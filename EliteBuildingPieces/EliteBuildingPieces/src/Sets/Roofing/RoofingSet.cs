@@ -24,14 +24,15 @@ namespace EliteBuildingPieces.Sets.Roofing
             "Roofs of three slopes with ridges and corners in every wood and stone, and turf roofs.",
             RoofPitch.All.SelectMany(Pieces).Concat(Turf(RoofPitch.Low)).Concat(Turf(RoofPitch.Mid)).ToArray());
 
-        // The game has grausten's 45 degree slope and corners, but no ridge.
+        // The game has grausten's 45 degree slope and the two halves of its valley, but no ridge and no hip.
         private static IEnumerable<PieceDef> Pieces(RoofPitch pitch)
         {
             IEnumerable<Tier> stones = pitch == RoofPitch.Mid ? Tier.But(Tier.Stones, Tier.Grausten) : Tier.Stones;
             return Shape("Roof", pitch, pitch.Slope, RoofShapes.Slope, stones)
                 .Concat(Shape("Ridge", pitch, pitch.Ridge, RoofShapes.Ridge, Tier.Stones))
                 .Concat(Shape("RoofInner", pitch, pitch.Inner, RoofShapes.Inner, stones))
-                .Concat(Shape("RoofOuter", pitch, pitch.Outer, RoofShapes.Outer, stones));
+                .Concat(Shape("RoofOuter", pitch, pitch.Outer, RoofShapes.Outer, Tier.Stones))
+                .Concat(RoofFinishers.Of(pitch));
         }
 
         private static IEnumerable<PieceDef> Shape(string shape, RoofPitch pitch, string source, Action<Shape, RoofPitch, RoofCover> build, IEnumerable<Tier> stones)
@@ -39,18 +40,19 @@ namespace EliteBuildingPieces.Sets.Roofing
             string name = shape + pitch.Name, word = "ebp_roofing_" + name.ToLowerInvariant();
             return Shaped.Wood(name, source, word, Wood, (s, t) => build(s, pitch, RoofCovers.Of(t.Tier)), woods, More)
                 .Concat(Shaped.Stone(name, source, word, Stones, (s, m) => build(s, pitch, RoofCovers.Of(m.Tier)), stones, More));
+        }
 
-            void More(PieceDef piece, Tier tier)
-            {
-                (piece.IconFromBehind, piece.Dress) = (true, RoofDress.Dress);
-                // The first of all stands after the game's last shingle roof, the rest after one another.
-                if (piece.Prefab == "EBP_Roof26_Finewood")
-                    piece.After = "darkwood_roof_top_67";
-                if (tier.Stuff == Stuff.Masonry)
-                    piece.Holds = Hung;
-                if (tier == Tier.Grausten)
-                    piece.Health = 800f;
-            }
+        /// <summary>What every piece of a roof is besides its shape and cost.</summary>
+        internal static void More(PieceDef piece, Tier tier)
+        {
+            (piece.IconFromBehind, piece.Dress) = (true, RoofDress.Dress);
+            // The first of all stands after the game's last shingle roof, the rest after one another.
+            if (piece.Prefab == "EBP_Roof26_Finewood")
+                piece.After = "darkwood_roof_top_67";
+            if (tier.Stuff == Stuff.Masonry)
+                piece.Holds = Hung;
+            if (tier == Tier.Grausten)
+                piece.Health = 800f;
         }
 
         // A turf roof has a name of its own and no other material.

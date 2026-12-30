@@ -39,6 +39,9 @@ namespace EliteBuildingPieces.Sets.Roofing
         public float Length { get; }
         public bool Valley { get; }
 
+        /// <summary>How far the two sides fall for each metre away from the line.</summary>
+        public float Fall => fall;
+
         /// <summary>A level one on top of the roof, else it climbs.</summary>
         public bool Level => Mathf.Abs(at.Y.y) < 0.01f;
 

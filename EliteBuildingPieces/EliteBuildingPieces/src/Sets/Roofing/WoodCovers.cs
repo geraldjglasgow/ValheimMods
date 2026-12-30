@@ -15,6 +15,7 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         /// <summary>What the boards over the ridge and in the valley are of.</summary>
         protected virtual Swatch Trim => Timber.Frame;
+        protected override Swatch Cope => Trim;
 
         /// <summary>How deep the boards over a ridge reach, to the covering's lowest parts.</summary>
         protected virtual float Reach => Deep + 0.03f;
@@ -96,6 +97,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         protected override float Deep => Thick + Crease + 0.01f;
         protected override float Reach => Thick * 2f + Crease;
         protected override bool Stepped => false;
+        protected override bool Open => true;
         protected override Swatch Skin => scales;
 
         protected override float Above(RoofRow row, float edge) => row.Step - edge;

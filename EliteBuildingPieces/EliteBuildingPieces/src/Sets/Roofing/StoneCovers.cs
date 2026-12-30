@@ -8,6 +8,7 @@ namespace EliteBuildingPieces.Sets.Roofing
     {
         private static readonly Mason mason = Mason.Of(Tier.Stone);
 
+        public override float Highest => Lift + 0.03f;
         protected override (int Low, int Mid, int Steep) Rows => (4, 4, 6);
         protected override float Wide => 0.5f;
         protected override float Thick => 0.09f;
@@ -16,6 +17,8 @@ namespace EliteBuildingPieces.Sets.Roofing
         protected override float Shifted => 0.22f;
         protected override float Tilted => 0.05f;
         protected override Swatch Skin => mason.Face;
+        protected override Swatch Cope => mason.Face;
+        public override Mason Stone => mason;
 
         // One of the lower corners broken off.
         protected override Vector2[] Edge(RoofPlane p, RoofRow row, float left, float right, float longer, bool flatLeft, bool flatRight)
@@ -47,8 +50,11 @@ namespace EliteBuildingPieces.Sets.Roofing
         private static readonly Mason mason = Mason.Of(Tier.Marble);
         private static readonly Vector3 up = new Vector3(0f, 1f, 0f), across = new Vector3(1f, 0f, 0f);
 
+        public override float Highest => Lift - 0.02f + Crown;
         protected override (int Low, int Mid, int Steep) Rows => (4, 4, 6);
         protected override Swatch Skin => mason.Face;
+        protected override Swatch Cope => mason.Face;
+        public override Mason Stone => mason;
 
         protected override void Under(RoofPlane p) => StoneDeck.Smooth(p, mason.Face);
 
@@ -107,6 +113,7 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         // The heads of the game's grausten tiles stand higher than those of its other roofs.
         protected override float Lift => 0.29f;
+        public override float Highest => Lift + 0.03f;
         protected override (int Low, int Mid, int Steep) Rows => (6, 8, 8);
         protected override float Wide => 0.4f;
         protected override float Uneven => 0.02f;
@@ -114,6 +121,8 @@ namespace EliteBuildingPieces.Sets.Roofing
         protected override float Shifted => 0.2f;
         protected override float Tilted => 0.11f;
         protected override Swatch Skin => slab;
+        protected override Swatch Cope => slab;
+        public override Mason Stone => mason;
 
         protected override void Under(RoofPlane p) => StoneDeck.Vault(p, mason.Face);
 

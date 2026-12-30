@@ -92,7 +92,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         public float Side(float way) => way * (Half - Hair);
 
         /// <summary>How wide each of a row is that fills the side evenly, when each is to be about so wide.</summary>
-        public float Even(float about) => Half * 2f / Mathf.RoundToInt(Half * 2f / about);
+        public float Even(float about) => Half * 2f / Mathf.Floor(Half * 2f / about + 0.5f);
 
         /// <summary>The middle of the first of them, from the left.</summary>
         public float First(float wide) => (Mathf.Round(Half * 2f / wide) - 1f) * -0.5f * wide;

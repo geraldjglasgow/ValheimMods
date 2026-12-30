@@ -194,7 +194,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         {
             float x = p.Side(way), edge = (way < 0f ? s.Edge[0] : s.Edge[s.Edge.Length - 1]).y, front = row.Front + edge, shown = row.Shown + Above(row, edge);
             List<Vector3> face = new List<Vector3> { On(row, s, x, front), On(row, s, x, shown), new Vector3(x, shown, Bed) };
-            if (row.Eave)
+            if (row.Eave && front < p.Low + 0.01f)
                 face.AddRange(new[] { new Vector3(x, p.Low, Bed), On(row, s, x, front, Thick) });
             else
                 face.Add(new Vector3(x, front, Bed));
