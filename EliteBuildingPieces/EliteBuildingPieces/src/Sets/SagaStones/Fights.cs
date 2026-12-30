@@ -93,7 +93,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
             .Eye(Folk.Body, -33, 90, 2f).SlitLine(Folk.Body, 1.7f, 4, 74, 26, 70).SlitLine(Folk.Body, 1.7f, 12, 56, 34, 56).SlitLine(Folk.Body, 1.7f, -2, 90, 12, 92)
             .Taper(Folk.Before, 6.5f, 1.8f, -28, 95, -14, 110, 4, 117, 22, 116).Taper(Folk.Before + 0.3f, 5, 1.8f, -34, 93, -28, 107, -16, 118)
             // Ice.
-            .Put(Shard, -62, 84, 1f, -28).Put(Shard, -82, 94, 1.1f, -28).Put(Shard, -64, 73, 1f, -4).Put(Shard, -82, 76, 1.1f, -4).Put(Shard, -58, 63, 0.9f, 20)
+            .Put(Shard, -62, 84, 1f, -28).Put(Shard, -79, 93, 1f, -28).Put(Shard, -64, 73, 1f, -4).Put(Shard, -80, 75, 1f, -4).Put(Shard, -58, 63, 0.9f, 20)
             .Put(Folk.Swordsman, -64, 3, 0.8f);
     }
 }
