@@ -35,7 +35,7 @@ namespace EliteBuildingPieces.Sets.Garden
                     Vector3 place = path[i - 1] + along * (at / stretch) + side * (s.Vary(-1f, 1f) * spread * (0.35f + 0.65f * share));
                     Clump(s, place, way, size * (0.55f + 0.45f * share));
                     if (s.Vary(0f, 1f) < blooming)
-                        Flower(s, place + way * (0.08f + size * 0.1f) + side * s.Vary(-0.1f, 0.1f), way + new Vector3(0f, 0.3f, 0f));
+                        Flower(s, place + way * (0.03f + size * 0.12f) + side * s.Vary(-0.1f, 0.1f), way + new Vector3(0f, 0.3f, 0f));
                 }
                 run += stretch;
             }
