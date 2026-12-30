@@ -49,6 +49,8 @@ namespace EliteBuildingPieces.Sets.Vaults
         /// <summary>A last corner of the section at the line's two ends, where they are closed; null leaves them open.</summary>
         public Vector2? Ended { get; set; }
 
+        private bool Together(Vector2 at) => (line.At(0f, at.x, at.y) - line.At(line.Length * 0.4f, at.x, at.y)).sqrMagnitude < 1e-6f;
+
         // All round a column the line ends where it began.
         private bool Round => (line.At(0f, 0f, 0.1f) - line.At(line.Length, 0f, 0.1f)).sqrMagnitude < 1e-6f;
 
@@ -66,7 +68,7 @@ namespace EliteBuildingPieces.Sets.Vaults
                 IEnumerable<Vector3> outline = Enumerable.Range(0, section.Sides + (section.Closed ? 0 : 1)).Select(i => points[row, i]);
                 if (Ended.HasValue)
                     outline = outline.Append(line.At(rows[row], Ended.Value.x, Ended.Value.y));
-                Flat.Lay(s, m, outline, line.Way(row == 0 ? 0f : line.Length) * (row == 0 ? -1f : 1f));
+                Flat.Lay(s, m, outline, line.Way(row == 0 ? 0f : line.Length) * (row == 0 ? -1f : 1f), Ended.HasValue ? Flat.Behind : 0f);
             }
         }
 
@@ -79,8 +81,8 @@ namespace EliteBuildingPieces.Sets.Vaults
             {
                 Vector2 way = section.Mitre(i);
                 bool stays = Mathf.Abs(section.Corner(i).x) > Plane - 0.001f;
-                // What lies on the grid line stays: a wall's face meets it there, a springer's rows run together in the column's middle.
-                if (Ended.HasValue && section.Corner(i).y == 0f)
+                // What meets a wall's face on the grid line stays, and where the rows run together to a point.
+                if ((Ended.HasValue && section.Corner(i).y == 0f) || Together(section.Corner(i)))
                     way = Vector2.zero;
                 if (stays && section.Corner(i).y > 0f)
                     (edge, way) = (i, new Vector2(0f, way.y));

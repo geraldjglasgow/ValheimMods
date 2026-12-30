@@ -48,7 +48,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             }
             SawnFace.Draw(s, m, line, section, joints, course);
             foreach (float end in new[] { 0f, line.Length })
-                Flat.Lay(s, m, SawnFace.End(section, course).Append(back).Select(p => line.At(end, p.x, p.y)), line.Way(end) * (end > 0f ? 1f : -1f));
+                Flat.Lay(s, m, SawnFace.End(section, course).Append(back).Select(p => line.At(end, p.x, p.y)), line.Way(end) * (end > 0f ? 1f : -1f), Flat.Behind);
         }
 
         /// <summary>The outer side of a vault along the frame's x, its middle at the frame's origin, seen from the frame's -z.</summary>

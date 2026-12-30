@@ -8,14 +8,14 @@ namespace EliteBuildingPieces.Sets.Vaults
     /// <summary>A flat face that closes a cut: the top of a column, the end of a course.</summary>
     public static class Flat
     {
-        // A cut lies this far inside the stones round it, so that no two faces share its plane.
-        private const float In = 0.004f;
+        /// <summary>A cut in one plane with other stones lies this far behind them, so that nothing flickers.</summary>
+        public const float Behind = 0.004f;
 
-        /// <summary>Over an outline that can be seen whole from its middle, facing so.</summary>
-        public static void Lay(Shape s, Mason m, IEnumerable<Vector3> outline, Vector3 facing)
+        /// <summary>Over an outline that can be seen whole from its middle, facing so, and so far inside it.</summary>
+        public static void Lay(Shape s, Mason m, IEnumerable<Vector3> outline, Vector3 facing, float in_ = 0f)
         {
             Vector3 n = facing.normalized, u = Vector3.Cross(Mathf.Abs(n.y) < 0.9f ? new Vector3(0f, 1f, 0f) : new Vector3(0f, 0f, 1f), n).normalized, v = Vector3.Cross(n, u);
-            List<Vector3> rim = outline.Select(p => p - n * In).ToList();
+            List<Vector3> rim = outline.Select(p => p - n * in_).ToList();
             Vector3 middle = Vector3.zero;
             foreach (Vector3 p in rim)
                 middle += p / rim.Count;
