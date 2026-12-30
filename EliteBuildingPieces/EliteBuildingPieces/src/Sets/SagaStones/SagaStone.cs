@@ -9,7 +9,9 @@ namespace EliteBuildingPieces.Sets.SagaStones
     public sealed class Tablet
     {
         public static readonly Tablet Large = new Tablet(2f, 2f, 0.09f, 0.09f), Tall = new Tablet(1f, 2f, 0.08f, 0.09f);
-        public static readonly Tablet Strip = new Tablet(2f, 0.5f, 0f, 0.055f), Upright = new Tablet(0.5f, 2f, 0.055f, 0f), Corner = new Tablet(0.5f, 0.5f, 0.055f, 0.055f);
+
+        // The corner's rim is a little wider than the borders', or the cut sides of both would lie in one plane where they meet.
+        public static readonly Tablet Strip = new Tablet(2f, 0.5f, 0f, 0.055f), Upright = new Tablet(0.5f, 2f, 0.055f, 0f), Corner = new Tablet(0.5f, 0.5f, 0.058f, 0.058f);
 
         private Tablet(float wide, float high, float side, float rim)
         {

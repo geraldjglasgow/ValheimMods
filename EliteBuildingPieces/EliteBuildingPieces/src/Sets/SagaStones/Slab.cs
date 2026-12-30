@@ -75,8 +75,9 @@ namespace EliteBuildingPieces.Sets.SagaStones
         {
             if (m.Sawn)
                 return m.Sized(new Vector3(t.Wide, t.High, deep));
-            float x = t.Side > 0f ? 1f : Flat, y = t.Rim > 0f ? 1f : Flat;
-            return m.Slab().Map(p => new Vector3(Calm(p.x * 0.25f, x) * t.Wide, Calm(p.y * 0.5f, y) * t.High, Calm(p.z, 0.4f) * deep));
+            (float wide, float x) = t.Side > 0f ? (t.Wide, 1f) : (t.Wide - Back * 2f, Flat);
+            (float high, float y) = t.Rim > 0f ? (t.High, 1f) : (t.High - Back * 2f, Flat);
+            return m.Slab().Map(p => new Vector3(Calm(p.x * 0.25f, x) * wide, Calm(p.y * 0.5f, y) * high, Calm(p.z, 0.4f) * deep));
         }
 
         // Of what lies outside a block of 1 m only a share is left.

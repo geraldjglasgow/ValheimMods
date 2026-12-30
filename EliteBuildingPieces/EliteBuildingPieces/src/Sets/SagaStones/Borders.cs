@@ -28,7 +28,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
 
         public static Picture Corner()
         {
-            const float in_ = 8.5f, out_ = 16f;
+            const float in_ = 8.5f, out_ = 15.8f, middle = 19.2f;
             Vector2[] way = new Vector2[12];
             for (int i = 0; i < 4; i++)
             {
@@ -36,7 +36,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
                 way[i * 3 + 1] = Quarter(new Vector2(out_, out_), i);
                 way[i * 3 + 2] = Quarter(new Vector2(out_, in_), i);
             }
-            return new Picture().Woven(Up, 4.4f, 0f, 19.5f, 0f, 0f, new[] { Strand.Rounded(way, 4f, true, 30f) }).Raise(Up, 0, 15, 4.5f, 19.5f, 0, 24, -4.5f, 19.5f);
+            return new Picture().Woven(Up, 4.4f, 0f, middle, 0f, 0f, new[] { Strand.Rounded(way, 4f, true, 30f) }).Raise(Up, 0, middle - 4.5f, 4.5f, middle, 0, middle + 4.5f, -4.5f, middle);
         }
 
         // Turned left by quarters.
