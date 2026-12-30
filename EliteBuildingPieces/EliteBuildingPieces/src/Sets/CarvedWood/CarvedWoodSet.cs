@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EliteBuildingPieces.Kit;
 using EliteBuildingPieces.Sets.CarvedWood.Heads;
+using EliteBuildingPieces.Sets.Castle;
 
 namespace EliteBuildingPieces.Sets.CarvedWood
 {
@@ -30,11 +31,12 @@ namespace EliteBuildingPieces.Sets.CarvedWood
                 .Concat(Row("CarvedPanel", "woodwall", "woodwall", Panel, CarvedPanels.Great))
                 .ToArray());
 
-        // The four beast heads, each shown from behind: it faces away from the post or beam it crowns.
+        // The four beast heads, each shown from behind: it faces away from the post or beam it crowns. The game's dragon, which they
+        // copy, is three times as long and weighed a metre in front of its foot; these are weighed over the timber they stand on.
         private static IEnumerable<PieceDef> Heads() => new (string, Action<Shape, Timber>)[]
         {
             ("HeadDragon", DragonHead.Carve), ("HeadRaven", RavenHead.Carve), ("HeadWolf", WolfHead.Carve), ("HeadSerpent", SerpentHead.Carve),
-        }.SelectMany(head => Row(head.Item1, "wood_dragon1", null, Head, head.Item2, (piece, _) => piece.IconFromBehind = true));
+        }.SelectMany(head => Row(head.Item1, "wood_dragon1", null, Head, head.Item2, (piece, _) => (piece.IconFromBehind, piece.Dress) = (true, CastleStone.Weight(0f, 0.3f, 0f))));
 
         // One shape in every wood, at the cost the table above gives it, standing after `after` (null: after the piece
         // before it in the set). The cost is set as the amount it is, not as units, because Tier.Cost would multiply

@@ -119,7 +119,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Heads
             Vector3 y = way.normalized, x = (along - y * Vector3.Dot(along, y)).normalized;
             Frame frame = new Frame(at * Size, x * 1.35f, y, Vector3.Cross(x, y));
             float r = half * Size;
-            Shape.Lathe(frame, new[] { new Vector2(r * 1.5f, -r * 0.5f), new Vector2(r * 1.3f, r * 0.3f), new Vector2(r * 0.9f, r * 0.3f), new Vector2(r * 0.75f, 0f) }, Body, 8);
+            Shape.Lathe(frame, new[] { new Vector2(r * 1.65f, -r * 1.5f), new Vector2(r * 1.3f, r * 0.3f), new Vector2(r * 0.9f, r * 0.3f), new Vector2(r * 0.75f, 0f) }, Body, 8);
             Shape.Lathe(frame, new[] { new Vector2(r * 0.8f, -r * 0.1f), new Vector2(r * 0.6f, r * 0.42f), new Vector2(0f, r * 0.62f) }, Bright, 8);
         }
     }

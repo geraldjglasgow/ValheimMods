@@ -48,8 +48,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Heads
         // Hollow in front: a deep foot, the point forward over it.
         private static void Ear(Hewn body, float side)
         {
-            Vector3 foot = new Vector3(side * 0.1f, 0.885f, 0.19f), point = new Vector3(side * 0.15f, 1.15f, 0.13f), hollow = new Vector3(side * 0.112f, 0.9f, 0.195f);
-            Vector3 outer = foot + new Vector3(side * 0.075f, -0.05f, 0.03f), inner = foot + new Vector3(side * -0.07f, 0.02f, 0.045f), back = foot + new Vector3(0f, -0.01f, -0.09f);
+            Vector3 foot = new Vector3(side * 0.1f, 0.87f, 0.19f), point = new Vector3(side * 0.15f, 1.15f, 0.13f), hollow = new Vector3(side * 0.112f, 0.87f, 0.195f);
+            Vector3 outer = foot + new Vector3(side * 0.075f, -0.05f, 0.03f), inner = foot + new Vector3(side * -0.07f, 0f, 0.045f), back = foot + new Vector3(0f, -0.03f, -0.09f);
             Vector3 inside = foot + new Vector3(side * 0.01f, 0.05f, -0.02f);
             body.Flat(inside, outer, back, point).Flat(inside, back, inner, point).Flat(inside, inner, hollow, point).Flat(inside, hollow, outer, point);
         }
