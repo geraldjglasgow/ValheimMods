@@ -1,0 +1,12 @@
+# EliteBuildingPieces - English words: 25. Ship Roofs (how to translate: see English.yml). The material's name is put before
+# a shape's name: "Finewood" + "ship hull".
+ebp_shiproofs_hull: "ship hull"
+ebp_shiproofs_hull_desc: "Two metres of an overturned longship for the roof of a hall 6 m wide. It lies on both long walls."
+ebp_shiproofs_smoke: "ship hull with smoke opening"
+ebp_shiproofs_smoke_desc: "The same hull with openings beside the keel under a hood. They let the smoke out and keep the rain off."
+ebp_shiproofs_bow: "ship bow"
+ebp_shiproofs_bow_desc: "Goes on past the hall's end wall, narrowing, with a deck underneath. That wall only has to be as high as the others."
+ebp_shiproofs_stem: "ship stem"
+ebp_shiproofs_stem_desc: "The end of the ship, after the bow. A carved beast head or a stem curl goes on top."
+ebp_shiproofs_curl: "stem curl"
+ebp_shiproofs_curl_desc: "A plain curl for the top of a stem or a post, where a beast head could be."
