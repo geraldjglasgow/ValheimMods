@@ -79,7 +79,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
             float room = Mathf.Min(Vector2.Distance(before, corner), Vector2.Distance(corner, after)) * 0.5f;
             float leg = Mathf.Min(radius * Mathf.Tan(bend * 0.5f), room), turned = leg / Mathf.Tan(bend * 0.5f);
             Vector2 middle = corner + (back + on).normalized * (turned / Mathf.Cos(bend * 0.5f)), a = corner + back * leg - middle, b = corner + on * leg - middle;
-            int parts = Mathf.Max(1, Mathf.RoundToInt(bend * Mathf.Rad2Deg / step));
+            // An odd number: the middle of a turn is a straight length, where a pattern can be cut off square.
+            int parts = Mathf.Max(0, Mathf.RoundToInt((bend * Mathf.Rad2Deg / step - 1f) * 0.5f)) * 2 + 1;
             for (int i = 0; i <= parts; i++)
             {
                 float t = bend * i / parts;

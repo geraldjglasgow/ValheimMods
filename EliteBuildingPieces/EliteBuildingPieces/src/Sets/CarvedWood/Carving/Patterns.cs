@@ -30,7 +30,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
         public static IEnumerable<Strand> RingChain(float half, float pace, float length, float radius, float ring)
         {
             float low = length * -0.5f;
-            foreach (Strand strand in Plait(2, half, pace * 2f, low, length * 0.5f, radius, 0.25f))
+            foreach (Strand strand in Plait(2, half, pace * 2f, low, length * 0.5f, radius, low / (pace * 2f)))
                 yield return strand;
             for (int i = 0; i < Mathf.RoundToInt(length / pace); i++)
                 yield return Strand.Ring(new Vector2(0f, low + pace * (i + 0.5f)), ring, ring, 14, 0.8f);
@@ -41,12 +41,12 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
             new[] { -at, at }.Select(x => Strand.Line(new Vector2(x, from), new Vector2(x, to), wide));
 
         /// <summary>
-        /// The knot of a panel: the looped square of the picture stones, a ring through its sides, and a square on its point
-        /// through both.
+        /// The knot of a panel, reaching so far from its middle to every side: the looped square of the picture stones, and a
+        /// square on its point laid through its sides and its loops.
         /// </summary>
-        public static Knot Great(float size)
+        public static Knot Great(float reach)
         {
-            float side = size * 0.52f, reach = size;
+            float side = reach * 0.36f, blunt = reach * 0.22f, point = reach + blunt * 0.414f;
             Vector2[] square = new Vector2[12];
             for (int i = 0; i < 4; i++)
             {
@@ -55,7 +55,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
                 square[i * 3 + 1] = Quarter(new Vector2(reach, reach), i);
                 square[i * 3 + 2] = Quarter(new Vector2(reach, side), i);
             }
-            return new Knot(Strand.Rounded(square, size * 0.24f, true), Strand.Ring(Vector2.zero, size * 0.66f, size * 0.66f, 24));
+            Vector2[] pointed = Enumerable.Range(0, 4).Select(i => Quarter(new Vector2(0f, point), i)).ToArray();
+            return new Knot(Strand.Rounded(square, (reach - side) * 0.5f, true), Strand.Rounded(pointed, blunt, true));
         }
 
         // Turned left by quarters.

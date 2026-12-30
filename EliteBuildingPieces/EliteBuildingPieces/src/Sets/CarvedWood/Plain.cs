@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using EliteBuildingPieces.Kit;
 using EliteBuildingPieces.Sets.CarvedWood.Carving;
 using EliteBuildingPieces.Sets.WoodBasics;
@@ -13,7 +14,11 @@ namespace EliteBuildingPieces.Sets.CarvedWood
     public static class Plain
     {
         public const float Long = 2f;
-        private const float Corner = 0.03f;
+
+        /// <summary>How far the corners of the squared ones are taken off.</summary>
+        public const float Corner = 0.03f;
+
+        private const int LogSides = 12;
 
         // The wood pole's own material (named as Wood Basics does, with the worn one of a damaged pole).
         private static readonly Look pole = Look.Of("wood_pole2", "woodpole2", "woodpole2_worn");
@@ -39,19 +44,87 @@ namespace EliteBuildingPieces.Sets.CarvedWood
             return ground;
         }
 
+        /// <summary>
+        /// The level beam along x: its front, whose pattern runs along it with x down, and turned half round its back. A
+        /// darkwood beam lies a quarter metre over its pivot, and a log has its snap points at its top and bottom.
+        /// </summary>
+        public static Ground[] Beam(Shape s, Timber t)
+        {
+            float half = Long * 0.5f, up = t.Tier == Tier.Darkwood ? 0.25f : 0f, thick = t.Round ? 0.5f : t.Tier == Tier.Timberwood ? 0.6f : 0.4f;
+            Frame middle = Frame.At(0f, up, 0f), along = middle.TurnZ(-90f), back = middle.TurnY(180f).TurnZ(-90f);
+            Ground round = Timbered(s, t, along);
+            s.Collider(middle, new Vector3(Long, thick, thick), !t.Round);
+            foreach (float x in new[] { half, -half })
+            {
+                if (t.Round)
+                {
+                    s.Snap("top", x, 0.25f, 0f);
+                    s.Snap("bottom", x, -0.25f, 0f);
+                }
+                else
+                {
+                    s.Snap(t.Tier == Tier.Darkwood ? "end" : "edge", x, up, 0f);
+                }
+            }
+            float deep = Thick(t) * -0.5f;
+            return t.Round ? new[] { round, Ground.Log(back, Long, Thick(t) * 0.5f) } : new[] { Ground.Face(along.Move(0f, 0f, deep)), Ground.Face(back.Move(0f, 0f, deep)) };
+        }
+
         // A timber along the frame's y and the ground round it.
         private static Ground Timbered(Shape s, Timber t, Frame at)
         {
             float thick = Thick(t);
             if (t.Round)
             {
-                Vector3 up = at.Y * (Long * 0.5f);
-                s.Log(at.Origin - up, at.Origin + up, thick * 0.5f, thick * 0.5f, t.Frame, 12);
+                Log(s, t, at, Long, thick * 0.5f);
                 return Ground.Log(at, Long, thick * 0.5f);
             }
             Vector3 size = new Vector3(thick, Long, thick);
             s.Add(Joints.Edged(size, Corner), at, Under(t));
             return Ground.Post(at, Long, thick, Corner);
+        }
+
+        /// <summary>
+        /// A log along the frame's y. Its bark goes round one half and back round the other, so there is no seam to be seen on a
+        /// post; its ends are dressed round as the game's are.
+        /// </summary>
+        public static void Log(Shape s, Timber t, Frame at, float length, float radius)
+        {
+            Vector2 size = new Vector2(length, 100f), place = new Vector2(t.Frame.Place(length, 0f, s.Random).x, s.Vary(0f, 0.4f));
+            List<Vector3> low = new List<Vector3>(), high = new List<Vector3>();
+            MeshPart part = s.Part(t.Frame.Look);
+            int first = part.Points.Count;
+            for (int i = 0; i <= LogSides; i++)
+            {
+                float a = i * 2f * Mathf.PI / LogSides, share = Mathf.Abs(1f - 2f * i / LogSides) * 55f;
+                Vector3 way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)), up = new Vector3(0f, length * 0.5f, 0f);
+                part.Vertex(at.Point(way * radius - up), at.Way(way), t.Frame.At(0f, share, size, place));
+                part.Vertex(at.Point(way * radius + up), at.Way(way), t.Frame.At(length, share, size, place));
+            }
+            for (int i = first; i + 3 < part.Points.Count; i += 2)
+            {
+                part.Triangle(i, i + 1, i + 3);
+                part.Triangle(i, i + 3, i + 2);
+            }
+            Dressed(s, t, at.Move(0f, length * 0.5f, 0f), radius);
+            Dressed(s, t, at.TurnX(180f).Move(0f, length * 0.5f, 0f), radius);
+        }
+
+        // A log's end: its rim taken off, its heart standing out a little.
+        private static void Dressed(Shape s, Timber t, Frame end, float radius)
+        {
+            MeshPart part = s.Part(t.Frame.End.Look);
+            Vector2 size = new Vector2(radius * 2f, radius * 2f);
+            int first = part.Points.Count;
+            for (int i = 0; i < LogSides; i++)
+            {
+                float a = i * 2f * Mathf.PI / LogSides;
+                Vector3 way = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * radius;
+                part.Vertex(end.Point(way), end.Way(new Vector3(way.x, radius * 3f, way.z)), t.Frame.End.At(way.x + radius, way.z + radius, size, Vector2.zero));
+            }
+            int heart = part.Vertex(end.Point(new Vector3(0f, radius * 0.18f, 0f)), end.Y, t.Frame.End.At(radius, radius, size, Vector2.zero));
+            for (int i = 0; i < LogSides; i++)
+                part.Triangle(first + i, first + (i + 1) % LogSides, heart);
         }
     }
 }

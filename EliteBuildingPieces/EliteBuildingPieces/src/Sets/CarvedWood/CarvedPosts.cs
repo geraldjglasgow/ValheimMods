@@ -11,15 +11,17 @@ namespace EliteBuildingPieces.Sets.CarvedWood
     /// </summary>
     public static class CarvedPosts
     {
+        // How often the plait swings on its way round.
+        private const int Swings = 3;
+
         public static void Knotwork(Shape s, Timber t)
         {
             Ground wood = Plain.Pole(s, t);
             float round = wood.Round, turn = Mathf.Atan2(round, Plain.Long) * Mathf.Rad2Deg, length = Mathf.Sqrt(round * round + Plain.Long * Plain.Long);
-            float wide = round * 0.23f, past = wide;
-            const int swings = 4;
-            Ribbon ribbon = new Ribbon { Swatch = Plain.Relief(t), Wide = wide * 0.2f, Proud = 0.025f, Sunk = 0.015f };
-            IEnumerable<Strand> strands = Patterns.Plait(3, wide * 0.31f, length / swings, -length * 0.5f - past, length * 0.5f + past, wide * 0.2f)
-                .Concat(Patterns.Borders(wide * 0.5f, -length * 0.5f - past, length * 0.5f + past, 0.6f));
+            float wide = round * 0.29f, end = length * 0.5f + wide;
+            Ribbon ribbon = new Ribbon { Swatch = Plain.Relief(t), Wide = wide * 0.21f, Proud = 0.028f, Slope = 0.018f, Sunk = 0.015f, Ramp = 0.06f };
+            IEnumerable<Strand> strands = Patterns.Plait(3, wide * 0.32f, length / Swings, -end, end, wide * 0.24f)
+                .Concat(Patterns.Borders(wide * 0.5f, -end, end, 0.6f));
             Interlace.Cut(s, new Knot(0f, strands), wood.Turned(Vector2.zero, turn), ribbon);
         }
     }

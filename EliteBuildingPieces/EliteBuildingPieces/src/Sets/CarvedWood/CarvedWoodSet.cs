@@ -13,6 +13,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood
 
         public static readonly PieceSet Set = new PieceSet("26. Carved Wood", "Carved Wood Pieces",
             "Posts, beams and panels with knotwork, runes and beast heads in every wood.",
-            Shaped.Wood("CarvedPost", "wood_pole2", Words + "carvedpost", 3, CarvedPosts.Knotwork, Tier.Woods).ToArray());
+            Shaped.Wood("CarvedPost", "wood_pole2", Words + "carvedpost", 3, CarvedPosts.Knotwork, Tier.Woods)
+                .Concat(Shaped.Wood("CarvedBeam", "wood_beam", Words + "carvedbeam", 3, CarvedBeams.RingChain, Tier.Woods))
+                .Concat(Shaped.Wood("CarvedPanel", "woodwall", Words + "carvedpanel", 3, CarvedPanels.Great, Tier.Woods)).ToArray());
     }
 }
