@@ -25,7 +25,9 @@ namespace EliteBuildingPieces.Sets.Garden
             {
                 Vector3 along = path[i] - path[i - 1];
                 float stretch = along.magnitude;
-                Stem(s, path[i - 1], path[i], way);
+                // Each a little before the last, so that where they cross at a bend no two lie in one plane.
+                Vector3 before = way * (0.004f * i);
+                Stem(s, path[i - 1] + before, path[i] + before, way);
                 Vector3 side = Vector3.Cross(way, along).normalized;
                 for (float at = s.Vary(0f, Step); at < stretch; at += Step * s.Vary(0.8f, 1.2f))
                 {

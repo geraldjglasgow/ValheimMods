@@ -25,7 +25,7 @@ namespace EliteBuildingPieces.Sets.Garden
                 foreach (float y in new[] { 0.35f, 1.65f })
                     s.Box(Frame.At(x * 0.9f, y, -0.21f), new Vector3(0.1f, 0.13f, 0.16f), t.Frame);
             }
-            Rails(s, t, Before, 0.004f + Rail * 0.5f, 1.996f - Rail * 0.5f, 0.092f);
+            Rails(s, t, Before, 0.012f + Rail * 0.5f, 1.988f - Rail * 0.5f, 0.092f);
             Grown(s, -into, Before - 0.07f, 1f);
             s.Collider(Frame.At(0f, 1f, -0.27f), new Vector3(2f, 2f, 0.24f), true);
             Corners(s);

@@ -90,6 +90,8 @@ namespace EliteBuildingPieces.Sets.Garden
                 // Narrower at the foot, so that no dark edge shows under the lowest leaves.
                 core.Cut(new Vector3(0f, 0.4f, z * CoreHalf), new Vector3(0f, -0.35f, z));
             }
+            // Its foot draws in from the ends: on top of another hedge its ends are not in one plane with the lower one's.
+            core.Cut(new Vector3(to, 0f, 0f), new Vector3(1f, -0.1f, 0f)).Cut(new Vector3(from, 0f, 0f), new Vector3(-1f, -0.1f, 0f));
             cut?.Invoke(core);
             s.Add(core, at, Shade);
         }
