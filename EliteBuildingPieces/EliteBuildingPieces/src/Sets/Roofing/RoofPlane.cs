@@ -56,6 +56,12 @@ namespace EliteBuildingPieces.Sets.Roofing
         public float Low => Length * -0.5f;
         public float High => Length * 0.5f;
 
+        /// <summary>
+        /// Its length over a straight slope's that climbs as high: a steeper side over a cut corner has the same rows, closer
+        /// together, so they run on round the house at one height.
+        /// </summary>
+        public float Share { get; set; } = 1f;
+
         /// <summary>How far to the right (+x) its covering goes: past the piece's side under a hip's eave.</summary>
         public float Reach { get; set; } = 1f;
 
