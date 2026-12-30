@@ -29,8 +29,6 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
 
 - [ ] **4. Turf walls** (S, set `TurfHouses`). Stacked sods about 1 m thick with grass on top: wall 2 x 2 and 2 x 1, corner, gables 26 and 45, a doorway framed in wood.
       They go under our turf roofs. Built with a workbench from stone, wood and what our turf roofs cost. Look: `Roofing/TurfSods`, sods laid in herringbone.
-- [ ] **5. Wattle** (S, set `Wattle`). Branches woven between stakes: wall 2 x 2, 2 x 1 and 1 x 1, gables 26 and 45, a low fence and its gate, a window opening.
-      The cheapest walls there are, and the weakest. The weave closes the wall: rain and wind stay out as with the wood wall.
 - [ ] **6. Boulder foundations** (S, set `Foundations`). Rough fieldstone: a footing 2 x 1 and 2 x 2 m with a sloping face, its corners in and out, a retaining wall 2 x 2 m, a
       footing stone under a post. They reach 1 m into the ground, so nothing hangs in the air on a slope, and carry stone walls as the ground does
       for stone.
@@ -77,6 +75,8 @@ set's `features/<set>.md` ends with its own list; these first:
 - [ ] Rain on the skylights, damage and fragments, snapping by hand.
 - [ ] Stair rails: one on each side of a wooden and a stone stair, level ones at both ends, walk up and down; a spiral stair with rails both ways round. The game's
       ashwood stair is 1 m wide: with a rail on both sides a player does not fit through.
+- [ ] Wattle: walls from 1 m and 30 m, by day and night (shimmer, dark gaps); shelter in a wattle hut, arrows through its window; the gate in a stranger's ward; whether
+      a 1 m fence holds a boar.
 - [ ] A damaged 4 m wood pole, 4x2 wall and 4x4 floor look worn; a 4x4 marble floor held at one edge; 1 m beams snap.
 
 ## Left over
