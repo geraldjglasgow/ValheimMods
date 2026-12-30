@@ -17,11 +17,6 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
 
 **Gaps**
 
-- [ ] **3. Roof finishers** (M, set `Roofing`). For every roof covering we have, and for the game's thatch and shingles where they look right: the tip where four
-      slopes meet (26, 45, 67), a slope and a ridge 1 m wide, eaves that reach out past a wall, and gable boards for the roof's ends, plain and
-      with carved ends. The outer corner of
-      grausten at 45 degrees, if the game's own is a valley as it seems. The thatch and shingles of `Diagonals/GameCovers` can be used. Proof: a square house with a
-      pyramid roof and a 3 m wide one with gable boards, drawn whole without gaps.
 
 **The first days**
 
@@ -34,7 +29,7 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
 - [ ] **8. Upturned ship roof** (M, set `ShipRoofs`). A longship keel up on the walls of a hall 6 m wide: hull sections 2 m long for the middle, narrowing ones and a carved stem for
       each end, any length. Clinker planks outside, ribs and thwart beams to be seen inside, a smoke opening. Keeps the rain off. In the seven woods.
       Proof: a hall 6 x 14 m drawn whole, from outside and from inside.
-- [ ] **9. Stave church** (L, set `StaveChurch`, after 3: it uses its gable boards, and the interlace routine in `CarvedWood/Carving`). A skirt roof that leans on a wall (straight, corners in and out) so roofs stack in tiers, a
+- [ ] **9. Stave church** (L, set `StaveChurch`, it uses the gable boards of `Roofing/Verge*` and the interlace routine in `CarvedWood/Carving`). A skirt roof that leans on a wall (straight, corners in and out) so roofs stack in tiers, a
       doorway with twisting beasts, an open gallery with St Andrew's crosses, a spire in two parts and a small ridge turret. In the seven woods. Proof: a whole church
       of three tiers drawn from our pieces.
 
@@ -77,6 +72,8 @@ set's `features/<set>.md` ends with its own list; these first:
       top pokes through a wood floor laid on it; snapping to stone walls.
 - [ ] Carved wood: two posts stacked and three beams in a row carry their pattern on; a head snaps onto a post, a beam's end and a rafter's end; the runes by day and by
       firelight; does the relief stand out in plain wood; a damaged piece of each shape.
+- [ ] Roofs: a 6 x 6 m pyramid with tip and eaves in thatch and in stone, dry inside; a 4 m wide house with crest, crossed gable boards and a beast head; 1 m strips beside the
+      game's thatch; the eave snapping to a slope's right end; released ridges from the gable end: no flicker.
 - [ ] A damaged 4 m wood pole, 4x2 wall and 4x4 floor look worn; a 4x4 marble floor held at one edge; 1 m beams snap.
 
 ## Left over
