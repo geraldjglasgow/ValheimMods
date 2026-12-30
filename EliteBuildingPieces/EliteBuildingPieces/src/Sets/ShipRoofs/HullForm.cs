@@ -50,12 +50,13 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
             return new Vector3(Mathf.Lerp(from.x, Rabbet, Mathf.Pow(share, Full)), Mathf.Lerp(from.y, to.y, Mathf.Pow(share, Late)), Mathf.Min(past, to.x));
         }
 
-        /// <summary>The way a line runs there, toward the stem.</summary>
+        /// <summary>The way a line runs there, toward the stem: level over the hall, and still so where the bow begins.</summary>
         public static Vector3 Along(int line, float past)
         {
-            const float step = 0.04f;
-            float at = Mathf.Min(past, End(line) - step);
-            return (At(line, at + step) - At(line, at - step)).normalized;
+            Vector2 from = across[line], to = stem[line];
+            float share = Mathf.Clamp01(past / to.x);
+            float inward = (Rabbet - from.x) * Full * Mathf.Pow(share, Full - 1f), upward = (to.y - from.y) * Late * Mathf.Pow(share, Late - 1f);
+            return new Vector3(inward / to.x, upward / to.x, 1f).normalized;
         }
 
         /// <summary>The way up the strake over a line there, square to the line (that of the strake below for the last one).</summary>

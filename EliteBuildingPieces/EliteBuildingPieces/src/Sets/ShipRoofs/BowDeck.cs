@@ -16,7 +16,7 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
 
         /// <summary>The beam on the gable wall, half over the hall and half over the bow.</summary>
         public static void Beam(Hull hull) =>
-            hull.Shape.Box(Frame.At(0f, 0.105f, -hull.Start), new Vector3(5.8f, 0.21f, 0.34f), hull.Wood.Beam, 0, 0.025f);
+            hull.Shape.Box(Frame.At(0f, 0.112f, -hull.Start), new Vector3(5.8f, 0.21f, 0.34f), hull.Wood.Beam, 0, 0.025f);
 
         /// <summary>The boards from one place past the gable to another.</summary>
         public static void Boards(Hull hull, float from, float to)

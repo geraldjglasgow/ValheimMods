@@ -70,8 +70,8 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
             Strip(cuts, Wood.Strake, -1f, c => c.LowIn, c => c.HighIn);
             Strip(cuts, Wood.Strake, 0f, c => c.LowIn, c => face.Length > 2 ? c.LowOut - c.Out * 0.03f : c.LowOut);
             Strip(cuts, Wood.Strake, 2f, c => c.HighIn, c => c.HighOut);
-            Close(cuts[0], cuts[1], face);
-            Close(cuts[cuts.Count - 1], cuts[cuts.Count - 2], face);
+            Close(cuts[0], cuts[1], face, strake);
+            Close(cuts[cuts.Count - 1], cuts[cuts.Count - 2], face, strake);
         }
 
         /// <summary>
@@ -165,15 +165,16 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
             return Vector3.Dot(normal, toward) < 0f ? normal * -1f : normal;
         }
 
-        private void Close(Cut cut, Cut next, (float Across, float Out)[] face)
+        private void Close(Cut cut, Cut next, (float Across, float Out)[] face, int strake)
         {
             List<Vector3> corners = new List<Vector3> { cut.HighIn, cut.LowIn };
             corners.AddRange(face.Select(f => Vector3.LerpUnclamped(cut.LowOut, cut.HighOut, f.Across) + cut.Out * f.Out));
             Swatch end = Wood.Strake.End;
             Vector2 size = new Vector2(Vector3.Distance(cut.LowOut, cut.HighOut), 0.2f);
             Vector3 way = Vector3.Dot(cut.LowOut - next.LowOut, cut.Along) < 0f ? cut.Along * -1f : cut.Along;
-            // Set back a little: where two pieces meet, neither's sawn end shows as a pale line.
-            Shape.Part(end.Look).Polygon(corners.ConvertAll(c => c - way * 0.004f), corners.ConvertAll(c => end.At(Vector3.Dot(c - cut.LowIn, cut.Up), Vector3.Dot(c - cut.LowIn, cut.Out), size, Vector2.zero)), way);
+            // Set back a little, so where two pieces meet neither's sawn end shows; every other one more, for they lap.
+            way *= strake % 2 == 0 ? 0.004f : 0.008f;
+            Shape.Part(end.Look).Polygon(corners.ConvertAll(c => c - way), corners.ConvertAll(c => end.At(Vector3.Dot(c - cut.LowIn, cut.Up), Vector3.Dot(c - cut.LowIn, cut.Out), size, Vector2.zero)), way.normalized);
         }
     }
 }
