@@ -55,19 +55,18 @@ namespace EliteBuildingPieces.Sets.Roofing
                 piece.Health = 800f;
         }
 
-        // A turf roof has a name of its own and no other material.
-        private static IEnumerable<PieceDef> Turf(RoofPitch pitch)
+        // A turf roof has a name of its own and no other material; the four finishers follow the four basic pieces.
+        private static IEnumerable<PieceDef> Turf(RoofPitch pitch) => new[]
         {
-            PieceDef One(string shape, string source, Action<Shape, RoofPitch, RoofCover> build) =>
-                new PieceDef("EBP_Turf" + shape + pitch.Name, source, "ebp_roofing_turf_" + (shape + pitch.Name).ToLowerInvariant(), s => build(s, pitch, RoofCovers.Turf))
-                {
-                    Cost = new[] { ("Wood", TurfWood) }, Category = Piece.PieceCategory.BuildingWorkbench, IconFromBehind = true, Dress = RoofDress.DressTurf,
-                };
-            return new[]
+            One("Roof", pitch.Slope, pitch, RoofShapes.Slope, TurfWood), One("Ridge", pitch.Ridge, pitch, RoofShapes.Ridge, TurfWood),
+            One("Inner", pitch.Inner, pitch, RoofShapes.Inner, TurfWood), One("Outer", pitch.Outer, pitch, RoofShapes.Outer, TurfWood),
+        }.Concat(RoofFinishers.Turf(pitch));
+
+        /// <summary>One turf piece of a shape: a name of its own, made of wood, dressed like turf.</summary>
+        internal static PieceDef One(string shape, string source, RoofPitch pitch, Action<Shape, RoofPitch, RoofCover> build, int wood) =>
+            new PieceDef("EBP_Turf" + shape + pitch.Name, source, "ebp_roofing_turf_" + (shape + pitch.Name).ToLowerInvariant(), s => build(s, pitch, RoofCovers.Turf))
             {
-                One("Roof", pitch.Slope, RoofShapes.Slope), One("Ridge", pitch.Ridge, RoofShapes.Ridge),
-                One("Inner", pitch.Inner, RoofShapes.Inner), One("Outer", pitch.Outer, RoofShapes.Outer),
+                Cost = new[] { ("Wood", wood) }, Category = Piece.PieceCategory.BuildingWorkbench, IconFromBehind = true, Dress = RoofDress.DressTurf,
             };
-        }
     }
 }

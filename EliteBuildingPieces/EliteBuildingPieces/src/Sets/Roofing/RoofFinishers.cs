@@ -19,6 +19,15 @@ namespace EliteBuildingPieces.Sets.Roofing
                 .Concat(Row("VergePeak", pitch, pitch.Ridge, VergeBoards.Peak, 1, 2))
                 .Concat(Row("VergeCrossed", pitch, pitch.Ridge, VergeBoards.Crossed, 2, 3));
 
+        /// <summary>The four turf finishers of a slope: a name of its own, of wood only, dressed like turf.</summary>
+        public static IEnumerable<PieceDef> Turf(RoofPitch pitch) => new[]
+        {
+            RoofingSet.One("Tip", pitch.Ridge, pitch, RoofFinish.Tip, 3),
+            RoofingSet.One("Narrow", pitch.Slope, pitch, RoofShapes.NarrowSlope, 2),
+            RoofingSet.One("RidgeNarrow", pitch.Ridge, pitch, RoofShapes.NarrowRidge, 2),
+            RoofingSet.One("Crest", pitch.Ridge, pitch, RoofFinish.Crest, 1),
+        };
+
         private static IEnumerable<PieceDef> Row(string shape, RoofPitch pitch, string source, Action<Shape, RoofPitch, RoofCover> build, int wood, int stones)
         {
             string name = shape + pitch.Name, word = "ebp_roofing_" + name.ToLowerInvariant();
