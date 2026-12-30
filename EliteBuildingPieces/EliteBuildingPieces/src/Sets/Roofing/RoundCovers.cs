@@ -56,10 +56,10 @@ namespace EliteBuildingPieces.Sets.Roofing
                 p.Face(timber.Board, new Vector3(0f, -0.2f, -1f), new Vector3(0f, 1f, 0f), end[0], end[1], new Vector3(x - half, p.Low, Bed), new Vector3(x + half, p.Low, Bed));
         }
 
-        private static void Side(RoofPlane p, RoofRow row, float x)
+        private static void Side(RoofPlane p, RoofRow row, float way)
         {
-            float from = row.Eave ? p.Low : row.Front;
-            p.Face(timber.Frame, new Vector3(x, 0f, 0f), new Vector3(0f, 1f, 0f), new Vector3(x, row.Front, Base(row, row.Front)), new Vector3(x, row.Shown, Mathf.Max(Base(row, row.Shown), Bed)), new Vector3(x, row.Shown, Bed), new Vector3(x, from, Bed));
+            float x = p.Side(way), from = row.Eave ? p.Low : row.Front;
+            p.Face(timber.Frame, new Vector3(way, 0f, 0f), new Vector3(0f, 1f, 0f), new Vector3(x, row.Front, Base(row, row.Front)), new Vector3(x, row.Shown, Mathf.Max(Base(row, row.Shown), Bed)), new Vector3(x, row.Shown, Bed), new Vector3(x, from, Bed));
         }
 
         public override void Beam(RoofSpine spine) => Log(spine, spine.Height(0f, RoofDeck.Bottom) - 0.02f, 0.15f);
@@ -69,7 +69,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         public override void Valley(RoofSpine spine) => Log(spine, spine.Height(0.1f, 0.16f), 0.2f);
 
         private static void Log(RoofSpine spine, float height, float radius) =>
-            spine.Shape.Log(spine.Place(0f).Point(new Vector3(0f, 0f, height + 0.02f)), spine.Place(spine.Length).Point(new Vector3(0f, 0f, height)), radius, radius - 0.008f, timber.Frame, 8);
+            spine.Shape.Log(spine.Place(-spine.Past).Point(new Vector3(0f, 0f, height + 0.02f)), spine.Place(spine.Length + spine.Past).Point(new Vector3(0f, 0f, height)), radius, radius - 0.008f, timber.Frame, 8);
     }
 
     /// <summary>
@@ -95,9 +95,9 @@ namespace EliteBuildingPieces.Sets.Roofing
         // A bent board over the line, held by copper bands.
         public override void Cap(RoofSpine spine)
         {
-            spine.Carry(timber.Board, Arch(spine, 0f), 0f, spine.Length, 0.02f);
+            spine.Carry(timber.Board, Arch(spine, 0f), -spine.Past, spine.Length + spine.Past, 0.02f);
             foreach (float share in new[] { 0.17f, 0.83f })
-                spine.Carry(timber.Iron, Arch(spine, 0.014f), spine.Length * share - 0.05f, spine.Length * share + 0.05f);
+                spine.Carry(timber.Iron, Arch(spine, 0.014f + spine.Hair * 4f), spine.Length * share - 0.05f, spine.Length * share + 0.05f);
         }
 
         private Vector2[] Arch(RoofSpine spine, float more)
@@ -153,16 +153,16 @@ namespace EliteBuildingPieces.Sets.Roofing
                 p.Strip(wood.Look, under.ConvertAll(q => new RoofPoint(q.At, new Vector3(0f, -0.3f, -1f), q.Uv)), back);
         }
 
-        private void Side(RoofPlane p, RoofRow row, float x)
+        private void Side(RoofPlane p, RoofRow row, float way)
         {
-            float t = row.Odd ? 0f : 1f, front = Foot(row, t), shown = row.Shown + (row.Odd ? Rounded : 0f);
+            float x = p.Side(way), t = row.Odd ? 0f : 1f, front = Foot(row, t), shown = row.Shown + (row.Odd ? Rounded : 0f);
             Vector3 On(float u, float less = 0f) => new Vector3(x, u, Height(row, t, u) - less);
             List<Vector3> face = new List<Vector3> { On(front), On(shown), new Vector3(x, shown, Bed) };
             if (row.Eave)
                 face.AddRange(new[] { new Vector3(x, p.Low, Bed), On(front, Thick) });
             else
                 face.Add(new Vector3(x, front, Bed));
-            p.Face(timber.Board, across * x, up, face.ToArray());
+            p.Face(timber.Board, across * way, up, face.ToArray());
         }
     }
 }

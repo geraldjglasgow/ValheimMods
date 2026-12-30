@@ -116,6 +116,10 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         private Vector3 On(RoofRow row, Shingle s, float x, float u, float under = 0f) => new Vector3(x, u, Surface(row, s, x, u) - under);
 
+        // Where an eave shingle's underside meets the deck. A scale's shoulder lies right before the deck's foot already.
+        private static Vector3 Back(RoofPlane p, Vector3 corner) =>
+            p.Hair > 0f && corner.y > p.Low - 0.01f ? corner : new Vector3(corner.x, p.Low, Bed);
+
         protected virtual void One(RoofPlane p, RoofRow row, Shingle s)
         {
             float deep = row.Eave ? Thick : Deep;
@@ -133,8 +137,8 @@ namespace EliteBuildingPieces.Sets.Roofing
                 return;
             foreach (Vector2 e in s.Edge)
                 under.Add(On(row, s, e.x, row.Front + e.y, Thick));
-            under.Add(new Vector3(s.Right, p.Low, Bed));
-            under.Add(new Vector3(s.Left, p.Low, Bed));
+            under.Add(Back(p, under[under.Count - 1]));
+            under.Add(Back(p, under[0]));
             p.Face(Skin, new Vector3(0f, -0.3f, -1f), up, under.ToArray());
         }
 
@@ -175,15 +179,15 @@ namespace EliteBuildingPieces.Sets.Roofing
         }
 
         // At the tile's own side: from the shingle down to the boards, as far up as the row shows.
-        private void Side(RoofPlane p, RoofRow row, Shingle s, float x)
+        private void Side(RoofPlane p, RoofRow row, Shingle s, float way)
         {
-            float edge = (x < 0f ? s.Edge[0] : s.Edge[s.Edge.Length - 1]).y, front = row.Front + edge, shown = row.Shown + Above(row, edge);
+            float x = p.Side(way), edge = (way < 0f ? s.Edge[0] : s.Edge[s.Edge.Length - 1]).y, front = row.Front + edge, shown = row.Shown + Above(row, edge);
             List<Vector3> face = new List<Vector3> { On(row, s, x, front), On(row, s, x, shown), new Vector3(x, shown, Bed) };
             if (row.Eave)
                 face.AddRange(new[] { new Vector3(x, p.Low, Bed), On(row, s, x, front, Thick) });
             else
                 face.Add(new Vector3(x, front, Bed));
-            p.Face(Skin, across * x, up, face.ToArray());
+            p.Face(Skin, across * way, up, face.ToArray());
         }
     }
 }

@@ -64,7 +64,7 @@ namespace EliteBuildingPieces.Sets.Roofing
             const float wide = 0.42f;
             float low = spine.Height(wide, Lift);
             spine.Carry(sod, spine.Closed(new Vector2(-wide, low - 0.12f), new Vector2(-wide, low + 0.03f), new Vector2(-0.17f, spine.Height(0.17f, Lift) + 0.09f), new Vector2(0.17f, spine.Height(0.17f, Lift) + 0.09f),
-                new Vector2(wide, low + 0.03f), new Vector2(wide, low - 0.12f)), 0f, spine.Length, 0.03f);
+                new Vector2(wide, low + 0.03f), new Vector2(wide, low - 0.12f)), -spine.Past, spine.Length + spine.Past, 0.03f);
             Row(spine, spine.Height(0.17f, Lift) + 0.05f);
         }
 

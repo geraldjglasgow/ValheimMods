@@ -11,11 +11,11 @@ namespace EliteBuildingPieces.Sets.Roofing
     /// </summary>
     public static class RoofShapes
     {
-        private const float Solid = 0.2f, Out = 0.05f;
+        private const float Solid = 0.2f, Out = 0.05f, Hair = 0.0015f;
 
         public static void Slope(Shape s, RoofPitch pitch, RoofCover cover)
         {
-            RoofPlane side = new RoofPlane(s, Front(pitch, 0f, pitch.Foot + pitch.Rise * 0.5f), pitch.Length);
+            RoofPlane side = new RoofPlane(s, Front(pitch, 0f, pitch.Foot + pitch.Rise * 0.5f), pitch.Length) { Hair = Hair };
             cover.Lay(side, pitch.Length);
             s.Collider(side.At.Move(0f, 0f, Out), new Vector3(2f, pitch.Length, Solid));
             foreach (float x in new[] { 1f, -1f })
@@ -32,10 +32,10 @@ namespace EliteBuildingPieces.Sets.Roofing
             {
                 Frame front = Front(pitch, 0.5f, top * 0.5f);
                 Frame at = way > 0f ? front : new Frame(Turned(front.Origin), Turned(front.X), Turned(front.Y), Turned(front.Z));
-                cover.Lay(new RoofPlane(s, at, half, Vector3.zero, new Vector3(0f, 0f, -way)) { Peak = true }, pitch.Length);
+                cover.Lay(new RoofPlane(s, at, half, Vector3.zero, new Vector3(0f, 0f, -way)) { Peak = true, Hair = Hair }, pitch.Length);
                 s.Collider(at.Move(0f, 0f, Out), new Vector3(2f, half, Solid));
             }
-            RoofSpine spine = new RoofSpine(s, new Vector3(-1f, top, 0f), new Vector3(1f, top, 0f), Front(pitch, 0f, 0f).Z, false);
+            RoofSpine spine = new RoofSpine(s, new Vector3(-1f, top, 0f), new Vector3(1f, top, 0f), Front(pitch, 0f, 0f).Z, false) { Hair = Hair };
             cover.Beam(spine);
             cover.Cap(spine);
             s.Collider(Frame.At(0f, top - 0.05f, 0f), new Vector3(2f, 0.4f, 0.36f));
@@ -73,14 +73,14 @@ namespace EliteBuildingPieces.Sets.Roofing
             {
                 // The front side keeps what lies to the right of the line in a valley, to the left on a hip; the other the rest.
                 float keep = (at.X.x > 0.5f ? 1f : -1f) * (inner ? 1f : -1f);
-                RoofPlane side = new RoofPlane(s, at, pitch.Length, Vector3.zero, new Vector3(-keep, 0f, keep)) { LeftSide = !inner, RightSide = inner, Reach = inner ? 1f : 1f + lap * pitch.Over };
+                RoofPlane side = new RoofPlane(s, at, pitch.Length, Vector3.zero, new Vector3(-keep, 0f, keep)) { LeftSide = !inner, RightSide = inner, Reach = inner ? 1f : 1f + lap * pitch.Over, Hair = Hair };
                 cover.Lay(side, pitch.Length);
                 Colliders(s, side, pitch, inner);
             }
             Vector3 foot = new Vector3(1f, 0f, 1f), head = new Vector3(-1f, pitch.Rise, -1f);
             float hang = lap * (inner ? 1.25f : 1f) + (inner ? 0f : 0.09f);
             Vector3 eave = foot + new Vector3(pitch.Over, -pitch.Up, pitch.Over) * hang;
-            RoofSpine under = new RoofSpine(s, foot, head, front.Z, inner), over = new RoofSpine(s, eave, head, front.Z, inner);
+            RoofSpine under = new RoofSpine(s, foot, head, front.Z, inner), over = new RoofSpine(s, eave, head, front.Z, inner) { Hair = Hair };
             cover.Beam(under);
             if (inner)
                 cover.Valley(over);

@@ -21,22 +21,35 @@ namespace EliteBuildingPieces.Sets.Roofing
             Boards(p, t.Board);
             if (t.Round)
             {
-                Round(p, t.Frame, new Vector3(0f, p.Low, -0.04f), new Vector3(0f, p.High, -0.04f), 0.1f);
+                Round(p, t.Frame, new Vector3(0f, p.Low - p.Hair, -0.04f), new Vector3(0f, p.High + p.Hair, -0.04f), 0.1f);
                 if (!p.Peak)
-                    Round(p, t.Frame, new Vector3(-1f, 0f, -0.07f), new Vector3(1f, 0f, -0.07f), 0.125f);
+                    Round(p, t.Frame, new Vector3(-1f - p.Hair, 0f, -0.07f), new Vector3(1f + p.Hair, 0f, -0.07f), 0.125f);
                 return;
             }
-            Bar(p, t.Frame, false, 0f, p.Low, p.High, 0.16f, -0.125f);
+            Bar(p, t.Frame, false, 0f, p.Low - p.Hair, p.High + p.Hair, 0.16f, -0.125f);
             if (!p.Peak)
-                Bar(p, t.Frame, true, 0f, -1f, 1f, 0.2f, -0.165f);
+                Bar(p, t.Frame, true, 0f, -1f - p.Hair, 1f + p.Hair, 0.2f, -0.165f);
         }
 
-        /// <summary>Under the line two sides meet on: a rafter that hides where their boards end.</summary>
-        public static void Spine(RoofSpine spine, Swatch swatch, float wide, float deep)
+        /// <summary>
+        /// Under the line two sides meet on: a rafter that hides where their boards end. A ridge's ends show only what hangs
+        /// below the edge of the deck, whose lower side lies here.
+        /// </summary>
+        public static void Spine(RoofSpine spine, Swatch swatch, float wide, float deep, float under = Groove)
         {
             float half = wide * 0.5f, low = spine.Height(0f, Bottom) - deep, high = spine.Height(half, 0f);
             Vector2[] outline = { new Vector2(half, high), new Vector2(half, low + 0.02f), new Vector2(half - 0.02f, low), new Vector2(0.02f - half, low), new Vector2(-half, low + 0.02f), new Vector2(-half, high), new Vector2(half, high) };
-            spine.Carry(swatch, outline, 0f, spine.Length);
+            spine.Carry(swatch, outline, 0f, spine.Length, 0f, spine.Past > 0f ? Hanging(spine, outline, under) : null);
+        }
+
+        // What of a timber's end hangs below the two sides of the deck.
+        private static Vector2[] Hanging(RoofSpine spine, Vector2[] outline, float under)
+        {
+            float top = spine.Height(0f, under), fall = top - spine.Height(1f, under);
+            Vector2[] end = System.Array.ConvertAll(outline, p => new Vector2(Mathf.Sign(p.x) * Mathf.Clamp((top - p.y) / fall, 0f, Mathf.Abs(p.x)), p.y));
+            (end[0], end[5]) = (new Vector2(end[1].x, spine.Height(end[1].x, under)), new Vector2(end[4].x, spine.Height(end[4].x, under)));
+            end[6] = new Vector2(0f, top);
+            return end;
         }
 
         /// <summary>The boards alone, seen from below, four side by side.</summary>

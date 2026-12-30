@@ -23,7 +23,7 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         public override void Beam(RoofSpine spine) => RoofDeck.Spine(spine, Timber.Frame, 0.22f, 0.13f);
 
-        public override void Cap(RoofSpine spine) => spine.Carry(Trim, spine.Saddle(0.19f, Lift, 0.05f, Reach), 0f, spine.Length, 0.025f);
+        public override void Cap(RoofSpine spine) => spine.Carry(Trim, spine.Saddle(0.19f, Lift, 0.05f, Reach), -spine.Past, spine.Length + spine.Past, 0.025f);
 
         public override void Valley(RoofSpine spine) => spine.Carry(Trim, spine.Trough(0.17f, Lift - 0.05f, 0.1f), 0f, spine.Length, 0.025f);
     }
@@ -45,7 +45,7 @@ namespace EliteBuildingPieces.Sets.Roofing
             base.Cap(spine);
             const float wide = 0.065f;
             float foot = spine.Height(wide, Lift) + 0.02f, top = spine.Height(0f, Lift) + 0.05f;
-            spine.Carry(Trim, new[] { new Vector2(-wide, foot), new Vector2(-wide, top), new Vector2(-wide * 0.5f, top + 0.05f), new Vector2(wide * 0.5f, top + 0.05f), new Vector2(wide, top), new Vector2(wide, foot) }, 0f, spine.Length, 0.025f);
+            spine.Carry(Trim, new[] { new Vector2(-wide, foot), new Vector2(-wide, top), new Vector2(-wide * 0.5f, top + 0.05f), new Vector2(wide * 0.5f, top + 0.05f), new Vector2(wide, top), new Vector2(wide, foot) }, -spine.Past - spine.Hair, spine.Length + spine.Past + spine.Hair, 0.025f);
         }
     }
 

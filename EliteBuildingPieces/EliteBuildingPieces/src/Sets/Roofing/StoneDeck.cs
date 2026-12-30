@@ -10,6 +10,9 @@ namespace EliteBuildingPieces.Sets.Roofing
     /// </summary>
     public static class StoneDeck
     {
+        /// <summary>The lower edges of the three decks at a tile's sides.</summary>
+        public const float RoughEdge = -0.131f, SmoothEdge = Slab + 0.02f, VaultEdge = -0.095f;
+
         private const float Slab = -0.13f;
         private static readonly Vector3 across = new Vector3(1f, 0f, 0f), up = new Vector3(0f, 1f, 0f), outward = new Vector3(0f, 0f, 1f);
 
@@ -55,9 +58,9 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         private static void Ribs(RoofPlane p, Swatch stone)
         {
-            RoofDeck.Bar(p, stone, false, 0f, p.Low, p.High, 0.26f, -0.22f);
+            RoofDeck.Bar(p, stone, false, 0f, p.Low - p.Hair, p.High + p.Hair, 0.26f, -0.22f);
             if (!p.Peak)
-                RoofDeck.Bar(p, stone, true, 0f, -1f, 1f, 0.3f, -0.26f);
+                RoofDeck.Bar(p, stone, true, 0f, -1f - p.Hair, 1f + p.Hair, 0.3f, -0.26f);
         }
 
         /// <summary>Grausten: the game's own vault, carried up the slope.</summary>
@@ -104,7 +107,7 @@ namespace EliteBuildingPieces.Sets.Roofing
                 float more = spine.Shape.Vary(-uneven, uneven), crown = 0.055f + more, reach = wide + more;
                 float low = spine.Height(reach, lift), foot = low + thick * 0.8f, top = spine.Height(crown, lift) + thick;
                 Vector2[] outline = { new Vector2(-reach, low - deep), new Vector2(-reach, foot), new Vector2(-crown, top), new Vector2(crown, top), new Vector2(reach, foot), new Vector2(reach, low - deep) };
-                spine.Carry(stone, i == 0 || i == count - 1 ? spine.Closed(outline) : outline, i * length, (i + 1) * length, 0.022f);
+                spine.Carry(stone, i == 0 || i == count - 1 ? spine.Closed(outline) : outline, i * length - (i == 0 ? spine.Past : 0f), (i + 1) * length + (i == count - 1 ? spine.Past : 0f), 0.022f);
             }
         }
     }

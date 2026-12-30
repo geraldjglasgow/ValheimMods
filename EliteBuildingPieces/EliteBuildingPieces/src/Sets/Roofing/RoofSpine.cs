@@ -44,6 +44,12 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         public Shape Shape => shape;
 
+        /// <summary>As a side's (<see cref="RoofPlane.Hair"/>): how far faces of the cap are kept from others in their plane.</summary>
+        public float Hair { get; set; }
+
+        /// <summary>How far a ridge's cap stands out past the deck at either end.</summary>
+        public float Past => Level ? Hair : 0f;
+
         /// <summary>How high a layer lies this far to the side, when it lies this far out of the roof's sides.</summary>
         public float Height(float side, float lift) => lift * tall - fall * Mathf.Abs(side);
 
@@ -52,9 +58,10 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         /// <summary>
         /// Carries an outline along the line, its ends closed. The outline goes from left to right over its top (and back
-        /// underneath, where that shows). Raised at its low end, it laps over the next one below.
+        /// underneath, where that shows). Raised at its low end, it laps over the next one below. Its ends show another
+        /// outline where part of them lies in a face of the deck.
         /// </summary>
-        public void Carry(Swatch swatch, IReadOnlyList<Vector2> outline, float from, float to, float raise = 0f)
+        public void Carry(Swatch swatch, IReadOnlyList<Vector2> outline, float from, float to, float raise = 0f, IReadOnlyList<Vector2> end = null)
         {
             float girth = 0f, run = 0f;
             for (int i = 0; i + 1 < outline.Count; i++)
@@ -69,8 +76,8 @@ namespace EliteBuildingPieces.Sets.Roofing
                 shape.Part(swatch.Look).Polygon(corners, map, at.Way(new Vector3(-way.y, 0f, way.x)));
                 run = next;
             }
-            End(swatch.End, outline, from, raise, -1f);
-            End(swatch.End, outline, to, 0f, 1f);
+            End(swatch.End, end ?? outline, from, raise, -1f);
+            End(swatch.End, end ?? outline, to, 0f, 1f);
         }
 
         private Vector3 Low(Vector2 p, float along, float raise) => at.Point(new Vector3(p.x, along, p.y + raise));

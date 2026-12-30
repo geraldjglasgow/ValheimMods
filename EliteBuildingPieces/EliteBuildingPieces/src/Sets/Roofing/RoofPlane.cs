@@ -65,12 +65,21 @@ namespace EliteBuildingPieces.Sets.Roofing
         /// <summary>How far to the right (+x) its covering goes: past the piece's side under a hip's eave.</summary>
         public float Reach { get; set; } = 1f;
 
+        /// <summary>
+        /// How far faces are kept apart that would lie in one plane at the piece's sides and ends, where they flicker: the
+        /// covering's sides lie this much inside the deck's, the timbers' ends this much beyond it.
+        /// </summary>
+        public float Hair { get; set; }
+
         /// <summary>Its left and right sides are the piece's own, where the next piece goes on; else the cut ends them.</summary>
         public bool LeftSide { get; set; } = true;
         public bool RightSide { get; set; } = true;
 
         /// <summary>It ends in a ridge: the covering runs up to the cut instead of under the next tile's lap.</summary>
         public bool Peak { get; set; }
+
+        /// <summary>Where the covering's face at the left (-1) or right (1) side lies.</summary>
+        public float Side(float way) => way * (1f - Hair);
 
         /// <summary>A flat face, the swatch's grain along the way given, at a random place in it.</summary>
         public void Face(Swatch swatch, Vector3 normal, Vector3 along, params Vector3[] corners)
