@@ -23,17 +23,22 @@ namespace EliteBuildingPieces.Sets.SagaStones
         public bool Slit { get; }
     }
 
-    /// <summary>Ribbons woven over and under each other in a picture: how wide they are and how far they stand out.</summary>
+    /// <summary>
+    /// Ribbons woven over and under each other in a picture: how wide they are, how far they stand out, where the origin of
+    /// their knot lies in the picture and by how many degrees it is turned left.
+    /// </summary>
     public sealed class Weave
     {
-        public Weave(Knot knot, float wide, float up)
+        public Weave(Knot knot, float wide, float up, Vector2 at, float turn)
         {
-            (Knot, Wide, Up) = (knot, wide, up);
+            (Knot, Wide, Up, At, Turn) = (knot, wide, up, at, turn);
         }
 
         public Knot Knot { get; }
         public float Wide { get; }
         public float Up { get; }
+        public Vector2 At { get; }
+        public float Turn { get; }
     }
 
     /// <summary>
@@ -73,10 +78,14 @@ namespace EliteBuildingPieces.Sets.SagaStones
         /// <summary>A round slit: an eye.</summary>
         public Picture Eye(float on, float x, float y, float radius, int sides = 6) => Add(Round(x, y, radius, sides), on, 0f, true);
 
-        /// <summary>Ribbons that go over and under each other (their knot in centimetres too).</summary>
-        public Picture Woven(float up, float wide, params Strand[] strands)
+        /// <summary>
+        /// Ribbons that go over and under each other, their knot in centimetres too, its origin at x and y, turned left by degrees.
+        /// One that goes on in the next block repeats along its own y after the period.
+        /// </summary>
+        public Picture Woven(float up, float wide, float x, float y, float turn, float period, IEnumerable<Strand> strands)
         {
-            weaves.Add(new Weave(new Knot(strands.Select(s => new Strand(s.Points.Select(p => p * Cm), s.Closed, s.Wide) { Swell = s.Swell }).ToArray()), wide * Cm, up * Cm));
+            Knot knot = new Knot(period * Cm, strands.Select(s => new Strand(s.Points.Select(p => p * Cm), s.Closed, s.Wide) { Swell = s.Swell }));
+            weaves.Add(new Weave(knot, wide * Cm, up * Cm, new Vector2(x, y) * Cm, turn));
             return this;
         }
 

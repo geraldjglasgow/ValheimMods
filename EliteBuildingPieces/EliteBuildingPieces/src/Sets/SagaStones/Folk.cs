@@ -1,21 +1,55 @@
 namespace EliteBuildingPieces.Sets.SagaStones
 {
     /// <summary>
-    /// The people of the pictures, seen from the side and looking to the right, their feet at the origin: pointed helmets, pointed
-    /// beards, round shields and flared coats, as on the picture stones.
+    /// The people of the pictures, about 70 cm high, seen from the side and looking to the right, their feet at the origin: pointed
+    /// helmets and beards, round shields, flared coats and baggy trousers, as on the picture stones of Gotland.
     /// </summary>
     public static class Folk
     {
-        /// <summary>70 cm high: a spear raised to throw, the shield before him.</summary>
-        public static readonly Picture Spearman = new Picture()
-            // Coat, legs and head in one.
-            .Raise(2.6f, -13, 0, -4, 0, -3, 4, -6, 6, -6, 18, 1, 21, 6, 8, 5, 0, 15, 0, 15, 4, 11, 6, 11, 22, 14, 27, 9, 34, 8, 44, 6, 48, 13, 47, 10, 53, 10, 57, 6, 63, 1, 69, -4, 62, -6, 55, -5, 48, -8, 44, -9, 33, -14, 25, -11, 20, -12, 5)
-            // The arm that throws.
-            .Line(3.6f, 5f, -4, 42, -14, 46, -12, 58)
-            .Line(3.2f, 2.4f, -36, 55, 30, 65)
-            .Raise(3.9f, 28, 60.5f, 40, 66.5f, 27, 68.5f)
-            .Disc(4.4f, 13, 34, 11.5f)
-            .Disc(5.0f, 13, 34, 3.4f, 8)
-            .SlitLine(2.6f, 1.8f, 1, 56, 10, 56);
+        /// <summary>How far a body stands out; arms and weapons before it stand higher, what is behind it lower.</summary>
+        public const float Body = 2.8f, Behind = 2f, Before = 3.5f, Front = 4.2f, Top = 4.9f;
+
+        /// <summary>A round shield seen from its face, its middle at the origin.</summary>
+        public static readonly Picture Shield = new Picture()
+            .Disc(Front, 0, 0, 13f, 14)
+            .SlitLine(Front, 1.8f, -8.5f, 0, -4.5f, 0).SlitLine(Front, 1.8f, 4.5f, 0, 8.5f, 0).SlitLine(Front, 1.8f, 0, -8.5f, 0, -4.5f).SlitLine(Front, 1.8f, 0, 4.5f, 0, 8.5f)
+            .Disc(Top, 0, 0, 3.6f, 8);
+
+        /// <summary>A man in a stride without his arms.</summary>
+        public static readonly Picture Man = new Picture()
+            .Raise(Body, -19, 0, -9, 0, -9, 4, -11, 7, -7, 17, 0, 20, 7, 14, 6, 6, 5, 0, 17, 0, 17, 3, 12, 6, 14, 20, 17, 22, 9, 36, 10, 45, 6, 50, 13, 48, 9, 55, 11, 58, 7, 60, 8, 63, 0, 74, -7, 63, -6, 54,
+                -10, 49, -8, 36, -18, 23, -15, 20, -18, 7)
+            .SlitLine(Body, 1.7f, -5, 62, 7, 62)
+            .SlitLine(Body, 1.7f, -7, 36, 8, 36);
+
+        /// <summary>He throws a spear, his shield before him.</summary>
+        public static readonly Picture Spearman = new Picture().Put(Man, 0, 0)
+            .Line(Before, 5.5f, -3, 46, -17, 49, -15, 61)
+            .Line(Behind, 2.6f, -40, 57.5f, 34, 66.5f)
+            .Raise(Behind + 0.3f, 30, 62, 46, 68, 29, 71)
+            .Put(Shield, 13, 34);
+
+        /// <summary>He swings an axe over his head.</summary>
+        public static readonly Picture Axeman = new Picture().Put(Man, 0, 0)
+            .Line(Before, 5.5f, -2, 46, -13, 55, -8, 68)
+            .Line(Before + 0.5f, 5f, 6, 45, 16, 54, 9, 68)
+            .Line(Behind, 2.8f, -24, 60, 24, 84)
+            .Raise(Behind + 0.4f, 15, 78, 13, 66, 21, 60, 32, 68, 27, 84);
+
+        /// <summary>He holds a sword up and his shield before him.</summary>
+        public static readonly Picture Swordsman = new Picture().Put(Man, 0, 0)
+            .Line(Before, 5.5f, -2, 46, -14, 50, -17, 62)
+            .Raise(Behind, -20, 63, -15.5f, 61, -9, 78, -5, 94, -13, 81)
+            .Line(Before + 0.4f, 2.6f, -23, 66, -12, 61.5f)
+            .Put(Shield, 13, 34);
+
+        /// <summary>He draws a bow.</summary>
+        public static readonly Picture Archer = new Picture().Put(Man, 0, 0)
+            .Line(Before, 5f, 2, 46, 14, 48, 30, 48)
+            .Line(Before + 0.5f, 5f, -4, 46, -15, 50, -3, 53)
+            .Line(Behind, 3f, 20, 74, 29, 65, 33, 48, 29, 31, 20, 22)
+            .Line(Behind - 0.4f, 1.6f, 20, 73, -3, 51, 20, 23)
+            .Line(Behind + 0.3f, 1.8f, -3, 51, 46, 51)
+            .Raise(Behind + 0.5f, 43, 48, 51, 51, 43, 54);
     }
 }

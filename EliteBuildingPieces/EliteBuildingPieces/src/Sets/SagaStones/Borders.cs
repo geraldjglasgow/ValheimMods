@@ -1,0 +1,62 @@
+using System.Collections.Generic;
+using System.Linq;
+using EliteBuildingPieces.Sets.CarvedWood.Carving;
+using EliteBuildingPieces.Sets.CarvedWood.Runes;
+using UnityEngine;
+
+namespace EliteBuildingPieces.Sets.SagaStones
+{
+    /// <summary>
+    /// What frames a saga wall: a ring chain that runs on from block to block, lying and upright, a line of runes, and the looped
+    /// square that ends both at a corner.
+    /// </summary>
+    public static class Borders
+    {
+        private const float Long = 200f, Up = 3.4f, Ribbon = 5.6f;
+        private const int Rings = 5;
+
+        // Odinn a ydr alla, "Odin owns you all": cried when the first spear was cast over the other host. In the runes' own spelling,
+        // with a mark after each word, so that the next block can go on with it.
+        private const string Words = "u\u00fein:a:u\u00fer:ala:";
+
+        private static IEnumerable<Strand> Chain => Patterns.RingChain(12f, Long / Rings, Long, 13f, 11.5f);
+
+        public static Picture Knotwork() => new Picture().Woven(Up, Ribbon, 0f, 19.5f, -90f, Long, Chain);
+
+        public static Picture Upright() => new Picture().Woven(Up, Ribbon, 0f, 100f, 0f, Long, Chain);
+
+        public static Picture Corner()
+        {
+            const float in_ = 8.5f, out_ = 16f;
+            Vector2[] way = new Vector2[12];
+            for (int i = 0; i < 4; i++)
+            {
+                way[i * 3] = Quarter(new Vector2(in_, out_), i);
+                way[i * 3 + 1] = Quarter(new Vector2(out_, out_), i);
+                way[i * 3 + 2] = Quarter(new Vector2(out_, in_), i);
+            }
+            return new Picture().Woven(Up, 4.4f, 0f, 19.5f, 0f, 0f, new[] { Strand.Rounded(way, 4f, true, 30f) }).Raise(Up, 0, 15, 4.5f, 19.5f, 0, 24, -4.5f, 19.5f);
+        }
+
+        // Turned left by quarters.
+        private static Vector2 Quarter(Vector2 p, int turns) => turns == 0 ? p : Quarter(new Vector2(-p.y, p.x), turns - 1);
+
+        public static Picture Runes()
+        {
+            const float wide = 19.6f, tall = 27f, foot = 6f, stroke = 4f;
+            Rune[] runes = Words.Select(Rune.Of).ToArray();
+            float gap = (Long - runes.Sum(r => r.Wide) * wide) / runes.Length, x = Long * -0.5f + gap * 0.5f;
+            Picture p = new Picture();
+            foreach (Rune rune in runes)
+            {
+                for (int i = 0; i < rune.Strokes.Count; i++)
+                {
+                    Stroke s = rune.Strokes[i];
+                    p.Line(Up + 0.4f - i * 0.3f, stroke, x + s.A.x * wide, foot + s.A.y * tall, x + s.B.x * wide, foot + s.B.y * tall);
+                }
+                x += rune.Wide * wide + gap;
+            }
+            return p;
+        }
+    }
+}
