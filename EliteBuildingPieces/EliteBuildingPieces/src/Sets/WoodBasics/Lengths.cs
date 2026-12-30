@@ -14,6 +14,9 @@ namespace EliteBuildingPieces.Sets.WoodBasics
     {
         private const float Thick = 0.4f;
 
+        // The wood pole's own material: named here so that a damaged 4 m one shows the worn one, as the game's does.
+        private static readonly Look pole = Look.Of("wood_pole2", "woodpole2", "woodpole2_worn");
+
         /// <summary>An upright post so long, its middle at the origin.</summary>
         public static Action<Shape, Timber> Pole(float length) => (s, t) =>
         {
@@ -65,7 +68,7 @@ namespace EliteBuildingPieces.Sets.WoodBasics
             else if (t.Tier == Tier.Timberwood)
                 s.Borrow("stave_pole_2m", "New/default", Frame.At(0f, low, 0f), new Vector3(1f, length * 0.5f, 1f));
             else if (t.Tier == Tier.Wood)
-                Twice(s, "wood_pole2", "New", x => Turned(new Vector3(0f, x, 0f), up, new Vector3(-1f, 0f, 0f)), new Vector3(2f, Thick, Thick));
+                Twice(s, "wood_pole2", "New", x => Turned(new Vector3(0f, x, 0f), up, new Vector3(-1f, 0f, 0f)), new Vector3(2f, Thick, Thick), pole);
             else if (t.Tier == Tier.Ashwood)
                 Twice(s, "ashwood_pole_2m", "New/default", x => Frame.At(0f, x - 0.989f, 0f), Vector3.one);
             else
@@ -91,10 +94,10 @@ namespace EliteBuildingPieces.Sets.WoodBasics
         }
 
         // The game's 2 m one twice over, as two of them in a row would look; the second end is 4 m from the first.
-        private static void Twice(Shape s, string prefab, string child, Func<float, Frame> at, Vector3 scale)
+        private static void Twice(Shape s, string prefab, string child, Func<float, Frame> at, Vector3 scale, Look look = null)
         {
             foreach (float middle in new[] { -1f, 1f })
-                s.Borrow(prefab, child, at(middle), scale);
+                s.Borrow(prefab, child, at(middle), scale, look);
         }
 
         // Finewood and Yggdrasil wood have no game mesh of their own: the same work as their 2 m ones.
