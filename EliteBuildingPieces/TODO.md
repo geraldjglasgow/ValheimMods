@@ -17,13 +17,11 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
 
 **Gaps**
 
-- [ ] **1. Diagonals** (M, set `Diagonals`). In all ten materials, for a 2 m tile cut from corner to corner: a triangular floor (black marble has
-      the game's `blackmarble_floor_triangle`), a wall 2.83 x 2 m and a half wall 2.83 x 1 m along the cut, a beam 2.83 m long, and the roofs over
-      them at 26 and 45 degrees that close against our straight slopes and ridges without a gap. Snap points on the tile's
-      corners. Proof beside the pictures: an eight sided house of our own pieces drawn whole, roof on, no gap wider than 1 cm.
 - [ ] **3. Roof finishers** (M, set `Roofing`). For every roof covering we have, and for the game's thatch and shingles where they look right: the tip where four
       slopes meet (26, 45, 67), a slope and a ridge 1 m wide, eaves that reach out past a wall, and gable boards for the roof's ends, plain and
-      with carved ends. Proof: a square house with a pyramid roof and a 3 m wide one with gable boards, drawn whole without gaps.
+      with carved ends. The outer corner of
+      grausten at 45 degrees, if the game's own is a valley as it seems. The thatch and shingles of `Diagonals/GameCovers` can be used. Proof: a square house with a
+      pyramid roof and a 3 m wide one with gable boards, drawn whole without gaps.
 
 **The first days**
 
@@ -73,6 +71,8 @@ set's `features/<set>.md` ends with its own list; these first:
 - [ ] The first start: every icon is rendered once.
 - [ ] A dedicated server and two players: the weapon rack used at once, a bridge owned by another, a hidden door seen by a stranger.
 - [ ] Rain on the skylights, damage and fragments, snapping by hand.
+- [ ] Diagonals: an eight sided house snapped together by hand in finewood and in stone (stone walls snap by their outer faces); thatch and shingle over a cut corner beside
+      the game's roofs, dry under them; two diagonal walls in line, one turned round: does anything flicker?
 - [ ] Stair rails: one on each side of a wooden and a stone stair, level ones at both ends, walk up and down; a spiral stair with rails both ways round. The game's
       ashwood stair is 1 m wide: with a rail on both sides a player does not fit through.
 - [ ] Wattle: walls from 1 m and 30 m, by day and night (shimmer, dark gaps); shelter in a wattle hut, arrows through its window; the gate in a stranger's ward; whether
