@@ -60,7 +60,7 @@ namespace EliteBuildingPieces.Sets.Roofing
             // The slopes' rafters cross under it: the beam takes them in.
             cover.Beam(new RoofSpine(s, inner * -1f, inner, front.Z, false) { Least = new Vector2(cover.Rafter * pitch.Up + 0.01f, cover.Rafter / pitch.Over + 0.01f) });
             cover.Cap(cap);
-            float low = cap.Height(0f, RoofDeck.Bottom) - 0.1f, high = cap.Height(0f, 0.09f);
+            float low = cap.Height(0f, RoofDeck.Bottom) - 0.1f, high = Mathf.Min(cap.Height(0f, 0.09f), 0.13f);
             cover.Web(s, Frame.At(0f, (low + high) * 0.5f, 0f), new Vector3((inner.x - 0.012f) * 2f, high - low, 0.07f));
             s.Collider(Frame.At(0f, -0.05f, 0f), new Vector3(1f, 0.4f, 0.36f));
             s.Snap("edge", Long, 0f, 0f);
