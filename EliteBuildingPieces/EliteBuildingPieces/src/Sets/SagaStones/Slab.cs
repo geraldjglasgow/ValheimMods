@@ -22,7 +22,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
         private static readonly Dictionary<Tier, Swatch> grounds = new Dictionary<Tier, Swatch>
         {
             [Tier.Stone] = new Swatch(Look.Tinted("ebp_saga_stone", Looks.Stone, new Color(0.40f, 0.38f, 0.36f), 0f, 0.1f), Rect.MinMaxRect(0.012f, 0.012f, 0.70f, 0.39f), false, 4f, 2.1f),
-            [Tier.Marble] = Mason.Of(Tier.Grausten).Face,
+            [Tier.Marble] = Whole(Look.Tinted("ebp_saga_marble", Mason.Of(Tier.Grausten).Face.Look, new Color(1.5f, 1.5f, 1.55f), 0f, 0.1f), 2.6f),
             [Tier.Grausten] = Whole(Look.Tinted("ebp_saga_grausten", Mason.Of(Tier.Grausten).Face.Look, new Color(0.38f, 0.37f, 0.38f), 0f, 0.1f), 2.6f),
         };
 
@@ -68,9 +68,12 @@ namespace EliteBuildingPieces.Sets.SagaStones
 
         private static Hewn Between(Hewn block, Tablet t, float x) => t.Side > 0f ? block.Between(0, -x, x) : block;
 
-        // Plain stone's comes from the game's big wall slab, whose lumps are the lowest.
+        // Plain stone's comes from the game's big wall slab. What its lumps stand out in front is made less, or they would hang
+        // over the picture.
         private static Hewn Block(Mason m, Tablet t, float deep) =>
-            m.Sawn ? m.Sized(new Vector3(t.Wide, t.High, deep)) : m.Slab().Scale(t.Wide * 0.25f, t.High * 0.5f, deep);
+            m.Sawn ? m.Sized(new Vector3(t.Wide, t.High, deep)) : m.Slab().Map(p => new Vector3(p.x * t.Wide * 0.25f, p.y * t.High * 0.5f, Calm(p.z) * deep));
+
+        private static float Calm(float z) => Mathf.Abs(z) > 0.5f ? Mathf.Sign(z) * (0.5f + (Mathf.Abs(z) - 0.5f) * 0.4f) : z;
 
         private static void Ground(Shape s, Frame at, Tablet t, Mason m)
         {

@@ -7,23 +7,23 @@ using UnityEngine;
 namespace EliteBuildingPieces.Sets.SagaStones
 {
     /// <summary>
-    /// What frames a saga wall: a ring chain that runs on from block to block, lying and upright, a line of runes, and the looped
+    /// What frames a saga wall: a plait that runs on from block to block, lying and upright, a line of runes, and the looped
     /// square that ends both at a corner.
     /// </summary>
     public static class Borders
     {
-        private const float Long = 200f, Up = 3.4f, Ribbon = 5.6f;
-        private const int Rings = 5;
+        private const float Long = 200f, Up = 3.6f, Ribbon = 6.6f;
 
         // Odinn a ydr alla, "Odin owns you all": cried when the first spear was cast over the other host. In the runes' own spelling,
         // with a mark after each word, so that the next block can go on with it.
         private const string Words = "u\u00fein:a:u\u00fer:ala:";
 
-        private static IEnumerable<Strand> Chain => Patterns.RingChain(12f, Long / Rings, Long, 13f, 11.5f);
+        // Three strands, twice round in a block, a little longer than it.
+        private static IEnumerable<Strand> Plait => Patterns.Plait(3, 13.5f, Long * 0.5f, Long * -0.5f - 3f, Long * 0.5f + 3f, 26f);
 
-        public static Picture Knotwork() => new Picture().Woven(Up, Ribbon, 0f, 19.5f, -90f, Long, Chain);
+        public static Picture Knotwork() => new Picture().Woven(Up, Ribbon, 0f, 19.5f, -90f, Long, Plait);
 
-        public static Picture Upright() => new Picture().Woven(Up, Ribbon, 0f, 100f, 0f, Long, Chain);
+        public static Picture Upright() => new Picture().Woven(Up, Ribbon, 0f, 100f, 0f, Long, Plait);
 
         public static Picture Corner()
         {

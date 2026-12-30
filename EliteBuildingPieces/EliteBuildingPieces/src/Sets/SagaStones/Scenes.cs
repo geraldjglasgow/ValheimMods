@@ -153,7 +153,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
         }
 
         public static Picture Welcome() => new Picture()
-            .Put(Beasts.Horse, -1, 94, 0.56f).Put(Rider, -2, 122, 0.56f).Put(Raven, 6, 163, 0.7f)
+            .Put(Beasts.Horse, -1, 94, 0.56f).Put(Rider, -2, 122, 0.56f).Put(Raven, 4, 158, 0.62f)
             .Raise(Folk.Behind, -42, 85, 42, 85, 42, 90, -42, 90)
             .Put(Folk.Man, -22, 4, 0.98f).Line(Folk.Before, 5, -23, 49, -12, 42, -2, 48)
             .Put(Lady, 16, 4, 1f, 0f, true);

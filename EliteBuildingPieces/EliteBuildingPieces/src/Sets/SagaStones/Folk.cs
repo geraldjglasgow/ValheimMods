@@ -12,7 +12,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
         /// <summary>A round shield seen from its face, its middle at the origin.</summary>
         public static readonly Picture Shield = new Picture()
             .Disc(Front, 0, 0, 13f, 14)
-            .SlitLine(Front, 1.8f, -8.5f, 0, -4.5f, 0).SlitLine(Front, 1.8f, 4.5f, 0, 8.5f, 0).SlitLine(Front, 1.8f, 0, -8.5f, 0, -4.5f).SlitLine(Front, 1.8f, 0, 4.5f, 0, 8.5f)
+            .SlitLine(Front, 2f, 9.6f, 0.2f, 9.4f, 2.4f, 7.6f, 6, 3.2f, 9.2f, -2, 9.5f, -6.6f, 7.1f, -9.3f, 2.8f, -9.4f, -2.2f, -7, -6.6f, -2.6f, -9.4f, 2.6f, -9.4f, 7.2f, -6.4f, 9.3f, -2.6f, 9.6f, -0.2f)
             .Disc(Top, 0, 0, 3.6f, 8);
 
         /// <summary>A man in a stride without his arms.</summary>

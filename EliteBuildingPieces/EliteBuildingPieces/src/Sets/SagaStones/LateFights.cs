@@ -78,7 +78,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
         /// <summary>An empty hood under two horns, a long coat, his hands in chains that hang from the sky.</summary>
         public static Picture King() => new Picture()
             .Put(Hooded, 10, 4)
-            .Put(Chain, -38, 74, 1f, 32).Put(Chain, 58, 74, 1f, -32)
+            .Put(Chain, -38, 74, 1f, 32).Put(Chain, 58, 74, 1f, -17)
             .Put(Folk.Axeman, -68, 3, 0.78f).Put(Folk.Spearman, 74, 3, 0.62f, 0f, true)
             .Raise(1.7f, -40, 4, -32, 4, -38, 24).Raise(1.7f, 54, 4, 62, 4, 58, 20);
 
