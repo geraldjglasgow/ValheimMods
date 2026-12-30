@@ -14,7 +14,7 @@ namespace EliteBuildingPieces.Sets.Garden
         private const float Round = 0.55f, Sky = 0.3f;
 
         // How high the corners of an eight-sided card lie, in order round it (and, two further on, how far across).
-        private static readonly float[] eight = { -1f, -0.42f, 0.42f, 1f, 1f, 0.42f, -0.42f, -1f };
+        private static readonly float[] eight = { -1f, -0.64f, 0.64f, 1f, 1f, 0.64f, -0.64f, -1f };
 
         /// <summary>How the clumps of a row lie: how far apart, how big, how much they lean, how deep some sink in.</summary>
         public readonly struct Growth
