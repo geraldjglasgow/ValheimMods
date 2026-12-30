@@ -96,33 +96,19 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
         // Up from beneath one ribbon and down to the next; on is what a loop's second one is further along.
         private List<Vector2> Stretch(Pass from, Pass to, float on)
         {
-            List<Vector2> line = new List<Vector2>();
-            float low = ribbon.Low;
-            if (from != null)
-            {
-                float edge = from.Hidden * ribbon.Wide;
-                line.Add(new Vector2(from.Run + edge * 0.4f, low));
-                line.Add(new Vector2(from.Run + edge, low));
-                line.Add(new Vector2(from.Run + edge + Ramp(from, 1), 1f));
-            }
-            else
-            {
-                line.Add(new Vector2(0f, 1f));
-            }
-            if (to != null)
-            {
-                float edge = to.Hidden * ribbon.Wide, end = to.Run + on;
-                line.Add(new Vector2(end - edge - Ramp(to, -1), 1f));
-                line.Add(new Vector2(end - edge, low));
-                line.Add(new Vector2(end - edge * 0.4f, low));
-            }
-            else
-            {
-                line.Add(new Vector2(strand.Length, 1f));
-            }
+            List<Vector2> line = from == null ? new List<Vector2> { new Vector2(0f, 1f) } : Rise(from, from.Run, 1).ToList();
+            line.AddRange(to == null ? new[] { new Vector2(strand.Length, 1f) } : Rise(to, to.Run + on, -1).Reverse());
             return line;
         }
 
+        // From beneath a ribbon it meets at this place up to its full height, on along the strand (1) or back along it (-1).
+        private IEnumerable<Vector2> Rise(Pass under, float run, int way)
+        {
+            float edge = under.Hidden * ribbon.Wide;
+            yield return new Vector2(run + way * edge * 0.4f, ribbon.Low);
+            yield return new Vector2(run + way * edge, ribbon.Low);
+            yield return new Vector2(run + way * (edge + Ramp(under, way)), 1f);
+        }
         // How long it takes to come up again: it must be up where it next goes over a ribbon itself.
         private float Ramp(Pass under, int way)
         {
@@ -133,6 +119,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
             float apart = Mathf.Repeat((next.Run - under.Run) * way, strand.Length);
             return Mathf.Clamp(apart - (next.Hidden + under.Hidden) * ribbon.Wide, Near, ribbon.Ramp);
         }
+
         // ---- Its cross cuts: at each change of height, each bend, and as often as the wood is round ----
 
         private readonly struct Station

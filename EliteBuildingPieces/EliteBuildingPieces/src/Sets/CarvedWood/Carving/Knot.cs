@@ -139,22 +139,29 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
             bool sound = true;
             foreach (Pass start in turns.Keys)
             {
-                if (!done.Add(start))
-                    continue;
-                start.Over = true;
-                Queue<Pass> open = new Queue<Pass>(new[] { start });
-                while (open.Count > 0)
+                if (!done.Contains(start))
+                    sound &= Spread(turns, start, done);
+            }
+            return sound;
+        }
+
+        // From one pass, laid over, to all that hang together with it.
+        private static bool Spread(Dictionary<Pass, List<Pass>> turns, Pass start, HashSet<Pass> done)
+        {
+            bool sound = done.Add(start);
+            start.Over = true;
+            Queue<Pass> open = new Queue<Pass>(new[] { start });
+            while (open.Count > 0)
+            {
+                Pass at = open.Dequeue();
+                foreach (Pass near in turns[at])
                 {
-                    Pass at = open.Dequeue();
-                    foreach (Pass near in turns[at])
+                    if (done.Add(near))
                     {
-                        if (done.Add(near))
-                        {
-                            near.Over = !at.Over;
-                            open.Enqueue(near);
-                        }
-                        sound &= near.Over != at.Over;
+                        near.Over = !at.Over;
+                        open.Enqueue(near);
                     }
+                    sound &= near.Over != at.Over;
                 }
             }
             return sound;
