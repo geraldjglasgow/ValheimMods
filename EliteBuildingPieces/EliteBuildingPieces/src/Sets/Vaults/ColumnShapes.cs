@@ -40,7 +40,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             }
             SawnFace.Draw(s, m, round, section, round.Even(4), false);
             float half = Thick + section.Corner(section.Sides).y;
-            Cap(s, m, End, new[] { (-half, half), (half, half), (half, -half), (-half, -half) });
+            Flat.Lay(s, m, new[] { new Vector3(-half, End, half), new Vector3(half, End, half), new Vector3(half, End, -half), new Vector3(-half, End, -half) }, new Vector3(0f, 1f, 0f));
         }
 
         public static Action<Shape, Mason> Round(float high) => (s, m) =>
@@ -69,10 +69,10 @@ namespace EliteBuildingPieces.Sets.Vaults
             if (m.Sawn)
             {
                 Line up = Line.Upright(high);
-                SawnFace.Draw(s, m, up, new Section(Plan(m).ToArray()), up.Even(Mathf.RoundToInt(high * (m.Tier == Tier.Grausten ? 1f : 2f))));
-                // The end stones' chamfers go once round.
-                foreach (float end in new[] { high * 0.5f, high * -0.5f })
-                    Cap(s, m, end, Plan(m).Skip(1).Select(p => (p.Item1 * (1f - SawnFace.Edge / Thick), p.Item2 * (1f - SawnFace.Edge / Thick))));
+                Section plan = new Section(Plan(m).ToArray());
+                SawnFace.Draw(s, m, up, plan, up.Even(Mathf.RoundToInt(high * (m.Tier == Tier.Grausten ? 1f : 2f))));
+                foreach (float way in new[] { 1f, -1f })
+                    Flat.Lay(s, m, SawnFace.End(plan).Skip(1).Select(p => new Vector3(p.x, high * 0.5f * way, p.y)), new Vector3(0f, way, 0f));
             }
             else
             {
@@ -104,13 +104,6 @@ namespace EliteBuildingPieces.Sets.Vaults
         {
             Line up = Line.Upright(high);
             new HewnRib(up, new Section(plan.ToArray()), up.Even(Mathf.RoundToInt(high * 2f))).Lay(s, m);
-        }
-
-        // A level face over the plan, looking up over the middle and down under it.
-        private static void Cap(Shape s, Mason m, float y, IEnumerable<(float X, float Z)> plan)
-        {
-            List<Vector2> outline = plan.Select(p => new Vector2(p.X, p.Z)).ToList();
-            s.Part(m.Face.Look).Polygon(outline.ConvertAll(p => new Vector3(p.x, y, p.y)), outline.ConvertAll(p => m.Face.At(p.x + 0.6f, p.y + 0.6f, Vector2.one, Vector2.zero)), new Vector3(0f, y, 0f));
         }
 
         private static void Boxes(Shape s, params (float Low, float High, float Half)[] boxes)

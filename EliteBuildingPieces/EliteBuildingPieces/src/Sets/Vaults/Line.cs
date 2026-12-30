@@ -26,6 +26,13 @@ namespace EliteBuildingPieces.Sets.Vaults
 
         public Vector3 At(float along, float across, float out_) => at(along, across, out_);
 
+        /// <summary>The way it runs at a place along it.</summary>
+        public Vector3 Way(float along)
+        {
+            float from = Mathf.Max(0f, along - 0.01f);
+            return (at(from + 0.01f, 0f, 0.1f) - at(from, 0f, 0.1f)).normalized;
+        }
+
         /// <summary>Joints that part it into so many even stones, both ends included.</summary>
         public float[] Even(int stones) => Enumerable.Range(0, stones + 1).Select(i => Length * i / stones).ToArray();
 

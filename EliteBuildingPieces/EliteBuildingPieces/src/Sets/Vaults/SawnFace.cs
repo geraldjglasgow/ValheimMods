@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using EliteBuildingPieces.Kit;
 using EliteBuildingPieces.Sets.Rounds;
 using UnityEngine;
@@ -51,13 +52,18 @@ namespace EliteBuildingPieces.Sets.Vaults
         private static Vector2 Worn(Section section, int corner, float edge)
         {
             Vector2 at = section.Corner(corner);
-            for (int side = corner - 1; side <= corner; side++)
+            for (int i = corner - 1; i <= corner; i++)
             {
+                int side = section.Closed ? (i + section.Sides) % section.Sides : i;
                 if (side >= 0 && side < section.Sides && section.Wide(side) >= Broad)
                     at -= section.Facing(side) * edge;
             }
             return at;
         }
+
+        /// <summary>The section's corners as they are at a joint, or at the end of a row of stones: what closes it there.</summary>
+        public static Vector2[] End(Section section, bool chamfered = true) =>
+            Enumerable.Range(0, section.Sides + 1).Select(i => Worn(section, i, chamfered ? Edge : 0f)).ToArray();
 
         // A side's own face: a broad one ends where its chamfers begin, a narrow one runs on to the joint and round the notch
         // that the chamfer of the broad side beside it cuts into its rim.

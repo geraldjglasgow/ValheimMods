@@ -46,6 +46,9 @@ namespace EliteBuildingPieces.Sets.Vaults
         /// <summary>A flat face over the last corner of a moulding that goes all round.</summary>
         public bool Capped { get; set; }
 
+        /// <summary>A last corner of the section at the line's two ends, where they are closed; null leaves them open.</summary>
+        public Vector2? Ended { get; set; }
+
         // All round a column the line ends where it began.
         private bool Round => (line.At(0f, 0f, 0f) - line.At(line.Length, 0f, 0f)).sqrMagnitude < 1e-6f;
 
@@ -57,11 +60,14 @@ namespace EliteBuildingPieces.Sets.Vaults
             Skin(s, m, points, edge, section.Sides, place);
             int last = rows.Count - 1;
             if (Capped)
-                Cap(s, m, Enumerable.Range(0, last).Select(row => points[row, section.Sides]));
-            if (!section.Closed)
-                return;
-            Cap(s, m, Enumerable.Range(0, section.Sides).Select(i => points[0, i]));
-            Cap(s, m, Enumerable.Range(0, section.Sides).Select(i => points[last, i]));
+                Flat.Lay(s, m, Enumerable.Range(0, last).Select(row => points[row, section.Sides]), new Vector3(0f, 1f, 0f));
+            foreach (int row in section.Closed || Ended.HasValue ? new[] { 0, last } : new int[0])
+            {
+                IEnumerable<Vector3> outline = Enumerable.Range(0, section.Sides + (section.Closed ? 0 : 1)).Select(i => points[row, i]);
+                if (Ended.HasValue)
+                    outline = outline.Append(line.At(rows[row], Ended.Value.x, Ended.Value.y));
+                Flat.Lay(s, m, outline, line.Way(row == 0 ? 0f : line.Length) * (row == 0 ? -1f : 1f));
+            }
         }
 
         // Every corner of the skin, along the line and across it, and the corner where it turns sharply.
@@ -128,14 +134,9 @@ namespace EliteBuildingPieces.Sets.Vaults
             Vector3 over = points[row, turn ? from + 1 : Mathf.Min(to, i + 1)] - points[row, turn ? to - 1 : Mathf.Max(from, i - 1)];
             Vector3 normal = Vector3.Cross(along, over);
             Vector2 at = section.Corner(i), off = at + section.Facing(Mathf.Clamp(i, from, to - 1)) * 0.01f;
-            return Vector3.Dot(normal, line.At(rows[row], off.x, off.y) - line.At(rows[row], at.x, at.y)) < 0f ? normal * -1f : normal;
-        }
-
-        // A level face over an outline: up at the top of a piece, down at its foot.
-        private static void Cap(Shape s, Mason m, IEnumerable<Vector3> outline)
-        {
-            Vector3[] corners = outline.ToArray();
-            s.Part(m.Face.Look).Polygon(corners, corners.Select(p => m.Face.At(p.x + 0.6f, p.z + 0.6f, Vector2.one, Vector2.zero)).ToArray(), new Vector3(0f, Mathf.Sign(corners[0].y), 0f));
+            Vector3 out_ = line.At(rows[row], off.x, off.y) - line.At(rows[row], at.x, at.y);
+            // Where the line runs together to a point there are no neighbours along it.
+            return normal.sqrMagnitude < 1e-10f ? out_ : Vector3.Dot(normal, out_) < 0f ? normal * -1f : normal;
         }
     }
 }

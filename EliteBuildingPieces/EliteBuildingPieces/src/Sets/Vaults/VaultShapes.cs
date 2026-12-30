@@ -102,7 +102,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             VaultBoxes.EndWall(s, Ashlar.BoxDeep(m));
             if (m.Sawn)
             {
-                Ashlar.Courses(s, m, Frame.Identity, new Vector3(-1.8f, Low, deep * -0.5f), new Vector3(1.8f, Low + VaultForm.Web + 0.02f, deep * 0.5f), saws);
+                Ashlar.Courses(s, m, Frame.Identity, new Vector3(-1.8f, Low + 0.004f, deep * -0.5f), new Vector3(1.8f, Low + VaultForm.Web + 0.02f, deep * 0.5f), saws);
                 return;
             }
             Hewn wall = m.Slab().Scale(1f, 1f, deep);

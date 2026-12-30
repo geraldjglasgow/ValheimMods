@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using EliteBuildingPieces.Kit;
 using UnityEngine;
@@ -13,12 +12,14 @@ namespace EliteBuildingPieces.Sets.Vaults
     {
         private const float Half = VaultForm.Half, Low = VaultForm.Low, High = VaultForm.High, Back = 0.03f;
 
-        private static Section Impost(Mason m)
+        // From the grid line round the course's face; along a wall it is closed toward the wall too.
+        private static Section Impost(Mason m, bool wall)
         {
             const float top = Low + VaultForm.Impost, in_ = VaultForm.ImpostIn;
-            return m.Sawn
-                ? new Section((Low, 0f), (Low, in_ - 0.1f), (Low + 0.1f, in_), (top - 0.02f, in_), (top, in_ - 0.02f), (top, 0.2f))
-                : new Section((Low, 0f), (Low, in_), (top, in_), (top, 0.2f));
+            (float, float)[] face = m.Sawn
+                ? new[] { (Low, 0f), (Low, in_ - 0.1f), (Low + 0.1f, in_), (top - 0.02f, in_), (top, in_ - 0.02f), (top, 0.2f) }
+                : new[] { (Low, 0f), (Low, in_), (top, in_), (top, 0.2f) };
+            return new Section((wall ? face.Prepend((Low + 0.08f, 0f)) : face).ToArray());
         }
 
         /// <summary>The springing course along the frame's x, its middle on the grid line and its face toward the frame's -z.</summary>
@@ -26,8 +27,6 @@ namespace EliteBuildingPieces.Sets.Vaults
         {
             Line line = Line.Straight(middle, length);
             Lay(s, m, line, line.Even(m.Sawn ? 2 : 3), true);
-            Cap(s, m, line, 0f, middle.X * -1f);
-            Cap(s, m, line, length, middle.X);
         }
 
         /// <summary>The springing stone over a column in the bay's corner, which lies at the frame's origin.</summary>
@@ -35,24 +34,21 @@ namespace EliteBuildingPieces.Sets.Vaults
         {
             Line line = Line.Corner(corner, VaultForm.ImpostIn);
             Lay(s, m, line, line.Even(2), false);
-            Cap(s, m, line, 0f, corner.X);
-            Cap(s, m, line, line.Length, corner.Z);
         }
 
-        private static void Lay(Shape s, Mason m, Line line, float[] joints, bool chamfered)
+        // A course's stones are parted by joints; a springer is one stone, its joint only the turn of its corner.
+        private static void Lay(Shape s, Mason m, Line line, float[] joints, bool course)
         {
-            if (m.Sawn)
-                SawnFace.Draw(s, m, line, Impost(m), joints, chamfered);
-            else
-                new HewnRib(line, Impost(m), joints) { Joined = !chamfered, Deep = chamfered ? HewnRib.Groove : HewnRib.Corner }.Lay(s, m);
-        }
-
-        // The cut through a springing course where the bay ends.
-        private static void Cap(Shape s, Mason m, Line line, float along, Vector3 facing)
-        {
-            Section section = Impost(m);
-            List<Vector2> outline = Enumerable.Range(0, section.Sides + 1).Select(section.Corner).Append(new Vector2(Low + VaultForm.Impost, 0f)).ToList();
-            s.Part(m.Face.Look).Polygon(outline.ConvertAll(p => line.At(along, p.x, p.y)), outline.ConvertAll(p => m.Face.At(p.x - Low, p.y, Vector2.one, Vector2.zero)), facing);
+            Section section = Impost(m, course);
+            Vector2 back = new Vector2(Low + VaultForm.Impost, 0f);
+            if (!m.Sawn)
+            {
+                new HewnRib(line, section, joints) { Joined = !course, Deep = course ? HewnRib.Groove : HewnRib.Corner, Ended = back }.Lay(s, m);
+                return;
+            }
+            SawnFace.Draw(s, m, line, section, joints, course);
+            foreach (float end in new[] { 0f, line.Length })
+                Flat.Lay(s, m, SawnFace.End(section, course).Append(back).Select(p => line.At(end, p.x, p.y)), line.Way(end) * (end > 0f ? 1f : -1f));
         }
 
         /// <summary>The outer side of a vault along the frame's x, its middle at the frame's origin, seen from the frame's -z.</summary>
@@ -76,7 +72,7 @@ namespace EliteBuildingPieces.Sets.Vaults
         /// <summary>The crown of a half vault, cut upright where it leans on its wall: a plain face at the frame's -z, seen before the wall is there.</summary>
         public static void Crown(Shape s, Mason m, Frame middle, float length)
         {
-            float low = Low + VaultForm.Web - 0.05f, high = High - 0.03f, x = length * 0.5f - 0.02f;
+            float low = Low + VaultForm.Web + 0.015f, high = High - 0.03f, x = length * 0.5f - 0.02f;
             Vector3[] corners = { new Vector3(-x, low, 0f), new Vector3(-x, high, 0f), new Vector3(x, high, 0f), new Vector3(x, low, 0f) };
             s.Part(m.Face.Look).Polygon(corners.Select(middle.Point).ToArray(), corners.Select(p => m.Face.At(p.x + x, p.y - low, Vector2.one, Vector2.zero)).ToArray(), middle.Z * -1f);
         }
@@ -99,11 +95,12 @@ namespace EliteBuildingPieces.Sets.Vaults
                 for (float near = -z; near < z - 0.01f; near += 2f)
                     SawnFace.Stone(s, m, (left, left + 2f), (near, near + 2f), p => new Vector3(p.x, High + p.z, p.y));
             }
-            Section edge = new Section((High - VaultForm.Paved, -0.06f), (High - VaultForm.Paved, 0f), (High - SawnFace.Edge, 0f));
             foreach ((float turn, float off, float length) in new[] { (0f, z, x), (90f, x, z), (180f, z, x), (270f, x, z) })
             {
                 Line line = Line.Straight(Frame.Identity.TurnY(turn).Move(0f, 0f, -off), length * 2f);
-                SawnFace.Draw(s, m, line, edge, line.Even(1), false);
+                // Two of the four a little lower: their undersides cross at the corners.
+                float low = High - VaultForm.Paved - (turn % 180f > 0f ? 0.003f : 0f);
+                SawnFace.Draw(s, m, line, new Section((low, -0.06f), (low, 0f), (High - SawnFace.Edge, 0f)), line.Even(1), false);
             }
         }
     }
