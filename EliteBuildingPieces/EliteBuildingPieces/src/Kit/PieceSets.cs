@@ -33,6 +33,15 @@ namespace EliteBuildingPieces.Kit
             Sets.Town.TownSet.Set,
             Sets.Diagonals.DiagonalsSet.Set,
             Sets.Garden.GardenSet.Set,
+            Sets.TurfHouses.TurfHousesSet.Set,
+            Sets.ShipRoofs.ShipRoofsSet.Set,
+            Sets.CarvedWood.CarvedWoodSet.Set,
+            Sets.StaveChurch.StaveChurchSet.Set,
+            Sets.Wattle.WattleSet.Set,
+            Sets.Foundations.FoundationsSet.Set,
+            Sets.Vaults.VaultsSet.Set,
+            Sets.RibArches.RibArchesSet.Set,
+            Sets.SagaStones.SagaStonesSet.Set,
         };
 
         public static void Initialize(SyncedConfiguration synced)
