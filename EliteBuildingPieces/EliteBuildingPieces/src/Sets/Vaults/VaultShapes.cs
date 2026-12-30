@@ -98,11 +98,13 @@ namespace EliteBuildingPieces.Sets.Vaults
             }
             float deep = Ashlar.Deep(m) - 0.05f;
             float[] turns = Enumerable.Range(0, 9).Select(i => VaultForm.Start + (180f - 2f * VaultForm.Start) * (i + 0.5f) / 9f).Prepend(0f).Append(180f).ToArray();
-            Saw[] saws = turns.Select(turn => Cut(turn)).ToArray();
+            // Deeper than the joints in the underside, or light comes along them past the wall.
+            float far = VaultForm.Web + (m.Sawn ? 0.03f : 0.065f);
+            Saw[] saws = turns.Select(turn => Chord(turn, far)).ToArray();
             VaultBoxes.EndWall(s, Ashlar.BoxDeep(m));
             if (m.Sawn)
             {
-                Ashlar.Courses(s, m, Frame.Identity, new Vector3(-1.8f, Low + 0.004f, deep * -0.5f), new Vector3(1.8f, Low + VaultForm.Web + 0.02f, deep * 0.5f), saws);
+                Ashlar.Courses(s, m, Frame.Identity, new Vector3(-1.8f, Low + 0.004f, deep * -0.5f), new Vector3(1.8f, Low + far, deep * 0.5f), saws);
                 return;
             }
             Hewn wall = m.Slab().Scale(1f, 1f, deep);
@@ -111,10 +113,9 @@ namespace EliteBuildingPieces.Sets.Vaults
             wall.Lay(s);
         }
 
-        // A chord of the arch, just behind the flat of the stones that lie on it.
-        private static Saw Cut(float degrees)
+        // A chord of the arch, this far from its middle.
+        private static Saw Chord(float degrees, float far)
         {
-            const float far = VaultForm.Web + 0.015f;
             float a = degrees * Mathf.Deg2Rad;
             Vector3 way = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
             return new Saw(way.x * far, Low + way.y * far, way);
