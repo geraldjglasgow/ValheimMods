@@ -47,4 +47,41 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
             return kept;
         }
     }
+
+    /// <summary>A stroke's rectangle: its corners in order round it, and each edge's outward normal.</summary>
+    internal sealed class Box
+    {
+        public Box(Vector2[] corners, Vector2[] normals)
+        {
+            (Corners, Normals) = (corners, normals);
+        }
+
+        public Vector2[] Corners { get; }
+        public Vector2[] Normals { get; }
+
+        // The rectangle round the stroke: half its width to each side of the line, and half that longer at both ends,
+        // so strokes that meet at a point join without a notch.
+        public static Box Of(Stroke stroke, float wide)
+        {
+            Vector2 way = stroke.B - stroke.A;
+            float reach = way.magnitude;
+            Vector2 d = reach > 1e-9f ? way / reach : new Vector2(1f, 0f);
+            Vector2 n = new Vector2(-d.y, d.x);
+            float h = wide * 0.5f;
+            Vector2[] corners =
+            {
+                stroke.A - d * h - n * h,
+                stroke.B + d * h - n * h,
+                stroke.B + d * h + n * h,
+                stroke.A - d * h + n * h,
+            };
+            Vector2[] normals = new Vector2[4];
+            for (int e = 0; e < 4; e++)
+            {
+                Vector2 edge = corners[(e + 1) % 4] - corners[e];
+                normals[e] = new Vector2(edge.y, -edge.x).normalized;
+            }
+            return new Box(corners, normals);
+        }
+    }
 }
