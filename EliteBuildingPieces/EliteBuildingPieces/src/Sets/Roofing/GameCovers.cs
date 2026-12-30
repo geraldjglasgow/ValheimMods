@@ -1,28 +1,9 @@
 using System;
 using EliteBuildingPieces.Kit;
-using EliteBuildingPieces.Sets.Roofing;
 using UnityEngine;
 
-namespace EliteBuildingPieces.Sets.Diagonals
+namespace EliteBuildingPieces.Sets.Roofing
 {
-    /// <summary>
-    /// What a cut corner's roof is covered with in each material: the set "17. Roofs" has eight of them; in plain wood and
-    /// darkwood the straight roofs are the game's own, and these two go on from its thatch and its shingles.
-    /// </summary>
-    public static class GameCovers
-    {
-        private static readonly RoofCover thatch = new Thatch(), dark = new DarkShingles();
-
-        public static RoofCover Of(Tier tier) => tier == Tier.Wood ? thatch : tier == Tier.Darkwood ? dark : RoofCovers.Of(tier);
-
-        /// <summary>The game's roof from inside: boards, and one beam across them.</summary>
-        internal static void Under(RoofPlane p, Swatch boards, Swatch beam)
-        {
-            RoofDeck.Boards(p, boards);
-            RoofDeck.Bar(p, beam, true, 0f, -1f, 1f, 0.18f, -0.165f);
-        }
-    }
-
     /// <summary>
     /// The game's thatch: fringed sheets of straw that swell over their foot and lie under the next one at the head, on the
     /// places and heights of the sheets of its straight roofs. Over a hip straw hangs down to either side.
@@ -45,9 +26,9 @@ namespace EliteBuildingPieces.Sets.Diagonals
 
         protected override void Under(RoofPlane p)
         {
-            GameCovers.Under(p, timber.Board, timber.Frame);
+            RoofDeck.Plain(p, timber.Board, timber.Frame);
             Vector3 up = new Vector3(0f, 1f, 0f);
-            p.Face(bed, new Vector3(0f, 0f, 1f), up, new Vector3(-1f, p.Low, 0.075f), new Vector3(1f, p.Low, 0.075f), new Vector3(1f, p.High, 0.075f), new Vector3(-1f, p.High, 0.075f));
+            p.Face(bed, new Vector3(0f, 0f, 1f), up, new Vector3(-p.Half, p.Low, 0.075f), new Vector3(p.Half, p.Low, 0.075f), new Vector3(p.Half, p.High, 0.075f), new Vector3(-p.Half, p.High, 0.075f));
         }
 
         protected override void Row(RoofPlane p, RoofRow row)
@@ -55,9 +36,9 @@ namespace EliteBuildingPieces.Sets.Diagonals
             float full = Full * p.Share, turn = p.Shape.Vary(0f, 1f);
             // Fullest where two tiles meet, under the head of a cut corner's roof.
             float left = p.LeftSide ? 1f : 0f, right = p.RightSide ? 1f : 0f;
-            RoofPoint[] Line(float u, float v, float lift, float swell) => Array.ConvertAll(new[] { -1f, 0f, 1f }, x =>
+            RoofPoint[] Line(float u, float v, float lift, float swell) => Array.ConvertAll(new[] { 0f, 0.5f, 1f }, way =>
             {
-                float share = Mathf.Lerp(left, right, (x + 1f) * 0.5f);
+                float share = Mathf.Lerp(left, right, way), x = Mathf.Lerp(-p.Back, p.Reach, way);
                 return new RoofPoint(new Vector3(x, u, lift + swell * share), new Vector3(0f, 0.1f, 1f), new Vector2(turn + x / Wide, v));
             });
             RoofPoint[] foot = Line(row.Front, 0f, row.Eave ? 0.01f : 0.17f, 0.1f), bend = Line(row.Front + full, Swell, row.Eave ? 0.15f : 0.21f, 0.16f);
@@ -109,7 +90,7 @@ namespace EliteBuildingPieces.Sets.Diagonals
         protected override Swatch Skin => tarred;
         protected override Swatch Trim => Timber.Board;
 
-        protected override void Under(RoofPlane p) => GameCovers.Under(p, Timber.Board, Timber.Board);
+        protected override void Under(RoofPlane p) => RoofDeck.Plain(p, Timber.Board, Timber.Board);
 
         public override void Beam(RoofSpine spine) => RoofDeck.Spine(spine, Timber.Board, 0.22f, 0.13f);
 
@@ -126,9 +107,9 @@ namespace EliteBuildingPieces.Sets.Diagonals
         // A point in the middle; half of one at a tile's side in every second row.
         protected override Vector2[] Edge(RoofPlane p, RoofRow row, float left, float right, float longer, bool flatLeft, bool flatRight)
         {
-            if (row.Odd && left == -1f)
+            if (row.Odd && left == -p.Half)
                 return new[] { new Vector2(left, 0f), new Vector2(right, row.Step) };
-            if (row.Odd && Mathf.Abs(right - 1f) < 0.01f)
+            if (row.Odd && (right == -p.Half || Mathf.Abs(right - p.Half) < 0.01f))
                 return new[] { new Vector2(left, row.Step), new Vector2(right, 0f) };
             return new[] { new Vector2(left, row.Step), new Vector2((left + right) * 0.5f, 0f), new Vector2(right, row.Step) };
         }

@@ -103,11 +103,11 @@ namespace EliteBuildingPieces.Sets.Roofing
         // A row's points hang over the shoulders of the row below: the scales show whole, as on the walls.
         protected override Vector2[] Edge(RoofPlane p, RoofRow row, float left, float right, float longer, bool flatLeft, bool flatRight)
         {
-            if (row.Odd && left == -1f)
+            if (row.Odd && left == -p.Half)
                 return new[] { new Vector2(left, 0f), new Vector2(right, row.Step) };
-            if (row.Odd && Mathf.Abs(right - 1f) < 0.01f)
+            if (row.Odd && (right == -p.Half || Mathf.Abs(right - p.Half) < 0.01f))
                 return new[] { new Vector2(left, row.Step), new Vector2(right, 0f) };
-            if (row.Odd && Mathf.Abs(left - 1f) < 0.01f)
+            if (row.Odd && Mathf.Abs(left - p.Half) < 0.01f)
                 return new[] { new Vector2(left, 0f), new Vector2(right, row.Step) };
             return new[] { new Vector2(left, row.Step), new Vector2((left + right) * 0.5f, 0f), new Vector2(right, row.Step) };
         }

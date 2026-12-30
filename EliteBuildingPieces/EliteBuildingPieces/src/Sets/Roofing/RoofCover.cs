@@ -93,9 +93,9 @@ namespace EliteBuildingPieces.Sets.Roofing
         private void Strip(RoofPlane p, float from)
         {
             Vector3 up = new Vector3(0f, 1f, 0f), across = new Vector3(1f, 0f, 0f);
-            p.Face(Skin, new Vector3(0f, 0f, 1f), up, new Vector3(-1f, from, Head), new Vector3(1f, from, Head), new Vector3(1f, p.High, Head), new Vector3(-1f, p.High, Head));
-            p.Face(Skin.End, up, across, new Vector3(-1f, p.High, RoofDeck.Top), new Vector3(1f, p.High, RoofDeck.Top), new Vector3(1f, p.High, Head), new Vector3(-1f, p.High, Head));
-            foreach (float x in new[] { -0.997f, 0.997f })
+            p.Face(Skin, new Vector3(0f, 0f, 1f), up, new Vector3(-p.Half, from, Head), new Vector3(p.Half, from, Head), new Vector3(p.Half, p.High, Head), new Vector3(-p.Half, p.High, Head));
+            p.Face(Skin.End, up, across, new Vector3(-p.Half, p.High, RoofDeck.Top), new Vector3(p.Half, p.High, RoofDeck.Top), new Vector3(p.Half, p.High, Head), new Vector3(-p.Half, p.High, Head));
+            foreach (float x in new[] { 0.003f - p.Half, p.Half - 0.003f })
                 p.Face(Skin, across * x, up, new Vector3(x, from, RoofDeck.Top), new Vector3(x, p.High, RoofDeck.Top), new Vector3(x, p.High, Head), new Vector3(x, from, Head));
         }
     }

@@ -31,7 +31,10 @@ namespace EliteBuildingPieces.Sets.Roofing
             for (int i = 0; i < count; i++)
             {
                 float middle = p.Low + each * (i + 0.5f);
-                p.Lay(Hewn.From("stone_floor_2x2", "new/high", Looks.StoneFloor).Map(v => new Vector3(v.x, middle + v.z * each * 0.5f, RoofDeck.Top + (Slab - RoofDeck.Top) * (v.y + 0.5f))));
+                Hewn floor = Hewn.From("stone_floor_2x2", "new/high", Looks.StoneFloor);
+                if (p.Half < 1f)
+                    floor.Between(0, -1f, p.Half * 2f - 1f, m.Face).Move(1f - p.Half, 0f, 0f);
+                p.Lay(floor.Map(v => new Vector3(v.x, middle + v.z * each * 0.5f, RoofDeck.Top + (Slab - RoofDeck.Top) * (v.y + 0.5f))));
             }
             Ribs(p, m.Face);
         }
@@ -40,7 +43,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         public static void Smooth(RoofPlane p, Swatch stone)
         {
             const float groove = 0.02f;
-            foreach (float x in new[] { -1f, 0f })
+            for (float x = -p.Half; x < p.Half - 0.01f; x += 1f)
             {
                 for (int i = 0; i < 2; i++)
                 {
@@ -60,7 +63,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         {
             RoofDeck.Bar(p, stone, false, 0f, p.Low - p.Hair, p.High + p.Hair, 0.26f, -0.22f);
             if (!p.Peak)
-                RoofDeck.Bar(p, stone, true, 0f, -1f - p.Hair, 1f + p.Hair, 0.3f, -0.26f);
+                RoofDeck.Bar(p, stone, true, p.Purlin, -p.Half - p.Hair, p.Half + p.Hair, 0.3f, -0.26f);
         }
 
         /// <summary>Grausten: the game's own vault, carried up the slope.</summary>
@@ -70,12 +73,12 @@ namespace EliteBuildingPieces.Sets.Roofing
             {
                 for (int i = 0; i + 1 < vault.Length; i++)
                 {
-                    Vector2 a = vault[i], b = vault[i + 1];
+                    Vector2 a = Part(p, i), b = Part(p, i + 1);
                     p.Face(stone, new Vector3((a.y - b.y) * way, 0f, b.x - a.x), up, On(a, way, p.Low), On(b, way, p.Low), On(b, way, p.High), On(a, way, p.High));
                 }
-                p.Face(stone, across * way, up, On(vault[0], way, p.Low), On(vault[0], way, p.High), new Vector3(way, p.High, RoofDeck.Top), new Vector3(way, p.Low, RoofDeck.Top));
+                p.Face(stone, across * way, up, On(Part(p, 0), way, p.Low), On(Part(p, 0), way, p.High), new Vector3(way * p.Half, p.High, RoofDeck.Top), new Vector3(way * p.Half, p.Low, RoofDeck.Top));
             }
-            float deep = vault[vault.Length - 1].y, half = vault[vault.Length - 1].x;
+            float deep = vault[vault.Length - 1].y, half = Part(p, vault.Length - 1).x;
             p.Face(stone, outward * -1f, up, new Vector3(-half, p.Low, deep), new Vector3(half, p.Low, deep), new Vector3(half, p.High, deep), new Vector3(-half, p.High, deep));
             foreach (float way in new[] { -1f, 1f })
             {
@@ -84,6 +87,8 @@ namespace EliteBuildingPieces.Sets.Roofing
             }
         }
 
+        private static Vector2 Part(RoofPlane p, int i) => new Vector2(vault[i].x * p.Half, vault[i].y);
+
         private static Vector3 On(Vector2 v, float way, float u) => new Vector3(v.x * way, u, v.y);
 
         // The vault's outline closed at the foot or the head, in three steps.
@@ -91,7 +96,10 @@ namespace EliteBuildingPieces.Sets.Roofing
         {
             float u = way < 0f ? p.Low : p.High;
             foreach ((float half, float top, float bottom) in new[] { (1f, RoofDeck.Top, -0.103f), (0.795f, -0.103f, -0.278f), (0.515f, -0.278f, -0.393f) })
-                p.Face(stone, up * way, across, new Vector3(-half, u, bottom), new Vector3(half, u, bottom), new Vector3(half, u, top), new Vector3(-half, u, top));
+            {
+                float x = half * p.Half;
+                p.Face(stone, up * way, across, new Vector3(-x, u, bottom), new Vector3(x, u, bottom), new Vector3(x, u, top), new Vector3(-x, u, top));
+            }
         }
 
         /// <summary>

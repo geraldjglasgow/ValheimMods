@@ -64,12 +64,14 @@ namespace EliteBuildingPieces.Sets.Roofing
         {
             Vector3 At(float x, float u, float more = 0f) => new Vector3(x, u, High(row, u) + more);
             Vector3 out_ = new Vector3(0f, Thick / row.Step, 1f);
-            float right = p.Reach;
-            p.Face(Skin, out_, up, At(-1f, row.Front), At(right, row.Front), At(right, row.Top), At(-1f, row.Top));
-            p.Face(Skin, up * -1f, across, At(-1f, row.Front), At(right, row.Front), At(right, row.Front, -Thick), At(-1f, row.Front, -Thick));
+            float right = p.Reach, left = -p.Back, apart = p.Even(Apart), first = p.First(apart);
+            p.Face(Skin, out_, up, At(left, row.Front), At(right, row.Front), At(right, row.Top), At(left, row.Top));
+            p.Face(Skin, up * -1f, across, At(left, row.Front), At(right, row.Front), At(right, row.Front, -Thick), At(left, row.Front, -Thick));
             if (row.Eave)
-                p.Face(Skin, new Vector3(0f, -0.3f, -1f), up, At(-1f, row.Front, -Thick), At(right, row.Front, -Thick), new Vector3(right, p.Low, Bed), new Vector3(-1f, p.Low, Bed));
-            for (float x = -Apart; x < right; x += Apart)
+                p.Face(Skin, new Vector3(0f, -0.3f, -1f), up, At(left, row.Front, -Thick), At(right, row.Front, -Thick), new Vector3(right, p.Low, Bed), new Vector3(left, p.Low, Bed));
+            while (first - apart > left)
+                first -= apart;
+            for (float x = first; x < right; x += apart)
                 Joint(p, row, x);
             foreach (float way in new[] { -1f, 1f })
             {

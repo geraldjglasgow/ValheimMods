@@ -46,10 +46,10 @@ namespace EliteBuildingPieces.Sets.Roofing
         public override void Lay(RoofPlane p, float tile)
         {
             base.Lay(p, tile);
-            int tufts = Mathf.RoundToInt(p.Length * 5f), flowers = Mathf.RoundToInt(p.Length * 1.8f);
+            int tufts = Mathf.RoundToInt(p.Length * p.Half * 5f), flowers = Mathf.RoundToInt(p.Length * p.Half * 1.8f);
             for (int i = 0; i < tufts + flowers; i++)
             {
-                Vector3 at = new Vector3(p.Shape.Vary(-0.92f, 0.92f), Mathf.Lerp(p.Low - 0.35f, p.High - (p.Peak ? 0.1f : 0.6f), (i + p.Shape.Vary(0f, 1f)) / (tufts + flowers)), Lift - 0.07f);
+                Vector3 at = new Vector3(p.Shape.Vary(0.08f - p.Half, p.Half - 0.08f), Mathf.Lerp(p.Low - 0.35f, p.High - (p.Peak ? 0.1f : 0.6f), (i + p.Shape.Vary(0f, 1f)) / (tufts + flowers)), Lift - 0.07f);
                 if (!p.Holds(at))
                     continue;
                 if (i % 4 == 3)

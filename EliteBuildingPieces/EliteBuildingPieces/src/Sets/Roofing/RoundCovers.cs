@@ -21,12 +21,15 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         protected override void Row(RoofPlane p, RoofRow row)
         {
-            for (float x = -0.8f; x - Apart * 0.5f < p.Reach - 0.01f; x += Apart)
-                Half(p, row, x, row.Front - p.Shape.Vary(0f, 0.05f), High + p.Shape.Vary(-0.015f, 0.015f));
-            foreach (float x in new[] { -1f, 1f })
+            float apart = p.Even(Apart), first = p.First(apart);
+            while (first - apart * 0.5f > 0.01f - p.Back)
+                first -= apart;
+            for (float x = first; x - apart * 0.5f < p.Reach - 0.01f; x += apart)
+                Half(p, row, x, apart * 0.5f, row.Front - p.Shape.Vary(0f, 0.05f), High + p.Shape.Vary(-0.015f, 0.015f));
+            foreach (float way in new[] { -1f, 1f })
             {
-                if (x < 0f ? p.LeftSide : p.RightSide)
-                    Side(p, row, x);
+                if (way < 0f ? p.LeftSide : p.RightSide)
+                    Side(p, row, way);
             }
         }
 
@@ -34,9 +37,8 @@ namespace EliteBuildingPieces.Sets.Roofing
         private static float Base(RoofRow row, float u) => Mathf.Lerp(Foot, Head, (u - row.Front) / (row.Top - row.Front));
 
         // One half log: the round, its sawn end down to the row below, and at the eave its flat side.
-        private static void Half(RoofPlane p, RoofRow row, float x, float front, float high)
+        private static void Half(RoofPlane p, RoofRow row, float x, float half, float front, float high)
         {
-            const float half = Apart * 0.5f;
             Swatch bark = timber.Frame;
             float length = row.Top - front, drop = row.Eave ? 0f : 0.07f;
             Vector2 place = bark.Place(length, 0f, p.Shape.Random);
@@ -51,7 +53,7 @@ namespace EliteBuildingPieces.Sets.Roofing
                 end.Add(foot[i].At);
             }
             p.Strip(bark.Look, foot, head);
-            p.Face(bark.End.Look, new Vector3(0f, -1f, 0f), c => bark.End.At((c.x - x) / Apart + 0.5f, (c.z - Base(row, front) + drop) / (High * 2f) + 0.35f, Vector2.one, Vector2.zero), end.ToArray());
+            p.Face(bark.End.Look, new Vector3(0f, -1f, 0f), c => bark.End.At((c.x - x) / (half * 2f) + 0.5f, (c.z - Base(row, front) + drop) / (High * 2f) + 0.35f, Vector2.one, Vector2.zero), end.ToArray());
             if (row.Eave)
                 p.Face(timber.Board, new Vector3(0f, -0.2f, -1f), new Vector3(0f, 1f, 0f), end[0], end[1], new Vector3(x - half, p.Low, Bed), new Vector3(x + half, p.Low, Bed));
         }
@@ -112,10 +114,13 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         protected override void Row(RoofPlane p, RoofRow row)
         {
-            for (float middle = row.Odd ? -1f : -Wide; middle - Wide * 0.5f < p.Reach - 0.01f; middle += Wide)
+            float wide = p.Even(Wide), first = row.Odd ? -p.Half : p.First(wide);
+            while (first - wide * 0.5f > 0.01f - p.Back)
+                first -= wide;
+            for (float middle = first; middle - wide * 0.5f < p.Reach - 0.01f; middle += wide)
             {
-                bool left = Mathf.Abs(middle + 1f) < 0.01f, right = p.RightSide && Mathf.Abs(middle - 1f) < 0.01f;
-                Board(p, row, middle, left ? 0f : -1f, right ? 0f : 1f);
+                bool left = p.Back == p.Half && Mathf.Abs(middle + p.Half) < 0.01f, right = p.RightSide && Mathf.Abs(middle - p.Half) < 0.01f;
+                Board(p, row, middle, wide, left ? 0f : -1f, right ? 0f : 1f);
             }
             if (p.LeftSide)
                 Side(p, row, -1f);
@@ -128,19 +133,19 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         private float Height(RoofRow row, float t, float u) => Lift - 0.03f + Bulge * (1f - t * t) - Thick / row.Step * (u - row.Front);
 
-        private void Board(RoofPlane p, RoofRow row, float middle, float from, float to)
+        private void Board(RoofPlane p, RoofRow row, float middle, float wide, float from, float to)
         {
             List<RoofPoint> foot = new List<RoofPoint>(), head = new List<RoofPoint>(), rim = new List<RoofPoint>(), under = new List<RoofPoint>(), back = new List<RoofPoint>();
             Swatch wood = timber.Board;
-            Vector2 size = new Vector2(row.Top + Rounded - row.Front, Wide), place = wood.Place(size.x, size.y, p.Shape.Random);
+            Vector2 size = new Vector2(row.Top + Rounded - row.Front, wide), place = wood.Place(size.x, size.y, p.Shape.Random);
             if (from == 0f || to == 0f)
                 place = new Vector2(0.1f, 0.2f);
             int parts = from == 0f || to == 0f ? Parts / 2 : Parts;
             for (int i = 0; i <= parts; i++)
             {
-                float t = Mathf.Lerp(from, to, (float)i / parts), x = middle + t * Wide * 0.5f, u = Foot(row, t), w = Height(row, t, u);
-                Vector3 normal = new Vector3(4f * Bulge * t / Wide, Thick / row.Step, 1f).normalized, outward = new Vector3(1.2f * Rounded * t / Wide * 2f, -1f, 0f).normalized;
-                Vector2 On(float at) => wood.At(at - row.Front, (t + 1f) * 0.5f * Wide, size, place);
+                float t = Mathf.Lerp(from, to, (float)i / parts), x = middle + t * wide * 0.5f, u = Foot(row, t), w = Height(row, t, u);
+                Vector3 normal = new Vector3(4f * Bulge * t / wide, Thick / row.Step, 1f).normalized, outward = new Vector3(1.2f * Rounded * t / wide * 2f, -1f, 0f).normalized;
+                Vector2 On(float at) => wood.At(at - row.Front, (t + 1f) * 0.5f * wide, size, place);
                 foot.Add(new RoofPoint(new Vector3(x, u, w), normal, On(u)));
                 head.Add(new RoofPoint(new Vector3(x, row.Top + Rounded, Height(row, t, row.Top + Rounded)), normal, On(row.Top + Rounded)));
                 rim.Add(new RoofPoint(new Vector3(x, u, w), outward, On(u)));

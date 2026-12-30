@@ -93,21 +93,32 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         private List<Shingle> Split(RoofPlane p, RoofRow row)
         {
-            int count = Mathf.RoundToInt(2f / Wide);
-            float wide = 2f / count, left = -1f, next = -1f + (row.Odd ? wide * 0.5f : wide);
+            float side = p.Half, wide = p.Even(Wide), left = -side, next = -side + (row.Odd ? wide * 0.5f : wide);
             List<Shingle> all = new List<Shingle>();
             while (left < p.Reach - 0.01f)
             {
-                bool first = left == -1f, last = Mathf.Abs(next - 1f) < 0.01f, still = row.Odd && (first || last);
-                bool fixedEnd = last || (row.Odd && (first || Mathf.Abs(next + wide * 0.5f - 1f) < 0.01f));
-                float right = last ? 1f : next + (fixedEnd ? 0f : p.Shape.Vary(-Shifted, Shifted) * wide);
+                bool first = left == -side, last = Mathf.Abs(next - side) < 0.01f, still = row.Odd && (first || last);
+                bool fixedEnd = last || (row.Odd && (first || Mathf.Abs(next + wide * 0.5f - side) < 0.01f));
+                float right = last ? side : next + (fixedEnd ? 0f : p.Shape.Vary(-Shifted, Shifted) * wide);
                 float high = still ? 0.5f : p.Shape.Vary(0f, 1f), longer = still ? 0f : high * Ragged;
                 Vector2[] edge = Edge(p, row, left, right, longer, still || (first && p.LeftSide), still || (last && p.RightSide));
                 all.Add(new Shingle(left, right, (high - 0.5f) * 2f * Uneven, still ? 0f : p.Shape.Vary(-Tilted, Tilted), still, edge));
                 left = right;
-                next += row.Odd && Mathf.Abs(next - 1f) < wide * 0.6f ? wide * 0.5f : wide;
+                next += row.Odd && Mathf.Abs(next - side) < wide * 0.6f ? wide * 0.5f : wide;
             }
+            Back(p, row, wide, all);
             return all;
+        }
+
+        // Past the left side, where a hip begins there too.
+        private void Back(RoofPlane p, RoofRow row, float wide, List<Shingle> all)
+        {
+            for (float right = -p.Half; right > 0.01f - p.Back;)
+            {
+                float left = right - (row.Odd && right == -p.Half ? wide * 0.5f : wide), high = p.Shape.Vary(0f, 1f);
+                all.Insert(0, new Shingle(left, right, (high - 0.5f) * 2f * Uneven, p.Shape.Vary(-Tilted, Tilted), false, Edge(p, row, left, right, high * Ragged, false, false)));
+                right = left;
+            }
         }
 
         /// <summary>How far out of the roof a shingle's upper face lies.</summary>

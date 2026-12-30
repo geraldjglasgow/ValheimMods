@@ -23,12 +23,20 @@ namespace EliteBuildingPieces.Sets.Roofing
             {
                 Round(p, t.Frame, new Vector3(0f, p.Low - p.Hair, -0.04f), new Vector3(0f, p.High + p.Hair, -0.04f), 0.1f);
                 if (!p.Peak)
-                    Round(p, t.Frame, new Vector3(-1f - p.Hair, 0f, -0.07f), new Vector3(1f + p.Hair, 0f, -0.07f), 0.125f);
+                    Round(p, t.Frame, new Vector3(-p.Half - p.Hair, p.Purlin, -0.07f), new Vector3(p.Half + p.Hair, p.Purlin, -0.07f), 0.125f);
                 return;
             }
             Bar(p, t.Frame, false, 0f, p.Low - p.Hair, p.High + p.Hair, 0.16f, -0.125f);
             if (!p.Peak)
-                Bar(p, t.Frame, true, 0f, -1f - p.Hair, 1f + p.Hair, 0.2f, -0.165f);
+                Bar(p, t.Frame, true, p.Purlin, -p.Half - p.Hair, p.Half + p.Hair, 0.2f, -0.165f);
+        }
+
+        /// <summary>The roofs of the game's two woods from inside: boards, and one beam across them.</summary>
+        public static void Plain(RoofPlane p, Swatch boards, Swatch beam)
+        {
+            Boards(p, boards);
+            if (!p.Peak)
+                Bar(p, beam, true, p.Purlin, -p.Half - p.Hair, p.Half + p.Hair, 0.18f, -0.165f);
         }
 
         /// <summary>
@@ -52,13 +60,14 @@ namespace EliteBuildingPieces.Sets.Roofing
             return end;
         }
 
-        /// <summary>The boards alone, seen from below, four side by side.</summary>
+        /// <summary>The boards alone, seen from below, four side by side in a whole tile.</summary>
         public static void Boards(RoofPlane p, Swatch swatch)
         {
-            float from = -1f;
-            for (int i = 1; i <= 4; i++)
+            float from = -p.Half;
+            int count = Mathf.RoundToInt(p.Half * 2f / Board);
+            for (int i = 1; i <= count; i++)
             {
-                float to = i == 4 ? 1f : -1f + Board * i + p.Shape.Vary(-0.045f, 0.045f), low = Bottom - p.Shape.Vary(0f, 0.009f);
+                float to = i == count ? p.Half : -p.Half + Board * i + p.Shape.Vary(-0.045f, 0.045f), low = Bottom - p.Shape.Vary(0f, 0.009f);
                 float left = from + Chamfer, right = to - Chamfer;
                 p.Face(swatch, outward * -1f, up, new Vector3(left, p.Low, low), new Vector3(right, p.Low, low), new Vector3(right, p.High, low), new Vector3(left, p.High, low));
                 foreach ((float edge, float inner, float way) in new[] { (from, left, -1f), (to, right, 1f) })
@@ -71,10 +80,10 @@ namespace EliteBuildingPieces.Sets.Roofing
         /// <summary>The deck's own edges round the tile, from its upper face down to here at its ends and at its sides.</summary>
         public static void Rim(RoofPlane p, Swatch swatch, float bottom, float side)
         {
-            p.Face(swatch, up * -1f, across, new Vector3(-1f, p.Low, bottom), new Vector3(1f, p.Low, bottom), new Vector3(1f, p.Low, Top), new Vector3(-1f, p.Low, Top));
+            p.Face(swatch, up * -1f, across, new Vector3(-p.Half, p.Low, bottom), new Vector3(p.Half, p.Low, bottom), new Vector3(p.Half, p.Low, Top), new Vector3(-p.Half, p.Low, Top));
             if (!p.Peak)
-                p.Face(swatch, up, across, new Vector3(-1f, p.High, bottom), new Vector3(1f, p.High, bottom), new Vector3(1f, p.High, Top), new Vector3(-1f, p.High, Top));
-            foreach (float x in new[] { -1f, 1f })
+                p.Face(swatch, up, across, new Vector3(-p.Half, p.High, bottom), new Vector3(p.Half, p.High, bottom), new Vector3(p.Half, p.High, Top), new Vector3(-p.Half, p.High, Top));
+            foreach (float x in new[] { -p.Half, p.Half })
                 p.Face(swatch, across * x, up, new Vector3(x, p.Low, side), new Vector3(x, p.High, side), new Vector3(x, p.High, Top), new Vector3(x, p.Low, Top));
         }
 
