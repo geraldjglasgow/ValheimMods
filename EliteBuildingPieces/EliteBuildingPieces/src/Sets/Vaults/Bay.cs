@@ -13,7 +13,7 @@ namespace EliteBuildingPieces.Sets.Vaults
 
         private Bay(Frame at, float end, bool half)
         {
-            (At, End, Arch, Half) = (at, end, Line.Arch(at), half);
+            (At, End, Arch) = (at, end, Line.Arch(at));
             Joints = half ? Arch.Half(Stones) : Arch.Even(Stones);
         }
 
@@ -21,7 +21,6 @@ namespace EliteBuildingPieces.Sets.Vaults
         public float End { get; }
         public Line Arch { get; }
         public float[] Joints { get; }
-        public bool Half { get; }
 
         /// <summary>How long the arch is.</summary>
         public float Length => Joints[Joints.Length - 1];

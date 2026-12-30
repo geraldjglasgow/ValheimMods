@@ -5,9 +5,9 @@ using UnityEngine;
 namespace EliteBuildingPieces.Sets.Vaults
 {
     /// <summary>
-    /// The face of the game's big stone wall as a sheet of lumpy stone, a metre of it a metre long: wrapped round ribs, bent to
-    /// vaults and columns, with the joints between the stones pressed into it. Only the side somebody sees, so it costs little,
-    /// and its facets stay as large as the game's.
+    /// The face of the game's big stone wall as a sheet of lumpy stone: bent to the underside of a vault, with the joints between
+    /// the stones pressed into it, and plain for its outer sides. Only the side somebody sees, so it costs little, and its
+    /// facets stay as large as the game's.
     /// </summary>
     public static class RoughFace
     {

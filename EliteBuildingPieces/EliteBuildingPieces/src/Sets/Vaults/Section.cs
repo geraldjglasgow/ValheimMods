@@ -51,25 +51,6 @@ namespace EliteBuildingPieces.Sets.Vaults
             return (a + b) / (1f + Vector2.Dot(a, b));
         }
 
-        /// <summary>The point so far along it, standing this far out of its face.</summary>
-        public Vector2 At(float along, float proud)
-        {
-            int side = 0;
-            while (side < Sides - 1 && along > run[side + 1])
-                side++;
-            float share = (along - run[side]) / (run[side + 1] - run[side]);
-            return Vector2.LerpUnclamped(points[side], points[side + 1], share) + Facing(side) * proud;
-        }
-
-        /// <summary>How far a place along it is from the nearest corner or end.</summary>
-        public float Off(float along)
-        {
-            float nearest = float.MaxValue;
-            foreach (float corner in run)
-                nearest = Mathf.Min(nearest, Mathf.Abs(along - corner));
-            return nearest;
-        }
-
         /// <summary>The same drawn from the other end, on the other hand: for the opposite side of a bay.</summary>
         public Section Mirrored() => new Section(points.Reverse().Select(p => (-p.x, p.y)).ToArray());
     }

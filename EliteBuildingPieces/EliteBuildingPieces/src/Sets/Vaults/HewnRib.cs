@@ -50,7 +50,7 @@ namespace EliteBuildingPieces.Sets.Vaults
         public Vector2? Ended { get; set; }
 
         // All round a column the line ends where it began.
-        private bool Round => (line.At(0f, 0f, 0f) - line.At(line.Length, 0f, 0f)).sqrMagnitude < 1e-6f;
+        private bool Round => (line.At(0f, 0f, 0.1f) - line.At(line.Length, 0f, 0.1f)).sqrMagnitude < 1e-6f;
 
         public void Lay(Shape s, Mason m)
         {
@@ -79,6 +79,9 @@ namespace EliteBuildingPieces.Sets.Vaults
             {
                 Vector2 way = section.Mitre(i);
                 bool stays = Mathf.Abs(section.Corner(i).x) > Plane - 0.001f;
+                // A springer's rows all meet in the column's middle.
+                if (Joined && section.Corner(i).y == 0f)
+                    way = Vector2.zero;
                 if (stays && section.Corner(i).y > 0f)
                     (edge, way) = (i, new Vector2(0f, way.y));
                 for (int row = 0; row < rows.Count; row++)
