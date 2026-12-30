@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EliteBuildingPieces.Kit;
 using EliteBuildingPieces.Sets.Castle;
+using EliteBuildingPieces.Sets.Rounds;
 using UnityEngine;
 
 namespace EliteBuildingPieces.Sets.StoneBasics
@@ -19,7 +20,7 @@ namespace EliteBuildingPieces.Sets.StoneBasics
 
         public static readonly PieceSet Set = new PieceSet("13. Stone Basics", "Stone Basic Pieces",
             "Walls, gables, floors, stairs, battlements and arrow slits in every stone.",
-            Walls().Concat(Gables()).Concat(Inverted()).Concat(Peaks()).Concat(Bearing()).Concat(Ground()).Concat(Tops()).Concat(Fences()).ToArray());
+            Walls().Concat(Gables()).Concat(Inverted()).Concat(Peaks()).Concat(Bearing()).Concat(Ground()).Concat(Tops()).Concat(Fences()).Concat(Rails()).ToArray());
 
         private static IEnumerable<PieceDef> Walls() =>
             Of("Wall1x1", Wall, 2, StoneSmall.Wall, null, "Piece_grausten_wall_1x2", Tier.Stone, Tier.Marble);
@@ -74,6 +75,26 @@ namespace EliteBuildingPieces.Sets.StoneBasics
 
         private static IEnumerable<PieceDef> Fences() =>
             Of("Railing", Wall, 4, StoneFences.Balustrade, null, "stone_fence", Tier.Stone).Concat(Shaped.Stone("FenceGate", "iron_grate", Word("FenceGate"), 4, StoneFences.Gate, Tier.Stones, Swinging));
+
+        // The balustrade going up: beside a straight stair, and round a spiral one both ways.
+        private static IEnumerable<PieceDef> Rails() =>
+            Of("StairRail", Wall, 4, StoneStairRails.Straight, null, "stone_fence")
+                .Concat(Of("SpiralRail", Wall, 4, StoneStairRails.Spiral, Spiralled(1f), "stone_fence").Select(Outside))
+                .Concat(Of("SpiralRailMirrored", Wall, 4, (s, m) => OtherHand.Of(s, o => StoneStairRails.Spiral(o, m)), Spiralled(-1f), "stone_fence").Select(Outside));
+
+        // Weighed on the rail itself, a long way from its pivot at the newel.
+        private static Action<GameObject> Spiralled(float side)
+        {
+            Vector3 middle = TowerRing.At(TowerRing.Section * 0.5f, StoneStairRails.Radius, 0.9f);
+            return CastleStone.Weight(middle.x * side, middle.y, middle.z);
+        }
+
+        // Its icon shows it from outside the stair.
+        private static PieceDef Outside(PieceDef rail)
+        {
+            rail.IconFromBehind = true;
+            return rail;
+        }
 
         // With its metal leaves it is half as strong again as the stone alone, as every banded door.
         private static void Swinging(PieceDef gate, Tier tier)

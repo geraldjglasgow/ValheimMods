@@ -85,7 +85,9 @@ namespace EliteBuildingPieces.Sets.WoodBasics
         {
             const float hair = 0.002f;
             Vector3 at = Vector3.Lerp(c.Point, middle, 0.01f), foot = map(at);
-            Vector3 a = map(at + new Vector3(hair, 0f, 0f)) - foot, b = map(at + new Vector3(0f, hair, 0f)) - foot, d = map(at + new Vector3(0f, 0f, hair)) - foot;
+            // Per metre: Unity takes a vector as short as the hair's own cross products for nothing.
+            Vector3 a = (map(at + new Vector3(hair, 0f, 0f)) - foot) / hair, b = (map(at + new Vector3(0f, hair, 0f)) - foot) / hair;
+            Vector3 d = (map(at + new Vector3(0f, 0f, hair)) - foot) / hair;
             return (Vector3.Cross(b, d) * c.Normal.x + Vector3.Cross(d, a) * c.Normal.y + Vector3.Cross(a, b) * c.Normal.z).normalized;
         }
 
