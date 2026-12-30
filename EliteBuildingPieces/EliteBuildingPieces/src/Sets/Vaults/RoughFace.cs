@@ -1,3 +1,4 @@
+using System;
 using EliteBuildingPieces.Kit;
 using UnityEngine;
 
@@ -23,19 +24,23 @@ namespace EliteBuildingPieces.Sets.Vaults
             return face.Map(p => new Vector3((p.x - left) * along / x, (p.y - low) * high / y, (Front - p.z) * Relief));
         }
 
-        /// <summary>Presses joints into a sheet across x (0) or y (1), at each place given.</summary>
-        public static Hewn Joints(Hewn sheet, int axis, params float[] places)
+        /// <summary>
+        /// Presses the joints of a wall into a sheet: courses across x at the places given, and a joint across y in the even
+        /// courses at one place, in the odd ones at another or none.
+        /// </summary>
+        public static Hewn Coursed(Hewn sheet, float[] courses, float even, float? odd = null)
         {
-            foreach (float place in places)
+            foreach (float off in new[] { -Wide, 0f, Wide })
             {
-                foreach (float off in new[] { -Wide, 0f, Wide })
-                    Crease(sheet, axis, place + off);
+                Crease(sheet, 0, Array.ConvertAll(courses, place => place + off));
+                Crease(sheet, 1, odd.HasValue ? new[] { even + off, odd.Value + off } : new[] { even + off });
             }
             return sheet.Map(p =>
             {
-                float nearest = Wide;
-                foreach (float place in places)
-                    nearest = Mathf.Min(nearest, Mathf.Abs(p[axis] - place));
+                int course = Array.FindLastIndex(courses, place => place <= p.x + 0.001f);
+                float nearest = Mathf.Min(Wide, Mathf.Abs(p.y - (course % 2 == 0 ? even : odd ?? float.MaxValue)));
+                foreach (float place in courses)
+                    nearest = Mathf.Min(nearest, Mathf.Abs(p.x - place));
                 return new Vector3(p.x, p.y, p.z - Groove * (1f - nearest / Wide));
             });
         }

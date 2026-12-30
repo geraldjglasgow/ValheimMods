@@ -18,7 +18,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             float reach = bay.End - Behind;
             if (!m.Sawn)
             {
-                RoughFace.Joints(RoughFace.Sheet(m, bay.Length, reach * 2f, 0.5f), 0, bay.Joints).Map(p => bay.Arch.At(p.x, p.y - reach, p.z)).Lay(s);
+                RoughFace.Coursed(RoughFace.Sheet(m, bay.Length, reach * 2f, 0.5f), bay.Joints, reach * 0.65f, reach * 1.35f).Map(p => bay.Arch.At(p.x, p.y - reach, p.z)).Lay(s);
                 return;
             }
             for (int i = 0; i + 1 < bay.Joints.Length; i++)
@@ -42,7 +42,8 @@ namespace EliteBuildingPieces.Sets.Vaults
                     Course(s, m, at, bay.Arch, (bay.Joints[i], bay.Joints[i + 1]), i % 2 == 0);
                 return;
             }
-            Hewn sheet = RoughFace.Joints(RoughFace.Sheet(m, bay.Length, bay.End - Behind, 0.5f), 0, bay.Joints).Map(p => bay.Arch.At(p.x, p.y, p.z));
+            float far = bay.End - Behind;
+            Hewn sheet = RoughFace.Coursed(RoughFace.Sheet(m, bay.Length, far, 0.5f), bay.Joints, far - 0.75f).Map(p => bay.Arch.At(p.x, p.y, p.z));
             sheet.Cut(Vector3.zero, new Vector3(1f, 0f, -1f)).Cut(Vector3.zero, new Vector3(-1f, 0f, -1f)).Lay(s, at);
         }
 

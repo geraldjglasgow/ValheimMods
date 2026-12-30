@@ -37,8 +37,8 @@ namespace EliteBuildingPieces.Sets.Vaults
                 SawnFace.Draw(s, m, round, section, round.Even(4), false);
             else
                 HewnRib.Draw(s, m, round, section, round.Even(4));
-            float half = Thick + section.Corner(section.Sides).y;
-            Cap(s, m, End, new[] { (-half, half), (half, half), (half, -half), (-half, -half) });
+            float half = Thick + section.Corner(section.Sides).y + (m.Sawn ? 0f : 0.03f);
+            Cap(s, m, m.Sawn ? End : End - 0.004f, new[] { (-half, half), (half, half), (half, -half), (-half, -half) });
         }
 
         public static Action<Shape, Mason> Round(float high) => (s, m) =>
