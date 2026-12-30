@@ -72,11 +72,11 @@ namespace EliteBuildingPieces.Sets.Roofing
         // How much of a row shows below the next, on tiles this long.
         private float Step(float tile) => tile / (tile < 2.5f ? Rows.Low : tile < 3.5f ? Rows.Mid : Rows.Steep);
 
-        /// <summary>Boards and covers a side of a roof whose whole tiles are this long.</summary>
+        /// <summary>Boards and covers a side of a roof whose whole straight tiles are this long.</summary>
         public virtual void Lay(RoofPlane p, float tile)
         {
             Under(p);
-            float step = Step(tile), lap = Lap(tile);
+            float step = Step(tile) * p.Share, lap = Lap(tile) * p.Share;
             int count = Mathf.RoundToInt(p.Length / step);
             for (int i = 0; i < count; i++)
                 Row(p, At(p.Low - lap + step * i, step, 0f, i));

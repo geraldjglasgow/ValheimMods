@@ -1,0 +1,16 @@
+# EliteBuildingPieces - English words: 22. Diagonals (how to translate: see English.yml). A material's word stands before a
+# shape's: "Finewood" + "diagonal wall".
+ebp_diagonals_floor: "triangular floor"
+ebp_diagonals_floor_desc: "Half a floor tile, cut from corner to corner."
+ebp_diagonals_wall: "diagonal wall"
+ebp_diagonals_wall_desc: "Runs from corner to corner of a floor tile. For bays, cut corners and houses with eight sides."
+ebp_diagonals_wallhalf: "diagonal half wall"
+ebp_diagonals_wallhalf_desc: "Half as high as the diagonal wall."
+ebp_diagonals_beam: "diagonal beam"
+ebp_diagonals_beam_desc: "Reaches from corner to corner of a floor tile."
+ebp_diagonals_lintel: "diagonal lintel"
+ebp_diagonals_lintel_desc: "Spans an opening in a diagonal wall."
+ebp_diagonals_roof26: "cut corner roof 26°"
+ebp_diagonals_roof26_desc: "Carries a 26° roof round a corner that is cut off, over a diagonal wall."
+ebp_diagonals_roof45: "cut corner roof 45°"
+ebp_diagonals_roof45_desc: "Carries a 45° roof round a corner that is cut off, over a diagonal wall."

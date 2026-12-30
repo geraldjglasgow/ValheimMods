@@ -15,9 +15,18 @@ namespace EliteBuildingPieces.Sets.Roofing
         private readonly float fall, tall;
 
         /// <summary>From its low end to its high one; the normal is that of either side.</summary>
-        public RoofSpine(Shape shape, Vector3 low, Vector3 high, Vector3 normal, bool valley)
+        public RoofSpine(Shape shape, Vector3 low, Vector3 high, Vector3 normal, bool valley) : this(shape, low, high, normal, new Vector3(0f, 1f, 0f), valley)
         {
-            Vector3 along = (high - low).normalized, side = Vector3.Cross(along, new Vector3(0f, 1f, 0f)).normalized;
+        }
+
+        /// <summary>One between two sides that do not fall alike: it leans over to lie evenly on both.</summary>
+        public RoofSpine(Shape shape, Vector3 low, Vector3 high, Vector3 normal, Vector3 other) : this(shape, low, high, normal, normal + other, false)
+        {
+        }
+
+        private RoofSpine(Shape shape, Vector3 low, Vector3 high, Vector3 normal, Vector3 middle, bool valley)
+        {
+            Vector3 along = (high - low).normalized, side = Vector3.Cross(along, middle).normalized;
             Vector3 up = Vector3.Cross(side, along);
             if (up.y < 0f)
                 (side, up) = (side * -1f, up * -1f);
