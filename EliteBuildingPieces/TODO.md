@@ -13,19 +13,15 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
   piece), and by the game's support formula for every new piece.
 - On the game's grid and snap points, so everything goes with the game's own pieces and ours. In every material that makes sense, one hammer entry a shape.
 - The set's stub, section and switch exist already (`src/Sets/<Set>/<Set>Set.cs`); a lead changes nothing in another item's set.
+- Only Claude Opus 5.6 at extra high effort (`claude-agent/opus#xhigh`) works on this mod, helpers too; GPT-6.3 Astra may review (the user, 2026-12-30). This goes before the model table in `AGENTS.md`.
 - Released pieces keep their names, looks and costs. No game art is shipped: shapes from the game's meshes and materials at run time, as before.
 
 **Gaps**
 
 **Grand halls**
 
-**11. Rib arches** (M, set `RibArches`). Giant ribs as hall supports: half arches of 2, 3 and 4 m reach that meet at the top (4 to 8 m wide), a rib post, a
+- [ ] **11. Rib arches** (M, set `RibArches`). Giant ribs as hall supports: half arches of 2, 3 and 4 m reach that meet at the top (4 to 8 m wide), a rib post, a
       spine piece along the ridge, a jaw as a gateway. They carry a roof, cost bone fragments and look like the game's own giant bones.
-**Outside**
-
-- [ ] **13. Garden** (M, set `Garden`). Hedge (straight, corner, end) and hedge arch, trellis with vines (wall and free standing),
-      pergola in the seven woods, stepping stones in the three stones, flat on the ground. Leaves and flowers from the game's own plants.
-
 When all are in: README, wiki, Nexus text and `CLAUDE.md` (sets, numbers), changelog for the next version. Until then no release: a set without pieces has
 a switch that does nothing.
 
@@ -63,6 +59,8 @@ set's `features/<set>.md` ends with its own list; these first:
       the end wall under its end; look up by torchlight for flicker; take out a column, then a wall; stone and wood floors over a vault, walked on and under.
 - [ ] Saga stones: a wall with borders above and below by day, in rain and by torchlight - do the figures read at 10 m, is marble's ground too bright; snap blocks beside the game's walls and
       turn one round: does the plait run on; pick up a boss trophy (one message, the block appears, the trophy stays); the Y key on a picture in all three stones; a damaged block of each stone.
+- [ ] Garden: a hedge row with corner, arch and end in calm and in storm (do the leaves stay on, does the inside show); walk into it and through the arch; hit, damage and break one;
+      a wall trellis on wood and on stone, pergola bays end to end, the Y key on both; stepping stones on uneven grass, a hedge on a slope.
 - [ ] A damaged 4 m wood pole, 4x2 wall and 4x4 floor look worn; a 4x4 marble floor held at one edge; 1 m beams snap.
 
 ## Left over
