@@ -19,6 +19,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             Row("SkirtRoof45", "wood_roof_45", 2, Pitched(SkirtRoofs.Straight))
                 .Concat(Row("SkirtOuter45", "wood_roof_ocorner_45", 2, Pitched(SkirtRoofs.Outer)))
                 .Concat(Row("SkirtInner45", "wood_roof_icorner_45", 1, Pitched(SkirtRoofs.Inner)))
+                .Concat(Row("CarvedDoorway", "woodwall", 10, Doorways.Carved))
                 .Concat(Row("GalleryBay", "woodwall", 3, Galleries.Bay))
                 .Concat(Row("GalleryPost", "wood_pole2", 2, Galleries.Post))
                 .Concat(Row("CrossBrace", "wood_beam", 2, Galleries.Brace))
