@@ -69,6 +69,28 @@ namespace EliteBuildingPieces.Sets.Roofing
             Row(spine, spine.Height(0.17f, Lift) + 0.05f);
         }
 
+        // A hump of sod where the hips meet, grass standing on it.
+        public override void Knob(Shape s, Vector3 point, float cap, float thick)
+        {
+            const float wide = 0.98f, high = 0.7f, crown = 0.13f;
+            Solid hump = Solid.Box(new Vector3(wide, high, wide));
+            for (int i = 0; i < 8; i++)
+            {
+                float turn = (i + 0.5f) * Mathf.PI / 4f;
+                Vector3 way = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
+                hump.Cut(way * wide * 0.5f, way).Cut(way * (crown + 0.16f) + new Vector3(0f, high * 0.5f - 0.08f, 0f), way + new Vector3(0f, 0.95f, 0f))
+                    .Cut(way * crown + new Vector3(0f, high * 0.5f, 0f), way * 0.5f + new Vector3(0f, 1f, 0f));
+            }
+            float top = cap + 0.13f;
+            s.Add(hump, Frame.At(point + new Vector3(0f, top - high * 0.5f, 0f)), sod);
+            for (int i = 0; i < 5; i++)
+            {
+                float turn = i * Mathf.PI * 0.4f + s.Vary(-0.3f, 0.3f);
+                Vector3 way = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
+                Tuft(s, point + way * 0.16f + new Vector3(0f, top - 0.06f, 0f), Vector3.Cross(upright, way), way);
+            }
+        }
+
         public override void Valley(RoofSpine spine)
         {
             spine.Carry(sod, spine.Trough(0.3f, Lift - 0.09f, 0.1f, 0.06f), 0f, spine.Length, 0.03f);
