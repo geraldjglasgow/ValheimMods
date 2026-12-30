@@ -18,12 +18,6 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
 **Gaps**
 
 
-**The first days**
-
-- [ ] **6. Boulder foundations** (S, set `Foundations`). Rough fieldstone: a footing 2 x 1 and 2 x 2 m with a sloping face, its corners in and out, a retaining wall 2 x 2 m, a
-      footing stone under a post. They reach 1 m into the ground, so nothing hangs in the air on a slope, and carry stone walls as the ground does
-      for stone.
-
 **Viking**
 
 - [ ] **8. Upturned ship roof** (M, set `ShipRoofs`). A longship keel up on the walls of a hall 6 m wide: hull sections 2 m long for the middle, narrowing ones and a carved stem for
@@ -74,6 +68,8 @@ set's `features/<set>.md` ends with its own list; these first:
       firelight; does the relief stand out in plain wood; a damaged piece of each shape.
 - [ ] Roofs: a 6 x 6 m pyramid with tip and eaves in thatch and in stone, dry inside; a 4 m wide house with crest, crossed gable boards and a beast head; 1 m strips beside the
       game's thatch; the eave snapping to a slope's right end; released ridges from the gable end: no flicker.
+- [ ] Foundations: push a footing into a slope, stack a second on it, a row round a house; walk along the tops; support colours of walls on them, also on one buried whole;
+      the stones beside the game's fence in daylight and rain.
 - [ ] A damaged 4 m wood pole, 4x2 wall and 4x4 floor look worn; a 4x4 marble floor held at one edge; 1 m beams snap.
 
 ## Left over
