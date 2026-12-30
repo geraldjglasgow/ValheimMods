@@ -34,7 +34,7 @@ namespace EliteBuildingPieces.Sets.RibArches
             BoneRing[] rings = new BoneRing[Rings + 1];
             for (int i = 0; i <= Rings; i++)
             {
-                float t = (float)i / Rings, lumps = i == 0 || i == Rings ? 1f : s.Vary(0.93f, 1.07f);
+                float t = (float)i / Rings, lumps = i == 0 || i == Rings ? 1f : s.Vary(0.9f, 1.1f);
                 float wide = c.Radius(t) * Swell(t) * lumps;
                 Vector2 at = c.At(t), out_ = c.Out(t);
                 float? cut = i == Rings ? c.CrownX : (float?)null;

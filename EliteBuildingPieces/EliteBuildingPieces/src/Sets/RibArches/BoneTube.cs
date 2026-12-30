@@ -47,13 +47,13 @@ namespace EliteBuildingPieces.Sets.RibArches
         {
             Vector3 deep = second ?? Vector3.forward;
             float[] run = Run(rings);
-            float length = run[rings.Count - 1];
-            Vector2 place = swatch.Place(length, 0f, s.Random);
+            Vector2 size = new Vector2(run[rings.Count - 1], 1f), place = swatch.Place(size.x, 0f, s.Random);
             Vector3[][] corners = new Vector3[rings.Count][];
             for (int i = 0; i < rings.Count; i++)
                 corners[i] = Corners(rings, i, deep);
             MeshPart part = s.Part(swatch.Look);
-            Skin(part, rings, corners, (i, side) => swatch.Round(run[i], side, length, rings[i].Wide, place));
+            // Round the bone the picture goes there and back, so it has no seam and both sides look alike.
+            Skin(part, rings, corners, (i, side) => swatch.At(run[i], Mathf.Min(side, 1f - side) * 2f * Mathf.PI * rings[i].Wide, size, place));
             Cap(part, corners[0], rings[0], -1f, rings, swatch);
             Cap(part, corners[rings.Count - 1], rings[rings.Count - 1], 1f, rings, swatch);
         }

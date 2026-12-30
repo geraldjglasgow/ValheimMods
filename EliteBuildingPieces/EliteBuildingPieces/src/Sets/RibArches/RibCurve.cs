@@ -11,10 +11,10 @@ namespace EliteBuildingPieces.Sets.RibArches
     public sealed class RibCurve
     {
         /// <summary>The rib is this thick (half) at its foot and at its crown.</summary>
-        public const float FootRadius = 0.26f, CrownRadius = 0.17f;
+        public const float FootRadius = 0.36f, CrownRadius = 0.22f;
 
         /// <summary>How far under the crown's height the middle of the bone ends, and how far in from the crown the pivot is.</summary>
-        public const float Sunk = 0.19f, PivotIn = 0.3f, PivotUnder = 0.5f;
+        public const float Sunk = 0.26f, PivotIn = 0.3f, PivotUnder = 0.5f;
 
         // How far the first handle goes up from the foot and the second back from the crown (shares of height and reach).
         private const float Rise = 0.57f, Lean = 0.46f, Climb = 0.5f;

@@ -11,7 +11,7 @@ namespace EliteBuildingPieces.Sets.RibArches
     public static class JawGate
     {
         /// <summary>The middle line of the bone: half its width and its height over the feet; how square its shoulders are.</summary>
-        private const float Wide = 1.72f, High = 3.7f, Square = 2.9f, Thick = 0.29f;
+        private const float Wide = 1.72f, High = 3.6f, Square = 2.9f, Thick = 0.35f;
 
         /// <summary>The feet and the top, seen from the pivot.</summary>
         public const float FootY = -3f, TopY = 1f;
@@ -57,7 +57,7 @@ namespace EliteBuildingPieces.Sets.RibArches
                 float share = (float)i / Rings, wide = Girth(share) * lumps[Mathf.Min(i, Rings - i)];
                 bool foot = i == 0 || i == Rings;
                 Vector3 across = foot ? new Vector3(i == 0 ? -1f : 1f, 0f, 0f) : Out(share);
-                rings[i] = new BoneRing(At(share), across, wide, Mathf.Min(wide * 0.78f, 0.25f));
+                rings[i] = new BoneRing(At(share), across, wide, Mathf.Min(wide * 0.78f, 0.31f));
             }
             BoneTube.Lay(s, rings, BoneLooks.Bone);
         }
@@ -74,8 +74,8 @@ namespace EliteBuildingPieces.Sets.RibArches
         // Pairs from the chin outwards: how far along from the middle, how long and how thick.
         private static readonly (float Off, float Long, float Thick)[] Row =
         {
-            (0.02f, 0.19f, 0.055f), (0.065f, 0.22f, 0.062f), (0.11f, 0.26f, 0.07f), (0.165f, 0.46f, 0.105f), (0.225f, 0.24f, 0.066f),
-            (0.27f, 0.17f, 0.052f),
+            (0.022f, 0.3f, 0.085f), (0.072f, 0.34f, 0.095f), (0.122f, 0.38f, 0.105f), (0.182f, 0.64f, 0.15f), (0.245f, 0.34f, 0.095f),
+            (0.29f, 0.24f, 0.075f),
         };
 
         private static void Teeth(Shape s)
@@ -111,7 +111,7 @@ namespace EliteBuildingPieces.Sets.RibArches
             {
                 Vector3 a = At(ends[i]), b = At(ends[i + 1]);
                 float wide = Girth((ends[i] + ends[i + 1]) * 0.5f) * 1.85f;
-                s.Collider(Frame.Between(a, b, Vector3.forward), new Vector3(wide, Vector3.Distance(a, b) + 0.06f, 0.42f));
+                s.Collider(Frame.Between(a, b, Vector3.forward), new Vector3(wide, Vector3.Distance(a, b) + 0.06f, 0.52f));
             }
         }
     }

@@ -13,8 +13,8 @@ namespace EliteBuildingPieces.Sets.RibArches
         // Height over the middle and half width; the other half of the bone mirrors it.
         private static readonly Vector2[] Profile =
         {
-            new Vector2(1f, 0.25f), new Vector2(0.93f, 0.325f), new Vector2(0.8f, 0.31f), new Vector2(0.66f, 0.225f),
-            new Vector2(0.45f, 0.19f), new Vector2(0.22f, 0.176f),
+            new Vector2(1f, 0.34f), new Vector2(0.92f, 0.43f), new Vector2(0.79f, 0.4f), new Vector2(0.65f, 0.3f),
+            new Vector2(0.45f, 0.26f), new Vector2(0.2f, 0.245f),
         };
 
         public static void Build(Shape s)
@@ -28,7 +28,7 @@ namespace EliteBuildingPieces.Sets.RibArches
                 rings[i] = new BoneRing(new Vector3(0f, low ? -p.x : p.x, 0f), Vector3.right, p.y * lumps, p.y * lumps * 0.82f);
             }
             BoneTube.Lay(s, rings, BoneLooks.Bone);
-            s.Collider(Frame.Identity, new Vector3(0.44f, Half * 2f, 0.36f));
+            s.Collider(Frame.Identity, new Vector3(0.6f, Half * 2f, 0.48f));
             s.Snap("bottom", 0f, -Half, 0f);
             s.Snap("top", 0f, Half, 0f);
         }

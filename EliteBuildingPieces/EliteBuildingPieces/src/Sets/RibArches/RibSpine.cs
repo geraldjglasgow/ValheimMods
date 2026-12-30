@@ -13,7 +13,7 @@ namespace EliteBuildingPieces.Sets.RibArches
         /// <summary>How far under the ridge the middle of the backbone lies: as the bone of an arch at its crown.</summary>
         public const float Under = RibCurve.Sunk;
 
-        private const float Half = 1f, Centrum = 0.165f, Disc = 0.1f;
+        private const float Half = 1f, Centrum = 0.21f, Disc = 0.13f;
 
         // Along the bone from one end to the middle, and how thick it is there; the other half mirrors it.
         private static readonly Vector2[] Profile =
@@ -27,7 +27,7 @@ namespace EliteBuildingPieces.Sets.RibArches
             Cord(s);
             foreach (float z in new[] { -0.5f, 0f, 0.5f })
                 Processes(s, z);
-            s.Collider(Frame.At(0f, -Under, 0f), new Vector3(0.34f, 0.3f, Half * 2f), true);
+            s.Collider(Frame.At(0f, -Under, 0f), new Vector3(0.42f, 0.38f, Half * 2f), true);
             s.Snap("end", 0f, 0f, -Half);
             s.Snap("end", 0f, 0f, Half);
             s.Snap("center", 0f, 0f, 0f);
@@ -51,8 +51,8 @@ namespace EliteBuildingPieces.Sets.RibArches
         {
             Vector3 middle = new Vector3(0f, -Under, z);
             foreach (float side in new[] { -1f, 1f })
-                Spur(s, middle, middle + new Vector3(0.36f * side, -0.11f, 0f), Vector3.forward);
-            Spur(s, middle, middle + new Vector3(0f, -0.34f, 0.05f), Vector3.right);
+                Spur(s, middle, middle + new Vector3(0.46f * side, -0.13f, 0f), Vector3.forward);
+            Spur(s, middle, middle + new Vector3(0f, -0.42f, 0.06f), Vector3.right);
         }
 
         private static void Spur(Shape s, Vector3 from, Vector3 to, Vector3 flat)
@@ -60,9 +60,9 @@ namespace EliteBuildingPieces.Sets.RibArches
             Vector3 way = (to - from).normalized, across = Vector3.Cross(way, flat).normalized;
             BoneTube.Lay(s, new[]
             {
-                new BoneRing(from + way * 0.08f, across, 0.075f, 0.085f),
-                new BoneRing(Vector3.Lerp(from, to, 0.7f), across, 0.035f, 0.06f),
-                new BoneRing(to, across, 0.03f, 0.038f),
+                new BoneRing(from + way * 0.08f, across, 0.095f, 0.105f),
+                new BoneRing(Vector3.Lerp(from, to, 0.7f), across, 0.048f, 0.08f),
+                new BoneRing(to, across, 0.042f, 0.05f),
             }, BoneLooks.Bone, flat);
         }
     }
