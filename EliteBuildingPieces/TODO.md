@@ -23,9 +23,8 @@ Chosen by the user on 2026-12-29 ("make it all except mine rails"). None may run
       a floor 4 x 4 m in every material that lacks them (the game: stone and grausten walls, grausten floor). Cost and corners at most those of the
       small pieces they stand for. Health as the tier's, grausten by size.
 - [ ] **3. Linked castle** (M, set `Defences`). A secret lever works up to eight doors at once, one linked after the other; a lever linked before
-      keeps its door (`ebp_lever_door` is a save key). A pressure plate in the three stones: its doors open while a player the ward lets in stands on it
-      and shut three seconds after; creatures never work it. The alarm bell can be linked to gates in the same way and shuts them when it rings, by itself or
-      by hand; it never opens one, and a portcullis drops.
+      keeps its door (`ebp_lever_door` is a save key). The alarm bell can be linked to gates in the same way and shuts them when it rings, by itself or
+      by hand; it never opens one, and a portcullis drops. No pressure plates (the user, 2026-12-29).
 - [ ] **4. Hung lines** (S, set `Lines`). Three lines on the rope code of `Sets/Grounds/Lines`: a lantern string (lit at night, few real lights),
       bunting in cloth, and a washing line. Hung between two small hooks that go on a post, wall or beam, 2 to 12 m apart, sagging and
       moving a little in the wind. Nobody walks into them, nothing stops on them.
