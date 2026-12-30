@@ -36,7 +36,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             if (m.Sawn)
                 SawnFace.Draw(s, m, round, section, round.Even(4), false);
             else
-                new HewnRib(round, section, round.Even(4)).Lay(s, m);
+                new HewnRib(round, section, round.Even(4)) { Deep = HewnRib.Corner }.Lay(s, m);
             float half = Thick + section.Corner(section.Sides).y + (m.Sawn ? 0f : 0.03f);
             Cap(s, m, m.Sawn ? End : End - 0.004f, new[] { (-half, half), (half, half), (half, -half), (-half, -half) });
         }

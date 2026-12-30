@@ -11,7 +11,10 @@ namespace EliteBuildingPieces.Sets.Vaults
     /// </summary>
     public sealed class HewnRib
     {
-        private const float Groove = 0.04f, Worn = 0.045f, Uneven = 0.012f, Belly = 0.022f;
+        private const float Worn = 0.045f, Uneven = 0.012f, Belly = 0.022f;
+
+        /// <summary>How deep a joint is, and how much comes off a moulding's corner: just more than its edge.</summary>
+        public const float Groove = 0.04f, Corner = 0.018f;
 
         private readonly Line line;
         private readonly Section section;
@@ -33,6 +36,9 @@ namespace EliteBuildingPieces.Sets.Vaults
         /// </summary>
         public float Plane { get; set; } = float.MaxValue;
 
+        /// <summary>How deep the joints are. Where they are only the turns of a square moulding they are <see cref="Corner"/> deep.</summary>
+        public float Deep { get; set; } = Groove;
+
         /// <summary>The line's two ends are no joints: the next piece's stone goes on from them.</summary>
         public bool Joined { get; set; }
 
@@ -42,12 +48,13 @@ namespace EliteBuildingPieces.Sets.Vaults
             int edge = section.Sides;
             for (int i = 0; i <= section.Sides; i++)
             {
+                Vector2 way = section.Mitre(i);
                 bool stays = Mathf.Abs(section.Corner(i).x) > Plane - 0.001f;
                 if (stays && section.Corner(i).y > 0f)
-                    edge = i;
+                    (edge, way) = (i, new Vector2(0f, way.y));
                 for (int row = 0; row < rows.Count; row++)
                 {
-                    Vector2 way = section.Mitre(i), at = section.Corner(i) + way * Proud(s, row, stays);
+                    Vector2 at = section.Corner(i) + way * Proud(s, row, stays);
                     points[row, i] = line.At(rows[row], at.x, at.y);
                     out_[row, i] = line.At(rows[row], at.x + way.x * 0.01f, at.y + way.y * 0.01f) - points[row, i];
                 }
@@ -63,7 +70,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             float uneven = s.Vary(-Uneven, Uneven);
             if (Joined && (row == 0 || row == rows.Count - 1))
                 return 0f;
-            return row % 4 == 0 ? -Groove : stays ? 0f : row % 4 == 2 ? Belly * 0.5f + uneven : uneven;
+            return row % 4 == 0 ? -Deep : stays ? 0f : row % 4 == 2 ? Belly * 0.5f + uneven : uneven;
         }
 
         // The skin between two of the section's corners, soft in between, sharp at both.
