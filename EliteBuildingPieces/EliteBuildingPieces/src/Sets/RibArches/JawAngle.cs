@@ -11,11 +11,12 @@ namespace EliteBuildingPieces.Sets.RibArches
     /// </summary>
     public static class JawAngle
     {
-        // How far inside the square it ends, so no face of it lies in a wall's; how low its rim starts above the pivot.
-        private const float Inside = 0.006f, Rim = -0.1f;
+        // How far under the square's top it ends, so no face of it lies in a wall's; how far past its sides it reaches, into
+        // the lumps of the game's stone; how low its rim starts above the pivot.
+        private const float Inside = 0.006f, Past = 0.07f, Rim = -1.25f;
 
         // Where on the jaw's line (from its foot, 0, to the other, 1) the plate begins and ends.
-        private const float From = 0.2f, To = 0.465f;
+        private const float From = 0.11f, To = 0.465f;
 
         private const int Along = 6, Across = 3;
 
@@ -55,7 +56,7 @@ namespace EliteBuildingPieces.Sets.RibArches
         // Up the square's side, round its corner and along its top, by the share of the way.
         private static Vector2 OnRim(float share, float side)
         {
-            float top = JawGate.TopY - Inside, x = side * (2f - Inside);
+            float top = JawGate.TopY - Inside, x = side * (2f + Past);
             float end = JawGate.At(To).x * -side, up = top - Rim, over = Mathf.Abs(x - end);
             float at = share * (up + over);
             return at <= up ? new Vector2(x, Rim + at) : new Vector2(Mathf.MoveTowards(x, end, at - up), top);
