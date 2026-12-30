@@ -34,7 +34,7 @@ namespace EliteBuildingPieces.Sets.Roofing
                     s.Collider(side.At.Move(0f, side.Length * (share - 0.5f), RoofShapes.Out), new Vector3(2f * (1f - share), side.Length * 0.5f, RoofShapes.Solid));
                 // Two hips' caps have a face in the plane of the side between them: every other one lies a hair higher.
                 Vector3 higher = new Vector3(0f, i % 2 * 0.004f, 0f);
-                Line(s, cover, Way(foot) + higher, point + higher, Way(fall), Way(front.Z), lap + Hip, 0f);
+                Line(s, cover, Way(foot) + higher, point + higher, Way(fall), Way(front.Z), lap + Hip, 0f, 1.016f);
                 s.Snap("bottom", Way(foot).x, 0f, Way(foot).z);
             }
             RoofSpine hip = new RoofSpine(s, foot, point, front.Z, false);
@@ -91,7 +91,7 @@ namespace EliteBuildingPieces.Sets.Roofing
                 s.Collider(side.At.Move(Reach * 0.25f, 0f, RoofShapes.Out), new Vector3(1f + Reach * 0.5f, side.Length, RoofShapes.Solid));
             }
             // Its cap ends under the low end of the one on the corner above.
-            Line(s, cover, fall * end, Vector3.zero, fall, front.Z, RoofCover.Drip + Hip, cover.Lap(pitch.Length) + Hip - 0.2f);
+            Line(s, cover, fall * end, Vector3.zero, fall, front.Z, RoofCover.Drip + Hip, cover.Lap(pitch.Length) + Hip - 0.2f, 0.984f);
             s.Snap("bottom $hud_snappoint_center", 0f, 0f, 0f);
             s.Snap("edge", -1f, 0f, 0f);
             s.Snap("edge", 0f, 0f, -1f);
@@ -104,11 +104,11 @@ namespace EliteBuildingPieces.Sets.Roofing
         }
 
         // A hip from its foot to its head: the beam under it, and the cap from so far below the foot to so far short of the head.
-        private static void Line(Shape s, RoofCover cover, Vector3 foot, Vector3 head, Vector3 fall, Vector3 normal, float hang, float less)
+        private static void Line(Shape s, RoofCover cover, Vector3 foot, Vector3 head, Vector3 fall, Vector3 normal, float hang, float less, float wide)
         {
             RoofSpine under = new RoofSpine(s, foot, head, normal, false);
             cover.Beam(under);
-            cover.Cap(new RoofSpine(s, foot + fall * hang, head + fall * less, normal, false) { Hair = RoofShapes.Hair });
+            cover.Cap(new RoofSpine(s, foot + fall * hang, head + fall * less, normal, false) { Hair = RoofShapes.Hair, Wide = wide });
             s.Collider(under.Place(under.Length * 0.5f), new Vector3(0.3f, under.Length, 0.3f));
         }
 

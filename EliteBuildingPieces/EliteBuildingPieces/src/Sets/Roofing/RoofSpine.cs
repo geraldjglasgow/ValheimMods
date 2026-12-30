@@ -50,6 +50,11 @@ namespace EliteBuildingPieces.Sets.Roofing
         /// <summary>As a side's (<see cref="RoofPlane.Hair"/>): how far faces of the cap are kept from others in their plane.</summary>
         public float Hair { get; set; }
 
+        /// <summary>
+        /// How wide its cap is for what it would be: where one laps over another they differ a little, or their sides would lie in one plane.
+        /// </summary>
+        public float Wide { get; set; } = 1f;
+
         /// <summary>How far a ridge's cap stands out past the deck at either end.</summary>
         public float Past => Level ? Hair : 0f;
 
@@ -83,9 +88,9 @@ namespace EliteBuildingPieces.Sets.Roofing
             End(swatch.End, end ?? outline, to, 0f, 1f);
         }
 
-        private Vector3 Low(Vector2 p, float along, float raise) => at.Point(new Vector3(p.x, along, p.y + raise));
+        private Vector3 Low(Vector2 p, float along, float raise) => at.Point(new Vector3(p.x * Wide, along, p.y + raise));
 
-        private Vector3 High(Vector2 p, float along) => at.Point(new Vector3(p.x, along, p.y));
+        private Vector3 High(Vector2 p, float along) => at.Point(new Vector3(p.x * Wide, along, p.y));
 
         private void End(Swatch swatch, IReadOnlyList<Vector2> outline, float along, float raise, float way)
         {

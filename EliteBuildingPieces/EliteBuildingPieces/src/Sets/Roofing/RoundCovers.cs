@@ -76,7 +76,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         public override void Valley(RoofSpine spine) => Log(spine, spine.Height(0.1f, 0.16f), 0.2f);
 
         private static void Log(RoofSpine spine, float height, float radius) =>
-            spine.Shape.Log(spine.Place(-spine.Past).Point(new Vector3(0f, 0f, height + 0.02f)), spine.Place(spine.Length + spine.Past).Point(new Vector3(0f, 0f, height)), radius, radius - 0.008f, timber.Frame, 8);
+            spine.Shape.Log(spine.Place(-spine.Past).Point(new Vector3(0f, 0f, height + 0.02f)), spine.Place(spine.Length + spine.Past).Point(new Vector3(0f, 0f, height)), radius * spine.Wide, radius * spine.Wide - 0.008f, timber.Frame, 8);
     }
 
     /// <summary>

@@ -139,23 +139,27 @@ namespace EliteBuildingPieces.Sets.Roofing
                 RoofDeck.Spine(spine, Timber.Board, 0.22f, 0.13f);
         }
 
+        // On a cut corner's hips a timber with a flat back; else as on the game's shingle roofs.
         public override void Cap(RoofSpine spine)
         {
-            if (spine.Level)
-                Ridge(spine);
+            if (spine.Hair > 0f)
+                Boards(spine);
             else
                 Hip(spine);
         }
 
-        // Two brown boards leaning together, as on the game's shingle ridges.
-        private void Ridge(RoofSpine spine)
+        // Two brown boards leaning together over a ridge or a hip, each slope's as high and as flat as the game's own.
+        private void Boards(RoofSpine spine)
         {
-            const float wide = 0.312f, thick = 0.11f;
-            float edge = spine.Height(wide, 0.175f), top = Mathf.Max(edge + 0.25f, spine.Height(0f, 0.11f) + 0.05f);
-            Vector2 left = new Vector2(-wide, edge), right = new Vector2(wide, edge), peak = new Vector2(0f, top), down = new Vector2(0f, -thick);
-            spine.Carry(Trim, new[] { left + down, left, peak, right, right + down }, -spine.Past, spine.Length + spine.Past, 0f, new[] { peak, right, right + down, peak + down * 1.2f, left + down, left });
+            const float thick = 0.11f;
+            float wide = spine.Level ? 0.312f : 0.27f;
+            (float edge, float top) = spine.Level
+                ? spine.Fall < 0.75f ? (0.035f, 0.265f) : spine.Fall < 1.5f ? (0.012f, 0.208f) : (0.065f, 0.227f)
+                : spine.Fall < 0.45f ? (0.165f, 0.325f) : spine.Fall < 0.7f ? (0.09f, 0.246f) : (0.06f, 0.226f);
+            Vector2 left = new Vector2(-wide, edge), right = new Vector2(wide, edge), peak = new Vector2(0f, top), down = new Vector2(0f, -thick), under = peak + down * 1.2f;
+            spine.Carry(Trim, new[] { left + down, left, peak, right, right + down, under, left + down }, -spine.Past, spine.Length + spine.Past, spine.Level ? 0f : 0.025f,
+                new[] { peak, right, right + down, under, left + down, left });
         }
-
         private void Hip(RoofSpine spine)
         {
             const float wide = 0.19f, crown = 0.12f;
@@ -183,7 +187,7 @@ namespace EliteBuildingPieces.Sets.Roofing
 
         protected override void Upper(RoofPlane p, RoofRow row, Shingle s, Vector3[] corners)
         {
-            float point = Point(s), top = p.Peak ? row.Top + row.Step : Mathf.Min(row.Top + row.Step, p.High);
+            float point = Point(s), top = Mathf.Min(row.Top + row.Step, p.High);
             foreach (float way in new[] { -1f, 1f })
             {
                 float side = way < 0f ? s.Left : s.Right;
