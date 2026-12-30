@@ -52,28 +52,24 @@ namespace EliteBuildingPieces.Sets.Diagonals
             float high = top - bottom;
             bool whole = high > 1.5f;
             if (t.Tier == Tier.Wood)
-            {
-                foreach (float share in whole ? new[] { 0.18f, 0.88f } : new[] { 0.35f })
-                    Diagonal.Collars(s, bottom + high * share - 0.1f, bottom + high * share + 0.1f, 0.285f, t.Board, 0.03f);
-            }
-            else if (t.Tier == Tier.Timberwood)
-            {
-                foreach (float share in whole ? new[] { 0.18f, 0.82f } : new[] { 0.5f })
-                    Diagonal.Collars(s, bottom + high * share - 0.08f, bottom + high * share + 0.08f, 0.206f, t.Board, 0.03f);
-                Staves.Post(s, 0f, bottom, 0.68f, high, 0.69f);
-            }
+                Round(s, t, bottom, high, whole ? new[] { 0.18f, 0.88f } : new[] { 0.35f }, 0.1f, 0.285f);
             else if (t.Tier == Tier.Yggdrasil)
-            {
                 Bands(s, bottom + high * (whole ? 0.68f : 0.6f));
-            }
             else if (t.Tier == Tier.Ashwood)
-            {
                 Braces(s, t, bottom, top);
-            }
             else if (t.Tier == Tier.Finewood)
-            {
                 Rails(s, t, bottom, top, whole);
-            }
+            if (t.Tier != Tier.Timberwood)
+                return;
+            Round(s, t, bottom, high, whole ? new[] { 0.18f, 0.82f } : new[] { 0.5f }, 0.08f, 0.206f);
+            Staves.Post(s, 0f, bottom, 0.68f, high, 0.69f);
+        }
+
+        // Collars that take in the ends of the battens at these shares of the wall's height.
+        private static void Round(Shape s, Timber t, float bottom, float high, float[] shares, float half, float apothem)
+        {
+            foreach (float share in shares)
+                Diagonal.Collars(s, bottom + high * share - half, bottom + high * share + half, apothem, t.Board, 0.03f);
         }
 
         // The dvergr's band goes on round the post: its plate and the lip along either edge.

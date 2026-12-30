@@ -67,7 +67,7 @@ namespace EliteBuildingPieces.Sets.Diagonals
             {
                 float wide = joints[i + 1] - joints[i], x = joints[i] + wide * 0.5f;
                 if (t.Tier == Tier.Wood)
-                    Plank(s, new Vector3(x, Top - Thick * 0.5f, 0f), new Vector3(wide, Thick, 2f), false);
+                    Plank(s, new Vector3(x, Top - Thick * 0.5f, 0f), new Vector3(wide, Thick, 2f + Past), false);
                 else if (t.Round)
                     HalfLog(s, t, x, wide, 0.24f + s.Vary(-0.02f, 0.02f));
                 else
@@ -93,12 +93,14 @@ namespace EliteBuildingPieces.Sets.Diagonals
             }
         }
 
-        // The game's own plank, sawn: its thickness lies along its x, its length along its z.
+        // The game's own plank, sawn: past the tile's sides its rounded ends go too, so none leaves a hole. Its thickness lies along its x, its length along its z.
         private static void Plank(Shape s, Vector3 middle, Vector3 size, bool across)
         {
             Hewn plank = Hewn.From("woodwall", "New/high/plank", Looks.Planks)
                 .Map(p => middle + (across ? new Vector3(p.z * size.x, p.x * size.y, p.y * size.z) : new Vector3(p.y * size.x, p.x * size.y, p.z * size.z)));
-            plank.Cut(Vector3.zero, new Vector3(-1f, 0f, -1f), Swatches.Plank).Lay(s);
+            foreach ((Vector3 at, Vector3 off) in tile)
+                plank.Cut(at, off, Swatches.Plank);
+            plank.Lay(s);
         }
 
         // Half a log, flat side up; where the cut goes through it a slice of its pale heart shows.
@@ -127,7 +129,7 @@ namespace EliteBuildingPieces.Sets.Diagonals
         {
             if (t.Tier == Tier.Wood)
             {
-                Plank(s, new Vector3(0f, -0.065f, z), new Vector3(1.996f, 0.15f, 0.32f), true);
+                Plank(s, new Vector3(0f, -0.065f, z), new Vector3(2f + Past, 0.15f, 0.32f), true);
                 return;
             }
             if (t.Round)

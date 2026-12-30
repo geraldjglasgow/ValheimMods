@@ -32,7 +32,7 @@ namespace EliteBuildingPieces.Sets.Diagonals
         // Where in the straw's picture a sheet's foot, its swell and its head lie; a sheet is 2.2 m wide.
         private const float Swell = 0.373f, Wide = 2.2f, Full = 0.6f;
 
-        private static readonly Look straw = Look.Of("wood_roof", "straw_roof", "straw_roof_worn", "wood_roof"), fringe = Look.Of("wood_roof", "straw_roof_alpha", "straw_roof_worn_alpha", "wood_roof");
+        private static readonly Look straw = Look.Of("wood_roof_45", "straw_roof", "straw_roof_worn"), fringe = Look.Of("wood_roof_45", "straw_roof_alpha", "straw_roof_worn_alpha");
         private static readonly Swatch bed = new Swatch(straw, Rect.MinMaxRect(0f, 0f, 1f, 1f), true, 2.3f, 2.05f, true);
         private static readonly Timber timber = Timber.Of(Tier.Wood);
 
@@ -117,7 +117,8 @@ namespace EliteBuildingPieces.Sets.Diagonals
         {
             const float wide = 0.19f, crown = 0.12f;
             float low = spine.Height(wide, Lift), top = spine.Height(0f, Lift) + 0.11f;
-            spine.Carry(Trim, spine.Closed(new Vector2(-wide, low - Deep - 0.03f), new Vector2(-wide, top - 0.06f), new Vector2(-crown, top), new Vector2(crown, top), new Vector2(wide, top - 0.06f), new Vector2(wide, low - Deep - 0.03f)), 0f, spine.Length, 0.025f);
+            Vector2[] outline = { new Vector2(-wide, low - Deep - 0.03f), new Vector2(-wide, top - 0.06f), new Vector2(-crown, top), new Vector2(crown, top), new Vector2(wide, top - 0.06f), new Vector2(wide, low - Deep - 0.03f) };
+            spine.Carry(Trim, spine.Closed(outline), 0f, spine.Length, 0.025f);
         }
 
         protected override float Above(RoofRow row, float edge) => row.Step - edge;
