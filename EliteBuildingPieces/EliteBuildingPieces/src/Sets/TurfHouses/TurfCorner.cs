@@ -39,14 +39,15 @@ namespace EliteBuildingPieces.Sets.TurfHouses
         // Two flat sods, the grass on each its upper edge, and the strip, its fringe hanging over.
         private static void Course(Shape s, float y)
         {
-            const float strip = SodFace.StripOut;
+            // The ledge falls a little steeper than a wall's, so where the two run into each other they are not one plane.
+            const float strip = SodFace.StripOut, fall = SodFace.Fall + 0.006f;
             float split = s.Vary(0.16f, 0.24f);
             Vector3[] a = Ring(s, y - SodFace.Hang, s.Vary(0.025f, 0.055f), 0.014f), b = Lifted(a, split + SodFace.Hang - 0.02f), c = Ring(s, y + split, 0.004f, 0f), d = Ring(s, y + split + 0.012f, s.Vary(0.025f, 0.055f), 0.014f), e = Lifted(d, SodFace.Sods - split + 0.03f);
             Band(s, Turf.Earth, a, b);
             Band(s, Turf.Grass, b, c);
             Band(s, Turf.Earth, c, d);
             Band(s, Turf.Earth, d, e);
-            Vector3[] edge = Ring(s, y + SodFace.Course - SodFace.Fall, strip - 0.01f, 0f), fringe = Ring(s, y + SodFace.Course - SodFace.Fall - 0.06f, strip, 0.016f, 0.035f);
+            Vector3[] edge = Ring(s, y + SodFace.Course - fall, strip - 0.01f, 0f), fringe = Ring(s, y + SodFace.Course - fall - 0.055f, strip, 0.016f, 0.035f);
             Band(s, Turf.Earth, Ring(s, y + SodFace.Sods - 0.02f, SodFace.Root, 0f), fringe);
             Band(s, Turf.Grass, fringe, edge);
             Band(s, Turf.Grass, edge, Ring(s, y + SodFace.Course, SodFace.Root, 0f));

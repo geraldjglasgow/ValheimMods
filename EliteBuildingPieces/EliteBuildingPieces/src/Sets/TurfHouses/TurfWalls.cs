@@ -92,7 +92,8 @@ namespace EliteBuildingPieces.Sets.TurfHouses
             {
                 foreach ((Vector2 from, Vector2 to) in slopes)
                 {
-                    (Vector2 a, Vector2 b) = side.Turned ? (Mirrored(to), Mirrored(from)) : (from, to);
+                    (Vector2 left, Vector2 right) = (Ending(from, to), Ending(to, from));
+                    (Vector2 a, Vector2 b) = side.Turned ? (Mirrored(right), Mirrored(left)) : (left, right);
                     side.Within(foot).Strip(a, b, a.x < -0.99f, b.x > 0.99f, CapOut);
                 }
             }
@@ -102,6 +103,14 @@ namespace EliteBuildingPieces.Sets.TurfHouses
                 TurfBody.Tufts(s, 0f, from, to, 2);
             }
             TurfBody.Underside(s, 0f, CapOut);
+        }
+
+        // Where the turf along a slope ends: at the ridge, or a little inside the piece's end, at its thin end further than the
+        // strip of the wall below.
+        private static Vector2 Ending(Vector2 end, Vector2 other)
+        {
+            float inside = Mathf.Abs(end.x) < 0.99f ? 0f : end.y < other.y ? 0.004f : 1f - TurfBody.Reach;
+            return end + (other - end) * (inside / Mathf.Abs(other.x - end.x));
         }
 
         private static Vector2 Mirrored(Vector2 p) => new Vector2(-p.x, p.y);
@@ -114,7 +123,7 @@ namespace EliteBuildingPieces.Sets.TurfHouses
                 side.Lay(Sod.Row(s, course), course);
                 float top = (course + 1) * SodFace.Course;
                 if (top <= strips)
-                    side.Strip(new Vector2(-1f, top), new Vector2(1f, top), true, true);
+                    side.Strip(new Vector2(-TurfBody.Reach, top), new Vector2(TurfBody.Reach, top), true, true);
             }
         }
     }

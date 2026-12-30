@@ -10,6 +10,9 @@ namespace EliteBuildingPieces.Sets.TurfHouses
     /// </summary>
     public static class TurfBody
     {
+        /// <summary>Where the strips end: just inside the piece's own end, in which a roof over it ends too, and past the flat of the wall's.</summary>
+        public const float Reach = 0.9985f;
+
         // How far the ends stay behind the piece's own, how far the turf's edges on them stand out, how the top is crowned, and
         // where the sods end under a slope: inside the turf laid along it.
         private const float Short = 0.003f, Bulge = 0.045f, Crown = 0.03f, Hidden = 0.05f;
@@ -44,7 +47,7 @@ namespace EliteBuildingPieces.Sets.TurfHouses
         {
             SodFace piece = Piece(s, foot);
             float x = way * (1f - Short);
-            Outline(piece, x, way, 0f, high);
+            Outline(piece, x, way, high);
             foreach (float z in new[] { -1f, 1f })
             {
                 float from = z * (0.5f + SodFace.Groove), to = z * Rim;
@@ -57,21 +60,26 @@ namespace EliteBuildingPieces.Sets.TurfHouses
             }
         }
 
-        /// <summary>The flat of an end between two heights, its upper edge that of the crowned top.</summary>
-        public static void Outline(SodFace piece, float x, float way, float low, float high)
+        // The flat of an end. The crown over it lies a little further in: the wall built on this one has its own end there.
+        private static void Outline(SodFace piece, float x, float way, float high)
         {
-            piece.Flat(Turf.Earth, new Vector3(way, 0f, 0f), new Vector3(x, low, -Rim), new Vector3(x, low, Rim), new Vector3(x, high - SodFace.Fall, Rim),
-                new Vector3(x, high, Inner), new Vector3(x, high + Crown, 0f), new Vector3(x, high, -Inner), new Vector3(x, high - SodFace.Fall, -Rim));
+            Vector3 out_ = new Vector3(way, 0f, 0f);
+            piece.Flat(Turf.Earth, out_, new Vector3(x, 0f, -Rim), new Vector3(x, 0f, Rim), new Vector3(x, high - SodFace.Fall, Rim), new Vector3(x, high, Inner), new Vector3(x, high, -Inner), new Vector3(x, high - SodFace.Fall, -Rim));
+            Crowned(piece, x - way * 0.006f, way, high, -0.02f);
         }
 
-        // The edge of a layer of turf across a wall's end: it stands out in a blunt wedge.
+        /// <summary>What closes the crowned top at its end, from so far under its edges.</summary>
+        public static void Crowned(SodFace piece, float x, float way, float high, float low) =>
+            piece.Flat(Turf.Earth, new Vector3(way, 0f, 0f), new Vector3(x, high + low, -Inner), new Vector3(x, high + low, Inner), new Vector3(x, high, Inner), new Vector3(x, high + Crown, 0f), new Vector3(x, high, -Inner));
+
+        // The edge of a layer of turf across a wall's end: it stands out in a blunt wedge. Its two sides differ by a few
+        // millimetres, so those of two walls that meet never lie in one plane, nor in that of a roof's end over them.
         private static void Edge(SodFace piece, float x, float way, float low, float high, float outward)
         {
-            const float half = 0.5f;
-            float nose = x + way * outward, y = Mathf.Lerp(low, high, 0.4f);
-            piece.Flat(Turf.Grass, new Vector3(way * (high - y), outward, 0f), new Vector3(nose, y, -half), new Vector3(nose, y, half), new Vector3(x, high, half), new Vector3(x, high, -half));
-            piece.Flat(Turf.Grass, new Vector3(way * (y - low), -outward, 0f), new Vector3(nose, y, -half), new Vector3(nose, y, half), new Vector3(x, low, half), new Vector3(x, low, -half));
-            foreach (float z in new[] { -half, half })
+            float nose = x + way * outward, y = Mathf.Lerp(low, high, 0.4f), a = way > 0f ? -0.494f : -0.488f, b = way > 0f ? 0.488f : 0.494f;
+            piece.Flat(Turf.Grass, new Vector3(way * (high - y), outward, 0f), new Vector3(nose, y, a), new Vector3(nose, y, b), new Vector3(x, high, b), new Vector3(x, high, a));
+            piece.Flat(Turf.Grass, new Vector3(way * (y - low), -outward, 0f), new Vector3(nose, y, a), new Vector3(nose, y, b), new Vector3(x, low, b), new Vector3(x, low, a));
+            foreach (float z in new[] { a, b })
                 piece.Flat(Turf.Grass, new Vector3(0f, 0f, z), new Vector3(x, low, z), new Vector3(nose, y, z), new Vector3(x, high, z));
         }
 
