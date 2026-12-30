@@ -34,7 +34,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
 
         public RuneBand(Shape shape, Ground ground, Swatch wood, float size)
         {
-            (this.shape, this.ground, this.wood, this.size) = (shape, ground, wood, size);
+            (this.shape, this.ground, this.wood, this.size) = (shape, ground.Flats, wood, size);
             place = wood.Place((head[head.Length - 1].x - Tip) * size, Half * 2f * size, shape.Random);
             skin = Skinned(wood);
         }
@@ -42,7 +42,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
         private Skin Skinned(Swatch swatch)
         {
             Vector2 reach = new Vector2(0.17f, 1f) * size;
-            return new Skin(shape.Part(swatch.Look), ground, ground.Edges(reach * -1f, reach).Concat(ground.Folds(reach * -1f, reach)).ToList(), Sunk);
+            return new Skin(shape.Part(swatch.Look), ground, ground.Edges(reach * -1f, reach).ToList(), Sunk);
         }
 
         public void Carve(string words, Swatch eyes)

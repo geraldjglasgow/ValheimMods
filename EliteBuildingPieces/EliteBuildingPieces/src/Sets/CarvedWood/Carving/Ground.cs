@@ -43,8 +43,11 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
         /// </summary>
         public static Ground Post(Frame middle, float length, float thick, float chamfer) => new PostGround(middle, length, thick * 0.5f, chamfer);
 
-        /// <summary>Round a log along the frame's y, laid as <see cref="Post"/>.</summary>
-        public static Ground Log(Frame middle, float length, float radius) => new LogGround(middle, length, radius);
+        /// <summary>
+        /// Round a log along the frame's y, laid as <see cref="Post"/>. It counts as round, which suits ribbons; wide flat faces need
+        /// its <see cref="Flats"/>.
+        /// </summary>
+        public static Ground Log(Frame middle, float length, float radius) => new LogGround(middle, length, radius, false);
 
         /// <summary>
         /// Round an arch on the front (-z) of a frame whose origin is its middle: y runs from its left foot over the top, at
@@ -72,11 +75,11 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
             yield break;
         }
 
-        /// <summary>Where else a wide flat face has to be bent there, on wood that is round, in order along x.</summary>
-        public virtual IEnumerable<Edge> Folds(Vector2 min, Vector2 max)
-        {
-            yield break;
-        }
+        /// <summary>
+        /// The same wood made of flat sides only, a corner between each two: on round wood the faces of a wide flat pattern meet
+        /// without slits there.
+        /// </summary>
+        public virtual Ground Flats => this;
 
         /// <summary>Which flat side of the wood a point of the pattern lies on.</summary>
         public virtual int Flat(Vector2 at) => 0;
@@ -105,12 +108,16 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
     {
         private readonly Ground wood;
         private readonly Vector2 origin, x, y;
+        private readonly float degrees;
 
         public TurnedGround(Ground wood, Vector2 origin, float degrees)
         {
             float a = degrees * Mathf.Deg2Rad;
             (this.wood, this.origin, x, y) = (wood, origin, new Vector2(Mathf.Cos(a), -Mathf.Sin(a)), new Vector2(Mathf.Sin(a), Mathf.Cos(a)));
+            this.degrees = degrees;
         }
+
+        public override Ground Flats => new TurnedGround(wood.Flats, origin, degrees);
 
         private Vector2 On(Vector2 way) => x * way.x + y * way.y;
         private Vector3 Lay(Vector3 at) => Up(origin + On(at), at.z);
@@ -128,12 +135,6 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
             return wood.Edges(low, high).Select(Back);
         }
 
-        public override IEnumerable<Edge> Folds(Vector2 min, Vector2 max)
-        {
-            (Vector2 low, Vector2 high) = Reach(min, max);
-            return wood.Folds(low, high).Select(Back);
-        }
-
         // How far a part of the pattern reaches on the wood.
         private (Vector2 Low, Vector2 High) Reach(Vector2 min, Vector2 max)
         {
@@ -149,40 +150,46 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
 
     internal sealed class LogGround : Ground
     {
-        // A bend of this many radians is one flat length on the log.
-        private const float Bend = 0.4f;
+        /// <summary>How many flat sides a log is made of, a corner of them in the middle of its front.</summary>
+        public const int Sides = 12;
+
+        // A bend of this many radians is one straight length on the log.
+        private const float Bend = 0.4f, Side = 2f * Mathf.PI / Sides;
         private readonly Frame middle;
         private readonly float length, radius;
+        private readonly bool flat;
 
-        public LogGround(Frame middle, float length, float radius)
+        public LogGround(Frame middle, float length, float radius, bool flat)
         {
-            (this.middle, this.length, this.radius) = (middle, length, radius);
+            (this.middle, this.length, this.radius, this.flat) = (middle, length, radius, flat);
         }
 
+        public override Ground Flats => new LogGround(middle, length, radius, true);
+        public override int Flat(Vector2 at) => flat ? Mathf.FloorToInt(at.x / (radius * Side)) : 0;
+
         public override float Round => radius * 2f * Mathf.PI;
-        public override float Hollow => radius * 0.036f;
+        public override float Hollow => flat ? 0f : radius * 0.036f;
         public override float Step(Vector2 way) => radius * Bend / Mathf.Max(0.001f, Mathf.Abs(way.x));
 
         public override IEnumerable<Edge> Edges(Vector2 min, Vector2 max)
         {
             yield return new Edge(new Vector2(0f, 1f), length * 0.5f, true);
             yield return new Edge(new Vector2(0f, -1f), length * 0.5f, true);
-        }
-
-        public override IEnumerable<Edge> Folds(Vector2 min, Vector2 max)
-        {
-            float pace = radius * Bend;
-            for (int i = Mathf.CeilToInt(min.x / pace); i * pace < max.x; i++)
+            float pace = radius * Side;
+            for (int i = Mathf.CeilToInt(min.x / pace); flat && i * pace < max.x; i++)
                 yield return new Edge(new Vector2(1f, 0f), i * pace, false);
         }
 
-        public override Vector3 Point(Vector3 at, int flat)
+        public override Vector3 Point(Vector3 at, int side)
         {
-            float a = at.x / radius, r = radius + at.z;
-            return middle.Point(new Vector3(Mathf.Sin(a) * r, at.y, -Mathf.Cos(a) * r));
+            float a = at.x / radius;
+            Vector2 way = flat ? Vector2.LerpUnclamped(Out(side * Side), Out((side + 1) * Side), a / Side - side) : Out(a);
+            return middle.Point(new Vector3(way.x * (radius + at.z), at.y, way.y * (radius + at.z)));
         }
 
-        public override Vector3 Way(Vector3 at, Vector3 way, int flat)
+        private static Vector2 Out(float a) => new Vector2(Mathf.Sin(a), -Mathf.Cos(a));
+
+        public override Vector3 Way(Vector3 at, Vector3 way, int side)
         {
             float s = Mathf.Sin(at.x / radius), c = Mathf.Cos(at.x / radius);
             return middle.Way(new Vector3(c * way.x + s * way.z, way.y, s * way.x - c * way.z));

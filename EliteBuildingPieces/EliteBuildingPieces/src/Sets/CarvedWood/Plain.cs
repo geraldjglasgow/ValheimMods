@@ -18,7 +18,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood
         /// <summary>How far the corners of the squared ones are taken off.</summary>
         public const float Corner = 0.03f;
 
-        private const int LogSides = 12;
+        // The ground a log gives has its corners where the log has them.
+        private const int LogSides = LogGround.Sides;
 
         // The wood pole's own material (named as Wood Basics does, with the worn one of a damaged pole).
         private static readonly Look pole = Look.Of("wood_pole2", "woodpole2", "woodpole2_worn");
