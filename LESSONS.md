@@ -102,6 +102,8 @@ out what stops being true. Working in the running game has its own file: `DevBri
 - An item's hand model faces the right way only with its `attach` child's own rotation.
 - **Look for faces in one plane with a script** (closer than 1 mm, same direction, overlapping), inside a piece and between neighbours, free ends included: they flicker.
   Pictures of single pieces and a gap check both missed six kinds of them (2026-12-30).
+- **Draw the whole building in perspective, not only the pieces** (2026-12-30): a hall rendered whole from a few fixed cameras
+  showed three faults that single-piece pictures and the measurements had all passed.
 
 ## Game rules that surprise (Broadside, 2026-12-25)
 
