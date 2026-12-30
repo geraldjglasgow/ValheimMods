@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using EliteBuildingPieces.Kit;
 using UnityEngine;
 
@@ -85,10 +85,17 @@ namespace EliteBuildingPieces.Sets.TurfHouses
             }
         }
 
-        public static void Underside(Shape s, float foot)
+        /// <summary>What shows from below: the flat foot, and on either side down to the edge of the sods, which stand out this far at most.</summary>
+        public static void Underside(Shape s, float foot, float outward)
         {
             const float x = 1f - Short, z = 0.5f;
-            Piece(s, foot).Flat(Turf.Earth, up * -1f, new Vector3(-x, 0f, -z), new Vector3(x, 0f, -z), new Vector3(x, 0f, z), new Vector3(-x, 0f, z));
+            SodFace piece = Piece(s, foot);
+            piece.Flat(Turf.Earth, up * -1f, new Vector3(-x, 0f, -z), new Vector3(x, 0f, -z), new Vector3(x, 0f, z), new Vector3(-x, 0f, z));
+            foreach (float side in new[] { -1f, 1f })
+            {
+                Vector3 inner = new Vector3(x, 0f, side * z), outer = new Vector3(x, -SodFace.Hang, side * (z + outward));
+                piece.Flat(Turf.Earth, new Vector3(0f, -outward, -side * SodFace.Hang), inner, outer, new Vector3(-x, outer.y, outer.z), new Vector3(-x, 0f, inner.z));
+            }
         }
 
         /// <summary>Grass along the top, so many stands along each upper edge and in the middle.</summary>

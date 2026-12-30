@@ -16,13 +16,16 @@ namespace EliteBuildingPieces.Sets.TurfHouses
         public const float Course = 0.5f, Sods = 0.4f;
 
         /// <summary>How far out of the nominal face the turf strips stand, and how deep the grooves between two sods go.</summary>
-        public const float StripOut = 0.078f, Groove = -0.014f;
+        public const float StripOut = 0.088f, Groove = -0.014f;
+
+        /// <summary>How far the sods hang down over the ledge below them, or into what the piece stands on.</summary>
+        public const float Hang = 0.03f;
 
         /// <summary>Where a strip sinks into the wall, behind its nominal face, and how far it falls to its front edge.</summary>
         public const float Root = -0.03f, Fall = 0.024f;
 
-        // How far the sods hang over the ledge below them, and reach up behind the fringe above, however short that is.
-        private const float EarthEdge = 0.03f, Hang = 0.012f, Tuck = 0.048f;
+        // Tuck: how far the sods reach up behind the fringe above them, however short that is.
+        private const float EarthEdge = 0.03f, Tuck = 0.048f;
 
         private readonly Shape s;
         private readonly Frame at;
@@ -74,7 +77,7 @@ namespace EliteBuildingPieces.Sets.TurfHouses
             {
                 bool end = i == parts;
                 Vector2 on = Vector2.Lerp(a, b, end ? 1f : (i + s.Vary(-0.28f, 0.28f)) / parts);
-                Vector3[] next = Section(on, a, b, outward + (end ? 0f : s.Vary(-0.014f, 0.02f)), end ? 0.055f : s.Vary(0.025f, 0.1f));
+                Vector3[] next = Section(on, a, b, outward + (end ? 0f : s.Vary(0f, 0.03f)), end ? 0.055f : s.Vary(0.025f, 0.1f));
                 Side(Turf.Grass, last[1], next[1], next[0], last[0]);
                 Side(Turf.Grass, last[2], next[2], next[1], last[1]);
                 Side(Turf.Earth, last[3], next[3], next[2], last[2]);

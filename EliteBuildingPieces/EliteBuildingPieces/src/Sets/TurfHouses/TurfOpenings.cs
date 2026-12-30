@@ -13,7 +13,7 @@ namespace EliteBuildingPieces.Sets.TurfHouses
         private static readonly Timber timber = Timber.Of(Tier.Wood);
 
         // How far the timbers stand out of the wall's nominal face, past the fringes beside them.
-        private const float Out = 0.61f;
+        private const float Out = 0.625f;
 
         /// <summary>The doorway: posts outside and in, boards between them, and over its 2 m the lintels with turf on them, which sink into whatever is built on it.</summary>
         public static void Doorway(Shape s)
@@ -23,7 +23,7 @@ namespace EliteBuildingPieces.Sets.TurfHouses
             {
                 foreach (float x in new[] { 1f, -1f })
                     Joinery.Framed(s, timber, Frame.Identity, Frame.At(x * (high - Joinery.Short - post * 0.5f), 0.005f, z * (Out - deep * 0.5f)), new Vector3(post, 2.01f, deep), 1);
-                Joinery.Framed(s, timber, Frame.Identity, Frame.At(0f, high + 0.004f + lintel * 0.5f, z * (Out + 0.03f - deep * 0.5f)), new Vector3(2f - Joinery.Short * 2f, lintel, deep + 0.03f), 0);
+                Joinery.Framed(s, timber, Frame.Identity, Frame.At(0f, high + 0.004f + lintel * 0.5f, z * (Out + 0.03f - deep * 0.5f)), new Vector3(2f - Joinery.Short * 4f, lintel, deep + 0.03f), 0);
             }
             const float gap = Out - deep + 0.02f;
             foreach (float x in new[] { 1f, -1f })
@@ -66,7 +66,7 @@ namespace EliteBuildingPieces.Sets.TurfHouses
                 TurfBody.End(s, foot, 2f, way);
             Vector2 left = new Vector2(-1f, 2f), right = new Vector2(1f, 2f);
             TurfBody.Top(s, foot, left, right);
-            TurfBody.Underside(s, foot);
+            TurfBody.Underside(s, foot, SodFace.StripOut);
             TurfBody.Tufts(s, foot, left, right, 3);
             TurfBody.Ledges(s, foot + SodFace.Course);
             Frames(s);

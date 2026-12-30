@@ -1,4 +1,4 @@
-﻿using EliteBuildingPieces.Kit;
+using EliteBuildingPieces.Kit;
 using EliteBuildingPieces.Sets.Castle;
 using UnityEngine;
 
@@ -12,7 +12,7 @@ namespace EliteBuildingPieces.Sets.TurfHouses
     public static class TurfWalls
     {
         // The turf along a slope stands out further than that of the courses it cuts.
-        private const float CapOut = 0.1f;
+        private const float CapOut = 0.112f;
 
         public static void Whole(Shape s) => Wall(s, 2f);
         public static void HalfHigh(Shape s) => Wall(s, 1f);
@@ -21,12 +21,12 @@ namespace EliteBuildingPieces.Sets.TurfHouses
         {
             float foot = high * -0.5f;
             foreach (SodFace side in TurfBody.Sides(s, foot))
-                Courses(s, side, high);
+                Courses(s, side, high, high);
             foreach (float way in new[] { -1f, 1f })
                 TurfBody.End(s, foot, high, way);
             Vector2 left = new Vector2(-1f, high), right = new Vector2(1f, high);
             TurfBody.Top(s, foot, left, right);
-            TurfBody.Underside(s, foot);
+            TurfBody.Underside(s, foot, SodFace.StripOut);
             TurfBody.Tufts(s, foot, left, right, 3);
             for (float y = SodFace.Course; y < high - 0.01f; y += SodFace.Course)
                 TurfBody.Ledges(s, foot + y);
@@ -86,8 +86,8 @@ namespace EliteBuildingPieces.Sets.TurfHouses
         private static void Slopes(Shape s, float rise, params (Vector2 From, Vector2 To)[] slopes)
         {
             foreach (SodFace side in TurfBody.Sides(s, 0f, slopes))
-                Courses(s, side, rise);
-            Saw foot = new Saw(0f, 0f, new Vector3(0f, -1f, 0f));
+                Courses(s, side, rise, rise - 0.01f);
+            Saw foot = new Saw(0f, -SodFace.Hang, new Vector3(0f, -1f, 0f));
             foreach (SodFace side in TurfBody.Sides(s, 0f))
             {
                 foreach ((Vector2 from, Vector2 to) in slopes)
@@ -101,18 +101,20 @@ namespace EliteBuildingPieces.Sets.TurfHouses
                 TurfBody.Top(s, 0f, from, to);
                 TurfBody.Tufts(s, 0f, from, to, 2);
             }
-            TurfBody.Underside(s, 0f);
+            TurfBody.Underside(s, 0f, CapOut);
         }
 
         private static Vector2 Mirrored(Vector2 p) => new Vector2(-p.x, p.y);
 
-        private static void Courses(Shape s, SodFace side, float high)
+        // Rows of sods up to a height, and the strips on them up to another: under a slope the last one would lie in the turf along it.
+        private static void Courses(Shape s, SodFace side, float high, float strips)
         {
             for (int course = 0; course * SodFace.Course < high - 0.01f; course++)
             {
                 side.Lay(Sod.Row(s, course), course);
                 float top = (course + 1) * SodFace.Course;
-                side.Strip(new Vector2(-1f, top), new Vector2(1f, top), true, true);
+                if (top <= strips)
+                    side.Strip(new Vector2(-1f, top), new Vector2(1f, top), true, true);
             }
         }
     }

@@ -45,7 +45,7 @@ namespace EliteBuildingPieces.Sets.TurfHouses
             {
                 Vector2 right = Between(s, First + i + 1, lean);
                 row[i] = Fixed(First + i, lean) ? new Sod(left, right, Still, 0f, 0f, 0.036f)
-                    : new Sod(left, right, s.Vary(0.036f, 0.058f), s.Vary(-0.018f, 0.018f), s.Vary(-0.012f, 0.012f), s.Vary(0.022f, 0.05f));
+                    : new Sod(left, right, s.Vary(0.034f, 0.05f), s.Vary(-0.014f, 0.014f), s.Vary(-0.01f, 0.01f), s.Vary(0.022f, 0.05f));
                 left = right;
             }
             return row;

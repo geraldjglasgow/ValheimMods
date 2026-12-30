@@ -19,6 +19,7 @@ namespace EliteBuildingPieces.Sets.TurfHouses
         private static void Build(Shape s, float high)
         {
             float foot = high * -0.5f;
+            Band(s, Turf.Earth, Ring(s, foot, SodFace.Root, 0f), Ring(s, foot - SodFace.Hang + 0.008f, 0.03f, 0f));
             for (float y = foot; y < foot + high - 0.01f; y += SodFace.Course)
                 Course(s, y);
             Lid(s, foot + high);
@@ -40,7 +41,7 @@ namespace EliteBuildingPieces.Sets.TurfHouses
         {
             const float strip = SodFace.StripOut;
             float split = s.Vary(0.16f, 0.24f);
-            Vector3[] a = Ring(s, y - 0.012f, s.Vary(0.025f, 0.055f), 0.014f), b = Lifted(a, split - 0.02f), c = Ring(s, y + split, 0.004f, 0f), d = Ring(s, y + split + 0.012f, s.Vary(0.025f, 0.055f), 0.014f), e = Lifted(d, SodFace.Sods - split + 0.03f);
+            Vector3[] a = Ring(s, y - SodFace.Hang, s.Vary(0.025f, 0.055f), 0.014f), b = Lifted(a, split + SodFace.Hang - 0.02f), c = Ring(s, y + split, 0.004f, 0f), d = Ring(s, y + split + 0.012f, s.Vary(0.025f, 0.055f), 0.014f), e = Lifted(d, SodFace.Sods - split + 0.03f);
             Band(s, Turf.Earth, a, b);
             Band(s, Turf.Grass, b, c);
             Band(s, Turf.Earth, c, d);
