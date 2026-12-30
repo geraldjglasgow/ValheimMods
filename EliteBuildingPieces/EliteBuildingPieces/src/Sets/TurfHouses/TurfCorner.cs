@@ -80,7 +80,7 @@ namespace EliteBuildingPieces.Sets.TurfHouses
                 Vector3 normal = Vector3.Cross(low[after] - low[before], high[on] - low[on]).normalized;
                 float along = i / 3f;
                 part.Vertex(low[on], normal, look.At(low[on].y, along, Vector2.one, Vector2.zero));
-                part.Vertex(high[on], normal, look.At(high[on].y, along, Vector2.one, Vector2.zero));
+                part.Vertex(high[on], normal, look.At(low[on].y + Vector3.Distance(low[on], high[on]), along, Vector2.one, Vector2.zero));
             }
             for (int i = 0; i < count; i++)
             {

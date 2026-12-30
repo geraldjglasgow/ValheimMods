@@ -110,8 +110,9 @@ namespace EliteBuildingPieces.Sets.TurfHouses
             if (kept.Count < 3)
                 return;
             Vector3 n = normal.normalized;
-            bool flat = Mathf.Abs(n.y) > 0.8f, across = Mathf.Abs(n.x) > 0.8f;
-            List<Vector2> map = kept.ConvertAll(p => look.At(flat ? p.z : p.y, across ? p.z : p.x, Vector2.one, Vector2.zero));
+            // Its picture from the side it faces most, so none is squeezed to a line.
+            bool level = Mathf.Abs(n.y) >= Mathf.Max(Mathf.Abs(n.x), Mathf.Abs(n.z)), across = !level && Mathf.Abs(n.x) > Mathf.Abs(n.z);
+            List<Vector2> map = kept.ConvertAll(p => look.At(level ? p.z : p.y, across ? p.z : p.x, Vector2.one, Vector2.zero));
             s.Part(look.Look).Polygon(kept.ConvertAll(at.Point), map, at.Way(n));
         }
 
