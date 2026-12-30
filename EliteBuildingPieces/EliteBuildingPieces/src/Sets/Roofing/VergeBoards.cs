@@ -54,7 +54,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         }
 
         // How far a board reaches down past the foot of its slope: over the end of an eave and what drips from it.
-        private static float Tail(RoofPitch pitch) => RoofFinish.Reach / pitch.Over + RoofCover.Drip + 0.04f;
+        private static float Tail(RoofPitch pitch) => RoofFinish.Reach / pitch.Over + RoofCover.Drip + 0.062f;
 
         private static void Lay(Shape s, RoofCover cover, float middle, bool carved, params PlankRib[] ribs)
         {

@@ -19,6 +19,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         protected override Swatch Skin => mason.Face;
         protected override Swatch Cope => mason.Face;
         public override Mason Stone => mason;
+        public override float Rafter => 0.22f;
 
         // One of the lower corners broken off.
         protected override Vector2[] Edge(RoofPlane p, RoofRow row, float left, float right, float longer, bool flatLeft, bool flatRight)
@@ -55,6 +56,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         protected override Swatch Skin => mason.Face;
         protected override Swatch Cope => mason.Face;
         public override Mason Stone => mason;
+        public override float Rafter => 0.22f;
 
         protected override void Under(RoofPlane p) => StoneDeck.Smooth(p, mason.Face);
 
@@ -123,6 +125,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         protected override Swatch Skin => slab;
         protected override Swatch Cope => slab;
         public override Mason Stone => mason;
+        public override float Rafter => 0.22f;
 
         protected override void Under(RoofPlane p) => StoneDeck.Vault(p, mason.Face);
 

@@ -55,6 +55,9 @@ namespace EliteBuildingPieces.Sets.Roofing
         /// </summary>
         public float Wide { get; set; } = 1f;
 
+        /// <summary>The least half width of the beam under it, and how far below the line that has to reach.</summary>
+        public Vector2 Least { get; set; }
+
         /// <summary>How far a ridge's cap stands out past the deck at either end.</summary>
         public float Past => Level ? Hair : 0f;
 

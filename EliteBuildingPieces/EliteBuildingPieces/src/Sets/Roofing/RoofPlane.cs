@@ -78,6 +78,9 @@ namespace EliteBuildingPieces.Sets.Roofing
         /// </summary>
         public float Hair { get; set; }
 
+        /// <summary>How much further inside its covering's sides lie: an eave's, not to share the plane of those that lap over it.</summary>
+        public float Sunk { get; set; }
+
         /// <summary>Its left and right sides are the piece's own, where the next piece goes on; else the cut ends them.</summary>
         public bool LeftSide { get; set; } = true;
         public bool RightSide { get; set; } = true;
@@ -89,7 +92,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         public float Purlin { get; set; }
 
         /// <summary>Where the covering's face at the left (-1) or right (1) side lies.</summary>
-        public float Side(float way) => way * (Half - Hair);
+        public float Side(float way) => way * (Half - Hair - Sunk);
 
         /// <summary>How wide each of a row is that fills the side evenly, when each is to be about so wide.</summary>
         public float Even(float about) => Half * 2f / Mathf.Floor(Half * 2f / about + 0.5f);

@@ -54,6 +54,9 @@ namespace EliteBuildingPieces.Sets.Roofing
         /// <summary>How far out of the roof its highest parts lie: a gable's boards stand a little higher.</summary>
         public virtual float Highest => Lift + 0.02f;
 
+        /// <summary>How deep the rafters under the boards reach.</summary>
+        public virtual float Rafter => 0.125f;
+
         /// <summary>The underside of a side of the roof.</summary>
         protected abstract void Under(RoofPlane p);
 

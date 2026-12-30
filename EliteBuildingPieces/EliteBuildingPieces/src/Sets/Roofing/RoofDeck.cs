@@ -49,7 +49,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         /// </summary>
         public static void Spine(RoofSpine spine, Swatch swatch, float wide, float deep, float under = Groove)
         {
-            float half = wide * 0.5f, low = spine.Height(0f, Bottom) - deep, high = spine.Height(half, 0f);
+            float half = Mathf.Max(wide * 0.5f, spine.Least.x), low = Mathf.Min(spine.Height(0f, Bottom) - deep, spine.Least.y > 0f ? -spine.Least.y : 0f), high = spine.Height(half, 0f);
             Vector2[] outline = { new Vector2(half, high), new Vector2(half, low + 0.02f), new Vector2(half - 0.02f, low), new Vector2(0.02f - half, low), new Vector2(-half, low + 0.02f), new Vector2(-half, high), new Vector2(half, high) };
             spine.Carry(swatch, outline, 0f, spine.Length, 0f, spine.Past > 0f ? Hanging(spine, outline, under) : null);
         }

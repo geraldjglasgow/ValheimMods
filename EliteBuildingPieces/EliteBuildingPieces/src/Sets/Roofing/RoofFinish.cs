@@ -13,7 +13,8 @@ namespace EliteBuildingPieces.Sets.Roofing
         /// <summary>How far an eave's boards reach out over the wall, on the level.</summary>
         public const float Reach = 0.5f;
 
-        private const float Long = 0.5f, Hip = 0.09f;
+        // Hang: how far a hip's cap hangs past the covering. Step: how much higher it lies than the one it laps over.
+        private const float Long = 0.5f, Hang = 0.09f, Step = 0.012f;
 
         /// <summary>As the ridge, its feet on all four sides of the tile; what is above the snap points is one cap high.</summary>
         public static void Tip(Shape s, RoofPitch pitch, RoofCover cover)
@@ -32,9 +33,10 @@ namespace EliteBuildingPieces.Sets.Roofing
                 cover.Lay(side.Cut(Vector3.zero, Way(new Vector3(-1f, 0f, -1f))), pitch.Length);
                 foreach (float share in new[] { 0.25f, 0.75f })
                     s.Collider(side.At.Move(0f, side.Length * (share - 0.5f), RoofShapes.Out), new Vector3(2f * (1f - share), side.Length * 0.5f, RoofShapes.Solid));
-                // Two hips' caps have a face in the plane of the side between them: every other one lies a hair higher.
-                Vector3 higher = new Vector3(0f, i % 2 * 0.004f, 0f);
-                Line(s, cover, Way(foot) + higher, point + higher, Way(fall), Way(front.Z), lap + Hip, 0f, 1.016f);
+                Hip(s, cover, Way(foot), point, Way(front.Z));
+                // It lies over the cap of the corner below, and two neighbours have a face in the plane of the side between them.
+                Vector3 higher = new Vector3(0f, Step + i % 2 * 0.004f, 0f);
+                cover.Cap(new RoofSpine(s, Way(foot + fall * (lap + Hang)) + higher, point + higher, Way(front.Z), false) { Hair = RoofShapes.Hair, Wide = 1.055f });
                 s.Snap("bottom", Way(foot).x, 0f, Way(foot).z);
             }
             RoofSpine hip = new RoofSpine(s, foot, point, front.Z, false);
@@ -56,10 +58,11 @@ namespace EliteBuildingPieces.Sets.Roofing
             // What lies between the two slopes' heads ends a little inside theirs, each part in a plane of its own. A board on edge joins the beam and the cap.
             Vector3 end = new Vector3(Long, 0f, 0f), inner = new Vector3(Long - RoofShapes.Hair * 3f, 0f, 0f);
             RoofSpine cap = new RoofSpine(s, end * -1f, end, front.Z, false) { Hair = RoofShapes.Hair };
-            cover.Beam(new RoofSpine(s, inner * -1f, inner, front.Z, false));
+            // The slopes' rafters cross under it: the beam takes them in.
+            cover.Beam(new RoofSpine(s, inner * -1f, inner, front.Z, false) { Least = new Vector2(cover.Rafter * pitch.Up + 0.01f, cover.Rafter / pitch.Over + 0.01f) });
             cover.Cap(cap);
             float low = cap.Height(0f, RoofDeck.Bottom) - 0.1f, high = cap.Height(0f, 0.09f);
-            cover.Web(s, Frame.At(0f, (low + high) * 0.5f, 0f), new Vector3((inner.x - RoofShapes.Hair) * 2f, high - low, 0.07f));
+            cover.Web(s, Frame.At(0f, (low + high) * 0.5f, 0f), new Vector3((inner.x - 0.012f) * 2f, high - low, 0.07f));
             s.Collider(Frame.At(0f, -0.05f, 0f), new Vector3(1f, 0.4f, 0.36f));
             s.Snap("edge", Long, 0f, 0f);
             s.Snap("edge", -Long, 0f, 0f);
@@ -91,7 +94,9 @@ namespace EliteBuildingPieces.Sets.Roofing
                 s.Collider(side.At.Move(Reach * 0.25f, 0f, RoofShapes.Out), new Vector3(1f + Reach * 0.5f, side.Length, RoofShapes.Solid));
             }
             // Its cap ends under the low end of the one on the corner above.
-            Line(s, cover, fall * end, Vector3.zero, fall, front.Z, RoofCover.Drip + Hip, cover.Lap(pitch.Length) + Hip - 0.2f, 0.984f);
+            Hip(s, cover, fall * end, Vector3.zero, front.Z);
+            Vector3 lower = new Vector3(0f, -Step, 0f);
+            cover.Cap(new RoofSpine(s, fall * (end + RoofCover.Drip + Hang) + lower, fall * (cover.Lap(pitch.Length) + Hang - 0.2f) + lower, front.Z, false) { Hair = RoofShapes.Hair, Wide = 0.955f });
             s.Snap("bottom $hud_snappoint_center", 0f, 0f, 0f);
             s.Snap("edge", -1f, 0f, 0f);
             s.Snap("edge", 0f, 0f, -1f);
@@ -100,15 +105,14 @@ namespace EliteBuildingPieces.Sets.Roofing
         private static RoofPlane Strip(Shape s, RoofPitch pitch, Frame at)
         {
             float length = Reach / pitch.Over;
-            return new RoofPlane(s, at, length) { Half = Long, Hair = RoofShapes.Hair, Purlin = length * -0.5f + 0.14f };
+            return new RoofPlane(s, at, length) { Half = Long, Hair = RoofShapes.Hair, Sunk = RoofShapes.Hair * 2f, Purlin = length * -0.5f + 0.14f };
         }
 
-        // A hip from its foot to its head: the beam under it, and the cap from so far below the foot to so far short of the head.
-        private static void Line(Shape s, RoofCover cover, Vector3 foot, Vector3 head, Vector3 fall, Vector3 normal, float hang, float less, float wide)
+        // The beam under a hip.
+        private static void Hip(Shape s, RoofCover cover, Vector3 foot, Vector3 head, Vector3 normal)
         {
             RoofSpine under = new RoofSpine(s, foot, head, normal, false);
             cover.Beam(under);
-            cover.Cap(new RoofSpine(s, foot + fall * hang, head + fall * less, normal, false) { Hair = RoofShapes.Hair, Wide = wide });
             s.Collider(under.Place(under.Length * 0.5f), new Vector3(0.3f, under.Length, 0.3f));
         }
 
