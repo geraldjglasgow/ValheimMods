@@ -79,7 +79,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
         {
             float bottom = -half - wide, middle = (bottom + top) * 0.5f;
             Vector3 size = new Vector3(wide, top - bottom, wide), foot = Frame.Identity.TurnY(turn).Point(new Vector3(half, 0f, half));
-            Solid post = Solid.Box(size).Bevel(size, 0.03f).Cut(new Vector3(0f, Under - half - middle, 0f), new Vector3(0f, -1f, -Mathf.Sign(foot.z)));
+            Solid post = Solid.Box(size).Bevel(size, 0.03f).Cut(new Vector3(0f, Under - 0.02f - half - middle, 0f), new Vector3(0f, -1f, -Mathf.Sign(foot.z)));
             s.Add(post, Frame.At(foot.x, middle, foot.z), Galleries.Heavy(t));
         }
 
@@ -88,7 +88,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
         {
             if (!gable)
             {
-                Joinery.Boards(s, t, side, -half, half, Under - half, top);
+                Joinery.Boards(s, t, side, 0.006f - half, half - 0.006f, Under - half, top);
                 Lying(s, t, side, Saddle - half - 0.24f, Saddle - half - 0.04f, half, 0.31f);
                 return;
             }
@@ -96,9 +96,9 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             {
                 Joinery.Boards(s, t, side, way > 0f ? 0f : -half, way > 0f ? half : 0f, -half, top, new Saw(0f, Under, new Vector3(-way, -1f, 0f)));
                 Frame slope = Frame.Between(side.Point(new Vector3(0f, Saddle - 0.08f, 0f)), side.Point(new Vector3(way * half, Saddle - 0.08f - half, 0f)), side.Z);
-                Solid board = Joints.Edged(new Vector3(0.16f, half * 2f, 0.31f), 0.02f);
+                Solid board = Joints.Edged(new Vector3(0.16f, half * 2.2f, 0.31f), 0.02f);
                 board.Cut(Joinery.Into(slope, side.Origin - slope.Origin), Joinery.Into(slope, side.X * -way));
-                board.Cut(Joinery.Into(slope, side.Point(new Vector3(way * half, 0f, 0f)) - slope.Origin), Joinery.Into(slope, side.X * way));
+                board.Cut(Joinery.Into(slope, side.Point(new Vector3(way * (half + 0.004f), 0f, 0f)) - slope.Origin), Joinery.Into(slope, side.X * way));
                 s.Add(board, slope, Galleries.Heavy(t));
             }
         }
@@ -163,11 +163,21 @@ namespace EliteBuildingPieces.Sets.StaveChurch
                 bool gable = turn == 90f || turn == 270f;
                 Belfry(s, t, side.Move(0f, lift, 0f), new[] { 0f });
                 Slats(s, t, side, sill, Galleries.Spring + lift + Galleries.Open - 0.06f);
-                Lying(s, t, side, sill, sill + 0.1f, half, 0.2f);
-                Lying(s, t, side, plate, top, half, 0.2f);
+                Lying(s, t, side, sill, sill + 0.1f, half, 0.23f);
+                Lying(s, t, side, plate, top, half, 0.23f);
                 Boards(s, t, side, half, sill + 0.02f, gable);
-                Corner(s, t, turn, half, 0.19f, top + 0.004f);
+                Corner(s, t, turn, half, 0.25f, top + 0.004f);
             }
+            Cap(s, t, top);
+            s.Collider(Frame.At(0f, (top - 0.5f) * 0.5f, 0f), new Vector3(1.05f, top + 0.5f, 1.05f));
+            s.Snap("bottom $hud_snappoint_center", 0f, 0f, 0f);
+            foreach (float x in new[] { 1f, -1f })
+                s.Snap("edge", x, 0f, 0f);
+        }
+
+        // The turret's own roof, from its plate up.
+        private static void Cap(Shape s, Timber t, float top)
+        {
             SteepRoof roof = new SteepRoof(s, t);
             Vector2 eave = new Vector2(0.84f, top + 0.03f), bend = new Vector2(0.44f, top + 0.43f), head = new Vector2(0f, top + 2f);
             roof.Stage(eave, bend, true, false);
@@ -175,12 +185,8 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             roof.Hips(eave, bend, 0.14f, 0.3f);
             roof.Hips(bend, head, 0.13f, 0.03f);
             roof.Finial(head.y - 0.36f, 0.11f, 0.9f);
-            s.Collider(Frame.At(0f, (top - 0.5f) * 0.5f, 0f), new Vector3(1.05f, top + 0.5f, 1.05f));
             s.Collider(Frame.At(0f, top + 0.2f, 0f), new Vector3(1.5f, 0.5f, 1.5f));
             s.Collider(Frame.At(0f, top + 1.1f, 0f), new Vector3(0.6f, 1.3f, 0.6f));
-            s.Snap("bottom $hud_snappoint_center", 0f, 0f, 0f);
-            foreach (float x in new[] { 1f, -1f })
-                s.Snap("edge", x, 0f, 0f);
         }
 
         private static void Slats(Shape s, Timber t, Frame side, float bottom, float top)

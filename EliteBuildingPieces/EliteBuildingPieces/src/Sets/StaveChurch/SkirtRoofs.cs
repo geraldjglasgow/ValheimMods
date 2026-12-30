@@ -20,8 +20,8 @@ namespace EliteBuildingPieces.Sets.StaveChurch
         // Along the wall from a corner. The covering ends this far behind the wall's middle.
         private const float Along = 1f, Behind = 0.02f;
 
-        // Where what runs along the wall ends: a hair inside the piece, for the next one to go on.
-        private const float End = 1f - 0.0015f;
+        // Where what runs along the wall ends: inside the covering's side, not in its plane.
+        private const float End = 1f - 0.003f;
 
         // Its purlin lies so far before the wall, and the struts meet it there.
         private const float Purlin = 0.8f, Beam = 0.16f, Strut = 0.13f, Down = 0.68f;
@@ -37,7 +37,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             RoofCover cover = RoofCovers.Of(t.Tier);
             RoofPlane side = Side(s, pitch, cover, RoofShapes.Front(pitch, Reach * 0.5f, Fall(pitch) * -0.5f), 1f);
             Lay(cover, pitch, side);
-            Flashing(s, t, Frame.Identity, -End, End);
+            Flashing(s, t, Frame.Identity, -End, End, 0f);
             Carry(s, t, pitch, Frame.Identity, -End, End, -0.5f, 0.5f);
             s.Collider(side.At.Move(0f, 0f, RoofShapes.Out), new Vector3(2f, side.Length, RoofShapes.Solid));
             foreach (float x in new[] { 1f, -1f })
@@ -65,7 +65,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             Hip(s, pitch, cover, front.Z, drip);
             foreach (Frame wall in Walls)
             {
-                Flashing(s, t, wall, -End, Wall(t) + Flash);
+                Flashing(s, t, wall, -End, Wall(t) + Flash, 1f);
                 Carry(s, t, pitch, wall, -End, Purlin, -0.5f);
             }
             Ends(s, pitch);
@@ -94,14 +94,10 @@ namespace EliteBuildingPieces.Sets.StaveChurch
                 Lay(cover, pitch, side);
                 s.Collider(side.At.Move(0f, side.Length * 0.25f, RoofShapes.Out), new Vector3(Along, side.Length * 0.5f, RoofShapes.Solid));
             }
-            Vector3 foot = new Vector3(Reach, -Fall(pitch), Reach), fall = new Vector3(pitch.Over, -pitch.Up, pitch.Over);
-            RoofSpine under = new RoofSpine(s, foot, Vector3.zero, front.Z, true);
-            cover.Beam(under);
-            cover.Valley(new RoofSpine(s, foot + fall * Drip(cover, pitch) * 1.25f, Vector3.zero, front.Z, true) { Hair = RoofShapes.Hair });
-            s.Collider(under.Place(under.Length * 0.5f), new Vector3(0.3f, under.Length, 0.3f));
+            Valley(s, pitch, cover, front.Z);
             foreach (Frame wall in Walls)
             {
-                Flashing(s, t, wall, 0f, End);
+                Flashing(s, t, wall, 0f, End, -1f);
                 Carry(s, t, pitch, wall, Purlin, End);
             }
             s.Snap("top $hud_snappoint_center", 0f, 0f, 0f);
@@ -142,23 +138,35 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             s.Collider(under.Place(under.Length * 0.5f), new Vector3(0.3f, under.Length, 0.3f));
         }
 
+        private static void Valley(Shape s, RoofPitch pitch, RoofCover cover, Vector3 normal)
+        {
+            Vector3 foot = new Vector3(Reach, -Fall(pitch), Reach), fall = new Vector3(pitch.Over, -pitch.Up, pitch.Over);
+            RoofSpine under = new RoofSpine(s, foot, Vector3.zero, normal, true);
+            cover.Beam(under);
+            cover.Valley(new RoofSpine(s, foot + fall * Drip(cover, pitch) * 1.25f, Vector3.zero, normal, true) { Hair = RoofShapes.Hair });
+            s.Collider(under.Place(under.Length * 0.5f), new Vector3(0.3f, under.Length, 0.3f));
+        }
+
         // ---- What carries it, along a wall whose face looks to the frame's z ----
 
         // A purlin under its foot from here to there, and struts to it from the wall.
         private static void Carry(Shape s, Timber t, RoofPitch pitch, Frame wall, float from, float to, params float[] struts)
         {
-            float high = Purlin * pitch.Rise * -0.5f - 0.05f / pitch.Over - Beam * 0.5f;
+            // Where two cross on a corner, one lies a little lower.
+            float high = Purlin * pitch.Rise * -0.5f - 0.05f / pitch.Over - Beam * 0.5f - wall.X.z * 0.005f;
             Woodwork.Post(s, t, wall.Point(new Vector3(from, high, Purlin)), wall.Point(new Vector3(to, high, Purlin)), Beam, Beam, wall.Z);
             foreach (float x in struts)
                 Woodwork.Post(s, t, wall.Point(new Vector3(x, high - Down, 0.05f)), wall.Point(new Vector3(x, high, Purlin)), Strut, Strut, wall.X);
         }
 
-        // The board where roof and wall meet, its upper edge sloped.
-        private static void Flashing(Shape s, Timber t, Frame wall, float from, float to)
+        // The board where roof and wall meet, its upper edge sloped; mitred with the other wall's round a corner (1) or in one (-1).
+        private static void Flashing(Shape s, Timber t, Frame wall, float from, float to, float corner)
         {
             float face = Wall(t) + Flash;
             Solid board = Solid.Box(new Vector3(from, FlashLow, 0.02f), new Vector3(to, FlashHigh, face));
             board.Cut(new Vector3(0f, FlashHigh - 0.05f, face), new Vector3(0f, 1f, 1f));
+            if (corner != 0f)
+                board.Cut(Vector3.zero, new Vector3(corner, 0f, -corner));
             s.Add(board, wall, t.Round ? Plain.Under(t) : Woodwork.Heavy(t), 0);
         }
 

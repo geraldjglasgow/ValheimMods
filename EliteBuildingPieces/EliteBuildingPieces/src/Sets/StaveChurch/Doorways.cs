@@ -42,10 +42,10 @@ namespace EliteBuildingPieces.Sets.StaveChurch
         private static void Planks(Shape s, Timber t, float deep)
         {
             float wide = Outer - Inner, middle = (Outer + Inner) * 0.5f;
-            Vector3 jamb = new Vector3(wide, Lintel - Down - Foot, deep * 2f);
+            Vector3 jamb = new Vector3(wide, Lintel - Down * 2f - Foot, deep * 2f);
             foreach (float side in new[] { 1f, -1f })
             {
-                s.Add(Solid.Box(jamb), Frame.At(side * middle, Down * -0.5f, 0f), Plain.Under(t));
+                s.Add(Solid.Box(jamb), Frame.At(side * middle, 0f, 0f), Plain.Under(t));
                 Vector3 plinth = new Vector3(wide + 0.05f, Plinth, deep * 2f + 0.12f);
                 s.Box(Frame.At(side * middle, Foot + Plinth * 0.5f, 0f), plinth, Galleries.Heavy(t), 0, 0.025f);
             }

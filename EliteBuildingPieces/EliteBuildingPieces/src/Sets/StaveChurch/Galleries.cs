@@ -17,7 +17,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
         // Heights over the piece's middle: the breastwork's rail, where the arches spring, and the plate over them.
         internal const float Foot = -1f, Rail = -0.25f, Spring = 0.42f, Plate = 0.85f, Top = 1f;
         internal const float Thick = 0.088f;
-        private const float Deep = 0.2f, High = 0.13f, End = 1f - 0.0015f;
+        private const float Deep = 0.2f, High = 0.13f, End = 1f - 0.0005f, Behind = 0.0012f;
 
         // The arches: half their opening, their edge band, and how deep band and panel are.
         internal const float Open = 0.35f;
@@ -44,7 +44,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             }
         }
 
-        // The rails end a hair inside the piece: what stands beside them reaches its ends.
+        // The timbers along the bay reach its ends, what stands between them ends a hair before: no two faces in one plane.
         private static void Lying(Shape s, Timber t, float y, float high, float deep) =>
             s.Add(Joints.Edged(new Vector3(deep, End * 2f, high), 0.02f), Frame.At(0f, y, 0f).TurnZ(90f).TurnY(90f), Heavy(t));
 
@@ -64,10 +64,10 @@ namespace EliteBuildingPieces.Sets.StaveChurch
             foreach (float turn in new[] { 0f, 180f })
             {
                 Frame side = Frame.Identity.TurnY(turn);
-                s.Box(side.Move(End - wide * 0.25f, (low + high) * 0.5f, 0f), new Vector3(wide * 0.5f, high - low, wide), Heavy(t));
+                s.Box(side.Move(End - Behind - wide * 0.25f, (low + high) * 0.5f, 0f), new Vector3(wide * 0.5f, high - low, wide), Heavy(t));
                 Turned.Half(s, side.Move(End, Rail, 0f), outline, t.Board, 10);
                 float over = Plate - Spring + 0.01f;
-                s.Box(side.Move(End - 0.03f, Spring + over * 0.5f, 0f), new Vector3(0.06f, over, PanelDeep - 0.004f), t.Board);
+                s.Box(side.Move(End - Behind - 0.03f, Spring + over * 0.5f, 0f), new Vector3(0.06f, over, PanelDeep - 0.004f), t.Board);
             }
         }
 
@@ -86,7 +86,7 @@ namespace EliteBuildingPieces.Sets.StaveChurch
         internal static void Arch(Shape s, Timber t, Frame at)
         {
             RoofPlane face = new RoofPlane(s, at, 2f);
-            Vector2 place = new Vector2(s.Vary(0f, 0.3f), s.Vary(0f, 0.2f)), size = new Vector2(Plate - Spring, 1f);
+            Vector2 size = new Vector2(Plate - Spring + 0.01f, 1f), place = t.Board.Place(size.x, size.y, s.Random);
             Vector2 On(Vector3 c) => t.Board.At(c.y - Spring, c.x + 0.5f, size, place);
             void Front(float z, params Vector2[] corners) =>
                 face.Face(t.Board.Look, new Vector3(0f, 0f, -1f), On, System.Array.ConvertAll(corners, c => new Vector3(c.x, c.y, -z)));
