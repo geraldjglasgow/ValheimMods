@@ -176,7 +176,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
         private static void Woven(Shape s, Frame ground, Weave w, Swatch stone)
         {
             Ribbon ribbon = new Ribbon { Swatch = stone, Wide = w.Wide, Proud = w.Up, Slope = Mathf.Min(0.013f, w.Wide * 0.28f), Sunk = 0.005f, Low = 0.5f, Ramp = 0.05f };
-            Interlace.Cut(s, w.Knot, Ground.Face(ground), ribbon);
+            Interlace.Cut(s, w.Knot, Ground.Face(ground.Move(w.At.x, w.At.y, 0f).TurnZ(w.Turn)), ribbon);
         }
     }
 }
