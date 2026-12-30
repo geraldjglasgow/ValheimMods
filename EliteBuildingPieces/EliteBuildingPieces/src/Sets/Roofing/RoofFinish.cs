@@ -20,7 +20,7 @@ namespace EliteBuildingPieces.Sets.Roofing
         {
             float top = pitch.Rise * 0.5f, lap = cover.Lap(pitch.Length);
             Frame front = RoofShapes.Front(pitch, 0.5f, top * 0.5f);
-            Vector3 foot = new Vector3(1f, 0f, 1f), point = new Vector3(0f, top, 0f);
+            Vector3 foot = new Vector3(1f, 0f, 1f), point = new Vector3(0f, top, 0f), fall = new Vector3(pitch.Over, -pitch.Up, pitch.Over);
             for (int i = 0; i < 4; i++)
             {
                 int turn = i;
@@ -34,12 +34,11 @@ namespace EliteBuildingPieces.Sets.Roofing
                     s.Collider(side.At.Move(0f, side.Length * (share - 0.5f), RoofShapes.Out), new Vector3(2f * (1f - share), side.Length * 0.5f, RoofShapes.Solid));
                 // Two hips' caps have a face in the plane of the side between them: every other one lies a hair higher.
                 Vector3 higher = new Vector3(0f, i % 2 * 0.004f, 0f);
-                Line(s, cover, Way(foot) + higher, point + higher, Way(new Vector3(pitch.Over, -pitch.Up, pitch.Over)), Way(front.Z), lap + Hip, 0f);
+                Line(s, cover, Way(foot) + higher, point + higher, Way(fall), Way(front.Z), lap + Hip, 0f);
+                s.Snap("bottom", Way(foot).x, 0f, Way(foot).z);
             }
             RoofSpine hip = new RoofSpine(s, foot, point, front.Z, false);
             cover.Knob(s, point, hip.Height(0f, 0.25f), 0.26f);
-            foreach (Vector3 at in new[] { foot, Quarter(foot, 1), Quarter(foot, 2), Quarter(foot, 3) })
-                s.Snap("bottom", at.x, 0f, at.z);
             s.Snap("top", 0f, top, 0f);
         }
 

@@ -23,7 +23,11 @@ namespace EliteBuildingPieces.Sets.Roofing
             {
                 Round(p, t.Frame, new Vector3(0f, p.Low - p.Hair, -0.04f), new Vector3(0f, p.High + p.Hair, -0.04f), 0.1f);
                 if (!p.Peak)
-                    Round(p, t.Frame, new Vector3(-p.Half - p.Hair, p.Purlin, p.Purlin == 0f ? -0.07f : Bottom), new Vector3(p.Half + p.Hair, p.Purlin, p.Purlin == 0f ? -0.07f : Bottom), 0.125f);
+                {
+                    // An eave's is seen from in front: it lies against the boards.
+                    float x = p.Half + p.Hair, z = p.Purlin == 0f ? -0.07f : Bottom;
+                    Round(p, t.Frame, new Vector3(-x, p.Purlin, z), new Vector3(x, p.Purlin, z), 0.125f);
+                }
                 return;
             }
             Bar(p, t.Frame, false, 0f, p.Low - p.Hair, p.High + p.Hair, 0.16f, -0.125f);
