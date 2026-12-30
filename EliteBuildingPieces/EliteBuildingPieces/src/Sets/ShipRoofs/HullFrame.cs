@@ -47,7 +47,9 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
                 Vector3 at = HullForm.At(top, past), way = HullForm.Along(top, past), over = Vector3.Cross(new Vector3(0f, way.y, way.z), right).normalized;
                 Vector3 middle = new Vector3(0f, at.y, at.z - hull.Start);
                 keel.Add(new Station(middle + over * KeelOver, right, over, KeelWide, KeelDeep));
-                inner.Add(new Station(middle - over * 0.36f, right, over, 0.3f, 0.17f));
+                // Short of the stem, through which it would show.
+                if (past < HullForm.End(0) + Pace)
+                    inner.Add(new Station(middle - over * 0.36f, right, over, 0.3f, 0.17f));
             }
             BentTimber.Lay(S, Beam, keel, 0.035f);
             BentTimber.Lay(S, Beam, inner, Edge);
@@ -93,9 +95,18 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
                     sill.Add(new Station(hull.Place(at - out_ * 0.12f + up * 0.09f, side), Mirror(out_, side), up, 0.36f, 0.18f));
                     rail.Add(new Station(hull.Place(at + out_ * 0.17f + over * 0.1f, side), Mirror(out_, side), Mirror(over, side), 0.1f, 0.17f));
                 }
+                if (to >= HullForm.End(0))
+                    Into(rail);
                 BentTimber.Lay(S, Beam, sill, Edge);
                 BentTimber.Lay(S, Beam, rail, Edge);
             }
+        }
+
+        // Goes on straight for a bit, so its end lies in the stem.
+        private static void Into(List<Station> line)
+        {
+            Station last = line[line.Count - 1], before = line[line.Count - 2];
+            line.Add(new Station(last.Middle + (last.Middle - before.Middle).normalized * 0.1f, last.Across, last.Through, last.Wide, last.Deep));
         }
 
         private static Vector3 Mirror(Vector3 way, float side) => new Vector3(way.x * side, way.y, way.z);
