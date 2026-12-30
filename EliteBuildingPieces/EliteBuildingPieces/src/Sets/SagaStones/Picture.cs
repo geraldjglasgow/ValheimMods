@@ -108,6 +108,20 @@ namespace EliteBuildingPieces.Sets.SagaStones
             return this;
         }
 
+        /// <summary>
+        /// Another picture on top of a figure that stands this far out, a line cut round it: on stone of its own colour it would
+        /// not be seen in the shade. Its outlines run counter-clockwise.
+        /// </summary>
+        public Picture Inlay(float on, Picture other, float x, float y, float size = 1f, float turn = 0f)
+        {
+            const float line = 1.6f;
+            Picture laid = new Picture().Put(other, x, y, size, turn);
+            foreach (Outline o in laid.outlines.Where(o => !o.Slit))
+                outlines.Add(new Outline(Inset.Of(o.Points, -line * Cm), on * Cm, 0f, true));
+            outlines.AddRange(laid.outlines);
+            return this;
+        }
+
         private Picture Add(IEnumerable<Vector2> points, float up, float edge, bool slit)
         {
             outlines.Add(new Outline(points.Select(p => p * Cm), up * Cm, edge * Cm, slit));

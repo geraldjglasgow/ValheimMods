@@ -65,8 +65,8 @@ namespace EliteBuildingPieces.Sets.SagaStones
             .Put(Bone, 78, 138, 1.1f, 62).Put(Bone, 78, 138, 1f, -40, false, 0.4f)
             .Disc(Folk.Front + 0.7f, 78, 137, 8, 9)
             // What lies in it.
-            .Put(Skull, 26, 62, 1.15f)
-            .Put(Bone, 52, 34, 1f, 24).Put(Bone, 2, 32, 1f, -34).Put(Bone, 28, 22, 0.9f, 4, false, 0.3f).Put(Bone, 48, 84, 0.8f, 66)
+            .Inlay(Folk.Body, Skull, 26, 62, 1.15f)
+            .Inlay(Folk.Body, Bone, 54, 38, 0.95f, 24).Inlay(Folk.Body, Bone, 0, 37, 0.95f, -34).Inlay(Folk.Body, Bone, 30, 14, 0.9f, 4).Inlay(Folk.Body, Bone, 50, 84, 0.7f, 80)
             .Disc(1.8f, -42, 9, 6, 9).Disc(1.8f, -40, 28, 3.6f, 7).Disc(1.6f, -30, 80, 4, 7)
             .Put(Folk.Swordsman, -68, 3, 0.78f);
 
@@ -91,7 +91,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
             .Eye(Folk.Body, -33, 90, 2f).SlitLine(Folk.Body, 1.7f, 4, 74, 26, 70).SlitLine(Folk.Body, 1.7f, 12, 56, 34, 56).SlitLine(Folk.Body, 1.7f, -2, 90, 12, 92)
             .Taper(Folk.Before, 6.5f, 1.8f, -28, 95, -14, 110, 4, 117, 22, 116).Taper(Folk.Before + 0.3f, 5, 1.8f, -34, 93, -28, 107, -16, 118)
             // Ice.
-            .Raise(1.5f, -50, 80, -89, 84, -52, 72).Raise(1.7f, -50, 73, -90, 64, -54, 63).Raise(1.5f, -51, 65, -89, 42, -60, 52).Raise(1.7f, -50, 60, -46, 26, -40, 60)
-            .Put(Folk.Swordsman, -62, 3, 0.8f);
+            .Raise(1.6f, -53, 82, -90, 96, -56, 75).Raise(1.6f, -55, 74, -90, 77, -55, 67).Raise(1.6f, -53, 66, -90, 58, -50, 59)
+            .Put(Folk.Swordsman, -64, 3, 0.8f);
     }
 }
