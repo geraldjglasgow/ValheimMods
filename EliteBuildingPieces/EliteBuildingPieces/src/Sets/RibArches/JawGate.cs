@@ -22,6 +22,8 @@ namespace EliteBuildingPieces.Sets.RibArches
         {
             Bone(s);
             Teeth(s);
+            JawAngle.Build(s, -1f);
+            JawAngle.Build(s, 1f);
             Colliders(s);
             foreach (float x in new[] { -2f, 0f, 2f })
             {
@@ -31,7 +33,7 @@ namespace EliteBuildingPieces.Sets.RibArches
         }
 
         // A point of the jaw's middle line: 0 the left foot, 1 the right one.
-        private static Vector3 At(float share)
+        public static Vector3 At(float share)
         {
             float a = Mathf.PI * (1f - share), cos = Mathf.Cos(a), sin = Mathf.Max(0f, Mathf.Sin(a));
             float x = Mathf.Sign(cos) * Mathf.Pow(Mathf.Abs(cos), 2f / Square) * Wide;

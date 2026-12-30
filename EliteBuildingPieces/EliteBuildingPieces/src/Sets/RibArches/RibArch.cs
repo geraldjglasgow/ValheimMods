@@ -62,8 +62,8 @@ namespace EliteBuildingPieces.Sets.RibArches
             BoneTube.Lay(s, new[]
             {
                 new BoneRing(root, across, r * 0.8f, r * 0.6f),
-                new BoneRing(root + lean * (r * 0.5f + long_ * 0.5f), across, r * 0.5f, r * 0.42f),
-                new BoneRing(root + lean * (r * 0.5f + long_), across, r * 0.3f, r * 0.26f),
+                new BoneRing(root + lean * (r * 0.5f + long_ * 0.5f), across, r * 0.42f, r * 0.34f),
+                new BoneRing(root + lean * (r * 0.5f + long_), across, r * 0.08f, r * 0.07f),
             }, BoneLooks.Bone);
         }
 
