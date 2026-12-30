@@ -12,7 +12,10 @@ namespace EliteBuildingPieces.Sets.Vaults
     /// </summary>
     public static class SawnFace
     {
-        private const float Edge = 0.022f, Deep = 0.12f;
+        /// <summary>How wide the chamfers are.</summary>
+        public const float Edge = 0.022f;
+
+        private const float Deep = 0.12f;
 
         // A side of a section narrower than this runs through its joints: a chamfer there would not be seen.
         private const float Broad = 0.085f;

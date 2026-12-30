@@ -48,7 +48,7 @@ namespace EliteBuildingPieces.Sets.Vaults
 
         private static void Panel(Shape s, Mason m, Bay bay, float from, float to, float z, float way)
         {
-            const float under = 0.02f;
+            const float under = VaultForm.Paved - 0.03f;
             List<Vector3> outline = new List<Vector3> { Line.Round(from, Ring, 0f), Edge(from, under) };
             outline.AddRange(Corners(under).Where(turn => turn > from && turn < to).Select(turn => Edge(turn, under)));
             outline.Add(Edge(to, under));

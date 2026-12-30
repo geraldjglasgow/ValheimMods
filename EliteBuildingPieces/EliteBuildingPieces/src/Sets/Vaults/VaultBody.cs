@@ -63,8 +63,8 @@ namespace EliteBuildingPieces.Sets.Vaults
                 RoughFace.Sheet(m, length, High - VaultForm.Paved + 0.04f - Low, 0.7f).Map(p => new Vector3(p.x - length * 0.5f, Low + p.y, Back - p.z * 0.4f)).Lay(s, middle);
                 return;
             }
-            Vector3 Place(Vector3 p) => middle.Point(new Vector3(p.x, p.y, 0.002f - p.z));
-            float[] heights = { Low, -0.02f, High - 0.022f };
+            Vector3 Place(Vector3 p) => middle.Point(new Vector3(p.x, p.y, 0.02f - p.z));
+            float[] heights = { Low, -0.02f, High - VaultForm.Paved + 0.03f };
             for (int i = 0; i < 2; i++)
             {
                 float split = i == 0 ? 0f : length * 0.25f;
@@ -86,7 +86,7 @@ namespace EliteBuildingPieces.Sets.Vaults
         {
             if (!m.Sawn)
             {
-                Hewn flags = m.Paving().Between(1, 0.48f - VaultForm.Paved, 9f, m.Face);
+                Hewn flags = m.Paving().Between(1, 0.5f - VaultForm.Paved, 9f, m.PavingSide);
                 if (x < Half)
                     flags.Between(0, -x, x, m.PavingSide);
                 if (z < Half)
@@ -98,6 +98,12 @@ namespace EliteBuildingPieces.Sets.Vaults
             {
                 for (float near = -z; near < z - 0.01f; near += 2f)
                     SawnFace.Stone(s, m, (left, left + 2f), (near, near + 2f), p => new Vector3(p.x, High + p.z, p.y));
+            }
+            Section edge = new Section((High - VaultForm.Paved, -0.06f), (High - VaultForm.Paved, 0f), (High - SawnFace.Edge, 0f));
+            foreach ((float turn, float off, float length) in new[] { (0f, z, x), (90f, x, z), (180f, z, x), (270f, x, z) })
+            {
+                Line line = Line.Straight(Frame.Identity.TurnY(turn).Move(0f, 0f, -off), length * 2f);
+                SawnFace.Draw(s, m, line, edge, line.Even(1), false);
             }
         }
     }
