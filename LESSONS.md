@@ -102,6 +102,13 @@ out what stops being true. Working in the running game has its own file: `DevBri
 - An item's hand model faces the right way only with its `attach` child's own rotation.
 - **Look for faces in one plane with a script** (closer than 1 mm, same direction, overlapping), inside a piece and between neighbours, free ends included: they flicker.
   Pictures of single pieces and a gap check both missed six kinds of them (2026-12-30).
+- **Draw the whole building in perspective, not only the pieces** (2026-12-30): a hall rendered whole from a few fixed cameras
+  showed three faults that single-piece pictures and the measurements had all passed.
+- **A vault's colliders must stop short of its feet** (2026-12-30): a box touching below the weigh point lets neighbouring vaults carry each other,
+  so a hall stood with its walls missing; the feet stop 17 cm short.
+- **A low relief needs its ground in another shade** (2026-12-30): figures cut a few centimetres deep read only against a cut-back ground, darker in stone and
+  lighter in black marble; lumpy stone wants its lumps flattened where a pattern runs on from block to block.
+- **A hole test that looks only for hollow insides misses a gap that goes clean through** (2026-12-30): check where the ray exits, not that it stays inside.
 
 ## Game rules that surprise (Broadside, 2026-12-25)
 
