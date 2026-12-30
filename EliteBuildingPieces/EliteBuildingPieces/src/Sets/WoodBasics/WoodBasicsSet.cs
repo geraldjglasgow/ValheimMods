@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using EliteBuildingPieces.Kit;
+using EliteBuildingPieces.Sets.Castle;
 using EliteBuildingPieces.Sets.LogHouse;
+using EliteBuildingPieces.Sets.Rounds;
 using UnityEngine;
 
 namespace EliteBuildingPieces.Sets.WoodBasics
@@ -26,7 +28,7 @@ namespace EliteBuildingPieces.Sets.WoodBasics
 
         public static readonly PieceSet Set = new PieceSet("12. Wood Basics", "Wood Basic Pieces",
             "Walls, gables, floors, stairs, beams, ladders and railings in every wood the game leaves them out of.",
-            Walls().Concat(Roofs()).Concat(Frames()).Concat(Ways()).Concat(Defences()).ToArray());
+            Walls().Concat(Roofs()).Concat(Frames()).Concat(Ways()).Concat(Rails()).Concat(Defences()).ToArray());
 
         private static IEnumerable<PieceDef> Walls() => Row("Wall2x2", "woodwall", 2, WoodWalls.Wall, framed)
             .Concat(Row("Wall2x1", "wood_wall_half", 1, WoodWalls.Half, framed))
@@ -63,6 +65,18 @@ namespace EliteBuildingPieces.Sets.WoodBasics
             .Concat(Row("Ladder", "wood_stepladder", 2, WoodLadders.Ladder, new[] { Tier.Wood, Tier.CoreWood }, (piece, _) => piece.Keep = WoodLadders.Triggers))
             .Concat(Row("Railing", "wood_fence", 1, Railings.Railing, new[] { Tier.Wood }, Dry))
             .Concat(Row("FenceGate", "wood_fence_gate", 4, FenceGates.Gate, new[] { Tier.Wood }, (piece, _) => piece.Dress = Swinging));
+
+        // The level railing going up: beside a straight stair, and round a spiral one both ways.
+        private static IEnumerable<PieceDef> Rails() => Row("StairRail", "wood_fence", 1, StairRails.Straight, new Tier[0], Dry)
+            .Concat(Row("SpiralRail", "wood_fence", 1, StairRails.Spiral, new Tier[0], Spiralled(1f)))
+            .Concat(Row("SpiralRailMirrored", "wood_fence", 1, (s, t) => OtherHand.Of(s, o => StairRails.Spiral(o, t)), new Tier[0], Spiralled(-1f)));
+
+        // Weighed on the rail itself, a long way from its pivot at the newel; its icon shows it from outside.
+        private static Action<PieceDef, Tier> Spiralled(float side) => (piece, _) =>
+        {
+            Vector3 middle = TowerRing.At(TowerRing.Section * 0.5f, StairRails.Radius, 0.9f);
+            (piece.Dress, piece.IconFromBehind) = (Outdoors + CastleStone.Weight(middle.x * side, middle.y, middle.z), true);
+        };
 
         private static IEnumerable<PieceDef> Defences() => Row("Stakewall", "stake_wall", 4, StakeWalls.Wall, new[] { Tier.Wood, Tier.CoreWood, Tier.Yggdrasil, Tier.Ashwood }, Staked)
             .Concat(Row("Walkway", "stake_wall", 5, Walkways.Walkway, new[] { Tier.CoreWood }, (piece, _) =>

@@ -11,7 +11,10 @@ namespace EliteBuildingPieces.Sets.WoodBasics
     /// </summary>
     public static class Railings
     {
-        private const float Foot = -0.02f, Top = 1f, Hand = 0.12f, Low = 0.2f, At = 0.5f;
+        /// <summary>A level railing's height, its hand rail's, and how far in from its ends its posts stand.</summary>
+        public const float Top = 1f, Hand = 0.12f, At = 0.5f;
+
+        private const float Foot = -0.02f, Low = 0.2f;
 
         public static void Railing(Shape s, Timber t)
         {
@@ -31,18 +34,41 @@ namespace EliteBuildingPieces.Sets.WoodBasics
         private static void Logged(Shape s)
         {
             foreach (float x in new[] { -At, At })
-                Logs.Between(s, new Vector3(x, Foot, 0f), new Vector3(x, Top + 0.06f, 0f), 0.42f);
+                LogPost(s, new Vector3(x, Foot, 0f), Top + 0.06f - Foot);
+            LogRails(s);
+        }
+
+        /// <summary>A core wood post standing on this place, so high.</summary>
+        public static void LogPost(Shape s, Vector3 foot, float high) => Logs.Between(s, foot, foot + new Vector3(0f, high, 0f), 0.42f);
+
+        private static void LogRails(Shape s)
+        {
             foreach (float y in new[] { 0.24f, 0.56f, 0.88f })
                 Logs.Lay(s, Frame.At(0f, y, 0f), -1f, 1f, 0.27f, 0f);
         }
 
+        /// <summary>All of a railing but its posts: the rails and what fills them, 2 m along x.</summary>
+        public static void Bars(Shape s, Timber t)
+        {
+            if (t.Round)
+                LogRails(s);
+            else
+                Rails(s, t);
+        }
+
+        /// <summary>How thick a squared wood's posts are.</summary>
+        public static float Stout(Timber t) => t.Tier == Tier.Timberwood || t.Tier == Tier.Yggdrasil ? 0.24f : 0.18f;
+
         private static void Framed(Shape s, Timber t)
         {
-            bool stout = t.Tier == Tier.Timberwood || t.Tier == Tier.Yggdrasil;
-            float post = stout ? 0.24f : 0.18f;
             foreach (float x in new[] { -At, At })
-                Newel(s, t, new Vector3(x, Foot, 0f), post, Top + 0.1f - Foot, 0.58f);
-            float end = 1f - Joinery.Short;
+                Newel(s, t, new Vector3(x, Foot, 0f), Stout(t), Top + 0.1f - Foot, 0.58f);
+            Rails(s, t);
+        }
+
+        private static void Rails(Shape s, Timber t)
+        {
+            float post = Stout(t), end = 1f - Joinery.Short;
             s.Box(Frame.At(0f, Top - Hand * 0.5f, 0f), new Vector3(end * 2f, Hand, 0.17f), Hands(t), 0, 0.03f);
             s.Box(Frame.At(0f, Low, 0f), new Vector3(end * 2f, 0.11f, 0.13f), Hands(t), 0, 0.02f);
             float bottom = Low + 0.05f, top = Top - Hand + 0.01f, inner = At - post * 0.5f;
@@ -53,11 +79,14 @@ namespace EliteBuildingPieces.Sets.WoodBasics
         private static Swatch Hands(Timber t) => t.Tier == Tier.Darkwood || t.Tier == Tier.Yggdrasil || t.Tier == Tier.Timberwood ? t.Board : t.Frame;
 
         /// <summary>A post with a pointed head, in Yggdrasil wood banded this far up. Fence gates hang on the same.</summary>
-        public static void Newel(Shape s, Timber t, Vector3 foot, float thick, float high, float band)
+        public static void Newel(Shape s, Timber t, Vector3 foot, float thick, float high, float band) => Newel(s, t, Frame.At(foot), thick, high, band);
+
+        /// <summary>The same post, standing on a turned frame.</summary>
+        public static void Newel(Shape s, Timber t, Frame foot, float thick, float high, float band)
         {
-            Woodwork.Pointed(s, Frame.At(foot), new Vector3(thick, high, thick), 0.07f, Woodwork.Heavy(t), Mathf.Min(Woodwork.Edge(t), thick * 0.15f), true);
+            Woodwork.Pointed(s, foot, new Vector3(thick, high, thick), 0.07f, Woodwork.Heavy(t), Mathf.Min(Woodwork.Edge(t), thick * 0.15f), true);
             if (t.Tier == Tier.Yggdrasil)
-                Dvergr.Collar(s, Frame.At(foot + new Vector3(0f, band, 0f)), thick, thick);
+                Dvergr.Collar(s, foot.Move(0f, band, 0f), thick, thick);
         }
 
         private static void Fill(Shape s, Timber t, float left, float right, float bottom, float top)
