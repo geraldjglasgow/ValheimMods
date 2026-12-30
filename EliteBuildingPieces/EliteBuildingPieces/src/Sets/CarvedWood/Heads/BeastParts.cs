@@ -92,10 +92,16 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Heads
                 hewn.Flat(inside, round[i], round[(i + 1) % 4], point);
         }
 
-        /// <summary>A fang on a jaw: down where it is long below nothing, else up; it leans a little forward.</summary>
-        public static void Fang(Hewn hewn, Vector3 foot, float half, float long_) =>
-            Spike(hewn, foot, new Vector3(0f, 0f, half), new Vector3(half * 0.75f, 0f, 0f), foot + new Vector3(0f, long_, half * 0.5f));
-
+        /// <summary>
+        /// A fang that stands so far out of a jaw at this place, down where that is below nothing, else up; it leans a little
+        /// forward, and its root is in the jaw.
+        /// </summary>
+        public static void Fang(Hewn hewn, Vector3 at, float half, float long_)
+        {
+            const float root = 0.012f;
+            Vector3 foot = at - new Vector3(0f, Mathf.Sign(long_) * root, 0f);
+            Spike(hewn, foot, new Vector3(0f, 0f, half), new Vector3(half * 0.75f, 0f, 0f), at + new Vector3(0f, long_, half * 0.5f));
+        }
         /// <summary>
         /// A ruff of locks round an upright neck, standing off it a little and pointing down: so many round it at this height,
         /// the first one turned by so much of the way to the next.

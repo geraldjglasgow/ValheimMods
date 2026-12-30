@@ -20,7 +20,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Heads
             Teeth(bright);
             Mane(bright);
             bright.Lay();
-            BeastParts.Both(side => beast.Eye(new Vector3(side * 0.118f, 0.825f, 0.355f), new Vector3(side, 0.5f, 0.6f), new Vector3(side * -0.45f, -0.4f, 1f), 0.03f));
+            BeastParts.Both(side => beast.Eye(new Vector3(side * 0.125f, 0.832f, 0.36f), new Vector3(side, 0.5f, 0.6f), new Vector3(side * -0.45f, -0.4f, 1f), 0.03f));
             beast.Solid(0f, 0.45f, 0f, 0.38f, 0.5f, 0.38f);
             beast.Solid(0.38f, 0.72f, 0f, 0.32f, 0.34f, 0.76f);
         }
