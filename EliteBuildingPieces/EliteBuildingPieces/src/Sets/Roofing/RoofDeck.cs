@@ -39,7 +39,8 @@ namespace EliteBuildingPieces.Sets.Roofing
             spine.Carry(swatch, outline, 0f, spine.Length);
         }
 
-        private static void Boards(RoofPlane p, Swatch swatch)
+        /// <summary>The boards alone, seen from below, four side by side.</summary>
+        public static void Boards(RoofPlane p, Swatch swatch)
         {
             float from = -1f;
             for (int i = 1; i <= 4; i++)
