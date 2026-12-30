@@ -87,7 +87,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
 
         public static Picture Hunt() => new Picture()
             .Put(Beasts.Horse, -18, 4, 0.92f).Put(Rider, -20, 50, 0.92f)
-            .Put(Beasts.Hound, 62, 26, 0.78f)
+            .Put(Beasts.Hound, 58, 24, 0.78f)
             .Put(Beasts.Stag, 36, 96, 0.78f).Put(Beasts.Hound, -44, 128, 0.86f)
             // An arrow in the stag's back.
             .Line(Folk.Before, 2, 20, 134, 8, 156).Raise(Folk.Front, 8, 154, 13, 158, 6, 168, 0, 163);
@@ -153,16 +153,16 @@ namespace EliteBuildingPieces.Sets.SagaStones
         }
 
         public static Picture Welcome() => new Picture()
-            .Put(Beasts.Horse, 2, 96, 0.62f).Put(Rider, 0, 127, 0.62f)
+            .Put(Beasts.Horse, -1, 94, 0.56f).Put(Rider, -2, 122, 0.56f).Put(Raven, 6, 163, 0.7f)
             .Raise(Folk.Behind, -42, 85, 42, 85, 42, 90, -42, 90)
-            .Put(Folk.Man, -22, 4, 0.98f).Line(Folk.Before, 5, -23, 49, -10, 42, 2, 50)
-            .Put(Lady, 20, 4, 1f, 0f, true);
+            .Put(Folk.Man, -22, 4, 0.98f).Line(Folk.Before, 5, -23, 49, -12, 42, -2, 48)
+            .Put(Lady, 16, 4, 1f, 0f, true);
 
         /// <summary>Her hair in a knot, her dress trailing behind her, a horn held out.</summary>
         private static readonly Picture Lady = new Picture()
-            .Raise(Folk.Body, -30, 0, 9, 0, 8, 26, 5, 38, 7, 48, 5, 54, 8, 59, 6, 66, 0, 69, -6, 66, -12, 70, -17, 65, -12, 60, -6, 58, -6, 52, -9, 46, -7, 36, -14, 18)
+            .Raise(Folk.Body, -25, 0, 9, 0, 8, 26, 5, 38, 7, 48, 5, 54, 8, 59, 6, 66, 0, 69, -6, 66, -12, 70, -17, 65, -12, 60, -6, 58, -6, 52, -9, 46, -7, 36, -14, 18)
             .Line(Folk.Before, 4.6f, -1, 46, 8, 42, 17, 50)
             .Taper(Folk.Front, 7, 1.8f, 19, 60, 17, 50, 9, 47)
-            .SlitLine(Folk.Body, 1.6f, -18, 6, -6, 24);
+            .SlitLine(Folk.Body, 1.6f, -15, 6, -6, 24);
     }
 }
