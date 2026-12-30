@@ -14,16 +14,16 @@ namespace EliteBuildingPieces.Sets.Foundations
 
         public static readonly PieceSet Set = new PieceSet("29. Foundations", "Foundation Pieces",
             "Footings and retaining walls of fieldstone, for houses on a slope.",
-            Piece("EBP_Footing2x1", "footing_2x1", Footings.Straight, 6, Footings.Top, "stone_fence"),
-            Piece("EBP_Footing2x2", "footing_2x2", Footings.Block, 10, Footings.Top),
-            Piece("EBP_FootingOuter", "footing_outer", Footings.Outer, 6, Footings.Top),
-            Piece("EBP_FootingInner", "footing_inner", Footings.Inner, 4, Footings.Top),
-            Piece("EBP_PostStone", "poststone", PostStone.Stone, 3, Footings.Top),
-            Piece("EBP_RetainWall2x2", "retaining_2x2", Retaining.Wall, 10, 2f),
-            Piece("EBP_RetainWall2x1", "retaining_2x1", Retaining.Half, 6, 1f));
+            Of("EBP_Footing2x1", "footing_2x1", Footings.Straight, 6, Footings.Top, "stone_fence"),
+            Of("EBP_Footing2x2", "footing_2x2", Footings.Block, 10, Footings.Top),
+            Of("EBP_FootingOuter", "footing_outer", Footings.Outer, 6, Footings.Top),
+            Of("EBP_FootingInner", "footing_inner", Footings.Inner, 4, Footings.Top),
+            Of("EBP_PostStone", "poststone", PostStone.Stone, 3, Footings.Top),
+            Of("EBP_RetainWall2x2", "retaining_2x2", Retaining.Wall, 10, 2f),
+            Of("EBP_RetainWall2x1", "retaining_2x1", Retaining.Half, 6, 1f));
 
         // A copy of the game's stone wall (health, hold, damage, weathering, sounds) that goes into the ground.
-        private static PieceDef Piece(string prefab, string word, Action<Shape> build, int stone, float top, string after = null) =>
+        private static PieceDef Of(string prefab, string word, Action<Shape> build, int stone, float top, string after = null) =>
             new PieceDef(prefab, "stone_wall_2x1", "ebp_foundations_" + word, build)
             {
                 Cost = new[] { ("Stone", stone) },
