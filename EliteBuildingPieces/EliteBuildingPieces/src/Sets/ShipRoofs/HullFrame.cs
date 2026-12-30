@@ -127,7 +127,7 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
             }
         }
 
-        /// <summary>A thwart from gunwale to gunwale, with a knee up either side.</summary>
+        /// <summary>A thwart from gunwale to gunwale, on a block on either, with a knee up either side.</summary>
         public void Thwart(float past)
         {
             const float wide = 0.3f, high = 0.2f, reach = 3.165f;
@@ -136,6 +136,7 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
             BentTimber.Lay(S, Beam, new[] { reach, -reach }.Select(x => new Station(new Vector3(x, Free + high * 0.5f, z), ahead, up, wide, high)).ToList(), Edge);
             foreach (float side in new[] { 1f, -1f })
             {
+                S.Box(Frame.At(2.99f * side, 0.25f, z), new Vector3(0.24f, 0.19f, 0.22f), Beam, 1, 0.015f);
                 Vector2[] knee = { new Vector2(1.95f, 0.54f), new Vector2(2.58f, 0.64f), new Vector2(2.88f, 0.96f), new Vector2(2.7f, 1.46f) };
                 List<Station> line = new List<Station>();
                 for (int i = 0; i < knee.Length; i++)

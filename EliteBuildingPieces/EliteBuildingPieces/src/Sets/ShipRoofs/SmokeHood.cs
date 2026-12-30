@@ -48,7 +48,7 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
             foreach (float side in new[] { 1f, -1f })
             {
                 for (int i = 0; i + 1 < across.Length; i++)
-                    Board(hull, across[i], across[i + 1], side);
+                    Board(hull, across[i], across[i + 1], side, Long + (i % 2 == 0 ? 0.02f : -0.02f) + s.Vary(-0.009f, 0.009f));
             }
             Ridge(hull);
             foreach (float z in new[] { Half, -Half })
@@ -72,12 +72,12 @@ namespace EliteBuildingPieces.Sets.ShipRoofs
                 hull.Shape.Box(Frame.At(1.34f * side, 2.86f, z), new Vector3(0.18f, 0.66f, 0.18f), hull.Wood.Beam, 1, 0.02f);
             }
         }
-        // One board along the ship, its foot lapping over the head of the one below; its ends stay a little uneven.
-        private static void Board(Hull hull, Vector2 low, Vector2 high, float side)
+        // One board along the ship, its foot lapping over the head of the one below; so long to either end that no two that lap end in one plane.
+        private static void Board(Hull hull, Vector2 low, Vector2 high, float side, float end)
         {
             Vector2 up = (high - low).normalized, out_ = new Vector2(-up.y, up.x) * (up.x > 0f ? 1f : -1f), foot = low + out_ * Thick, head = high + up * Lap;
             Vector2 way = (head - foot).normalized, middle = (foot + head) * 0.5f;
-            float wide = Vector2.Distance(foot, head), end = Long + hull.Shape.Vary(-0.03f, 0.03f);
+            float wide = Vector2.Distance(foot, head);
             Vector3 y = new Vector3(way.x * side, way.y, 0f), x = new Vector3(0f, 0f, 1f), z = Vector3.Cross(x, y);
             z = z.y < 0f ? z * -1f : z;
             Frame at = new Frame(new Vector3(middle.x * side, middle.y, 0f) + z * (Thick * 0.5f), x, y, z);
