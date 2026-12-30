@@ -21,6 +21,11 @@ namespace EliteBuildingPieces.Sets.Vaults
         // stands in. From there the vault is solid down to its bottom.
         private const float Foot = VaultForm.Half - VaultForm.ImpostIn;
 
+        // How far the feet's boxes stop short of the bay's end, where the next vault begins. The game takes what lies within
+        // 0.15 m for touching and lower than the point a piece is weighed at for carrying: two feet that touched would hold
+        // each other up, and a row of vaults would stay in the air without its wall.
+        private const float Clear = 0.17f;
+
         /// <summary>The barrel's colliders: a box over the crown and, one pair each side, the nested
         /// steps from the crown's edge to the grid lines, their lower sides on the underside.</summary>
         public static void Barrel(Shape s)
@@ -81,7 +86,8 @@ namespace EliteBuildingPieces.Sets.Vaults
                 from = to;
             }
             Side(s, mid, sx, from, Foot);
-            Side(s, mid, sx, Foot, VaultForm.Half);
+            float foot = mid + sx * Foot, line = mid + sx * VaultForm.Half;
+            Box(s, foot, line, Clear - End, End - Clear, Low, High);
         }
 
         // One step's box across the piece: from its inner edge to the grid line, across the whole
@@ -101,7 +107,8 @@ namespace EliteBuildingPieces.Sets.Vaults
                 from = to;
             }
             Post(s, sx, sz, from, Foot);
-            Post(s, sx, sz, Foot, VaultForm.Half);
+            const float line = VaultForm.Half - Clear;
+            Box(s, sx * Foot, sx * line, sz * Foot, sz * line, Low, High);
         }
 
         // One corner post's box: a square from its inner edge to the grid lines.
@@ -117,9 +124,8 @@ namespace EliteBuildingPieces.Sets.Vaults
         private static float Under(float d) =>
             d < Foot ? Low + VaultForm.Rise(d) : Low;
 
-        // A step's lower side: the underside halfway along it; from the foot line out, the bottom.
-        private static float Bottom(float from, float to) =>
-            from >= Foot ? Low : Low + (VaultForm.Rise(from) + VaultForm.Rise(to)) * 0.5f;
+        // A step's lower side: the underside halfway along it.
+        private static float Bottom(float from, float to) => Low + (VaultForm.Rise(from) + VaultForm.Rise(to)) * 0.5f;
 
         // The vault's middle height: the underside at the arch's middle and at the crown's edge,
         // averaged, as the crown's lower side.
