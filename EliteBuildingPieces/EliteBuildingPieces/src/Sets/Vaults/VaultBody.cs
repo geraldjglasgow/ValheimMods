@@ -17,7 +17,7 @@ namespace EliteBuildingPieces.Sets.Vaults
         {
             const float top = Low + VaultForm.Impost, in_ = VaultForm.ImpostIn;
             (float, float)[] face = m.Sawn
-                ? new[] { (Low, 0f), (Low, in_ - 0.1f), (Low + 0.1f, in_), (top - 0.02f, in_), (top, in_ - 0.02f), (top, 0.2f) }
+                ? new[] { (Low, 0f), (Low, in_ - 0.1f), (Low + 0.1f, in_), (top - 0.035f, in_), (top, in_ - 0.035f), (top, 0.2f) }
                 : new[] { (Low, 0f), (Low, in_), (top, in_), (top, 0.2f) };
             return new Section((wall ? face.Prepend((Low + 0.08f, 0f)) : face).ToArray());
         }

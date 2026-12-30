@@ -79,8 +79,8 @@ namespace EliteBuildingPieces.Sets.Vaults
             {
                 Vector2 way = section.Mitre(i);
                 bool stays = Mathf.Abs(section.Corner(i).x) > Plane - 0.001f;
-                // A springer's rows all meet in the column's middle.
-                if (Joined && section.Corner(i).y == 0f)
+                // What lies on the grid line stays: a wall's face meets it there, a springer's rows run together in the column's middle.
+                if (Ended.HasValue && section.Corner(i).y == 0f)
                     way = Vector2.zero;
                 if (stays && section.Corner(i).y > 0f)
                     (edge, way) = (i, new Vector2(0f, way.y));
