@@ -18,10 +18,10 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
 
         // Measured for half the way up the wood; but for the relief, which stays as it is, everything grows with it.
         private const float Half = 0.102f, Proud = 0.03f, Sunk = 0.015f, Slope = 0.016f, Tall = 0.133f, Stroke = 0.021f;
-        private const float Tip = -1.14f, Tail = -0.84f, Neck = 0.603f;
+        private const float Tip = -0.905f, Tail = -0.667f, Neck = 0.603f;
 
         // The tail and the head: how far along, and half how wide.
-        private static readonly Vector2[] tail = { new Vector2(Tip, 0.01f), new Vector2(-0.833f, 0.04f), new Vector2(-0.754f, 0.075f), new Vector2(Tail, Half) };
+        private static readonly Vector2[] tail = { new Vector2(Tip, 0.01f), new Vector2(-0.833f, 0.042f), new Vector2(-0.752f, 0.079f), new Vector2(Tail, Half) };
         private static readonly Vector2[] neck = { new Vector2(Neck, Half), new Vector2(0.659f, 0.079f) };
         private static readonly Vector2[] head = { new Vector2(0.627f, 0.067f), new Vector2(0.69f, 0.131f), new Vector2(0.754f, 0.133f), new Vector2(0.825f, 0.091f), new Vector2(0.881f, 0.067f), new Vector2(0.913f, 0.04f) };
 
