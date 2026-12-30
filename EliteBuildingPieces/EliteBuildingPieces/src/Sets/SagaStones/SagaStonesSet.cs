@@ -17,11 +17,11 @@ namespace EliteBuildingPieces.Sets.SagaStones
             Shaped.Stone(stone.Shape, "stone_wall_2x1", "ebp_sagastones_" + stone.Shape.Substring(4).ToLowerInvariant(),
                 stone.Units, (s, m) => Slab.Build(s, m, stone), Tier.Stones, (p, t) => More(p, t, stone));
 
-        // Grausten's health goes by size in the game, 1000 for the small blocks and 2000 for the big. The set stands after
+        // Grausten's health goes by size in the game, 2000 for its wall of 2 m by 2 m and 1000 for smaller ones. The set stands after
         // the castle's arrow slit, on the first stone of every tier, so the hammer files it beside the walls.
         private static void More(PieceDef piece, Tier tier, SagaStone stone)
         {
-            if (tier == Tier.Grausten && stone.Units <= 3)
+            if (tier == Tier.Grausten && stone.Tablet != Tablet.Large)
                 piece.Health = tier.Health * 0.5f;
             if (stone == Sagas.All[0])
                 piece.After = "EBP_StoneArrowSlit";

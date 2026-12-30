@@ -66,7 +66,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
                 return;
             string word = Translations.Lang.Token(Families.Of(piece).Word);
             if (__instance.m_knownRecipes.Add(word))
-                MessageHud.instance.QueueUnlockMsg(piece.m_icon, "$msg_newpiece", word);
+                MessageHud.instance.QueueUnlockMsg(piece.m_icon, "$msg_newpiece", piece.m_name);
         }
     }
 }
