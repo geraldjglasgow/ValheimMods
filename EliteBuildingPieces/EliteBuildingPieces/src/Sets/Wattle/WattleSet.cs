@@ -27,10 +27,8 @@ namespace EliteBuildingPieces.Sets.Wattle
             Row("EBP_WattleWall2x1", "wood_wall_half", "ebp_wattle_wall2x1", WattleWalls.Half, 1, 200f, Woven),
             Row("EBP_WattleWall1x1", "wood_wall_quarter", "ebp_wattle_wall1x1", WattleWalls.Quarter, 1, 200f, Woven),
             Row("EBP_WattleWindow", "woodwall", "ebp_wattle_window", WattleWalls.Window, 1, 200f, Woven),
-            Row("EBP_WattleGable26Left", "wood_wall_roof_a", "ebp_wattle_gable26left", WattleGables.Left26, 1, 200f, Woven),
-            Row("EBP_WattleGable26Right", "wood_wall_roof_a", "ebp_wattle_gable26right", WattleGables.Right26, 1, 200f, Woven),
-            Row("EBP_WattleGable45Left", "wood_wall_roof_45", "ebp_wattle_gable45left", WattleGables.Left45, 1, 200f, Woven),
-            Row("EBP_WattleGable45Right", "wood_wall_roof_45", "ebp_wattle_gable45right", WattleGables.Right45, 1, 200f, Woven),
+            Row("EBP_WattleGable26", "wood_wall_roof_a", "ebp_wattle_gable26", WattleGables.Gable26, 1, 200f, Woven),
+            Row("EBP_WattleGable45", "wood_wall_roof_45", "ebp_wattle_gable45", WattleGables.Gable45, 1, 200f, Woven),
             Row("EBP_WattleFence", "wood_fence", "ebp_wattle_fence", WattleFences.Fence, 1, 100f, Woven),
             Row("EBP_WattleGate", "wood_fence_gate", "ebp_wattle_gate", WattleFences.Gate, 2, 200f, Hinged));
 

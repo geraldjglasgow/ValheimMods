@@ -1,13 +1,12 @@
 using EliteBuildingPieces.Kit;
-using EliteBuildingPieces.Sets.Rounds;
 using UnityEngine;
 
 namespace EliteBuildingPieces.Sets.Wattle
 {
     /// <summary>
     /// The wattle gables for the two lower roof slopes, on the game's wood gables' pivots and snap points: the weave
-    /// under a pole that follows the slope, sawn upright at both ends so it runs on up a longer roof. The right-hand ones
-    /// rise to the right, as the game's; the left-hand ones are their mirror images.
+    /// under a pole that follows the slope, sawn upright at both ends so it runs on up a longer roof. They rise to
+    /// the right, as the game's; the same from both faces, so turned round they rise to the left.
     /// </summary>
     internal static class WattleGables
     {
@@ -16,15 +15,11 @@ namespace EliteBuildingPieces.Sets.Wattle
 
         private static readonly float[] Stakes = { -0.75f, -0.25f, 0.25f, 0.75f };
 
-        public static void Right26(Shape s) => Gable(s, 1f);
+        public static void Gable26(Shape s) => Slope(s, 1f);
 
-        public static void Left26(Shape s) => OtherHand.Of(s, Right26);
+        public static void Gable45(Shape s) => Slope(s, 2f);
 
-        public static void Right45(Shape s) => Gable(s, 2f);
-
-        public static void Left45(Shape s) => OtherHand.Of(s, Right45);
-
-        private static void Gable(Shape s, float rise)
+        private static void Slope(Shape s, float rise)
         {
             Weave weave = new Weave(-1f, 1f, WattleWalls.Depth, Stakes);
             Rows(s, weave, rise);
@@ -37,7 +32,7 @@ namespace EliteBuildingPieces.Sets.Wattle
             for (int row = 0; row * Weave.Pitch < rise - 0.08f; row++)
                 Weave.Shadow(s, row * Weave.Pitch * 2f / rise - 1f, 1f, row * Weave.Pitch, 0f, rise);
             Columns(s, rise);
-            Slope(s, rise);
+            Under(s, rise);
             s.Snap("top", 1f, rise, 0f);
             s.Snap("bottom", -1f, 0f, 0f);
             s.Snap("bottom", 1f, 0f, 0f);
@@ -72,7 +67,7 @@ namespace EliteBuildingPieces.Sets.Wattle
         private static Vector3 Up(float rise) => new Vector3(-rise, 2f, 0f).normalized;
 
         // The box along the slope, shorter by what its corner would stand out past the high end.
-        private static void Slope(Shape s, float rise)
+        private static void Under(Shape s, float rise)
         {
             Vector3 up = Up(rise), along = new Vector3(up.y, -up.x, 0f);
             float length = Mathf.Sqrt(4f + rise * rise) - Below * rise * 0.5f;
