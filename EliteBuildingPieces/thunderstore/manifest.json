@@ -1,8 +1,8 @@
 {
     "name": "EliteBuildingPieces",
-    "version_number": "0.4.0",
+    "version_number": "0.5.0",
     "website_url": "https://github.com/geraldjglasgow/ValheimMods/tree/main/EliteBuildingPieces",
-    "description": "795 building pieces: every basic shape in ten woods and stones, metalwork in seven metals, round towers, roofs, doors, stained glass, greenhouses, a lift, ferry, zip line, market stall and more. Required on server and all clients.",
+    "description": "1,519 building pieces: every basic shape in ten woods and stones, roofs, round towers, a stave church, ship and bone halls, vaults, carvings, saga stones, turf and wattle, gardens, metalwork, lift, ferry and more. Required on server and all clients.",
     "dependencies": [
         "denikson-BepInExPack_Valheim-5.4.2350"
     ]

@@ -30,8 +30,20 @@ One `PieceSet` a folder, one .cfg switch each; `PieceSets` lists them. How each 
 | 19. Castle Works | `Defences` | overhanging battlement, tar cauldron, alarm bell, secret levers, bridge arches |
 | 20. Land and Water | `Grounds` | well, fountain, raised bed, rope ferry, zip line, tree platforms |
 | 21. Houses and Trade | `Town` | balcony, lift, market stall, sundial, moon dial |
+| 22. Diagonals | `Diagonals` | walls, half walls, beams, lintels, floors and roofs for cut corners |
+| 23. Garden | `Garden` | hedge, corner, end and arch, trellises, pergola, stepping stones |
+| 24. Turf Houses | `TurfHouses` | turf walls, corners, gables, doorway, window |
+| 25. Ship Roofs | `ShipRoofs` | hull, smoke opening, bow, stem, curl: a longship over a hall 6 m wide |
+| 26. Carved Wood | `CarvedWood` | posts, beams, panels, four beast heads; the interlace routine other sets use |
+| 27. Stave Church | `StaveChurch` | skirt roofs, doorway, gallery, cross brace, spire, ridge turret |
+| 28. Wattle | `Wattle` | walls, window, gables, fence, gate |
+| 29. Foundations | `Foundations` | fieldstone footings and corners, footing stone, retaining walls |
+| 30. Columns and Vaults | `Vaults` | round and square columns, cross, barrel and half vault, end wall |
+| 31. Rib Arches | `RibArches` | half arches for 26 and 45 degree roofs, post, spine, jaw gateway |
+| 32. Saga Stones | `SagaStones` | picture blocks, borders; a boss' block shows once its trophy was held |
 
-791 pieces, 221 entries in the hammer (sets 12 to 21 made 2026-12-28, released in 0.4.0 without a run in the game).
+1,515 pieces, 404 entries in the hammer. Sets 12 to 21 are of 0.4.0, 22 to 32 and the lengths, stair rails and roof finishers of 0.5.0 (they have no
+`features/<set>.md`; the reasons are in the commit messages). What does not fit well enough yet is in `TODO.md`.
 
 - **Materials.** `Tier` (seven woods, three stones) and `Metal` (seven) say what a material costs, where it is worked, its health, hold and
   the game piece whose damage rules, weathering and sounds it takes (`Traits`). `Timber` and `Mason` say how it looks. `Shaped.Wood`, `.Stone` and
@@ -124,9 +136,14 @@ and winch, both hidden doors, the weapon rack (hang, take, broken full), the pan
 waterwheel with a windmill in no wind, a cottage and a two storey round tower climbed to the top, leaving and coming back
 to the world, a statue's refund with its set switched off.
 
+## Seen in the game (2026-12-30, single player, through DevBridge)
+
+All 1,508 pieces but the rib arches and the two tree platforms were set down in rows, stood, and gave no error; a castle, a monastery, a village, a farm, a harbour and
+seven homesteads were built of them. Placed by script: snapping by hand, use, wear and a server were not tried.
+
 ## Not checked yet
 
-Everything in sets 12 to 21, the reworked crystal windows, the fireplace, the material key and the new health values: each set's
+The rib arches in the game. The use of everything in sets 12 to 21, the material key and the new health values: each set's
 `features/<set>.md` ends with what to try. Known only from pictures, the game's support formula and its code.
 
 A dedicated server and a second player (the rack used by two at once, a bridge owned by another, hidden doors seen by a

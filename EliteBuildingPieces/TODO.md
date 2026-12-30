@@ -16,16 +16,13 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
 - Only Claude Opus 5.6 at extra high effort (`claude-agent/opus#xhigh`) works on this mod, helpers too; GPT-6.3 Astra may review (the user, 2026-12-30). This goes before the model table in `AGENTS.md`.
 - Released pieces keep their names, looks and costs. No game art is shipped: shapes from the game's meshes and materials at run time, as before.
 
-All thirteen are in.
-
-When all are in: README, wiki, Nexus text and `CLAUDE.md` (sets, numbers), changelog for the next version. Until then no release: a set without pieces has
-a switch that does nothing.
+All thirteen are in, released in 0.5.0.
 
 ## To change: does not fit well enough (seen in the game, 2026-12-30)
 
 The user: "make sure that everything is very compatible", with the game's pieces, with each other, and as symmetrical as it should be. Found on test walls and roofs of all ten
-materials, the game's pieces and ours turn about, and on the showcase buildings. Each item is proved by the same kind of picture in the game. Items marked (r) change the look of
-released pieces; names, sizes, snap points and costs stay.
+materials, the game's pieces and ours turn about, and on the showcase buildings. Each item is proved by the same kind of picture in the game. All of it is
+released since 0.5.0: a change may touch the look only; names, sizes, snap points and costs stay. (r): players have built with it since 0.4.0 or before.
 
 **Roofs** (the user: "a lot of those roof tiles do not go well with each other. they aren't seamless")
 

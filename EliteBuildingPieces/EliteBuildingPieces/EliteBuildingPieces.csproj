@@ -6,7 +6,7 @@
     <RootNamespace>EliteBuildingPieces</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <Version>0.4.0</Version>
+    <Version>0.5.0</Version>
     <Product>EliteBuildingPieces</Product>
     <Description>EliteBuildingPieces: new building pieces in the game's own materials</Description>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>

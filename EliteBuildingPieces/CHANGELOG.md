@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+
+- 724 new pieces: 11 new sets, each with a switch in the .cfg, and more in the old ones.
+- Roofs: tips, eaves, crests, gable boards, crossed gable ends and 1 m strips for every slope and material.
+- 4 m walls, floors, poles and beams; railings for straight and spiral stairs.
+- Eight-sided houses: diagonal walls, floors, beams and roofs.
+- Stave church, upturned ship roofs, rib arches of giant bone with a jaw gateway.
+- Carved posts, beams and panels, and dragon, raven, wolf and serpent heads.
+- Columns and vaults; saga stones with scenes and the fight with each boss.
+- Turf walls, wattle, fieldstone foundations for slopes, hedges, trellises and pergolas.
+- Fixed: flicker where roof pieces of 0.4.0 meet.
+
 ## 0.4.0
 
 - 706 new pieces: every basic shape in all ten woods and stones, metal parts in seven metals.

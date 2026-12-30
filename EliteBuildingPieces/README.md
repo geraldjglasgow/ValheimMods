@@ -1,17 +1,24 @@
 # Elite Building Pieces
 
-795 building pieces for the hammer, made to sit beside the game's own: the same materials, sizes and snap points. Every wood and
+1,519 building pieces for the hammer, made to sit beside the game's own: the same materials, sizes and snap points. Every wood and
 stone in the game gets the same basic shapes, and metal parts come in seven metals.
 
 ## Features
 
-- **One entry a shape**: 225 entries in the hammer. Press **Y** (Shift+Y back) to switch a piece's material; every other shape follows.
+- **One entry a shape**: 408 entries in the hammer. Press **Y** (Shift+Y back) to switch a piece's material; every other shape follows.
 - **Ten materials**: wood, finewood, core wood, darkwood, Yggdrasil wood, ashwood, Timberwood, stone, black marble and grausten. Each has walls,
   gables, floors, stairs, beams or pillars, arches, ladders, battlements, arrow slits, railings and gates.
 - **Seven metals**: copper, bronze, iron, silver, black metal, flametal and bloodgold, for portcullis grates, gates, bars, railings, braziers,
   chandeliers, torches and lanterns. The fuel colours the flame: resin, greydwarf eyes or guck.
 - **Round towers**: spiral stairs both ways, round walls, floors and battlements, cone and dome roofs.
-- **Roofs**: 26, 45 and 67 degrees with ridges and corners, each material with its own covering; turf roofs.
+- **Roofs**: 26, 45 and 67 degrees, each material with its own covering: ridges, corners, tips, eaves, crests, gable boards, 1 m strips; turf roofs.
+- **Eight-sided houses**: diagonal walls, floors, beams and roofs.
+- **Great halls**: an upturned longship as the roof, arches of giant ribs with a jaw as the gateway, columns with cross, barrel and half vaults.
+- **Stave church**: skirt roofs in tiers, a carved doorway, galleries, a spire.
+- **Carvings**: posts, beams and panels with knotwork and runes; dragon, raven, wolf and serpent heads.
+- **Saga stones**: carved scenes: a longship, a shield wall, a hunt, a feast, the world serpent, the fight with each boss.
+- **First houses**: turf walls, wattle walls and fences, fieldstone footings and retaining walls for slopes.
+- **Garden**: hedges with an arch, trellises, pergolas, stepping stones.
 - **Doors**: small, large and double in every material, a round door, a trapdoor with a ladder, and a livestock gate only players
   can walk through.
 - **Windows**: framed crystal windows and skylights, stained glass with a sign for each boss, bay and dormer windows, shutters.

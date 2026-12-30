@@ -14,7 +14,7 @@ ValheimMods/
   EliteCreaturesReborn/ creature stars, mutations, attunements, boss aspects, loot rules, world tiers
   EliteCreaturesPack/ new creatures: the crypt mimic, the Greydwarf Slinger, the Rime Giant
   EliteEquipment/    more from the game's own equipment: boots split from every leggings
-  EliteBuildingPieces/ new building pieces: darkwood, log house, castle, crystal, bridges, fireplaces, furnishings, statues
+  EliteBuildingPieces/ 1,519 building pieces: every shape in ten woods and stones, castle, church, ship and bone halls, vaults, gardens
   FeastMaster/       food and mead values
   ShipConfig/        ship health
   Lockstep/          boss progression gated on the whole group
@@ -72,7 +72,8 @@ windows, Timberwood, rope bridge and waterwheel, fireplaces with smoking chimney
 rack, a pantry that shows its food) and monuments (a runestone with the player's words, boss statues). Since 0.4.0 every basic
 shape comes in all ten woods and stones and metal parts in seven metals (791 pieces, one hammer entry a shape, Y switches the
 material), with round towers, roofs, doors, stained glass, greenhouses, a lift, a rope ferry, a zip line, a market stall and castle
-works. Required on the server and every client. Design in `EliteBuildingPieces/CLAUDE.md` and `features/`.
+works. Since 0.5.0 (1,519 pieces) also a stave church, ship roofs, rib arches, vaults, saga stones,
+carved wood, turf, wattle, foundations, diagonals and a garden. Required on the server and every client. Design in `EliteBuildingPieces/CLAUDE.md` and `features/`.
 
 **FeastMaster**: configure every food and mead. Global multipliers, a section per food and per mead, and a switch
 that stops food from degrading. Foods and meads are discovered from the item database.
