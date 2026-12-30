@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using EliteBuildingPieces.Kit;
 using UnityEngine;
 
@@ -68,6 +69,12 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
             yield break;
         }
 
+        /// <summary>Where else a wide flat face has to be bent there, on wood that is round, in order along x.</summary>
+        public virtual IEnumerable<Edge> Folds(Vector2 min, Vector2 max)
+        {
+            yield break;
+        }
+
         /// <summary>Which flat side of the wood a point of the pattern lies on.</summary>
         public virtual int Flat(Vector2 at) => 0;
 
@@ -113,12 +120,27 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
 
         public override IEnumerable<Edge> Edges(Vector2 min, Vector2 max)
         {
+            (Vector2 low, Vector2 high) = Reach(min, max);
+            return wood.Edges(low, high).Select(Back);
+        }
+
+        public override IEnumerable<Edge> Folds(Vector2 min, Vector2 max)
+        {
+            (Vector2 low, Vector2 high) = Reach(min, max);
+            return wood.Folds(low, high).Select(Back);
+        }
+
+        // How far a part of the pattern reaches on the wood.
+        private (Vector2 Low, Vector2 High) Reach(Vector2 min, Vector2 max)
+        {
             Vector2 low = new Vector2(float.MaxValue, float.MaxValue), high = -low;
             foreach (Vector2 corner in new[] { min, max, new Vector2(min.x, max.y), new Vector2(max.x, min.y) })
                 (low, high) = (Vector2.Min(low, origin + On(corner)), Vector2.Max(high, origin + On(corner)));
-            foreach (Edge edge in wood.Edges(low, high))
-                yield return new Edge(new Vector2(Vector2.Dot(x, edge.Across), Vector2.Dot(y, edge.Across)), edge.At - Vector2.Dot(origin, edge.Across), edge.End);
+            return (low, high);
         }
+
+        private Edge Back(Edge edge) =>
+            new Edge(new Vector2(Vector2.Dot(x, edge.Across), Vector2.Dot(y, edge.Across)), edge.At - Vector2.Dot(origin, edge.Across), edge.End);
     }
 
     internal sealed class LogGround : Ground
@@ -140,6 +162,13 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
         {
             yield return new Edge(new Vector2(0f, 1f), length * 0.5f, true);
             yield return new Edge(new Vector2(0f, -1f), length * 0.5f, true);
+        }
+
+        public override IEnumerable<Edge> Folds(Vector2 min, Vector2 max)
+        {
+            float pace = radius * Bend;
+            for (int i = Mathf.CeilToInt(min.x / pace); i * pace < max.x; i++)
+                yield return new Edge(new Vector2(1f, 0f), i * pace, false);
         }
 
         public override Vector3 Point(Vector3 at, int flat)

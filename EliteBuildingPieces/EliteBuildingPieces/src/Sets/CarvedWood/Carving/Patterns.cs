@@ -37,8 +37,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
         }
 
         /// <summary>The border lines of a band, their middles this far from its middle.</summary>
-        public static IEnumerable<Strand> Borders(float at, float from, float to, float wide) =>
-            new[] { -at, at }.Select(x => Strand.Line(new Vector2(x, from), new Vector2(x, to), wide));
+        public static IEnumerable<Strand> Borders(float at, float from, float to) =>
+            new[] { -at, at }.Select(x => Strand.Line(new Vector2(x, from), new Vector2(x, to)));
 
         /// <summary>
         /// The knot of a panel, reaching so far from its middle to every side: the looped square of the picture stones, and a

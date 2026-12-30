@@ -52,7 +52,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Heads
             Vector3 size = new Vector3(wide, wide, wide), band = new Vector3(wide + 0.04f, Band * Size, wide + 0.04f);
             Shape.Box(Frame.Identity, size, Body, 1, Cut);
             foreach (float y in new[] { 1f, -1f })
-                Shape.Box(Frame.At(0f, y * (High - Cut - Band * 0.5f * Size), 0f), band, Bright, 0, 0.018f);
+                Shape.Box(Frame.At(0f, y * (High - Cut - Band * 0.5f * Size), 0f), band, Plain.Trim(Timber), 0, 0.018f);
             Twist(wide);
             Shape.Collider(Frame.Identity, size, true);
             Shape.Snap("attach", 0f, 0f, 0f);

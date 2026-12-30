@@ -33,6 +33,9 @@ namespace EliteBuildingPieces.Sets.CarvedWood
         /// <summary>The wood of the ribbons.</summary>
         public static Swatch Relief(Timber t) => t.Tier == Tier.Timberwood ? Swatches.DarkTimber : t.Tier == Tier.Yggdrasil ? t.Frame : t.Board;
 
+        /// <summary>What binds it: border lines and bands of the ribbons' wood, or the dvergr's dark metal round Yggdrasil wood.</summary>
+        public static Swatch Trim(Timber t) => t.Tier == Tier.Yggdrasil ? Dvergr.Metal : Relief(t);
+
         /// <summary>The post, its middle at the origin: the timber, its collider and snap points.</summary>
         public static Ground Pole(Shape s, Timber t)
         {
