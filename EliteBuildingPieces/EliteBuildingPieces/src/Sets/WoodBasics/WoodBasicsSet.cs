@@ -28,13 +28,29 @@ namespace EliteBuildingPieces.Sets.WoodBasics
 
         public static readonly PieceSet Set = new PieceSet("12. Wood Basics", "Wood Basic Pieces",
             "Walls, gables, floors, stairs, beams, ladders and railings in every wood the game leaves them out of.",
-            Walls().Concat(Roofs()).Concat(Frames()).Concat(Ways()).Concat(Rails()).Concat(Defences()).ToArray());
+            Walls().Concat(Roofs()).Concat(Frames()).Concat(Ways()).Concat(Rails()).Concat(Defences()).Concat(Long()).Concat(Short()).ToArray());
 
         private static IEnumerable<PieceDef> Walls() => Row("Wall2x2", "woodwall", 2, WoodWalls.Wall, framed)
             .Concat(Row("Wall2x1", "wood_wall_half", 1, WoodWalls.Half, framed))
             .Concat(Row("Wall1x1", "wood_wall_quarter", 1, WoodWalls.Quarter, framed))
             .Concat(Row("Floor2x2", "wood_floor", 2, WoodFloors.Large, framed))
             .Concat(Row("Floor1x1", "wood_floor_1x1", 1, WoodFloors.Small, framed));
+
+        // The bigger wall and floor, and the longer and shorter timbers, in the woods the game has no such piece in.
+        private static IEnumerable<PieceDef> Long() => Row("Wall4x2", "woodwall", 4, Spans.Wall, new Tier[0])
+            .Concat(Row("Floor4x4", "wood_floor", 8, Spans.Floor, new Tier[0]))
+            .Concat(Row("Pole4m", "wood_pole2", 4, Lengths.Pole(4f), new[] { Tier.CoreWood, Tier.Darkwood, Tier.Timberwood }))
+            .Concat(Row("Beam4m", "wood_beam", 4, Lengths.Beam(4f), new[] { Tier.CoreWood, Tier.Darkwood, Tier.Timberwood }));
+
+        private static IEnumerable<PieceDef> Short() => Row("Pole1m", "wood_pole", 1, Lengths.Pole(1f), new[] { Tier.Wood, Tier.Ashwood }, Halved)
+            .Concat(Row("Beam1m", "wood_beam_1", 1, Lengths.Beam(1f), new[] { Tier.Wood, Tier.Ashwood }, Halved));
+
+        // The game's Timberwood pole of 2 m costs two Frostwood, so half of it costs one.
+        private static void Halved(PieceDef piece, Tier tier)
+        {
+            if (tier == Tier.Timberwood)
+                piece.Cost = new[] { (tier.Item, 1) };
+        }
 
         // Upright, inverted and crossed under the ridge, for the three slopes of the game's roofs.
         private static IEnumerable<PieceDef> Roofs()
