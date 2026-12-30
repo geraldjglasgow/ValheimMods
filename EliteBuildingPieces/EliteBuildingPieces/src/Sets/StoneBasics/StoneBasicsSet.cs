@@ -20,7 +20,7 @@ namespace EliteBuildingPieces.Sets.StoneBasics
 
         public static readonly PieceSet Set = new PieceSet("13. Stone Basics", "Stone Basic Pieces",
             "Walls, gables, floors, stairs, battlements and arrow slits in every stone.",
-            Walls().Concat(Gables()).Concat(Inverted()).Concat(Peaks()).Concat(Bearing()).Concat(Ground()).Concat(Tops()).Concat(Fences()).Concat(Rails()).ToArray());
+            Walls().Concat(Gables()).Concat(Inverted()).Concat(Peaks()).Concat(Bearing()).Concat(Ground()).Concat(Tops()).Concat(Fences()).Concat(Rails()).Concat(Spans()).ToArray());
 
         private static IEnumerable<PieceDef> Walls() =>
             Of("Wall1x1", Wall, 2, StoneSmall.Wall, null, "Piece_grausten_wall_1x2", Tier.Stone, Tier.Marble);
@@ -75,6 +75,11 @@ namespace EliteBuildingPieces.Sets.StoneBasics
 
         private static IEnumerable<PieceDef> Fences() =>
             Of("Railing", Wall, 4, StoneFences.Balustrade, null, "stone_fence", Tier.Stone).Concat(Shaped.Stone("FenceGate", "iron_grate", Word("FenceGate"), 4, StoneFences.Gate, Tier.Stones, Swinging));
+
+        // The game has the big wall and floor in stone and grausten; black marble's cost two and four of its small ones.
+        private static IEnumerable<PieceDef> Spans() =>
+            Of("Wall4x2", Wall, 8, (s, _) => StoneSpans.Wall(s), null, "blackmarble_2x2x1", Tier.Stone, Tier.Grausten)
+                .Concat(Of("Floor4x4", "stone_floor_2x2", 16, (s, _) => StoneSpans.Floor(s), null, "blackmarble_floor", Tier.Stone, Tier.Grausten));
 
         // The balustrade going up: beside a straight stair, and round a spiral one both ways.
         private static IEnumerable<PieceDef> Rails() =>
