@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -28,6 +29,12 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
 
         /// <summary>How wide it is, as a share of the <see cref="Ribbon"/> it is cut as.</summary>
         public float Wide { get; }
+
+        /// <summary>For a body that swells and tapers: its share of that width, from its start (0) to its end (1); null for one width all along.</summary>
+        public Func<float, float> Swell { get; set; }
+
+        /// <summary>Its width so far along it.</summary>
+        public float WideAt(float run) => Swell == null ? Wide : Wide * Swell(run / Length);
 
         public float Length => runs[Points.Count];
 

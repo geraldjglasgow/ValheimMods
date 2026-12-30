@@ -94,7 +94,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
             if (t < 0f || t >= 1f || u < 0f || u >= 1f)
                 return;
             float sine = Mathf.Abs(turn) / (r.magnitude * s.magnitude);
-            Pass first = new Pass(a, one.Run(i) + r.magnitude * t, two.Wide * 0.5f / sine), second = new Pass(b, two.Run(j) + s.magnitude * u, one.Wide * 0.5f / sine);
+            float along = one.Run(i) + r.magnitude * t, on = two.Run(j) + s.magnitude * u;
+            Pass first = new Pass(a, along, two.WideAt(on) * 0.5f / sine), second = new Pass(b, on, one.WideAt(along) * 0.5f / sine);
             (first.Other, second.Other) = (second, first);
             passes[a].Add(first);
             passes[b].Add(second);

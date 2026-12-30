@@ -88,6 +88,9 @@ namespace EliteBuildingPieces.Sets.Roofing
         /// <summary>It ends in a ridge: the covering runs up to the cut instead of under the next tile's lap.</summary>
         public bool Peak { get; set; }
 
+        /// <summary>The covering alone, no boards or timbers under it: where nobody can see them.</summary>
+        public bool Bare { get; set; }
+
         /// <summary>How far up from its middle the beam across lies that carries it; a side that ends in a ridge has none.</summary>
         public float Purlin { get; set; }
 

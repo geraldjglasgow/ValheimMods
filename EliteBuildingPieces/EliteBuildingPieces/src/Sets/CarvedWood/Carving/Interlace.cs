@@ -53,13 +53,12 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
         private readonly Ground ground;
         private readonly Ribbon ribbon;
         private readonly Skin skin;
-        private readonly float half;
         private readonly Vector2 place;
 
         public Course(Shape shape, Strand strand, IReadOnlyList<Pass> passes, Ground ground, Ribbon ribbon)
         {
             (this.strand, this.passes, this.ground, this.ribbon) = (strand, passes, ground, ribbon);
-            half = ribbon.Wide * strand.Wide * 0.5f;
+            float half = ribbon.Wide * strand.Wide * 0.5f;
             place = ribbon.Swatch.Place(strand.Length, half * 2f, shape.Random);
             Vector2 min = strand.Points.Aggregate(Vector2.Min), max = strand.Points.Aggregate(Vector2.Max), edge = new Vector2(half, half) * 1.5f;
             skin = new Skin(shape.Part(ribbon.Swatch.Look), ground, ground.Edges(min - edge, max + edge).ToList(), ribbon.Sunk);
@@ -124,12 +123,15 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
 
         private readonly struct Station
         {
-            public Station(float run, Vector2 at, Vector2 side, float level)
+            public Station(float run, float on, Vector2 at, Vector2 side, float level)
             {
-                (Run, At, Side, Level) = (run, at, side, level);
+                (Run, On, At, Side, Level) = (run, on, at, side, level);
             }
 
             public float Run { get; }
+
+            /// <summary>The same on the strand itself: a loop's run may go past its end.</summary>
+            public float On { get; }
             public Vector2 At { get; }
 
             /// <summary>To its left, as long as the edges are off its middle there for a half width of 1 (more in a bend).</summary>
@@ -184,7 +186,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
                 Vector2 near = Left(strand.Way((span + (first ? strand.Spans - 1 : 1)) % strand.Spans));
                 left = (left + near) / (1f + Vector2.Dot(left, near));
             }
-            return new Station(run, at, left, Level(run, stretch));
+            return new Station(run, on, at, left, Level(run, stretch));
         }
 
         private static Vector2 Left(Vector2 way) => new Vector2(-way.y, way.x);
@@ -217,10 +219,15 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
 
         private Corner Corner(Station at, int edge, int side) => new Corner(Place(at, edge), Facing(at, side), Map(at, edge));
 
+        // Half its width there, and the slope along its edges: less where a body tapers off.
+        private float Half(Station at) => ribbon.Wide * strand.WideAt(at.On) * 0.5f;
+
+        private float Slope(Station at) => strand.Swell == null ? ribbon.Slope : Mathf.Min(ribbon.Slope, Half(at) * 0.6f);
+
         // The four edges of its section, from left to right.
         private Vector3 Place(Station at, int edge)
         {
-            float off = half - (edge == 1 || edge == 2 ? ribbon.Slope : 0f);
+            float off = Half(at) - (edge == 1 || edge == 2 ? Slope(at) : 0f);
             Vector2 p = at.At + at.Side * (edge < 2 ? off : -off);
             return new Vector3(p.x, p.y, edge == 1 || edge == 2 ? ribbon.Proud * at.Level : -ribbon.Sunk);
         }
@@ -230,13 +237,13 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
             if (side == 1)
                 return new Vector3(0f, 0f, 1f);
             Vector2 out_ = at.Side.normalized * ((side == 0 ? 1f : -1f) * (ribbon.Proud * at.Level + ribbon.Sunk));
-            return new Vector3(out_.x, out_.y, ribbon.Slope).normalized;
+            return new Vector3(out_.x, out_.y, Slope(at)).normalized;
         }
 
         private Vector2 Map(Station at, int edge)
         {
-            float across = edge == 0 ? 0f : edge == 3 ? half * 2f : edge == 1 ? ribbon.Slope : half * 2f - ribbon.Slope;
-            return ribbon.Swatch.At(at.Run, across, new Vector2(strand.Length, half * 2f), place);
+            float wide = Half(at) * 2f, across = edge == 0 ? 0f : edge == 3 ? wide : edge == 1 ? Slope(at) : wide - Slope(at);
+            return ribbon.Swatch.At(at.Run, across, new Vector2(strand.Length, wide), place);
         }
 
         // Where an open strand ends.
