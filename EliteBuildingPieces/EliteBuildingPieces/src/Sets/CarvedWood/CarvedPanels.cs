@@ -16,10 +16,12 @@ namespace EliteBuildingPieces.Sets.CarvedWood
         public static void Great(Shape s, Timber t)
         {
             Framing(s, t);
+            if (t.Tier == Tier.Yggdrasil)
+                Studs(s);
             float room = 1f - Sill;
             s.Box(Frame.Identity, new Vector3(room * 2f + 0.04f, room * 2f + 0.04f, Field), Plain.Under(t));
-            Ribbon ribbon = new Ribbon { Swatch = Plain.Relief(t), Wide = 0.115f, Proud = 0.034f, Slope = 0.024f, Sunk = 0.012f, Ramp = 0.07f };
-            Knot knot = Patterns.Great(room - 0.085f);
+            Ribbon ribbon = new Ribbon { Swatch = Plain.Relief(t), Wide = 0.13f, Proud = 0.036f, Slope = 0.026f, Sunk = 0.012f, Ramp = 0.07f };
+            Knot knot = Patterns.Great(room - 0.09f);
             foreach (float side in new[] { 0f, 180f })
                 Interlace.Cut(s, knot, Ground.Face(Frame.Identity.TurnY(side).Move(0f, 0f, Field * -0.5f)), ribbon);
             s.Collider(Frame.Identity, new Vector3(2f, 2f, Joinery.FrameDeep), true);
@@ -27,6 +29,18 @@ namespace EliteBuildingPieces.Sets.CarvedWood
             {
                 s.Snap("top", x, 1f, 0f);
                 s.Snap("bottom", x, -1f, 0f);
+            }
+        }
+
+        // The dvergr's plates with a pyramid on them, over the frame's four joints on both sides.
+        private static void Studs(Shape s)
+        {
+            const float plate = 0.15f, middle = 1f - Sill * 0.5f - 0.004f;
+            for (int i = 0; i < 8; i++)
+            {
+                Frame at = Frame.Identity.TurnY(i / 4 * 180f).Move((i % 2 * 2 - 1) * middle, (i / 2 % 2 * 2 - 1) * middle, Joinery.FrameDeep * -0.5f);
+                s.Box(at, new Vector3(plate, plate, 0.05f), Dvergr.Metal);
+                s.Lathe(at.Move(0f, 0f, -0.024f).TurnX(-90f).TurnY(45f), new[] { new Vector2(0.06f, -0.005f), new Vector2(0f, 0.05f) }, Dvergr.Metal, 4);
             }
         }
 
