@@ -17,10 +17,10 @@ namespace EliteBuildingPieces.Sets.RibArches
         // Where on the jaw's line (from its foot, 0, to the other, 1) the plate begins and ends.
         private const float From = 0.2f, To = 0.465f;
 
-        private const int Along = 8, Across = 4;
+        private const int Along = 6, Across = 3;
 
         // Half the thickness from the jaw's middle (hidden in the bone) out to the rim.
-        private static readonly float[] Thick = { 0.2f, 0.17f, 0.11f, 0.1f, 0.15f };
+        private static readonly float[] Thick = { 0.2f, 0.13f, 0.1f, 0.15f };
 
         public static void Build(Shape s, float side)
         {
