@@ -18,8 +18,9 @@ namespace EliteBuildingPieces.Sets.SagaStones
         // with a mark after each word, so that the next block can go on with it.
         private const string Words = "u\u00fein:a:u\u00fer:ala:";
 
-        // Three strands, twice round in a block, a little longer than it.
-        private static IEnumerable<Strand> Plait => Patterns.Plait(3, 13.5f, Long * 0.5f, Long * -0.5f - 3f, Long * 0.5f + 3f, 26f);
+        // Three strands. A plait of them looks the same again after each third of its swing: five of those are in a block, so the next
+        // one goes on with it. A little longer than the block, which saws it off.
+        private static IEnumerable<Strand> Plait => Patterns.Plait(3, 13.5f, Long * 0.6f, Long * -0.5f - 2f, Long * 0.5f + 2f, 28f);
 
         public static Picture Knotwork() => new Picture().Woven(Up, Ribbon, 0f, 19.5f, -90f, Long, Plait);
 

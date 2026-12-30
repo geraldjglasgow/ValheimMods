@@ -16,8 +16,9 @@ namespace EliteBuildingPieces.Sets.SagaStones
         /// <summary>How deep the field is cut back.</summary>
         public const float Deep = 0.055f;
 
-        // The ground runs this far in under the rim.
-        private const float Under = 0.02f;
+        // The ground runs this far in under the rim; the end of a border that runs on stands back this far behind the joint, so that
+        // it lies in no other end's plane; and the share of its lumps left there.
+        private const float Under = 0.02f, Back = 0.002f, Flat = 0.01f;
 
         private static readonly Dictionary<Tier, Swatch> grounds = new Dictionary<Tier, Swatch>
         {
@@ -68,12 +69,18 @@ namespace EliteBuildingPieces.Sets.SagaStones
 
         private static Hewn Between(Hewn block, Tablet t, float x) => t.Side > 0f ? block.Between(0, -x, x) : block;
 
-        // Plain stone's comes from the game's big wall slab. What its lumps stand out in front is made less, or they would hang
-        // over the picture.
-        private static Hewn Block(Mason m, Tablet t, float deep) =>
-            m.Sawn ? m.Sized(new Vector3(t.Wide, t.High, deep)) : m.Slab().Map(p => new Vector3(p.x * t.Wide * 0.25f, p.y * t.High * 0.5f, Calm(p.z) * deep));
+        // Plain stone's comes from the game's own walls. What its lumps stand out in front is made less, or they would hang over
+        // the picture, and where a border runs on they stop at the joint, or their cut sides would lie in the next block's.
+        private static Hewn Block(Mason m, Tablet t, float deep)
+        {
+            if (m.Sawn)
+                return m.Sized(new Vector3(t.Wide, t.High, deep));
+            float x = t.Side > 0f ? 1f : Flat, y = t.Rim > 0f ? 1f : Flat;
+            return m.Slab().Map(p => new Vector3(Calm(p.x * 0.25f, x) * t.Wide, Calm(p.y * 0.5f, y) * t.High, Calm(p.z, 0.4f) * deep));
+        }
 
-        private static float Calm(float z) => Mathf.Abs(z) > 0.5f ? Mathf.Sign(z) * (0.5f + (Mathf.Abs(z) - 0.5f) * 0.4f) : z;
+        // Of what lies outside a block of 1 m only a share is left.
+        private static float Calm(float at, float share) => Mathf.Abs(at) > 0.5f ? Mathf.Sign(at) * (0.5f + (Mathf.Abs(at) - 0.5f) * share) : at;
 
         private static void Ground(Shape s, Frame at, Tablet t, Mason m)
         {
@@ -88,12 +95,12 @@ namespace EliteBuildingPieces.Sets.SagaStones
             if (t.Side <= 0f)
             {
                 foreach (float turn in new[] { 90f, -90f })
-                    Face(s, middle.TurnY(turn).Move(0f, 0f, t.Wide * -0.5f), Box(half, t.Field.y * 0.5f + Under), m.Face);
+                    Face(s, middle.TurnY(turn).Move(0f, 0f, Back - t.Wide * 0.5f), Box(half, t.Field.y * 0.5f), m.Face);
             }
             if (t.Rim <= 0f)
             {
                 foreach (float turn in new[] { 90f, -90f })
-                    Face(s, middle.TurnX(turn).Move(0f, 0f, t.High * -0.5f), Box(t.Field.x * 0.5f + Under, half), m.Face);
+                    Face(s, middle.TurnX(turn).Move(0f, 0f, Back - t.High * 0.5f), Box(t.Field.x * 0.5f, half), m.Face);
             }
         }
 
