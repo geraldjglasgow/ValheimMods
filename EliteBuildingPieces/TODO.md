@@ -17,15 +17,11 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
 
 **Gaps**
 
-
 **Viking**
 
 - [ ] **8. Upturned ship roof** (M, set `ShipRoofs`). A longship keel up on the walls of a hall 6 m wide: hull sections 2 m long for the middle, narrowing ones and a carved stem for
       each end, any length. Clinker planks outside, ribs and thwart beams to be seen inside, a smoke opening. Keeps the rain off. In the seven woods.
       Proof: a hall 6 x 14 m drawn whole, from outside and from inside.
-- [ ] **9. Stave church** (L, set `StaveChurch`, it uses the gable boards of `Roofing/Verge*` and the interlace routine in `CarvedWood/Carving`). A skirt roof that leans on a wall (straight, corners in and out) so roofs stack in tiers, a
-      doorway with twisting beasts, an open gallery with St Andrew's crosses, a spire in two parts and a small ridge turret. In the seven woods. Proof: a whole church
-      of three tiers drawn from our pieces.
 
 **Grand halls**
 
@@ -70,6 +66,8 @@ set's `features/<set>.md` ends with its own list; these first:
       game's thatch; the eave snapping to a slope's right end; released ridges from the gable end: no flicker.
 - [ ] Foundations: push a footing into a slope, stack a second on it, a row round a house; walk along the tops; support colours of walls on them, also on one buried whole;
       the stones beside the game's fence in daylight and rain.
+- [ ] Stave church: skirt roof and both corners snapped to walls by hand; a door in the carved doorway, both ways, the relief in sun and by torchlight; walk the 2 m gallery
+      and shoot out of it; the spire on a 45 degree ridge with and without posts below; low sun along the joints: any flicker?
 - [ ] A damaged 4 m wood pole, 4x2 wall and 4x4 floor look worn; a 4x4 marble floor held at one edge; 1 m beams snap.
 
 ## Left over
