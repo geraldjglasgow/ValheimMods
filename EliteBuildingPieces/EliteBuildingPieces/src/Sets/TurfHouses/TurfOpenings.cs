@@ -29,11 +29,12 @@ namespace EliteBuildingPieces.Sets.TurfHouses
             foreach (float x in new[] { 1f, -1f })
             {
                 foreach (float z in new[] { 0.5f, -0.5f })
-                    s.Box(Frame.At(x * (0.95f + s.Vary(-0.006f, 0.006f)), 0.003f, z * gap), new Vector3(0.07f, 2.002f, gap), timber.Board);
+                    s.Box(Frame.At(x * (0.944f + s.Vary(-0.006f, 0.006f)), 0.0175f, z * gap), new Vector3(0.07f, 2.025f, gap), timber.Board);
                 s.Collider(Frame.At(x * (high + free) * 0.5f, 0f, 0f), new Vector3(high - free, 2f, 1f));
             }
+            // The ceiling's boards, their joint beside that of the side ones, whose tops stand in them.
             foreach (float z in new[] { 0.5f, -0.5f })
-                s.Box(Frame.At(0f, high + 0.05f + s.Vary(-0.006f, 0.006f), z * gap), new Vector3(1.98f, 0.07f, gap), timber.Board, 0);
+                s.Box(Frame.At(0f, high + 0.05f + s.Vary(-0.006f, 0.006f), z * (gap + 0.01f) + 0.008f), new Vector3(1.98f, 0.07f, gap + 0.01f), timber.Board, 0);
             s.Collider(Frame.At(0f, high + lintel * 0.5f, 0f), new Vector3(2f, lintel, 1f));
             Sodden(s, high + lintel + 0.02f);
             TurfWalls.Snaps(s, high);
@@ -49,14 +50,14 @@ namespace EliteBuildingPieces.Sets.TurfHouses
         private static void Timbers(Shape s, Frame side, float free, float high, float lintel)
         {
             const float wide = 0.21f, deep = 0.3f, foot = -1.03f;
-            float top = high + 0.025f;
+            float top = high + 0.035f;
             foreach (float x in new[] { 1f, -1f })
             {
                 float more = x > 0f ? 0.006f : 0f;
-                Joinery.Framed(s, timber, side, Frame.At(x * (free + (wide + more) * 0.5f), (top + foot - more) * 0.5f, Out + 0.02f + more - deep * 0.5f), new Vector3(wide + more, top - foot - more, deep), 1);
+                Joinery.Framed(s, timber, side, Frame.At(x * (free + (wide + more) * 0.5f), (top + foot) * 0.5f, Out + 0.02f + more - deep * 0.5f), new Vector3(wide + more, top - foot - more * 4f, deep), 1);
             }
-            // Hewn off at 45 degrees: a roof whose eave lies on the wall's edge goes over it.
-            Saw roof = new Saw(0f, high + 0.5f + lintel - 0.03f, new Vector3(0f, 1f, 1f));
+            // Hewn off at 45 degrees, as askew as it lies: a roof whose eave lies on the wall's edge goes over it.
+            Saw roof = new Saw(0f, high + 0.5f + lintel - 0.03f, new Vector3(0.006f, 1f, 1f));
             Joinery.Framed(s, timber, side, Frame.At(0f, high + 0.012f + lintel * 0.5f, Out + 0.04f - deep * 0.5f).TurnY(0.3f).TurnZ(0.25f), new Vector3((free + wide) * 2f + 0.06f, lintel, deep + 0.02f), 0, roof);
         }
 

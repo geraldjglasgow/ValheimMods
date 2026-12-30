@@ -52,6 +52,7 @@ namespace EliteBuildingPieces.Sets.TurfHouses
             Band(s, Turf.Grass, fringe, edge);
             Band(s, Turf.Grass, edge, Ring(s, y + SodFace.Course, SodFace.Root, 0f));
         }
+
         // Twelve points round the square at a height, so far outside it and a little uneven.
         private static Vector3[] Ring(Shape s, float y, float outward, float uneven, float ragged = 0.008f)
         {

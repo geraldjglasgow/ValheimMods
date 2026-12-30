@@ -106,10 +106,10 @@ namespace EliteBuildingPieces.Sets.TurfHouses
         }
 
         // Where the turf along a slope ends: at the ridge, or a little inside the piece's end, at its thin end further than the
-        // strip of the wall below.
+        // strip and the flat end of the wall below.
         private static Vector2 Ending(Vector2 end, Vector2 other)
         {
-            float inside = Mathf.Abs(end.x) < 0.99f ? 0f : end.y < other.y ? 0.004f : 1f - TurfBody.Reach;
+            float inside = Mathf.Abs(end.x) < 0.99f ? 0f : end.y < other.y ? 0.0075f : 1f - TurfBody.Reach;
             return end + (other - end) * (inside / Mathf.Abs(other.x - end.x));
         }
 
