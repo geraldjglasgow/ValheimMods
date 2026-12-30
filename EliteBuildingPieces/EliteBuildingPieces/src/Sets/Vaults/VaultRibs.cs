@@ -44,7 +44,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             if (m.Sawn)
                 SawnFace.Draw(s, m, line, section, joints);
             else
-                HewnRib.Draw(s, m, line, section, joints, plane);
+                new HewnRib(line, section, joints) { Plane = plane }.Lay(s, m);
         }
 
         // A turned disc with a knob, in rough stone a flower of six petals.
@@ -54,7 +54,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             if (!m.Sawn)
             {
                 Line round = Line.Circle(0.3f);
-                HewnRib.Draw(s, m, round, new Section((crown - 0.24f, -0.3f), (crown - 0.28f, -0.16f), (crown - 0.24f, -0.04f), (crown - 0.16f, 0.02f), (crown, 0.02f)), round.Even(6));
+                new HewnRib(round, new Section((crown - 0.24f, -0.3f), (crown - 0.28f, -0.16f), (crown - 0.24f, -0.04f), (crown - 0.16f, 0.02f), (crown, 0.02f)), round.Even(6)).Lay(s, m);
                 return;
             }
             Vector2[] turned =

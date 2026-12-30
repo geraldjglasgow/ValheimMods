@@ -44,7 +44,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             if (m.Sawn)
                 SawnFace.Draw(s, m, line, Impost(m), joints, chamfered);
             else
-                HewnRib.Draw(s, m, line, Impost(m), joints);
+                new HewnRib(line, Impost(m), joints) { Joined = !chamfered }.Lay(s, m);
         }
 
         // The cut through a springing course where the bay ends.

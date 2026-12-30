@@ -38,15 +38,15 @@ namespace EliteBuildingPieces.Sets.Vaults
             Steps(s, -End, 1f);
         }
 
-        /// <summary>The cross vault's colliders: a box over the crown, four corner posts of nested
-        /// squares, and one box along each arm, whose underside stays high along the axes.</summary>
+        /// <summary>The cross vault's colliders: a box from side to side over each of the two arches'
+        /// crowns, and four corner posts of nested squares.</summary>
         public static void Cross(Shape s)
         {
-            CrownBox(s, -Crown, Crown, -Crown, Crown);
+            CrownBox(s, -VaultForm.Half, VaultForm.Half, -Crown, Crown);
+            CrownBox(s, -Crown, Crown, -VaultForm.Half, VaultForm.Half);
             foreach (float sx in new[] { 1f, -1f })
                 foreach (float sz in new[] { 1f, -1f })
                     Posts(s, sx, sz);
-            Arms(s);
         }
 
         /// <summary>The end wall's colliders: the half round itself, solid from y = -1 up to a
@@ -108,16 +108,6 @@ namespace EliteBuildingPieces.Sets.Vaults
         private static void Post(Shape s, float sx, float sz, float from, float to) =>
             Box(s, sx * from, sx * VaultForm.Half, sz * from, sz * VaultForm.Half, Bottom(from, to), High);
 
-        // The arms' boxes: one along each arm from the crown's edge to the grid line. The arm's
-        // underside is the arch over its width, so the lower side lies on it halfway across.
-        private static void Arms(Shape s)
-        {
-            foreach (float sx in new[] { 1f, -1f })
-                Box(s, sx * Crown, sx * VaultForm.Half, -Crown, Crown, Middle, High);
-            foreach (float sz in new[] { 1f, -1f })
-                Box(s, -Crown, Crown, sz * Crown, sz * VaultForm.Half, Middle, High);
-        }
-
         // A slab standing on the piece's bottom, up to `top`.
         private static void Slab(Shape s, float x0, float x1, float z0, float z1, float top) =>
             Box(s, x0, x1, z0, z1, Low, top);
@@ -132,7 +122,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             from >= Foot ? Low : Low + (VaultForm.Rise(from) + VaultForm.Rise(to)) * 0.5f;
 
         // The vault's middle height: the underside at the arch's middle and at the crown's edge,
-        // averaged, as the crown's and the arms' lower sides.
+        // averaged, as the crown's lower side.
         private static float Middle => (Under(0f) + Under(Crown)) * 0.5f;
 
         // The nth step edge outward of the crown: where the arch's height has fallen n even drops

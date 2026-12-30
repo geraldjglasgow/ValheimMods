@@ -36,7 +36,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             if (m.Sawn)
                 SawnFace.Draw(s, m, round, section, round.Even(4), false);
             else
-                HewnRib.Draw(s, m, round, section, round.Even(4));
+                new HewnRib(round, section, round.Even(4)).Lay(s, m);
             float half = Thick + section.Corner(section.Sides).y + (m.Sawn ? 0f : 0.03f);
             Cap(s, m, m.Sawn ? End : End - 0.004f, new[] { (-half, half), (half, half), (half, -half), (-half, -half) });
         }
@@ -99,7 +99,7 @@ namespace EliteBuildingPieces.Sets.Vaults
         private static void Rough(Shape s, Mason m, float high, IEnumerable<(float, float)> plan)
         {
             Line up = Line.Upright(high);
-            HewnRib.Draw(s, m, up, new Section(plan.ToArray()), up.Even(Mathf.RoundToInt(high * 2f)));
+            new HewnRib(up, new Section(plan.ToArray()), up.Even(Mathf.RoundToInt(high * 2f))).Lay(s, m);
             Caps(s, m, high, plan.Skip(1));
         }
 
