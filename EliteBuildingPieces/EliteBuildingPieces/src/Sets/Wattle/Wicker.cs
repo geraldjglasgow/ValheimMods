@@ -7,7 +7,7 @@ namespace EliteBuildingPieces.Sets.Wattle
 {
     /// <summary>
     /// The round wood of wattle, all in the stakewall's one material so a piece draws once: bent rods in as few corners
-    /// as still read as round (a ring of four, shaded smooth), their cut ends, and the thin dark sheet inside a weave.
+    /// as still read as round (a ring of four, shaded smooth), their cut and sharpened ends, and the dark strips inside a weave.
     /// </summary>
     internal static class Wicker
     {
@@ -22,7 +22,7 @@ namespace EliteBuildingPieces.Sets.Wattle
         private static readonly Rect Bark = Rect.MinMaxRect(0.012f, 0.068f, 0.558f, 0.905f);
         private static readonly Vector2 Shade = new Vector2(0.4883f, 0.4688f);
         private static readonly Vector2 Cut = new Vector2(0.681f, 0.895f);
-        private static readonly Vector2 Weathered = new Vector2(0.815f, 0.268f);
+        private static readonly Vector2 Weathered = new Vector2(0.3f, 0.47f);
 
         /// <summary>
         /// A rod along a path, its radius at each point, so many sides round. Its ends are open unless capped. An end
@@ -72,7 +72,8 @@ namespace EliteBuildingPieces.Sets.Wattle
             MeshPart part = s.Part(Looks.Stake);
             int first = part.Points.Count;
             foreach (Vector2 corner in new[] { new Vector2(left, foot), new Vector2(right, foot), new Vector2(right, top), new Vector2(left, top) })
-                part.Vertex(new Vector3(corner.x, corner.y, Aside), new Vector3(0f, 0f, -1f), Shade);
+                // Almost one point of the texture, but not quite: with no spread the mesh would get no tangents.
+                part.Vertex(new Vector3(corner.x, corner.y, Aside), new Vector3(0f, 0f, -1f), Shade + corner * 0.002f);
             for (int i = 1; i <= 2; i++)
             {
                 part.Kept(first, first + i + 1, first + i, false);
@@ -104,12 +105,12 @@ namespace EliteBuildingPieces.Sets.Wattle
             }
         }
 
-        // A sawn end: pale where a rod was cut off in the open, dark where it is sawn flush at a piece's side, or a corner
-        // would show a bright stripe of them.
+        // A sawn end: pale where a rod was cut off in the open, the colour of its bark where it is sawn flush at a piece's
+        // side, or a corner would show a bright stripe of them.
         private static void Cap(Shape s, Ring ring, Vector3 way, float? flush)
         {
             Vector2 heart = flush.HasValue ? Weathered : Cut;
-            float size = flush.HasValue ? CutSize * 1.9f : CutSize;
+            float size = flush.HasValue ? CutSize * 0.6f : CutSize;
             Vector3[] corners = new Vector3[ring.Sides];
             Vector2[] map = new Vector2[ring.Sides];
             for (int k = 0; k < ring.Sides; k++)

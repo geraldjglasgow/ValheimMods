@@ -32,7 +32,7 @@ namespace EliteBuildingPieces.Sets.Wattle
             Row("EBP_WattleGable45Left", "wood_wall_roof_45", "ebp_wattle_gable45left", WattleGables.Left45, 1, 200f, Woven),
             Row("EBP_WattleGable45Right", "wood_wall_roof_45", "ebp_wattle_gable45right", WattleGables.Right45, 1, 200f, Woven),
             Row("EBP_WattleFence", "wood_fence", "ebp_wattle_fence", WattleFences.Fence, 1, 100f, Woven),
-            Row("EBP_WattleGate", "wood_fence_gate", "ebp_wattle_gate", WattleFences.Gate, 2, 100f, Hinged));
+            Row("EBP_WattleGate", "wood_fence_gate", "ebp_wattle_gate", WattleFences.Gate, 2, 200f, Hinged));
 
         // One row: what it copies, its words, its shape, its cost in wood, its health, what its Dress adds, and the
         // hammer entry it stands after.
