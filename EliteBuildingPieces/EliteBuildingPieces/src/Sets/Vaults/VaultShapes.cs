@@ -21,6 +21,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             foreach (float side in new[] { 90f, -90f })
                 Foot(s, m, Frame.Identity.TurnY(side).Move(0f, 0f, Half));
             VaultBody.Top(s, m, Half, End);
+            VaultBoxes.Barrel(s);
             Snaps(s, "bottom", Low, new[] { Half, -Half }, new[] { End, -End });
             Snaps(s, "top", High, new[] { Half, 0f, -Half }, new[] { End, -End });
         }
@@ -32,6 +33,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             Foot(s, m, Frame.Identity.TurnY(90f).Move(0f, 0f, End));
             VaultBody.Crown(s, m, Frame.At(0.01f - End, 0f, 0f).TurnY(90f), End * 2f);
             VaultBody.Top(s, m, End, End);
+            VaultBoxes.Leaning(s);
             Snaps(s, "bottom", Low, new[] { End, -End }, new[] { End, -End });
             Snaps(s, "top", High, new[] { End, -End }, new[] { End, -End });
         }
@@ -69,6 +71,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             }
             VaultRibs.Groins(s, m);
             VaultBody.Top(s, m, Half, Half);
+            VaultBoxes.Cross(s);
             Snaps(s, "bottom", Low, new[] { Half, -Half }, new[] { Half, -Half });
             Snaps(s, "top", High, new[] { Half, 0f, -Half }, new[] { Half, 0f, -Half });
         }
@@ -96,6 +99,7 @@ namespace EliteBuildingPieces.Sets.Vaults
             float deep = Ashlar.Deep(m) - 0.05f;
             float[] turns = Enumerable.Range(0, 9).Select(i => VaultForm.Start + (180f - 2f * VaultForm.Start) * (i + 0.5f) / 9f).Prepend(0f).Append(180f).ToArray();
             Saw[] saws = turns.Select(turn => Cut(turn)).ToArray();
+            VaultBoxes.EndWall(s, Ashlar.BoxDeep(m));
             if (m.Sawn)
             {
                 Ashlar.Courses(s, m, Frame.Identity, new Vector3(-1.8f, Low, deep * -0.5f), new Vector3(1.8f, Low + VaultForm.Web + 0.02f, deep * 0.5f), saws);
