@@ -15,17 +15,18 @@ namespace EliteBuildingPieces.Sets.SagaStones
             .SlitLine(Front, 2f, 9.6f, 0.2f, 9.4f, 2.4f, 7.6f, 6, 3.2f, 9.2f, -2, 9.5f, -6.6f, 7.1f, -9.3f, 2.8f, -9.4f, -2.2f, -7, -6.6f, -2.6f, -9.4f, 2.6f, -9.4f, 7.2f, -6.4f, 9.3f, -2.6f, 9.6f, -0.2f)
             .Disc(Top, 0, 0, 3.6f, 8);
 
-        /// <summary>A man in a stride without his arms.</summary>
-        public static readonly Picture Man = new Picture()
+        /// <summary>A man in a stride without his arms and his belt.</summary>
+        public static readonly Picture Unbelted = new Picture()
             .Raise(Body, -19, 0, -9, 0, -9, 4, -11, 7, -7, 17, 0, 20, 7, 14, 6, 6, 5, 0, 17, 0, 17, 3, 12, 6, 14, 20, 17, 22, 9, 36, 10, 45, 6, 50, 13, 48, 9, 55, 11, 58, 7, 60, 8, 63, 0, 74, -7, 63, -6, 54,
                 -10, 49, -8, 36, -18, 23, -15, 20, -18, 7)
-            .SlitLine(Body, 1.7f, -5, 62, 7, 62)
-            .SlitLine(Body, 1.7f, -7, 36, 8, 36);
+            .SlitLine(Body, 1.7f, -5, 62, 7, 62);
+
+        public static readonly Picture Man = new Picture().Put(Unbelted, 0, 0).SlitLine(Body, 1.7f, -7, 36, 8, 36);
 
         /// <summary>He throws a spear, his shield before him.</summary>
         public static readonly Picture Spearman = new Picture().Put(Man, 0, 0)
             .Line(Before, 5.5f, -3, 46, -17, 49, -15, 61)
-            .Line(Behind, 2.6f, -40, 57.5f, 34, 66.5f)
+            .Line(Behind, 2.6f, -33, 58.3f, 34, 66.5f)
             .Raise(Behind + 0.3f, 30, 62, 46, 68, 29, 71)
             .Put(Shield, 13, 34);
 
@@ -39,7 +40,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
         /// <summary>He holds a sword up and his shield before him.</summary>
         public static readonly Picture Swordsman = new Picture().Put(Man, 0, 0)
             .Line(Before, 5.5f, -2, 46, -14, 50, -17, 62)
-            .Raise(Behind, -20, 63, -15.5f, 61, -9, 78, -5, 94, -13, 81)
+            .Raise(Behind, -20, 63, -15.5f, 61, -9, 78, -5.5f, 91, -8, 92, -13, 81)
             .Line(Before + 0.4f, 2.6f, -23, 66, -12, 61.5f)
             .Put(Shield, 13, 34);
 

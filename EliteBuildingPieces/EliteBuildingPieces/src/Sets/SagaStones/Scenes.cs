@@ -30,7 +30,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
                 .Taper(Folk.Before, 9, 3.5f, -76, 92, -78, 110, -68, 118, -59, 112, -62, 104)
                 // Mast, yard, pennant, the ropes.
                 .Line(Folk.Behind - 0.5f, 5, 0, 46, 0, 176)
-                .Raise(Folk.Behind, 2, 181, 2, 171, 30, 178)
+                .Raise(Folk.Behind, 2, 181, 2, 171, 28, 175, 28, 178)
                 .Line(Folk.Behind - 0.8f, 1.8f, -60, 166, -76, 116)
                 .Line(Folk.Behind - 0.8f, 1.8f, 60, 166, 68, 136)
                 .Line(Folk.Behind - 0.8f, 1.8f, -48, 108, -56, 56)
@@ -71,11 +71,11 @@ namespace EliteBuildingPieces.Sets.SagaStones
             Picture p = new Picture();
             for (int i = 0; i < 5; i++)
             {
-                float x = -68 + i * 32, near = i % 2 * 0.4f;
+                float x = -66 + i * 31, near = i % 2 * 0.6f;
                 p.Line(1.5f, 3f, x - 2, 60, x + 10, 142);
                 p.Raise(1.9f + near, x + 5, 138, x + 11, 134, x + 16, 139, x + 14, 162);
-                p.Put(Folk.Man, x, 3, 1.26f, 0f, false, near);
-                p.Put(Folk.Shield, x + 14, 48, 1.4f, 0f, false, near);
+                p.Put(Folk.Unbelted, x, 3, 1.26f, 0f, false, near);
+                p.Put(Folk.Shield, x + 14, 48, 1.4f, 0f, false, near / 3f);
             }
             return p.Put(Raven, -46, 146, 0.8f, 0f, false, 0.8f).Put(Raven, 46, 156, 0.66f, 0f, false, 0.8f);
         }
@@ -87,7 +87,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
 
         public static Picture Hunt() => new Picture()
             .Put(Beasts.Horse, -18, 4, 0.92f).Put(Rider, -20, 50, 0.92f)
-            .Put(Beasts.Hound, 58, 24, 0.78f)
+            .Put(Beasts.Hound, 58, 24, 0.78f, 0f, false, 0.6f)
             .Put(Beasts.Stag, 36, 96, 0.78f).Put(Beasts.Hound, -44, 128, 0.86f)
             // An arrow in the stag's back.
             .Line(Folk.Before, 2, 20, 134, 8, 156).Raise(Folk.Front, 8, 154, 13, 158, 6, 168, 0, 163);
@@ -102,8 +102,8 @@ namespace EliteBuildingPieces.Sets.SagaStones
 
         public static Picture Feast() => new Picture()
             // The hall: gables with beasts' heads, posts, a hanging cauldron.
-            .Line(Folk.Before, 9, -90, 116, 7, 172)
-            .Line(Folk.Before + 0.5f, 9, 90, 116, -7, 172)
+            .Line(Folk.Before, 9, -88, 117, 7, 172)
+            .Line(Folk.Before + 0.5f, 9, 88, 117, -7, 172)
             .Raise(Folk.Body, -82, 4, -72, 4, -72, 128, -82, 122).Raise(Folk.Body, 72, 4, 82, 4, 82, 122, 72, 128)
             .Line(1.6f, 1.8f, 0, 166, 0, 136).Put(Folk.Shield, -42, 117, 0.8f).Put(Folk.Shield, 42, 117, 0.8f)
             .Raise(Folk.Body, -15, 138, -13, 124, -6, 118, 6, 118, 13, 124, 15, 138)
@@ -133,7 +133,7 @@ namespace EliteBuildingPieces.Sets.SagaStones
             return new Picture().Woven(Folk.Body, 12.5f, 0f, 91f, 0f, 0f, new[] { body })
                 .Raise(Folk.Front, 12, 134, 14, 148, 0, 153, -14, 152, -34, 146, -18, 143, -34, 135, -14, 130, 0, 131)
                 .Eye(Folk.Front, -5, 146, 2.4f)
-                .Put(Ash, 0, 45);
+                .Put(Ash, 0, 48);
         }
 
         private static readonly Picture Leaf = new Picture().Raise(Folk.Before, 0, 0, 5, 9, 4, 17, 0, 25, -4, 17, -5, 9).SlitLine(Folk.Before, 1.5f, 0, 5, 0, 18);
