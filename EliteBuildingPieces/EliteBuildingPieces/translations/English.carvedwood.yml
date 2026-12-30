@@ -1,8 +1,19 @@
 # EliteBuildingPieces - English words: 26. Carved Wood (how to translate: see English.yml). The material's name is put before
 # a shape's name: "Finewood" + "carved post".
 ebp_carvedwood_carvedpost: "carved post"
-ebp_carvedwood_carvedpost_desc: "A post 2 m high, a band of knotwork winding up it."
+ebp_carvedwood_carvedpost_desc: "A post 2 m high, a band of knotwork winding up it. The next one on top carries it on."
+# The runes read: Gestr es kominn, "A guest has come", after the Havamal.
+ebp_carvedwood_runepost: "rune post"
+ebp_carvedwood_runepost_desc: "A post 2 m high with a serpent winding up it. The runes along its back say: a guest has come."
 ebp_carvedwood_carvedbeam: "carved beam"
-ebp_carvedwood_carvedbeam_desc: "A beam 2 m long with a ring chain on both faces. The next one carries it on."
+ebp_carvedwood_carvedbeam_desc: "A beam 2 m long, a ring chain along both sides. The next one in the row carries it on."
+ebp_carvedwood_headdragon: "dragon head"
+ebp_carvedwood_headdragon_desc: "A carved dragon's head for the end of a post, a beam or a rafter."
+ebp_carvedwood_headraven: "raven head"
+ebp_carvedwood_headraven_desc: "A carved raven's head for the end of a post, a beam or a rafter."
+ebp_carvedwood_headwolf: "wolf head"
+ebp_carvedwood_headwolf_desc: "A carved wolf's head for the end of a post, a beam or a rafter."
+ebp_carvedwood_headserpent: "serpent head"
+ebp_carvedwood_headserpent_desc: "A carved serpent's head for the end of a post, a beam or a rafter."
 ebp_carvedwood_carvedpanel: "carved panel"
 ebp_carvedwood_carvedpanel_desc: "A wall 2 m by 2 m, a great knot cut into both sides."
