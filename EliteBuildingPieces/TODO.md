@@ -17,12 +17,6 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
 
 **Gaps**
 
-**Viking**
-
-- [ ] **8. Upturned ship roof** (M, set `ShipRoofs`). A longship keel up on the walls of a hall 6 m wide: hull sections 2 m long for the middle, narrowing ones and a carved stem for
-      each end, any length. Clinker planks outside, ribs and thwart beams to be seen inside, a smoke opening. Keeps the rain off. In the seven woods.
-      Proof: a hall 6 x 14 m drawn whole, from outside and from inside.
-
 **Grand halls**
 
 - [ ] **10. Columns and vaults** (M, set `Vaults`). In the three stones: round and square column (base, shafts of 1 and 2 m, capital), barrel vault and cross vault
@@ -68,6 +62,8 @@ set's `features/<set>.md` ends with its own list; these first:
       the stones beside the game's fence in daylight and rain.
 - [ ] Stave church: skirt roof and both corners snapped to walls by hand; a door in the carved doorway, both ways, the relief in sun and by torchlight; walk the 2 m gallery
       and shoot out of it; the spire on a 45 degree ridge with and without posts below; low sun along the joints: any flicker?
+- [ ] Ship roofs: hull sections placed from inside aiming at the wall tops; the bow on the gable then stem and head, turned round for the other end;
+      a hearth under the smoke opening, in rain; walk over the roof, the hood and the bow's deck; rivets and bands from 30 m in sun.
 - [ ] A damaged 4 m wood pole, 4x2 wall and 4x4 floor look worn; a 4x4 marble floor held at one edge; 1 m beams snap.
 
 ## Left over
