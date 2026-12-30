@@ -33,29 +33,28 @@ namespace EliteBuildingPieces.Sets.RibArches
     public static class BoneTube
     {
         // A flattened, roundish cut: how far out each of its corners is, the same left and right of the arch's plane.
-        private static readonly Vector2[] Cut =
+        private static readonly Vector2[] Plain =
         {
             new Vector2(1f, 0f), new Vector2(0.82f, 0.68f), new Vector2(0.3f, 1f), new Vector2(-0.34f, 0.96f),
             new Vector2(-0.86f, 0.62f), new Vector2(-1.04f, 0f), new Vector2(-0.86f, -0.62f), new Vector2(-0.34f, -0.96f),
             new Vector2(0.3f, -1f), new Vector2(0.82f, -0.68f),
         };
 
-        public const int Sides = 10;
-
-        /// <summary>Lays the bone; its ends are closed. The second way of the cut is z unless the bone runs along z.</summary>
-        public static void Lay(Shape s, IReadOnlyList<BoneRing> rings, Swatch swatch, Vector3? second = null)
+        /// <summary>Lays the bone, its ends closed. The second way of the cut is z unless the bone runs along z; its cut is roundish unless given.</summary>
+        public static void Lay(Shape s, IReadOnlyList<BoneRing> rings, Swatch swatch, Vector3? second = null, Vector2[] cut = null)
         {
             Vector3 deep = second ?? Vector3.forward;
+            cut = cut ?? Plain;
             float[] run = Run(rings);
             Vector2 size = new Vector2(run[rings.Count - 1], 1f), place = swatch.Place(size.x, 0f, s.Random);
             Vector3[][] corners = new Vector3[rings.Count][];
             for (int i = 0; i < rings.Count; i++)
-                corners[i] = Corners(rings, i, deep);
+                corners[i] = Corners(rings, i, deep, cut);
             MeshPart part = s.Part(swatch.Look);
             // Round the bone the picture goes there and back, so it has no seam and both sides look alike.
             Skin(part, rings, corners, (i, side) => swatch.At(run[i], Mathf.Min(side, 1f - side) * 2f * Mathf.PI * rings[i].Wide, size, place));
-            Cap(part, corners[0], rings[0], -1f, rings, swatch);
-            Cap(part, corners[rings.Count - 1], rings[rings.Count - 1], 1f, rings, swatch);
+            Cap(part, corners[0], cut, -1f, rings, swatch);
+            Cap(part, corners[rings.Count - 1], cut, 1f, rings, swatch);
         }
 
         private static float[] Run(IReadOnlyList<BoneRing> rings)
@@ -70,14 +69,14 @@ namespace EliteBuildingPieces.Sets.RibArches
             (rings[Math.Min(rings.Count - 1, i + 1)].Middle - rings[Math.Max(0, i - 1)].Middle).normalized;
 
         // A ring's corners; a cut end slides each of them along the bone until it lies in the cut.
-        private static Vector3[] Corners(IReadOnlyList<BoneRing> rings, int i, Vector3 deep)
+        private static Vector3[] Corners(IReadOnlyList<BoneRing> rings, int i, Vector3 deep, Vector2[] cut)
         {
             BoneRing ring = rings[i];
             Vector3 way = Way(rings, i);
-            Vector3[] corners = new Vector3[Sides];
-            for (int k = 0; k < Sides; k++)
+            Vector3[] corners = new Vector3[cut.Length];
+            for (int k = 0; k < cut.Length; k++)
             {
-                Vector3 at = ring.Middle + ring.Across * (Cut[k].x * ring.Wide) + deep * (Cut[k].y * ring.Deep);
+                Vector3 at = ring.Middle + ring.Across * (cut[k].x * ring.Wide) + deep * (cut[k].y * ring.Deep);
                 if (ring.CutX is float x)
                     at += way * ((x - at.x) / way.x);
                 if (ring.CutZ is float z)
@@ -89,18 +88,18 @@ namespace EliteBuildingPieces.Sets.RibArches
 
         private static void Skin(MeshPart part, IReadOnlyList<BoneRing> rings, Vector3[][] corners, Func<int, float, Vector2> uv)
         {
-            int first = part.Points.Count, row = Sides + 1;
+            int first = part.Points.Count, sides = corners[0].Length, row = sides + 1;
             for (int i = 0; i < corners.Length; i++)
             {
-                for (int k = 0; k <= Sides; k++)
+                for (int k = 0; k <= sides; k++)
                 {
-                    Vector3 at = corners[i][k % Sides];
-                    part.Vertex(at, Normal(corners, rings, i, k % Sides), uv(i, (float)k / Sides));
+                    Vector3 at = corners[i][k % sides];
+                    part.Vertex(at, Normal(corners, rings, i, k % sides), uv(i, (float)k / sides));
                 }
             }
             for (int i = 0; i + 1 < corners.Length; i++)
             {
-                for (int k = 0; k < Sides; k++)
+                for (int k = 0; k < sides; k++)
                 {
                     int a = first + i * row + k, b = a + 1, c = a + row, d = c + 1;
                     part.Triangle(a, b, d);
@@ -112,14 +111,16 @@ namespace EliteBuildingPieces.Sets.RibArches
         // Smooth along and round: the two ways over the surface, turned to point out of the ring.
         private static Vector3 Normal(Vector3[][] corners, IReadOnlyList<BoneRing> rings, int i, int k)
         {
+            int sides = corners[i].Length;
             Vector3 along = corners[Math.Min(corners.Length - 1, i + 1)][k] - corners[Math.Max(0, i - 1)][k];
-            Vector3 round = corners[i][(k + 1) % Sides] - corners[i][(k + Sides - 1) % Sides];
+            Vector3 round = corners[i][(k + 1) % sides] - corners[i][(k + sides - 1) % sides];
             Vector3 normal = Vector3.Cross(round, along).normalized;
             return Vector3.Dot(normal, corners[i][k] - rings[i].Middle) < 0f ? -normal : normal;
         }
 
-        private static void Cap(MeshPart part, Vector3[] corners, BoneRing ring, float end, IReadOnlyList<BoneRing> rings, Swatch swatch)
+        private static void Cap(MeshPart part, Vector3[] corners, Vector2[] cut, float end, IReadOnlyList<BoneRing> rings, Swatch swatch)
         {
+            BoneRing ring = rings[end < 0f ? 0 : rings.Count - 1];
             Vector3 way = end < 0f ? -Way(rings, 0) : Way(rings, rings.Count - 1);
             if (ring.CutX.HasValue)
                 way = new Vector3(Mathf.Sign(way.x), 0f, 0f);
@@ -127,8 +128,8 @@ namespace EliteBuildingPieces.Sets.RibArches
                 way = new Vector3(0f, 0f, Mathf.Sign(way.z));
             Vector2 size = new Vector2(ring.Wide * 2f, ring.Deep * 2f);
             List<Vector2> map = new List<Vector2>();
-            for (int k = 0; k < Sides; k++)
-                map.Add(swatch.At((Cut[k].x + 1f) * ring.Wide, (Cut[k].y + 1f) * ring.Deep, size, Vector2.zero));
+            for (int k = 0; k < cut.Length; k++)
+                map.Add(swatch.At((cut[k].x + 1f) * ring.Wide, (cut[k].y + 1f) * ring.Deep, size, Vector2.zero));
             part.Polygon(corners, map, way);
         }
     }

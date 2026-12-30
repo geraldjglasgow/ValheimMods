@@ -1,82 +1,81 @@
+using System.Collections.Generic;
 using EliteBuildingPieces.Kit;
 using UnityEngine;
 
 namespace EliteBuildingPieces.Sets.RibArches
 {
     /// <summary>
-    /// Half an arch of one giant rib: a swollen knuckle at its foot, the bone narrowing as it bends over, and the swollen
-    /// head that meets the other half at the crown, with a knob hanging under it.
+    /// Half an arch of one giant rib: a knuckle on the floor, the leg up the wall, the thick knee, the rafter under the roof and
+    /// the head that meets the other half at the ridge. Its back keeps to its line; all that is uneven or swollen goes into the
+    /// hall. The same on both sides of its plane, so turned round it is the other half, mirrored.
     /// </summary>
     public static class RibArch
     {
-        private const int Rings = 22, Boxes = 6;
-        private const float Deep = 0.82f;
+        private const float Step = 0.24f;
 
-        public static void Two(Shape s) => Half(s, RibCurve.Two);
+        // Where the cuts lie closer, at either end.
+        private static readonly float[] Ends = { 0f, 0.1f, 0.23f, 0.38f };
 
-        public static void Three(Shape s) => Half(s, RibCurve.Three);
-
-        public static void Four(Shape s) => Half(s, RibCurve.Four);
-
-        private static void Half(Shape s, RibCurve c)
+        public static void Build(Shape s, RibLine line)
         {
-            Bone(s, c);
-            Knob(s, c, 0.84f, 0.17f);
-            Knob(s, c, 0.11f, 0.13f);
-            Colliders(s, c);
-            s.Snap("bottom", c.FootX, c.FootY, 0f);
-            s.Snap("mid", c.FootX, c.FootY + 2f, 0f);
-            s.Snap("top", c.CrownX, c.CrownY, 0f);
+            Bone(s, line);
+            Colliders(s, line);
+            Vector2 foot = line.Foot;
+            s.Snap("bottom", foot.x, foot.y, 0f);
+            s.Snap("mid", foot.x, foot.y + 2f, 0f);
+            s.Snap("top", foot.x + line.Reach, foot.y + line.Height, 0f);
         }
 
-        private static void Bone(Shape s, RibCurve c)
+        private static void Bone(Shape s, RibLine line)
         {
-            BoneRing[] rings = new BoneRing[Rings + 1];
-            for (int i = 0; i <= Rings; i++)
+            List<BoneRing> rings = new List<BoneRing>();
+            foreach (float way in Places(line.Length))
             {
-                float t = (float)i / Rings, lumps = i == 0 || i == Rings ? 1f : s.Vary(0.9f, 1.1f);
-                float wide = c.Radius(t) * Swell(t) * lumps;
-                Vector2 at = c.At(t), out_ = c.Out(t);
-                float? cut = i == Rings ? c.CrownX : (float?)null;
-                rings[i] = new BoneRing(new Vector3(at.x, at.y, 0f), new Vector3(out_.x, out_.y, 0f), wide, wide * Deep, cut);
+                // Even at the very ends, for the next bone fits onto them, and nearly so in the knee, where the cuts lie close.
+                float left = line.Length - way, rough = 0.024f * Mathf.Clamp01(Mathf.Min(way * 5f, left * 2f, 0.2f + Mathf.Abs(way - line.Knee)));
+                Vector2 size = Size(line, way);
+                float thick = size.x + s.Vary(-rough, rough), deep = size.y + s.Vary(-rough, rough) * 0.5f;
+                (Vector2 inward, float slant) = line.Cut(way);
+                rings.Add(RibBone.Ring(line.Foot + line.At(way), inward, thick * slant, deep, left <= 0f ? line.Foot.x + line.Reach : (float?)null));
             }
-            // The foot stands flat on what carries it, the first ring lying level.
-            rings[0] = new BoneRing(rings[0].Middle, Vector3.left, rings[0].Wide * 0.86f, rings[0].Deep * 0.86f);
-            BoneTube.Lay(s, rings, BoneLooks.Bone);
+            BoneTube.Lay(s, rings, BoneLooks.Bone, null, RibBone.Cut);
         }
 
-        // Thicker at both joints: the foot's knuckle and the head at the crown.
-        private static float Swell(float t)
+        private static IEnumerable<float> Places(float length)
         {
-            float foot = Mathf.Max(0f, 1f - Mathf.Abs(t - 0.04f) / 0.12f), head = Mathf.Max(0f, 1f - (1f - t) / 0.14f);
-            return 1f + 0.34f * foot * foot * (3f - 2f * foot) + 0.2f * head * head;
+            float from = Ends[Ends.Length - 1], over = length - 2f * from;
+            int count = Mathf.RoundToInt(over / Step);
+            foreach (float end in Ends)
+                yield return end;
+            for (int i = 1; i < count; i++)
+                yield return from + over * i / count;
+            for (int i = Ends.Length - 1; i >= 0; i--)
+                yield return length - Ends[i];
         }
 
-        // A short stubby growth out of the hall's side of the bone.
-        private static void Knob(Shape s, RibCurve c, float t, float long_)
+        // The rafter is a little slimmer than the leg, and slimmest near the ridge.
+        private static Vector2 Size(RibLine line, float way)
         {
-            Vector2 at = c.At(t), in_ = -c.Out(t), way = c.Way(t);
-            float r = c.Radius(t);
-            Vector3 root = new Vector3(at.x, at.y, 0f) + (Vector3)in_ * (r * 0.4f);
-            Vector3 lean = ((Vector3)in_ + (Vector3)way * -0.55f).normalized, across = new Vector3(way.x, way.y, 0f);
-            BoneTube.Lay(s, new[]
-            {
-                new BoneRing(root, across, r * 0.8f, r * 0.6f),
-                new BoneRing(root + lean * (r * 0.5f + long_ * 0.5f), across, r * 0.42f, r * 0.34f),
-                new BoneRing(root + lean * (r * 0.5f + long_), across, r * 0.08f, r * 0.07f),
-            }, BoneLooks.Bone);
+            float slim = Mathf.Lerp(1f, 0.86f, (way - line.Knee) / (line.Length - line.Knee));
+            return new Vector2(RibBone.Thick, RibBone.Deep) * slim + RibBone.Joint(way) + RibBone.Knee(way - line.Knee) + RibBone.Head(line.Length - way);
         }
 
-        // Boxes along the bone, each as long as its stretch and as thick as the middle of it.
-        private static void Colliders(Shape s, RibCurve c)
+        // The leg, the knee and two stretches of the rafter, each along the bone's back.
+        private static void Colliders(Shape s, RibLine line)
         {
-            for (int i = 0; i < Boxes; i++)
-            {
-                float from = (float)i / Boxes, to = (float)(i + 1) / Boxes, mid = (from + to) * 0.5f;
-                Vector3 a = c.At(from), b = c.At(to);
-                float wide = c.Radius(mid) * Swell(mid) * 1.8f;
-                s.Collider(Frame.Between(a, b, Vector3.forward), new Vector3(wide, Vector3.Distance(a, b), wide * Deep), i > 1);
-            }
+            float knee = line.Knee, half = (line.Length + knee) * 0.5f;
+            Box(s, line, 0f, knee - 0.25f, RibBone.Thick + 0.05f, false);
+            Box(s, line, knee - 0.3f, knee + 0.3f, RibBone.Thick + 0.1f, false);
+            Box(s, line, knee + 0.25f, half, RibBone.Thick, true);
+            Box(s, line, half, line.Length - 0.25f, RibBone.Thick, true);
+        }
+
+        private static void Box(Shape s, RibLine line, float from, float to, float thick, bool leaky)
+        {
+            Vector2 a = line.Foot + line.At(from), b = line.Foot + line.At(to), way = (b - a).normalized;
+            Vector3 inward = new Vector3(way.y, -way.x, 0f) * (thick * 0.5f);
+            Vector3 size = new Vector3(thick, Vector2.Distance(a, b), RibBone.Deep * 2.3f);
+            s.Collider(Frame.Between((Vector3)a + inward, (Vector3)b + inward, Vector3.forward), size, leaky);
         }
     }
 }

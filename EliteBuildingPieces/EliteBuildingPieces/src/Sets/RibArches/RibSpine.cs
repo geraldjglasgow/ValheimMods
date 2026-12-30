@@ -10,10 +10,10 @@ namespace EliteBuildingPieces.Sets.RibArches
     /// </summary>
     public static class RibSpine
     {
-        /// <summary>How far under the ridge the middle of the backbone lies: as the bone of an arch at its crown.</summary>
-        public const float Under = RibCurve.Sunk;
+        /// <summary>How far under the ridge the middle of the backbone lies: in the head of an arch, and clear of a 45 degree roof.</summary>
+        public const float Under = 0.34f;
 
-        private const float Half = 1f, Rim = 0.215f, Waist = 0.165f, Disc = 0.09f;
+        private const float Half = 1f, Rim = 0.2f, Waist = 0.145f, Disc = 0.09f;
 
         // Along the bone from one end to the middle, and how thick it is there; the other half mirrors it. A vertebra is
         // waisted between two flaring rims, and a narrow disc lies between it and the next.
@@ -53,7 +53,7 @@ namespace EliteBuildingPieces.Sets.RibArches
             Vector3 middle = new Vector3(0f, -Under, z);
             // Flat wings out to the sides, thin from above and below, and a flat thorn under the middle.
             foreach (float side in new[] { -1f, 1f })
-                Blade(s, middle, middle + new Vector3(0.48f * side, -0.12f, 0f), Vector3.forward, 0.05f, 0.11f);
+                Blade(s, middle, middle + new Vector3(0.43f * side, -0.29f, 0f), Vector3.forward, 0.05f, 0.11f);
             Blade(s, middle, middle + new Vector3(0f, -0.46f, 0.07f), Vector3.right, 0.11f, 0.05f);
         }
 
