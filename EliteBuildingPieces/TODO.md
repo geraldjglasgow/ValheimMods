@@ -31,12 +31,10 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
 
 **Viking**
 
-- [ ] **7. Carved posts and beams** (M, set `CarvedWood`). In the seven woods: post 2 m, beam 2 m and wall panel 2 x 2 with cut knotwork, a post with runes, and
-      ends for posts and beams with a dragon, a raven, a wolf and a serpent. The carving is cut into the mesh, not painted; at most 2,500 corners.
 - [ ] **8. Upturned ship roof** (M, set `ShipRoofs`). A longship keel up on the walls of a hall 6 m wide: hull sections 2 m long for the middle, narrowing ones and a carved stem for
       each end, any length. Clinker planks outside, ribs and thwart beams to be seen inside, a smoke opening. Keeps the rain off. In the seven woods.
       Proof: a hall 6 x 14 m drawn whole, from outside and from inside.
-- [ ] **9. Stave church** (L, set `StaveChurch`, after 3 and 7: it uses their gable boards and carving). A skirt roof that leans on a wall (straight, corners in and out) so roofs stack in tiers, a
+- [ ] **9. Stave church** (L, set `StaveChurch`, after 3: it uses its gable boards, and the interlace routine in `CarvedWood/Carving`). A skirt roof that leans on a wall (straight, corners in and out) so roofs stack in tiers, a
       doorway with twisting beasts, an open gallery with St Andrew's crosses, a spire in two parts and a small ridge turret. In the seven woods. Proof: a whole church
       of three tiers drawn from our pieces.
 
@@ -77,6 +75,8 @@ set's `features/<set>.md` ends with its own list; these first:
       a 1 m fence holds a boar.
 - [ ] Turf walls: the sods' colours in sun and rain, near and far; doors in the turf doorway, both ways; a turf roof's eave right over it; whether the grass on a wall's
       top pokes through a wood floor laid on it; snapping to stone walls.
+- [ ] Carved wood: two posts stacked and three beams in a row carry their pattern on; a head snaps onto a post, a beam's end and a rafter's end; the runes by day and by
+      firelight; does the relief stand out in plain wood; a damaged piece of each shape.
 - [ ] A damaged 4 m wood pole, 4x2 wall and 4x4 floor look worn; a 4x4 marble floor held at one edge; 1 m beams snap.
 
 ## Left over
