@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using EliteBuildingPieces.Kit;
@@ -50,7 +51,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
             List<Corner> rest = face.ToList();
             foreach (Edge edge in edges.Where(e => e.End))
             {
-                List<Corner> kept = Side(rest, edge, 1f, out List<Corner> cut);
+                List<Corner> kept = Side(rest, edge.Beyond, 1f, out List<Corner> cut);
                 if (cut.Count == 2)
                     Close(cut[0], cut[1], edge);
                 rest = kept;
@@ -65,7 +66,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
         {
             foreach (Edge edge in edges.Where(e => !e.End))
             {
-                List<Corner> before = Side(face, edge, 1f, out _), beyond = Side(face, edge, -1f, out _);
+                List<Corner> before = Side(face, edge.Beyond, 1f, out _), beyond = Side(face, edge.Beyond, -1f, out _);
                 if (before.Count >= 3)
                     Put(before);
                 if (beyond.Count < 3)
@@ -75,17 +76,27 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
             Put(face);
         }
 
-        // The part of a face before a line (or beyond it), and where the line cuts it.
-        private static List<Corner> Side(List<Corner> face, Edge edge, float side, out List<Corner> cut)
+        /// <summary>
+        /// A face across the end of the relief: only as far as it stands out of the wood, whose own end is below it.
+        /// </summary>
+        public void Cap(params Corner[] face)
+        {
+            List<Corner> above = Side(face.ToList(), at => -ground.Hollow - at.z, 1f, out _);
+            if (above.Count >= 3)
+                Lay(above.ToArray());
+        }
+
+        // The part of a face before a plane (or beyond it), and where the plane cuts it.
+        private static List<Corner> Side(List<Corner> face, Func<Vector3, float> beyond, float side, out List<Corner> cut)
         {
             List<Corner> kept = new List<Corner>();
             cut = new List<Corner>();
-            if (face.TrueForAll(c => edge.Beyond(c.At) * side > -Tiny))
+            if (face.TrueForAll(c => beyond(c.At) * side > -Tiny))
                 return kept;
             for (int i = 0; i < face.Count; i++)
             {
                 Corner a = face[i], b = face[(i + 1) % face.Count];
-                float from = edge.Beyond(a.At) * side, to = edge.Beyond(b.At) * side;
+                float from = beyond(a.At) * side, to = beyond(b.At) * side;
                 if (from <= Tiny)
                     kept.Add(a);
                 if ((from > Tiny && to < -Tiny) || (from < -Tiny && to > Tiny))
@@ -98,19 +109,15 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
             return kept;
         }
 
-        // Where the wood ends the relief is sawn off with it: a face from the cut down to its foot.
+        // Where the wood ends the relief is sawn off with it: a face from the cut down to the wood.
         private void Close(Corner a, Corner b, Edge edge)
         {
-            if (a.At.z <= Tiny - sunk && b.At.z <= Tiny - sunk)
-                return;
             Vector3 way = new Vector3(edge.Across.x, edge.Across.y, 0f);
-            List<Corner> face = new List<Corner> { new Corner(a.At, way, a.Map), new Corner(b.At, way, b.Map) };
-            foreach (Corner c in new[] { b, a })
-            {
-                if (c.At.z > Tiny - sunk)
-                    face.Add(new Corner(new Vector3(c.At.x, c.At.y, -sunk), way, c.Map));
-            }
-            Fold(face);
+            Corner Low(Corner c) => new Corner(new Vector3(c.At.x, c.At.y, -sunk), way, c.Map);
+            List<Corner> face = new List<Corner> { new Corner(a.At, way, a.Map), new Corner(b.At, way, b.Map), Low(b), Low(a) };
+            face = Side(face, at => -ground.Hollow - at.z, 1f, out _);
+            if (face.Count >= 3)
+                Fold(face);
         }
 
         // A face that lies on one side of the wood.

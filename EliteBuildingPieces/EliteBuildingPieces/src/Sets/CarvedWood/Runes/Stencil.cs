@@ -59,8 +59,10 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
             List<Vector2[]> kept = new List<Vector2[]>();
             foreach (Vector2[] face in faces)
             {
-                if (Convex.Area(Inside(face, box)) >= 1e-8f) kept.AddRange(Split(face, box));
-                else kept.Add(face);
+                if (Convex.Area(Inside(face, box)) >= 1e-8f)
+                    kept.AddRange(Split(face, box));
+                else
+                    kept.Add(face);
             }
             return kept;
         }
@@ -72,7 +74,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
             for (int e = 0; e < 4; e++)
             {
                 rest = Convex.Keep(rest, box.Corners[e], box.Normals[e], false);
-                if (rest.Count < 3) break;
+                if (rest.Count < 3)
+                    break;
             }
             return rest;
         }
@@ -84,7 +87,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
             foreach (int[] order in new[] { LongSides, Ends })
             {
                 List<Vector2[]> parts = Parts(face, box, order);
-                if (best == null || parts.Count < best.Count) best = parts;
+                if (best == null || parts.Count < best.Count)
+                    best = parts;
             }
             return best;
         }
@@ -98,7 +102,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
             foreach (int e in order)
             {
                 List<Vector2> outer = Convex.Keep(rest, box.Corners[e], box.Normals[e], true);
-                if (Convex.Area(outer) >= 1e-7f) parts.Add(outer.ToArray());
+                if (Convex.Area(outer) >= 1e-7f)
+                    parts.Add(outer.ToArray());
                 rest = Convex.Keep(rest, box.Corners[e], box.Normals[e], false);
                 if (rest.Count < 3) break;
             }
@@ -111,7 +116,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
         private static List<Rim> RimEdges(List<Box> boxes, Vector2 min, Vector2 max)
         {
             List<Rim> rims = new List<Rim>();
-            for (int j = 0; j < boxes.Count; j++) rims.AddRange(Rimmed(boxes[j], boxes, j, min, max));
+            for (int j = 0; j < boxes.Count; j++)
+                rims.AddRange(Rimmed(boxes[j], boxes, j, min, max));
             return rims;
         }
 
@@ -124,7 +130,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
                 foreach (Span span in Spans(a, b, boxes, self, min, max))
                 {
                     Vector2 p = a + (b - a) * span.Lo, q = a + (b - a) * span.Hi;
-                    if ((q - p).sqrMagnitude > 1e-8f && !OnBorder(p, q, min, max)) rims.Add(new Rim(p, q, -box.Normals[e]));
+                    if ((q - p).sqrMagnitude > 1e-8f && !OnBorder(p, q, min, max))
+                        rims.Add(new Rim(p, q, -box.Normals[e]));
                 }
             }
             return rims;
@@ -136,7 +143,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
             List<Span> spans = new List<Span> { new Span(0f, 1f) };
             spans = Hold(spans, Border(a, b, min, max));
             for (int i = 0; i < boxes.Count; i++)
-                if (i != self) spans = Trim(spans, Range(a, b, boxes[i].Corners, boxes[i].Normals));
+                if (i != self)
+                    spans = Trim(spans, Range(a, b, boxes[i].Corners, boxes[i].Normals));
             return Together(spans, a, b, boxes, self);
         }
 
@@ -151,7 +159,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
                 float start = axis == 0 ? a.x : a.y, change = axis == 0 ? d.x : d.y;
                 if (Mathf.Abs(change) < 1e-12f)
                 {
-                    if (start < from || start > to) return new Span(1f, 0f);
+                    if (start < from || start > to)
+                        return new Span(1f, 0f);
                     continue;
                 }
                 float t0 = (from - start) / change, t1 = (to - start) / change;
@@ -169,7 +178,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
             for (int i = 0; i < points.Length; i++)
             {
                 float f0 = Vector2.Dot(a - points[i], normals[i]), f1 = Vector2.Dot(d, normals[i]);
-                if (f1 > 1e-12f) hi = Mathf.Min(hi, -f0 / f1);
+                if (f1 > 1e-12f)
+                    hi = Mathf.Min(hi, -f0 / f1);
                 else if (f1 < -1e-12f) lo = Mathf.Max(lo, -f0 / f1);
                 else if (f0 > 1e-12f) return new Span(1f, 0f);
             }
@@ -182,7 +192,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
             foreach (Span s in spans)
             {
                 float lo = Mathf.Max(s.Lo, range.Lo), hi = Mathf.Min(s.Hi, range.Hi);
-                if (lo < hi) kept.Add(new Span(lo, hi));
+                if (lo < hi)
+                    kept.Add(new Span(lo, hi));
             }
             return kept;
         }
@@ -193,7 +204,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
             foreach (Span s in spans)
             {
                 if (range.Hi <= s.Lo || range.Lo >= s.Hi) { kept.Add(s); continue; }
-                if (range.Lo > s.Lo) kept.Add(new Span(s.Lo, range.Lo));
+                if (range.Lo > s.Lo)
+                    kept.Add(new Span(s.Lo, range.Lo));
                 if (range.Hi < s.Hi) kept.Add(new Span(range.Hi, s.Hi));
             }
             return kept;
@@ -204,7 +216,8 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
         {
             Vector2 d = b - a;
             float reach = d.magnitude;
-            if (reach < 1e-9f) return spans;
+            if (reach < 1e-9f)
+                return spans;
             Vector2 u = d / reach;
             for (int i = 0; i < self; i++)
                 foreach (Span overlap in Overlaps(a, u, reach, boxes[i])) spans = Trim(spans, overlap);
@@ -251,7 +264,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Runes
     }
 
     /// <summary>A stroke's rectangle: its corners in order round it, and each edge's outward normal.</summary>
-    sealed class Box
+    internal sealed class Box
     {
         public Box(Vector2[] corners, Vector2[] normals)
         {

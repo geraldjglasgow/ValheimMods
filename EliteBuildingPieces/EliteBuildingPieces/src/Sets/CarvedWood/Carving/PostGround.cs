@@ -6,11 +6,12 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
 {
     /// <summary>
     /// Round a square post with its corners taken off: eight flat sides, the pattern folded over each corner, so it lies on
-    /// the wood everywhere. On a corner the relief stands out along the line between both sides.
+    /// the wood everywhere. Further out a side is wider, evenly over its whole width, so the relief of both sides meets on the corner.
     /// </summary>
     internal sealed class PostGround : Ground
     {
-        private const float Near = 1e-4f;
+        // A side is this much wider to each end for every metre it lies further out: the sides meet at 45 degrees.
+        private const float Mitre = 0.41421f;
         private readonly Frame middle;
         private readonly float length;
         private readonly Vector2[] corners = new Vector2[8], ways = new Vector2[8], outs = new Vector2[8];
@@ -72,18 +73,10 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
         public override Vector3 Point(Vector3 at, int flat)
         {
             int side = Side(flat);
-            float t = Along(at.x) - Start(flat);
-            Vector2 place = corners[side] + ways[side] * t;
-            if (t < Near)
-                place = corners[side] + Mitre(side, (side + 7) % 8) * at.z;
-            else if (t > starts[side + 1] - starts[side] - Near)
-                place = corners[(side + 1) % 8] + Mitre(side, (side + 1) % 8) * at.z;
-            else
-                place += outs[side] * at.z;
+            float half = (starts[side + 1] - starts[side]) * 0.5f, off = Along(at.x) - Start(flat) - half;
+            Vector2 place = corners[side] + ways[side] * (half + off * (1f + at.z * Mitre / half)) + outs[side] * at.z;
             return middle.Point(new Vector3(place.x, at.y, place.y));
         }
-
-        private Vector2 Mitre(int a, int b) => (outs[a] + outs[b]) / (1f + Vector2.Dot(outs[a], outs[b]));
 
         public override Vector3 Way(Vector3 at, Vector3 way, int flat)
         {

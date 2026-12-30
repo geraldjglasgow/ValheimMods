@@ -18,13 +18,16 @@ namespace EliteBuildingPieces.Sets.CarvedWood
         // How often the plait swings on its way round.
         private const int Swings = 3;
 
+        // Where in a swing it starts: so that no two ribbons cross where the post's ends cut the band off.
+        private const float Start = 0.77f;
+
         public static void Knotwork(Shape s, Timber t)
         {
             (Ground band, float round, float length) = Winding(s, t, 0f);
             float wide = round * 0.29f, end = length * 0.5f + wide;
             Ribbon ribbon = new Ribbon { Swatch = Plain.Relief(t), Wide = wide * 0.21f, Proud = 0.028f, Slope = 0.018f, Sunk = 0.015f, Ramp = 0.06f };
             Ribbon border = new Ribbon { Swatch = Plain.Trim(t), Wide = wide * 0.125f, Proud = 0.028f, Slope = 0.016f, Sunk = 0.015f };
-            Interlace.Cut(s, new Knot(0f, Patterns.Plait(3, wide * 0.32f, length / Swings, -end, end, wide * 0.24f)), band, ribbon);
+            Interlace.Cut(s, new Knot(0f, Patterns.Plait(3, wide * 0.32f, length / Swings, -end, end, wide * 0.24f, Start)), band, ribbon);
             Interlace.Cut(s, new Knot(0f, Patterns.Borders(wide * 0.5f, -end, end)), band, border);
         }
 

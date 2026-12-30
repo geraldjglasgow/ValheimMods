@@ -21,7 +21,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
         public bool End { get; }
 
         /// <summary>How far beyond the line a point is.</summary>
-        public float Beyond(Vector2 point) => Vector2.Dot(point, Across) - At;
+        public float Beyond(Vector3 point) => Vector2.Dot(point, Across) - At;
     }
 
     /// <summary>
@@ -59,6 +59,9 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
 
         /// <summary>How far round the wood is, along x, until the pattern is back where it began; 0 when it is not round.</summary>
         public virtual float Round => 0f;
+
+        /// <summary>How deep under the pattern's plane the wood's own flat sides may lie.</summary>
+        public virtual float Hollow => 0f;
 
         /// <summary>The longest straight length the wood's roundness allows a line that goes this way.</summary>
         public virtual float Step(Vector2 way) => float.MaxValue;
@@ -113,6 +116,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
         private Vector3 Lay(Vector3 at) => Up(origin + On(at), at.z);
         private static Vector3 Up(Vector2 at, float up) => new Vector3(at.x, at.y, up);
 
+        public override float Hollow => wood.Hollow;
         public override float Step(Vector2 way) => wood.Step(On(way));
         public override int Flat(Vector2 at) => wood.Flat(origin + On(at));
         public override Vector3 Point(Vector3 at, int flat) => wood.Point(Lay(at), flat);
@@ -156,6 +160,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
         }
 
         public override float Round => radius * 2f * Mathf.PI;
+        public override float Hollow => radius * 0.036f;
         public override float Step(Vector2 way) => radius * Bend / Mathf.Max(0.001f, Mathf.Abs(way.x));
 
         public override IEnumerable<Edge> Edges(Vector2 min, Vector2 max)

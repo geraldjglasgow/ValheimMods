@@ -257,7 +257,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Carving
         {
             Vector2 on = new Vector2(at.Side.y, -at.Side.x).normalized * way;
             Corner[] section = Enumerable.Range(0, 4).Select(edge => new Corner(Place(at, edge), new Vector3(on.x, on.y, 0f), Map(at, edge))).ToArray();
-            skin.Lay(section);
+            skin.Cap(section);
         }
     }
 }
