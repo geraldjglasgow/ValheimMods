@@ -97,8 +97,8 @@ namespace EliteBuildingPieces.Sets.SagaStones
             .Raise(Folk.Before, -10, 4, -2, 2, 2, -16, 0, -28, 12, -28, 12, -24, 8, -22, 12, 0, 12, 10, 9, 24, 7, 28, 14, 27, 9, 34, 11, 37, 7, 39, 8, 42, 0, 52, -6, 42, -6, 32, -10, 26, -11, 12)
             .SlitLine(Folk.Before, 1.7f, -5, 41, 7, 41)
             .Line(Folk.Front, 5, -3, 24, -14, 28, -8, 38)
-            .Line(Folk.Behind - 0.4f, 2.6f, -44, 44, 58, 30)
-            .Raise(Folk.Behind - 0.2f, 52, 26, 72, 28, 55, 35);
+            .Line(Folk.Behind - 0.4f, 2.7f, -44, 26, 58, 50)
+            .Raise(Folk.Behind - 0.2f, 57, 45, 72, 53.3f, 55, 54);
 
         public static Picture Feast() => new Picture()
             // The hall: gables with beasts' heads, posts, a hanging cauldron.
