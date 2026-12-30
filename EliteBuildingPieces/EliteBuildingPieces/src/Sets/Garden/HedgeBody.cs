@@ -68,13 +68,13 @@ namespace EliteBuildingPieces.Sets.Garden
             {
                 Leafage.Row(s, Sprig.Leaves, new Leafage.Growth(0.36f, 0.9f, 10f, 0.03f), 1.8f, t =>
                     (middle + across * side + new Vector3(0f, 0.1f + t * 1.75f, 0f) + way * 0.08f, way));
-                Edge(s, middle + across * (side * 1.9f) - way * 0.02f, way + across * Mathf.Sign(side), 0.38f);
+                Edge(s, middle + across * (side * 1.7f) - way * 0.06f, way * 1.6f + across * Mathf.Sign(side), 0.3f, 0.62f);
             }
         }
 
         /// <summary>Leaves up a hedge's upright edge, where two of its sides meet, looking out between them.</summary>
-        public static void Edge(Shape s, Vector3 foot, Vector3 way, float step = 0.28f) =>
-            Leafage.Row(s, Sprig.Leaves, new Leafage.Growth(step, 0.95f, 14f, 0.03f), 1.8f, t => (foot + new Vector3(0f, 0.08f + t * 1.74f, 0f), way.normalized));
+        public static void Edge(Shape s, Vector3 foot, Vector3 way, float step = 0.28f, float size = 0.95f) =>
+            Leafage.Row(s, Sprig.Leaves, new Leafage.Growth(step, size, 14f, 0.03f), 1.8f, t => (foot + new Vector3(0f, 0.08f + t * 1.74f, 0f), way.normalized));
 
         /// <summary>
         /// A stretch of the dark inside along x: its top falls a little to both sides, so that where two hedges cross no two tops
