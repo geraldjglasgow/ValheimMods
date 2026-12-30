@@ -74,7 +74,7 @@ namespace EliteBuildingPieces.Sets.StoneBasics
                 .Concat(Of("Walkway", Wall, 6, StoneBearers.Walkway, CastleStone.Weight(0f, 0.3f, -0.1f), "EBP_StoneArrowSlit").Select(p => Used(p, Piece.UsageTagFlags.Defense | Piece.UsageTagFlags.Floor)));
 
         private static IEnumerable<PieceDef> Fences() =>
-            Of("Railing", Wall, 4, StoneFences.Balustrade, null, "stone_fence", Tier.Stone).Concat(Shaped.Stone("FenceGate", "iron_grate", Word("FenceGate"), 4, StoneFences.Gate, Tier.Stones, Swinging));
+            Of("Railing", Wall, 4, StoneFences.Balustrade, null, "stone_fence").Concat(Shaped.Stone("FenceGate", "iron_grate", Word("FenceGate"), 4, StoneFences.Gate, Tier.Stones, Swinging));
 
         // The game has the big wall and floor in stone and grausten; black marble's cost two and four of its small ones.
         private static IEnumerable<PieceDef> Spans() =>

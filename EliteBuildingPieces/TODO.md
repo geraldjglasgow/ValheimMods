@@ -5,7 +5,7 @@ Open items only; what is done is in the git history. Sizes: S, M, L.
 ## Next: pure building pieces
 
 The user, 2026-12-29: "I am more looking pure building pieces", that are cool and fit Valheim's theme. So: what a house is built of and stands in the
-hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves or gives an effect. All thirteen items were chosen the same day. For all of them:
+hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves or gives an effect. All thirteen items were chosen the same day; those no longer listed are merged. For all of them:
 
 - Every rule of the workspace `CLAUDE.md` and of this mod's `CLAUDE.md`. Nobody runs Valheim until the user says so. No `features/<set>.md` for the new
   sets: what to try in the game is added here, under "To try in the game"; reasons go into the commit message.
@@ -21,11 +21,6 @@ hammer's building tabs; no gadgets, no furnishings, nothing that stores, moves o
       the game's `blackmarble_floor_triangle`), a wall 2.83 x 2 m and a half wall 2.83 x 1 m along the cut, a beam 2.83 m long, and the roofs over
       them at 26 and 45 degrees that close against our straight slopes and ridges without a gap. Snap points on the tile's
       corners. Proof beside the pictures: an eight sided house of our own pieces drawn whole, roof on, no gap wider than 1 cm.
-- [ ] **2. More lengths and stair rails** (M, sets `WoodBasics`, `StoneBasics`, `Metalwork`). Poles and beams 1 m and 4 m long in every wood that lacks them (finewood
-      and Yggdrasil wood have only 2 m; plain wood and ashwood lack 4 m; core wood, darkwood and Timberwood lack 1 m: check the game's list), a wall
-      4 x 2 m and a floor 4 x 4 m in every material that lacks them (the game: stone and grausten walls, grausten floor). Cost and corners at most those of
-      the small pieces they stand for. Health as the tier's, grausten by size. Rails that follow the straight stairs, left and right, in the ten
-      materials and seven metals, meeting our level railings at the top and the foot; one for the spiral stairs' outer edge, both ways round.
 - [ ] **3. Roof finishers** (M, set `Roofing`). For every roof covering we have, and for the game's thatch and shingles where they look right: the tip where four
       slopes meet (26, 45, 67), a slope and a ridge 1 m wide, eaves that reach out past a wall, and gable boards for the roof's ends, plain and
       with carved ends. Proof: a square house with a pyramid roof and a 3 m wide one with gable boards, drawn whole without gaps.
@@ -80,6 +75,9 @@ set's `features/<set>.md` ends with its own list; these first:
 - [ ] The first start: every icon is rendered once.
 - [ ] A dedicated server and two players: the weapon rack used at once, a bridge owned by another, a hidden door seen by a stranger.
 - [ ] Rain on the skylights, damage and fragments, snapping by hand.
+- [ ] Stair rails: one on each side of a wooden and a stone stair, level ones at both ends, walk up and down; a spiral stair with rails both ways round. The game's
+      ashwood stair is 1 m wide: with a rail on both sides a player does not fit through.
+- [ ] A damaged 4 m wood pole, 4x2 wall and 4x4 floor look worn; a 4x4 marble floor held at one edge; 1 m beams snap.
 
 ## Left over
 
