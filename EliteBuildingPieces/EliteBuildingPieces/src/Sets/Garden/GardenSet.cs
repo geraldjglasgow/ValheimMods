@@ -16,8 +16,9 @@ namespace EliteBuildingPieces.Sets.Garden
         private static readonly Action<GameObject> Planted = hedge =>
         {
             Calm.Leaves(hedge);
-            // An axe goes through it as through any wood of the game; the rest is the vine's.
-            hedge.GetComponent<WearNTear>().m_damages.m_chop = HitData.DamageModifier.Weak;
+            // An axe goes through it as through any wood of the game; the rest is the vine's: it falls apart in leaves, not in lumps.
+            WearNTear wear = hedge.GetComponent<WearNTear>();
+            (wear.m_damages.m_chop, wear.m_autoCreateFragments) = (HitData.DamageModifier.Weak, false);
         };
 
         // On the point aimed at, as the game's stone floor lies.

@@ -31,10 +31,13 @@ namespace EliteBuildingPieces.Sets.Garden
         /// <summary>One arm to +x and one to +z from the corner, which stands on the grid.</summary>
         public static void Corner(Shape s)
         {
-            Core(s, Frame.Identity, -Half, 1f, arm => arm.Cut(Vector3.zero, into - right));
-            Core(s, Frame.At(0f, 0f, 0f).TurnY(-90f), -Half, 1f, arm => arm.Cut(Vector3.zero, -into - right));
+            // Mitred, and its outer edge taken off, under the leaves there.
+            Vector3 edge = new Vector3(-0.19f, 0f, -0.19f);
+            Core(s, Frame.Identity, -Half, 1f, arm => arm.Cut(Vector3.zero, into - right).Cut(edge, -into - right));
+            Core(s, Frame.Identity.TurnY(-90f), -Half, 1f, arm => arm.Cut(Vector3.zero, -into - right).Cut(new Vector3(edge.x, 0f, -edge.z), into - right));
             Clothe(s, Bent(1f));
             Clothe(s, Bent(-1f));
+            Edge(s, new Vector3(-0.36f, 0f, -0.36f), -into - right);
             Close(s, right, right);
             Close(s, into, into);
             Block(s, new Vector3(-SolidHalf, 0f, -SolidHalf), new Vector3(1f, SolidHigh, SolidHalf));

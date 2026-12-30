@@ -1,4 +1,3 @@
-using System;
 using EliteBuildingPieces.Kit;
 using UnityEngine;
 
@@ -15,9 +14,9 @@ namespace EliteBuildingPieces.Sets.Garden
 
         /// <summary>
         /// One vine along a path, its leaves facing a way: they stand off its stem by as much as the spread, more so toward the top,
-        /// where they are also biggest.
+        /// where they are also biggest. So many of its clumps (a share of 1) carry a flower.
         /// </summary>
-        public static void Climb(Shape s, Vector3 way, float spread, float size, params Vector3[] path)
+        public static void Climb(Shape s, Vector3 way, float spread, float size, float blooming, params Vector3[] path)
         {
             float length = 0f, run = 0f;
             for (int i = 1; i < path.Length; i++)
@@ -35,6 +34,8 @@ namespace EliteBuildingPieces.Sets.Garden
                         continue;
                     Vector3 place = path[i - 1] + along * (at / stretch) + side * (s.Vary(-1f, 1f) * spread * (0.35f + 0.65f * share));
                     Clump(s, place, way, size * (0.55f + 0.45f * share));
+                    if (s.Vary(0f, 1f) < blooming)
+                        Flower(s, place + way * (0.08f + size * 0.1f) + side * s.Vary(-0.1f, 0.1f), way + new Vector3(0f, 0.3f, 0f));
                 }
                 run += stretch;
             }
@@ -44,18 +45,14 @@ namespace EliteBuildingPieces.Sets.Garden
         public static void Clump(Shape s, Vector3 at, Vector3 way, float size)
         {
             Frame frame = Leafage.Facing(at + way * s.Vary(0f, 0.05f), way).TurnZ(s.Vary(0f, 360f)).TurnX(s.Vary(-22f, 22f)).TurnY(s.Vary(-22f, 22f));
-            Leafage.Card(s, Sprig.Clump, frame, size * s.Vary(0.72f, 1.22f), 0.05f);
+            Leafage.Card(s, Sprig.Clump, frame, size * s.Vary(0.72f, 1.22f));
         }
 
-        /// <summary>So many flowers, each at a place asked for, some yellow and more white.</summary>
-        public static void Flowers(Shape s, int count, Func<(Vector3 At, Vector3 Out)> place)
+        /// <summary>One flower at a place, yellow or, more often, white.</summary>
+        public static void Flower(Shape s, Vector3 at, Vector3 way)
         {
-            for (int i = 0; i < count; i++)
-            {
-                (Vector3 at, Vector3 way) = place();
-                Frame frame = Leafage.Facing(at, way).TurnZ(s.Vary(0f, 360f)).TurnX(s.Vary(-25f, 25f)).TurnY(s.Vary(-25f, 25f));
-                Leafage.Card(s, i % 3 == 0 ? Sprig.Yellow : Sprig.White, frame, s.Vary(0.85f, 1.15f), 0.03f);
-            }
+            Frame frame = Leafage.Facing(at, way).TurnZ(s.Vary(0f, 360f)).TurnX(s.Vary(-25f, 25f)).TurnY(s.Vary(-25f, 25f));
+            Leafage.Card(s, s.Random.Next(3) == 0 ? Sprig.Yellow : Sprig.White, frame, s.Vary(0.85f, 1.15f));
         }
 
         // Bare stems from a to b, facing the way.

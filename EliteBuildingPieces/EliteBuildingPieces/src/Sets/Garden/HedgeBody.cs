@@ -25,8 +25,8 @@ namespace EliteBuildingPieces.Sets.Garden
 
         private static readonly Leafage.Growth sides = new Leafage.Growth(0.3f, 1f, 20f, 0.09f);
 
-        /// <summary>The garland's dark green cloth, darker still: the shade between the leaves.</summary>
-        public static readonly Swatch Shade = new Swatch(Look.Tinted("ebp_hedge_shade", Look.Of("piece_xmasgarland", "Yuledeco_mat"), new Color(0.62f, 0.66f, 0.55f), 0f, 0.05f),
+        /// <summary>The garland's dark green cloth, dull: the shade between the leaves.</summary>
+        public static readonly Swatch Shade = new Swatch(Look.Tinted("ebp_hedge_shade", Look.Of("piece_xmasgarland", "Yuledeco_mat"), new Color(0.95f, 1f, 0.85f), 0f, 0.05f),
             Rect.MinMaxRect(0.57f, 0.03f, 0.93f, 0.125f), false, 1.6f, 0.45f);
 
         /// <summary>
@@ -66,10 +66,15 @@ namespace EliteBuildingPieces.Sets.Garden
             Vector3 across = new Vector3(way.z, 0f, -way.x);
             foreach (float side in new[] { -0.17f, 0.17f })
             {
-                Leafage.Row(s, Sprig.Leaves, new Leafage.Growth(0.4f, 0.9f, 10f, 0.05f), 1.8f, t =>
-                    (middle + across * side + new Vector3(0f, 0.1f + t * 1.75f, 0f) - way * 0.02f, way));
+                Leafage.Row(s, Sprig.Leaves, new Leafage.Growth(0.36f, 0.9f, 10f, 0.03f), 1.8f, t =>
+                    (middle + across * side + new Vector3(0f, 0.1f + t * 1.75f, 0f) + way * 0.08f, way));
+                Edge(s, middle + across * (side * 1.9f) - way * 0.02f, way + across * Mathf.Sign(side), 0.38f);
             }
         }
+
+        /// <summary>Leaves up a hedge's upright edge, where two of its sides meet, looking out between them.</summary>
+        public static void Edge(Shape s, Vector3 foot, Vector3 way, float step = 0.28f) =>
+            Leafage.Row(s, Sprig.Leaves, new Leafage.Growth(step, 0.95f, 14f, 0.03f), 1.8f, t => (foot + new Vector3(0f, 0.08f + t * 1.74f, 0f), way.normalized));
 
         /// <summary>
         /// A stretch of the dark inside along x: its top falls a little to both sides, so that where two hedges cross no two tops

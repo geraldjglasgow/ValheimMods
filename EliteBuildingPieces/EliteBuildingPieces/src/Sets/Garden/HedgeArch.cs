@@ -54,6 +54,7 @@ namespace EliteBuildingPieces.Sets.Garden
                 Leafage.Row(s, Sprig.Leaves, face, 0.42f, t => (new Vector3(side * (Shoulder + t * 0.42f), 1.74f, z * (Half - 0.05f)), into * z + up * 0.55f));
                 Leafage.Row(s, Sprig.Leaves, face, 0.36f, t => (new Vector3(side * (Shoulder + 0.06f + t * 0.36f), 1.92f, z * 0.17f), up + into * (z * 0.4f)));
                 Leafage.Row(s, Sprig.Leaves, rim, 1.5f, t => (new Vector3(side * opening.x, 0.12f + t * 1.4f, z * 0.2f), new Vector3(-side, 0f, z * 0.3f)));
+                Edge(s, new Vector3(side * 1.05f, 0f, z * 0.35f), new Vector3(-side, 0f, z), 0.34f);
             }
         }
 

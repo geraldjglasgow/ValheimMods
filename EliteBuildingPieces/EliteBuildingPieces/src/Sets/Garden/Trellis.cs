@@ -1,4 +1,3 @@
-using System;
 using EliteBuildingPieces.Kit;
 using UnityEngine;
 
@@ -85,13 +84,8 @@ namespace EliteBuildingPieces.Sets.Garden
         {
             float side = way.z < 0f ? 1f : -1f;
             Vector3 At(float x, float y) => new Vector3(x * side, y, z);
-            Vines.Climb(s, way, 0.3f, 0.62f * size, At(-0.62f, -0.05f), At(-0.5f, 0.55f), At(-0.68f, 1.15f), At(-0.32f, 1.72f), At(0.2f, 1.88f));
-            Vines.Climb(s, way, 0.24f, 0.56f * size, At(0.7f, -0.05f), At(0.55f, 0.5f), At(0.74f, 1f), At(0.58f, 1.6f));
-            Vines.Flowers(s, 11, () =>
-            {
-                float high = s.Vary(0.45f, 1.9f), x = s.Random.Next(2) == 0 ? s.Vary(-0.85f, -0.3f) : s.Vary(0.4f, 0.85f);
-                return (At(high > 1.6f ? s.Vary(-0.8f, 0.8f) : x, high) + way * 0.1f, way + new Vector3(0f, 0.3f, 0f));
-            });
+            Vines.Climb(s, way, 0.3f, 0.62f * size, 0.3f, At(-0.62f, -0.05f), At(-0.5f, 0.55f), At(-0.68f, 1.1f), At(-0.36f, 1.58f), At(0.16f, 1.72f));
+            Vines.Climb(s, way, 0.24f, 0.56f * size, 0.35f, At(0.7f, -0.05f), At(0.55f, 0.5f), At(0.72f, 1f), At(0.58f, 1.55f));
         }
     }
 }

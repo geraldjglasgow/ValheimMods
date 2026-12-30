@@ -65,7 +65,7 @@ namespace EliteBuildingPieces.Sets.Garden
             for (int row = 0; row < 6; row++)
             {
                 float z = -0.85f + row * 0.34f, y = Top + (row % 2 == 0 ? 0.05f : -0.09f);
-                Leafage.Row(s, Sprig.Clump, new Leafage.Growth(0.5f, 0.8f, 20f, 0.08f), 4.3f, t =>
+                Leafage.Row(s, Sprig.Clump, new Leafage.Growth(0.5f, 0.8f, 26f, 0.08f), 4.3f, t =>
                     (new Vector3(Mathf.Lerp(-2.15f, 2.15f, t), y + s.Vary(-0.04f, 0.09f), z + s.Vary(-0.1f, 0.1f)), up));
             }
             foreach (float side in new[] { -1f, 1f })
@@ -86,7 +86,7 @@ namespace EliteBuildingPieces.Sets.Garden
                     Vector3 at = new Vector3(-1.75f + i * 0.7f + s.Vary(-0.3f, 0.3f), Under + s.Vary(0.1f, 0.24f), z + way * 0.075f);
                     Vines.Clump(s, at, outward, s.Vary(0.42f, 0.62f));
                     if (s.Random.Next(3) == 0)
-                        Vines.Flowers(s, 1, () => (at + new Vector3(s.Vary(-0.12f, 0.12f), s.Vary(-0.14f, 0.02f), way * 0.07f), outward));
+                        Vines.Flower(s, at + new Vector3(s.Vary(-0.12f, 0.12f), s.Vary(-0.14f, 0.02f), way * 0.12f), outward);
                 }
             }
         }
@@ -97,11 +97,15 @@ namespace EliteBuildingPieces.Sets.Garden
             {
                 Vector3 outward = new Vector3(side * way, 0f, 0f);
                 Frame at = Leafage.Facing(new Vector3(side * (way > 0f ? 2.12f : 1.66f), Under + (way > 0f ? 0.1f : 0.06f), s.Vary(-0.08f, 0.08f)), outward + new Vector3(0f, 0.2f, 0f));
-                Leafage.Card(s, Sprig.Band, at.TurnY(s.Vary(2f, 4f)), 1f, 0.05f);
+                Leafage.Card(s, Sprig.Band, at.TurnY(s.Vary(2f, 4f)), 1f);
                 for (int i = 0; i < 4; i++)
-                    Vines.Clump(s, at.Origin + new Vector3(0f, s.Vary(-0.12f, 0.16f), s.Vary(-0.85f, 0.85f)), outward, s.Vary(0.45f, 0.6f));
+                {
+                    Vector3 place = at.Origin + new Vector3(0f, s.Vary(-0.12f, 0.16f), -0.75f + i * 0.5f + s.Vary(-0.2f, 0.2f));
+                    Vines.Clump(s, place, outward, s.Vary(0.45f, 0.6f));
+                    if (i % 2 == 0)
+                        Vines.Flower(s, place + outward * 0.13f + new Vector3(0f, s.Vary(-0.1f, 0.1f), s.Vary(-0.1f, 0.1f)), outward + up * 0.3f);
+                }
             }
-            Vines.Flowers(s, 7, () => (new Vector3(side * 2.2f, Under + s.Vary(-0.12f, 0.35f), s.Vary(-0.95f, 0.95f)), new Vector3(side, 0.3f, 0f)));
         }
 
         // The vine up a post: a stem and leaves on each of its four sides, from one foot.
@@ -112,7 +116,7 @@ namespace EliteBuildingPieces.Sets.Garden
             {
                 Vector3 way = Frame.Identity.TurnY(i * 90f).Way(new Vector3(0f, 0f, -1f)), foot = new Vector3(x, 0f, 0f) + way * off;
                 float low = i % 2 == 0 ? -0.05f : 0.7f;
-                Vines.Climb(s, way, 0.07f, i % 2 == 0 ? 0.42f : 0.36f, foot + up * low, foot + up * 1.3f, foot + up * (Under - 0.05f));
+                Vines.Climb(s, way, 0.07f, i % 2 == 0 ? 0.42f : 0.36f, 0.12f, foot + up * low, foot + up * 1.3f, foot + up * (Under - 0.05f));
             }
         }
     }

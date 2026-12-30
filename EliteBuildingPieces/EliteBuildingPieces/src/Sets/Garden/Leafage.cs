@@ -39,17 +39,17 @@ namespace EliteBuildingPieces.Sets.Garden
                 (Vector3 at, Vector3 way) = skin((i + 0.5f + s.Vary(-0.3f, 0.3f)) / count);
                 Frame frame = Facing(at - way * s.Vary(0f, growth.Sink), way).TurnZ(s.Vary(0f, 360f));
                 frame = frame.TurnX(s.Vary(-growth.Lean, growth.Lean)).TurnY(s.Vary(-growth.Lean, growth.Lean));
-                Card(s, sprig, frame, growth.Size * s.Vary(0.88f, 1.12f), 0.06f);
+                Card(s, sprig, frame, growth.Size * s.Vary(0.88f, 1.12f));
             }
         }
 
-        /// <summary>One picture, its middle at the frame and raised by the cup, facing the frame's z, its top along y.</summary>
-        public static void Card(Shape s, Sprig sprig, Frame at, float scale, float cup)
+        /// <summary>One picture, its middle at the frame and raised by its cup, facing the frame's z, its top along y.</summary>
+        public static void Card(Shape s, Sprig sprig, Frame at, float scale)
         {
             MeshPart part = s.Part(sprig.Look);
             Vector2 half = sprig.Size * (scale * 0.5f);
             Vector3 up = new Vector3(0f, Sky, 0f);
-            int middle = part.Vertex(at.Point(new Vector3(0f, 0f, cup * scale)), at.Z + up, sprig.At(0.5f, 0.5f));
+            int middle = part.Vertex(at.Point(new Vector3(0f, 0f, sprig.Cup * scale)), at.Z + up, sprig.At(0.5f, 0.5f));
             int rim = sprig.Rounded ? 8 : 4;
             for (int i = 0; i < rim; i++)
             {
