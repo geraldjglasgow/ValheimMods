@@ -32,8 +32,10 @@ namespace EliteBuildingPieces.Sets.Wattle
         public void Rod(Shape s, int row, float y, float from, float to, Ends ends)
         {
             float girth = s.Vary(0.044f, 0.050f);
-            ends.StartX = from;
-            ends.EndX = to;
+            // Rows overlap a little: every other one is sawn a hair inside, or their ends would lie in one plane.
+            float inside = row % 2 * 0.002f;
+            ends.StartX = from + inside;
+            ends.EndX = to - inside;
             Wicker.Rod(s, Path(s, row, y, from, to), _ => girth, 4, ends);
         }
 

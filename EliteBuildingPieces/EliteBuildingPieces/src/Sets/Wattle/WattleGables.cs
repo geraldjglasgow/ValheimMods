@@ -51,7 +51,8 @@ namespace EliteBuildingPieces.Sets.Wattle
             for (int row = 0; (row + 0.5f) * Weave.Pitch < rise - 0.12f; row++)
             {
                 float y = (row + 0.5f) * Weave.Pitch;
-                weave.Rod(s, row, y, y * 2f / rise - 1f, 1f, new Ends { CapEnd = true });
+                // Short of the side, or these ends would lie in one plane with the pole's and the wall's under them.
+                weave.Rod(s, row, y, y * 2f / rise - 1f, 0.995f, new Ends { CapEnd = true });
             }
             for (int i = 0; i < 2 * (int)rise + 1; i++)
             {
@@ -62,9 +63,10 @@ namespace EliteBuildingPieces.Sets.Wattle
             }
         }
 
+        // Its low end a little inside the piece: flush, it would lie in one plane with the ends of the wall's rods under it.
         private static void Pole(Shape s, float rise) =>
             Wicker.Rod(s, new[] { new Vector3(-1f, 0f, 0f), new Vector3(1f, rise, 0f) }, _ => Above, 6,
-                new Ends { CapStart = true, CapEnd = true, StartX = -1f, EndX = 1f });
+                new Ends { CapStart = true, CapEnd = true, StartX = -0.996f, EndX = 1f });
 
         // Out of the slope, square to it.
         private static Vector3 Up(float rise) => new Vector3(-rise, 2f, 0f).normalized;
