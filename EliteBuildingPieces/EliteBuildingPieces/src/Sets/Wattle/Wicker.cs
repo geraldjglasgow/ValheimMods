@@ -15,9 +15,9 @@ namespace EliteBuildingPieces.Sets.Wattle
         private const float Grain = 2.2f, Girth = 0.75f;
         private const float CutSize = 0.072f;
 
-        // Where the stakewall's texture has bark, a sawn end, and the dark heart of its big end.
+        // Where the stakewall's texture has bark, a sawn end, and the darkest of its bark's cracks.
         private static readonly Rect Bark = Rect.MinMaxRect(0.012f, 0.068f, 0.558f, 0.905f);
-        private static readonly Rect Shade = Rect.MinMaxRect(0.775f, 0.378f, 0.865f, 0.418f);
+        private static readonly Vector2 Shade = new Vector2(0.4883f, 0.4688f);
         private static readonly Vector2 Cut = new Vector2(0.681f, 0.895f);
 
         /// <summary>
@@ -59,19 +59,20 @@ namespace EliteBuildingPieces.Sets.Wattle
             }
         }
 
-        /// <summary>A sheet across the middle of a weave, in a dark of the same texture: both its faces, so no slit shows light.</summary>
-        public static void Sheet(Shape s, params Vector2[] outline)
+        /// <summary>
+        /// The shadow between two rows: a thin dark strip in the middle of the weave, seen from both faces, so no slit
+        /// shows light through and the rods behind stay in sight.
+        /// </summary>
+        public static void Chink(Shape s, float left, float right, float foot, float top)
         {
-            foreach (float side in new[] { -1f, 1f })
+            MeshPart part = s.Part(Looks.Stake);
+            int first = part.Points.Count;
+            foreach (Vector2 corner in new[] { new Vector2(left, foot), new Vector2(right, foot), new Vector2(right, top), new Vector2(left, top) })
+                part.Vertex(corner, new Vector3(0f, 0f, -1f), Shade);
+            for (int i = 1; i <= 2; i++)
             {
-                Vector3[] corners = new Vector3[outline.Length];
-                Vector2[] map = new Vector2[outline.Length];
-                for (int i = 0; i < outline.Length; i++)
-                {
-                    corners[i] = new Vector3(outline[i].x, outline[i].y, side * 0.006f);
-                    map[i] = new Vector2(Shade.x + (outline[i].x * 0.5f + 0.5f) * Shade.width, Shade.y + Mathf.Repeat(outline[i].y * 0.5f, 1f) * Shade.height);
-                }
-                s.Part(Looks.Stake).Polygon(corners, map, new Vector3(0f, 0f, side));
+                part.Kept(first, first + i + 1, first + i, false);
+                part.Kept(first, first + i + 1, first + i, true);
             }
         }
 

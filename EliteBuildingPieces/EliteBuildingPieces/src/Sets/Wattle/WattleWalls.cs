@@ -9,7 +9,7 @@ namespace EliteBuildingPieces.Sets.Wattle
     /// </summary>
     internal static class WattleWalls
     {
-        public const float Depth = 0.078f, Post = 0.052f, Thick = 0.3f;
+        public const float Depth = 0.058f, Post = 0.048f, Thick = 0.3f;
 
         // The window's frame stakes, its sill and its head.
         private const float Jamb = 0.36f, Sill = -0.1f, Head = 0.56f;
@@ -45,7 +45,8 @@ namespace EliteBuildingPieces.Sets.Wattle
             foreach (float x in stakes)
                 Weave.Stake(s, x, foot, top, Post);
             Stubs(s, weave, foot, rows, stakes.Length, stubs);
-            Wicker.Sheet(s, new Vector2(-half, foot), new Vector2(half, foot), new Vector2(half, top), new Vector2(-half, top));
+            for (int row = 0; row <= rows; row++)
+                Weave.Shadow(s, -half, half, foot + row * Weave.Pitch, foot, top);
             s.Collider(Frame.At(0f, (foot + top) * 0.5f, 0f), new Vector3(half * 2f, top - foot, Thick));
             Corners(s, half, foot, top);
         }
@@ -70,12 +71,13 @@ namespace EliteBuildingPieces.Sets.Wattle
                     weave.Rod(s, row, y, -1f, 1f, Ends.Both);
                 else
                 {
-                    weave.Rod(s, row, y, -1f, -Jamb + 0.08f, Ends.Both);
-                    weave.Rod(s, row, y, Jamb - 0.08f, 1f, Ends.Both);
+                    // Their inner ends are buried in the frame stakes.
+                    weave.Rod(s, row, y, -1f, -Jamb, new Ends { CapStart = true });
+                    weave.Rod(s, row, y, Jamb, 1f, new Ends { CapEnd = true });
                 }
             }
-            for (int i = 0; i < 4; i++)
-                weave.Stub(s, i % 2 * 3, 2 + i * 6, -1f + (2 + i * 6 + 0.5f) * Weave.Pitch);
+            foreach (int row in new[] { 3, 20 })
+                weave.Stub(s, row % 2 * 3, row, -1f + (row + 0.5f) * Weave.Pitch);
         }
 
         // A stick along the sill and the head on each face, over the weave's cut edge.
@@ -86,21 +88,25 @@ namespace EliteBuildingPieces.Sets.Wattle
                 foreach (float z in new[] { -0.072f, 0.072f })
                 {
                     float out_ = Jamb + s.Vary(0.11f, 0.17f), sag = s.Vary(-0.012f, 0.012f);
-                    Wicker.Rod(s, new[] { new Vector3(-out_, y, z), new Vector3(0f, y + sag, z), new Vector3(out_, y, z) }, _ => 0.056f, 5, Ends.Both);
+                    Wicker.Rod(s, new[] { new Vector3(-out_, y, z), new Vector3(0f, y + sag, z), new Vector3(out_, y, z) }, _ => 0.056f, 4, Ends.Both);
                 }
             }
         }
 
         private static void Backing(Shape s)
         {
-            Sheet(s, -1f, 1f, -1f, Sill);
-            Sheet(s, -1f, 1f, Head, 1f);
-            Sheet(s, -1f, -Jamb, Sill, Head);
-            Sheet(s, Jamb, 1f, Sill, Head);
+            for (int row = 0; row <= 2 * Weave.PerMetre; row++)
+            {
+                float y = -1f + row * Weave.Pitch;
+                if (y < Sill || y > Head)
+                    Weave.Shadow(s, -1f, 1f, y, -1f, 1f);
+                else
+                {
+                    Weave.Shadow(s, -1f, -Jamb, y, -1f, 1f);
+                    Weave.Shadow(s, Jamb, 1f, y, -1f, 1f);
+                }
+            }
         }
-
-        private static void Sheet(Shape s, float left, float right, float foot, float top) =>
-            Wicker.Sheet(s, new Vector2(left, foot), new Vector2(right, foot), new Vector2(right, top), new Vector2(left, top));
 
         // The wood wall's collider round the opening.
         private static void Sides(Shape s)

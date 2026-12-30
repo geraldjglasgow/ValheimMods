@@ -34,7 +34,8 @@ namespace EliteBuildingPieces.Sets.Wattle
                     Weave.Stake(s, x, 0f, Height(x, rise) - 0.02f, WattleWalls.Post);
             }
             Pole(s, rise);
-            Wicker.Sheet(s, new Vector2(-1f, 0f), new Vector2(1f, 0f), new Vector2(1f, rise));
+            for (int row = 0; row * Weave.Pitch < rise - 0.08f; row++)
+                Weave.Shadow(s, row * Weave.Pitch * 2f / rise - 1f, 1f, row * Weave.Pitch, 0f, rise);
             Columns(s, rise);
             Slope(s, rise);
             s.Snap("top", 1f, rise, 0f);

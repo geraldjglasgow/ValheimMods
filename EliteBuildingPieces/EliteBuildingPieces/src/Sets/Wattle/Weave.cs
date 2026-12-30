@@ -15,7 +15,8 @@ namespace EliteBuildingPieces.Sets.Wattle
         public const int PerMetre = 12;
         public const float Pitch = 1f / PerMetre;
 
-        // How far a rod runs level to each side of a stake, and how near its end a bend may come.
+        // Half a shadow line's height; how far a rod runs level to each side of a stake, and how near its end a bend may come.
+        private const float Deep = 0.031f;
         private const float Wrap = 0.065f, Short = 0.04f;
 
         private readonly float[] stakes;
@@ -30,11 +31,18 @@ namespace EliteBuildingPieces.Sets.Wattle
         /// <summary>One row's rod at this height between two places across.</summary>
         public void Rod(Shape s, int row, float y, float from, float to, Ends ends)
         {
-            float girth = s.Vary(0.040f, 0.048f);
+            float girth = s.Vary(0.044f, 0.050f);
             ends.StartX = from;
             ends.EndX = to;
             Wicker.Rod(s, Path(s, row, y, from, to), _ => girth, 4, ends);
         }
+
+        /// <summary>
+        /// The shadow line at a height between two rows, from one place across to another; thin where it would stand out
+        /// of a piece's foot or top.
+        /// </summary>
+        public static void Shadow(Shape s, float left, float right, float y, float foot, float top) =>
+            Wicker.Chink(s, left, right, Mathf.Max(foot, y - Deep), Mathf.Min(top, y + Deep));
 
         /// <summary>A stake from foot to head, not quite straight.</summary>
         public static void Stake(Shape s, float x, float foot, float head, float radius)
@@ -67,7 +75,7 @@ namespace EliteBuildingPieces.Sets.Wattle
             foreach (Vector2 knot in wave)
             {
                 if (knot.x > from + Short && knot.x < to - Short)
-                    path.Add(new Vector3(knot.x, y + s.Vary(-0.011f, 0.011f), knot.y * s.Vary(0.86f, 1.14f)));
+                    path.Add(new Vector3(knot.x, y + s.Vary(-0.007f, 0.007f), knot.y * s.Vary(0.86f, 1.14f)));
             }
             path.Add(new Vector3(to, y, At(wave, to)));
             return path;
