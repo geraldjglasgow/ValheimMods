@@ -13,9 +13,9 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Heads
     /// </summary>
     public sealed class BeastParts
     {
-        // How much the block is thicker than the timber to each side, how far its edges are taken off (more, and the corners of a
-        // carved post would come through), and the height of the bands round it.
-        private const float Over = 0.035f, Cut = 0.05f, Band = 0.07f;
+        // How much the block is thicker than any timber of its wood to each side, how far its edges are taken off (more, and the
+        // corners of a carved post would come through), and the height of the bands round it.
+        private const float Over = 0.018f, Cut = 0.05f, Band = 0.07f;
 
         public BeastParts(Shape shape, Timber timber)
         {
@@ -32,7 +32,7 @@ namespace EliteBuildingPieces.Sets.CarvedWood.Heads
         public float Size { get; }
 
         /// <summary>How high the block stands over its middle.</summary>
-        public float High => Thick * 0.5f + Over;
+        public float High => Plain.Reach(Timber) + Over;
 
         /// <summary>The body's wood, and the one its teeth, eyes and locks stand out in.</summary>
         public Swatch Body => Plain.Under(Timber);

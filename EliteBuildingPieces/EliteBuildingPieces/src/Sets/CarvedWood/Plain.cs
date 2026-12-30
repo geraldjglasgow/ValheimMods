@@ -25,11 +25,21 @@ namespace EliteBuildingPieces.Sets.CarvedWood
         private static readonly Look pole = Look.Of("wood_pole2", "woodpole2", "woodpole2_worn");
         private static readonly Swatch poled = new Swatch(pole, Rect.MinMaxRect(0f, 0f, 1f, 1f), false, 2f, 0.5f, true);
 
+        // Bark on a squared block: the picture of a log's end is a disc with nothing in its corners, so its ends show the square
+        // cut from the heart.
+        private static readonly Swatch barked = new Swatch(Looks.Log, Rect.MinMaxRect(0.012f, 0.015f, 0.565f, 0.915f), true, 2.2f, 1.7f, false, Timber.Of(Tier.CoreWood).Board.End);
+
         /// <summary>How thick its timbers are.</summary>
         public static float Thick(Timber t) => t.Tier == Tier.Timberwood ? 0.66f : t.Round ? 0.53f : 0.4f;
 
+        /// <summary>
+        /// How far any timber of the wood reaches from its middle, the game's own with their trim and ours with their carving: what
+        /// caps the end of one has to be thicker.
+        /// </summary>
+        public static float Reach(Timber t) => t.Tier == Tier.Timberwood ? 0.36f : t.Round ? 0.294f : t.Tier == Tier.Darkwood ? 0.247f : t.Tier == Tier.Yggdrasil ? 0.236f : 0.229f;
+
         /// <summary>The wood the relief stands on: not that of the ribbons, so they can be told from it from afar.</summary>
-        public static Swatch Under(Timber t) => t.Tier == Tier.Wood ? poled : t.Tier == Tier.Timberwood || t.Tier == Tier.Yggdrasil ? t.Board : t.Frame;
+        public static Swatch Under(Timber t) => t.Tier == Tier.Wood ? poled : t.Round ? barked : t.Tier == Tier.Timberwood || t.Tier == Tier.Yggdrasil ? t.Board : t.Frame;
 
         /// <summary>The wood of the ribbons.</summary>
         public static Swatch Relief(Timber t) => t.Tier == Tier.Timberwood ? Swatches.DarkTimber : t.Tier == Tier.Yggdrasil ? t.Frame : t.Board;
